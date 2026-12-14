@@ -28,6 +28,7 @@ import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -49,6 +50,7 @@ import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
 import struct ClientRuntime.IdempotencyTokenMiddleware
@@ -212,6 +214,7 @@ extension CodeGuruReviewerClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: CodeGuruReviewerClient.clientName)
         }
 
@@ -269,6 +272,7 @@ extension CodeGuruReviewerClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: CodeGuruReviewerClient.clientName)
         }
 
@@ -450,6 +454,7 @@ extension CodeGuruReviewerClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: CodeGuruReviewerClient.clientName)
         }
 
@@ -507,6 +512,7 @@ extension CodeGuruReviewerClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: CodeGuruReviewerClient.clientName)
         }
 
@@ -687,6 +693,7 @@ extension CodeGuruReviewerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AssociateRepositoryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AssociateRepositoryInput, AssociateRepositoryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AssociateRepositoryInput, AssociateRepositoryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AssociateRepositoryInput, AssociateRepositoryOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CodeGuru Reviewer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AssociateRepositoryInput, AssociateRepositoryOutput>(serviceID: serviceName, version: CodeGuruReviewerClient.version, config: config))
@@ -766,6 +773,7 @@ extension CodeGuruReviewerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateCodeReviewOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateCodeReviewInput, CreateCodeReviewOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateCodeReviewInput, CreateCodeReviewOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateCodeReviewInput, CreateCodeReviewOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CodeGuru Reviewer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateCodeReviewInput, CreateCodeReviewOutput>(serviceID: serviceName, version: CodeGuruReviewerClient.version, config: config))
@@ -842,6 +850,7 @@ extension CodeGuruReviewerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeCodeReviewOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeCodeReviewInput, DescribeCodeReviewOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeCodeReviewInput, DescribeCodeReviewOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeCodeReviewInput, DescribeCodeReviewOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CodeGuru Reviewer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeCodeReviewInput, DescribeCodeReviewOutput>(serviceID: serviceName, version: CodeGuruReviewerClient.version, config: config))
@@ -918,6 +927,7 @@ extension CodeGuruReviewerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeRecommendationFeedbackOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeRecommendationFeedbackInput, DescribeRecommendationFeedbackOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeRecommendationFeedbackInput, DescribeRecommendationFeedbackOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeRecommendationFeedbackInput, DescribeRecommendationFeedbackOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CodeGuru Reviewer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeRecommendationFeedbackInput, DescribeRecommendationFeedbackOutput>(serviceID: serviceName, version: CodeGuruReviewerClient.version, config: config))
@@ -994,6 +1004,7 @@ extension CodeGuruReviewerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeRepositoryAssociationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeRepositoryAssociationInput, DescribeRepositoryAssociationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeRepositoryAssociationInput, DescribeRepositoryAssociationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeRepositoryAssociationInput, DescribeRepositoryAssociationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CodeGuru Reviewer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeRepositoryAssociationInput, DescribeRepositoryAssociationOutput>(serviceID: serviceName, version: CodeGuruReviewerClient.version, config: config))
@@ -1071,6 +1082,7 @@ extension CodeGuruReviewerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DisassociateRepositoryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DisassociateRepositoryInput, DisassociateRepositoryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisassociateRepositoryInput, DisassociateRepositoryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DisassociateRepositoryInput, DisassociateRepositoryOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CodeGuru Reviewer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DisassociateRepositoryInput, DisassociateRepositoryOutput>(serviceID: serviceName, version: CodeGuruReviewerClient.version, config: config))
@@ -1146,6 +1158,7 @@ extension CodeGuruReviewerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListCodeReviewsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListCodeReviewsInput, ListCodeReviewsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListCodeReviewsInput, ListCodeReviewsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListCodeReviewsInput, ListCodeReviewsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CodeGuru Reviewer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListCodeReviewsInput, ListCodeReviewsOutput>(serviceID: serviceName, version: CodeGuruReviewerClient.version, config: config))
@@ -1222,6 +1235,7 @@ extension CodeGuruReviewerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListRecommendationFeedbackOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListRecommendationFeedbackInput, ListRecommendationFeedbackOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListRecommendationFeedbackInput, ListRecommendationFeedbackOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListRecommendationFeedbackInput, ListRecommendationFeedbackOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CodeGuru Reviewer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListRecommendationFeedbackInput, ListRecommendationFeedbackOutput>(serviceID: serviceName, version: CodeGuruReviewerClient.version, config: config))
@@ -1298,6 +1312,7 @@ extension CodeGuruReviewerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListRecommendationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListRecommendationsInput, ListRecommendationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListRecommendationsInput, ListRecommendationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListRecommendationsInput, ListRecommendationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CodeGuru Reviewer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListRecommendationsInput, ListRecommendationsOutput>(serviceID: serviceName, version: CodeGuruReviewerClient.version, config: config))
@@ -1372,6 +1387,7 @@ extension CodeGuruReviewerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListRepositoryAssociationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListRepositoryAssociationsInput, ListRepositoryAssociationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListRepositoryAssociationsInput, ListRepositoryAssociationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListRepositoryAssociationsInput, ListRepositoryAssociationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CodeGuru Reviewer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListRepositoryAssociationsInput, ListRepositoryAssociationsOutput>(serviceID: serviceName, version: CodeGuruReviewerClient.version, config: config))
@@ -1446,6 +1462,7 @@ extension CodeGuruReviewerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTagsForResourceInput, ListTagsForResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CodeGuru Reviewer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(serviceID: serviceName, version: CodeGuruReviewerClient.version, config: config))
@@ -1523,6 +1540,7 @@ extension CodeGuruReviewerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutRecommendationFeedbackOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutRecommendationFeedbackInput, PutRecommendationFeedbackOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutRecommendationFeedbackInput, PutRecommendationFeedbackOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<PutRecommendationFeedbackInput, PutRecommendationFeedbackOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CodeGuru Reviewer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutRecommendationFeedbackInput, PutRecommendationFeedbackOutput>(serviceID: serviceName, version: CodeGuruReviewerClient.version, config: config))
@@ -1598,6 +1616,7 @@ extension CodeGuruReviewerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<TagResourceInput, TagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CodeGuru Reviewer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagResourceInput, TagResourceOutput>(serviceID: serviceName, version: CodeGuruReviewerClient.version, config: config))
@@ -1672,6 +1691,7 @@ extension CodeGuruReviewerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UntagResourceInput, UntagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CodeGuru Reviewer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagResourceInput, UntagResourceOutput>(serviceID: serviceName, version: CodeGuruReviewerClient.version, config: config))

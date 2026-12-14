@@ -6283,18 +6283,22 @@ public struct GetRunInput: Swift.Sendable {
 
 extension OmicsClientTypes {
 
-    /// The URI for the run log.
+    /// The log stream Amazon Resource Names (ARNs) for the run.
     public struct RunLogLocation: Swift.Sendable {
         /// The log stream ARN for the engine log.
         public var engineLogStream: Swift.String?
+        /// The log stream ARN for the run manifest. This value is usually available within seconds after GetRun returns COMPLETED, FAILED, or CANCELLED, and almost always within 2 minutes. If you need the value, call GetRun again with backoff and a time limit, such as 5 minutes. A run might end without a value, for example, when its log level is OFF. Runs that ended before this field was available have no value.
+        public var manifestLogStream: Swift.String?
         /// The log stream ARN for the run log.
         public var runLogStream: Swift.String?
 
         public init(
             engineLogStream: Swift.String? = nil,
+            manifestLogStream: Swift.String? = nil,
             runLogStream: Swift.String? = nil
         ) {
             self.engineLogStream = engineLogStream
+            self.manifestLogStream = manifestLogStream
             self.runLogStream = runLogStream
         }
     }
@@ -6782,6 +6786,8 @@ public struct GetRunTaskOutput: Swift.Sendable {
     public var cacheHit: Swift.Bool?
     /// The S3 URI of the cache location.
     public var cacheS3Uri: Swift.String?
+    /// Configuration details for the task. Present only for tasks of runs that use VPC networking.
+    public var configuration: OmicsClientTypes.ConfigurationDetails?
     /// The task's CPU usage.
     public var cpus: Swift.Int?
     /// When the task was created.
@@ -6800,6 +6806,8 @@ public struct GetRunTaskOutput: Swift.Sendable {
     public var memory: Swift.Int?
     /// The task's name.
     public var name: Swift.String?
+    /// Configuration for task networking behavior.
+    public var networkingMode: OmicsClientTypes.NetworkingMode?
     /// The task's start time.
     public var startTime: Foundation.Date?
     /// The task's status.
@@ -6816,6 +6824,7 @@ public struct GetRunTaskOutput: Swift.Sendable {
     public init(
         cacheHit: Swift.Bool? = nil,
         cacheS3Uri: Swift.String? = nil,
+        configuration: OmicsClientTypes.ConfigurationDetails? = nil,
         cpus: Swift.Int? = nil,
         creationTime: Foundation.Date? = nil,
         failureReason: Swift.String? = nil,
@@ -6825,6 +6834,7 @@ public struct GetRunTaskOutput: Swift.Sendable {
         logStream: Swift.String? = nil,
         memory: Swift.Int? = nil,
         name: Swift.String? = nil,
+        networkingMode: OmicsClientTypes.NetworkingMode? = nil,
         startTime: Foundation.Date? = nil,
         status: OmicsClientTypes.TaskStatus? = nil,
         statusMessage: Swift.String? = nil,
@@ -6834,6 +6844,7 @@ public struct GetRunTaskOutput: Swift.Sendable {
     ) {
         self.cacheHit = cacheHit
         self.cacheS3Uri = cacheS3Uri
+        self.configuration = configuration
         self.cpus = cpus
         self.creationTime = creationTime
         self.failureReason = failureReason
@@ -6843,6 +6854,7 @@ public struct GetRunTaskOutput: Swift.Sendable {
         self.logStream = logStream
         self.memory = memory
         self.name = name
+        self.networkingMode = networkingMode
         self.startTime = startTime
         self.status = status
         self.statusMessage = statusMessage
@@ -13629,6 +13641,7 @@ extension GetRunTaskOutput {
         var value = GetRunTaskOutput()
         value.cacheHit = try reader["cacheHit"].readIfPresent()
         value.cacheS3Uri = try reader["cacheS3Uri"].readIfPresent()
+        value.configuration = try reader["configuration"].readIfPresent(with: OmicsClientTypes.ConfigurationDetails.read(from:))
         value.cpus = try reader["cpus"].readIfPresent()
         value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.failureReason = try reader["failureReason"].readIfPresent()
@@ -13638,6 +13651,7 @@ extension GetRunTaskOutput {
         value.logStream = try reader["logStream"].readIfPresent()
         value.memory = try reader["memory"].readIfPresent()
         value.name = try reader["name"].readIfPresent()
+        value.networkingMode = try reader["networkingMode"].readIfPresent()
         value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.status = try reader["status"].readIfPresent()
         value.statusMessage = try reader["statusMessage"].readIfPresent()
@@ -17607,6 +17621,7 @@ extension OmicsClientTypes.RunLogLocation {
         var value = OmicsClientTypes.RunLogLocation()
         value.engineLogStream = try reader["engineLogStream"].readIfPresent()
         value.runLogStream = try reader["runLogStream"].readIfPresent()
+        value.manifestLogStream = try reader["manifestLogStream"].readIfPresent()
         return value
     }
 }

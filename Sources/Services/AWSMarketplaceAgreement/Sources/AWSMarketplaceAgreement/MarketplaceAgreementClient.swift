@@ -29,6 +29,7 @@ import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -50,6 +51,7 @@ import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 import struct ClientRuntime.CborValidateResponseHeaderMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
@@ -65,7 +67,6 @@ import struct Smithy.Attributes
 import struct SmithyIdentity.BearerTokenIdentity
 @_spi(StaticBearerTokenIdentityResolver) import struct SmithyIdentity.StaticBearerTokenIdentityResolver
 @_spi(SchemaBasedSerde) import struct SmithyRPCv2CBOR.HTTPClientProtocol
-@_spi(SchemaBasedSerde) import struct SmithyRPCv2CBOR.Plugin
 import struct SmithyRetries.DefaultRetryStrategy
 import struct SmithyRetriesAPI.RetryStrategyOptions
 import typealias SmithyHTTPAuthAPI.AuthSchemes
@@ -217,6 +218,7 @@ extension MarketplaceAgreementClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: MarketplaceAgreementClient.clientName)
         }
 
@@ -274,6 +276,7 @@ extension MarketplaceAgreementClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: MarketplaceAgreementClient.clientName)
         }
 
@@ -455,6 +458,7 @@ extension MarketplaceAgreementClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: MarketplaceAgreementClient.clientName)
         }
 
@@ -512,6 +516,7 @@ extension MarketplaceAgreementClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: MarketplaceAgreementClient.clientName)
         }
 
@@ -651,7 +656,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func acceptAgreementApproval(input: AcceptAgreementApprovalInput) async throws -> AcceptAgreementApprovalOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -697,6 +702,7 @@ extension MarketplaceAgreementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AcceptAgreementApprovalOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AcceptAgreementApprovalInput, AcceptAgreementApprovalOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AcceptAgreementApprovalInput, AcceptAgreementApprovalOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AcceptAgreementApprovalInput, AcceptAgreementApprovalOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Agreement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AcceptAgreementApprovalInput, AcceptAgreementApprovalOutput>(serviceID: serviceName, version: MarketplaceAgreementClient.version, config: config))
@@ -734,7 +740,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func acceptAgreementCancellationRequest(input: AcceptAgreementCancellationRequestInput) async throws -> AcceptAgreementCancellationRequestOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -780,6 +786,7 @@ extension MarketplaceAgreementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AcceptAgreementCancellationRequestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AcceptAgreementCancellationRequestInput, AcceptAgreementCancellationRequestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AcceptAgreementCancellationRequestInput, AcceptAgreementCancellationRequestOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AcceptAgreementCancellationRequestInput, AcceptAgreementCancellationRequestOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Agreement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AcceptAgreementCancellationRequestInput, AcceptAgreementCancellationRequestOutput>(serviceID: serviceName, version: MarketplaceAgreementClient.version, config: config))
@@ -817,7 +824,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func acceptAgreementPaymentRequest(input: AcceptAgreementPaymentRequestInput) async throws -> AcceptAgreementPaymentRequestOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -863,6 +870,7 @@ extension MarketplaceAgreementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AcceptAgreementPaymentRequestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AcceptAgreementPaymentRequestInput, AcceptAgreementPaymentRequestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AcceptAgreementPaymentRequestInput, AcceptAgreementPaymentRequestOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AcceptAgreementPaymentRequestInput, AcceptAgreementPaymentRequestOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Agreement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AcceptAgreementPaymentRequestInput, AcceptAgreementPaymentRequestOutput>(serviceID: serviceName, version: MarketplaceAgreementClient.version, config: config))
@@ -901,7 +909,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func acceptAgreementRequest(input: AcceptAgreementRequestInput) async throws -> AcceptAgreementRequestOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -947,6 +955,7 @@ extension MarketplaceAgreementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AcceptAgreementRequestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AcceptAgreementRequestInput, AcceptAgreementRequestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AcceptAgreementRequestInput, AcceptAgreementRequestOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AcceptAgreementRequestInput, AcceptAgreementRequestOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Agreement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AcceptAgreementRequestInput, AcceptAgreementRequestOutput>(serviceID: serviceName, version: MarketplaceAgreementClient.version, config: config))
@@ -983,7 +992,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func batchCreateBillingAdjustmentRequest(input: BatchCreateBillingAdjustmentRequestInput) async throws -> BatchCreateBillingAdjustmentRequestOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1029,6 +1038,7 @@ extension MarketplaceAgreementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<BatchCreateBillingAdjustmentRequestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<BatchCreateBillingAdjustmentRequestInput, BatchCreateBillingAdjustmentRequestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<BatchCreateBillingAdjustmentRequestInput, BatchCreateBillingAdjustmentRequestOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<BatchCreateBillingAdjustmentRequestInput, BatchCreateBillingAdjustmentRequestOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Agreement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<BatchCreateBillingAdjustmentRequestInput, BatchCreateBillingAdjustmentRequestOutput>(serviceID: serviceName, version: MarketplaceAgreementClient.version, config: config))
@@ -1066,7 +1076,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func cancelAgreement(input: CancelAgreementInput) async throws -> CancelAgreementOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1112,6 +1122,7 @@ extension MarketplaceAgreementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CancelAgreementOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CancelAgreementInput, CancelAgreementOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CancelAgreementInput, CancelAgreementOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CancelAgreementInput, CancelAgreementOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Agreement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CancelAgreementInput, CancelAgreementOutput>(serviceID: serviceName, version: MarketplaceAgreementClient.version, config: config))
@@ -1149,7 +1160,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func cancelAgreementCancellationRequest(input: CancelAgreementCancellationRequestInput) async throws -> CancelAgreementCancellationRequestOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1195,6 +1206,7 @@ extension MarketplaceAgreementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CancelAgreementCancellationRequestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CancelAgreementCancellationRequestInput, CancelAgreementCancellationRequestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CancelAgreementCancellationRequestInput, CancelAgreementCancellationRequestOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CancelAgreementCancellationRequestInput, CancelAgreementCancellationRequestOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Agreement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CancelAgreementCancellationRequestInput, CancelAgreementCancellationRequestOutput>(serviceID: serviceName, version: MarketplaceAgreementClient.version, config: config))
@@ -1232,7 +1244,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func cancelAgreementPaymentRequest(input: CancelAgreementPaymentRequestInput) async throws -> CancelAgreementPaymentRequestOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1278,6 +1290,7 @@ extension MarketplaceAgreementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CancelAgreementPaymentRequestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CancelAgreementPaymentRequestInput, CancelAgreementPaymentRequestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CancelAgreementPaymentRequestInput, CancelAgreementPaymentRequestOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CancelAgreementPaymentRequestInput, CancelAgreementPaymentRequestOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Agreement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CancelAgreementPaymentRequestInput, CancelAgreementPaymentRequestOutput>(serviceID: serviceName, version: MarketplaceAgreementClient.version, config: config))
@@ -1315,7 +1328,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func cancelAgreementRequest(input: CancelAgreementRequestInput) async throws -> CancelAgreementRequestOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1361,6 +1374,7 @@ extension MarketplaceAgreementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CancelAgreementRequestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CancelAgreementRequestInput, CancelAgreementRequestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CancelAgreementRequestInput, CancelAgreementRequestOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CancelAgreementRequestInput, CancelAgreementRequestOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Agreement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CancelAgreementRequestInput, CancelAgreementRequestOutput>(serviceID: serviceName, version: MarketplaceAgreementClient.version, config: config))
@@ -1399,7 +1413,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func createAgreementRequest(input: CreateAgreementRequestInput) async throws -> CreateAgreementRequestOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1446,6 +1460,7 @@ extension MarketplaceAgreementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateAgreementRequestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateAgreementRequestInput, CreateAgreementRequestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateAgreementRequestInput, CreateAgreementRequestOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateAgreementRequestInput, CreateAgreementRequestOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Agreement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateAgreementRequestInput, CreateAgreementRequestOutput>(serviceID: serviceName, version: MarketplaceAgreementClient.version, config: config))
@@ -1482,7 +1497,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func describeAgreement(input: DescribeAgreementInput) async throws -> DescribeAgreementOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1528,6 +1543,7 @@ extension MarketplaceAgreementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeAgreementOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeAgreementInput, DescribeAgreementOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeAgreementInput, DescribeAgreementOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeAgreementInput, DescribeAgreementOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Agreement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeAgreementInput, DescribeAgreementOutput>(serviceID: serviceName, version: MarketplaceAgreementClient.version, config: config))
@@ -1564,7 +1580,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func getAgreementApproval(input: GetAgreementApprovalInput) async throws -> GetAgreementApprovalOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1610,6 +1626,7 @@ extension MarketplaceAgreementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAgreementApprovalOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAgreementApprovalInput, GetAgreementApprovalOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAgreementApprovalInput, GetAgreementApprovalOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetAgreementApprovalInput, GetAgreementApprovalOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Agreement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAgreementApprovalInput, GetAgreementApprovalOutput>(serviceID: serviceName, version: MarketplaceAgreementClient.version, config: config))
@@ -1646,7 +1663,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func getAgreementCancellationRequest(input: GetAgreementCancellationRequestInput) async throws -> GetAgreementCancellationRequestOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1692,6 +1709,7 @@ extension MarketplaceAgreementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAgreementCancellationRequestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAgreementCancellationRequestInput, GetAgreementCancellationRequestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAgreementCancellationRequestInput, GetAgreementCancellationRequestOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetAgreementCancellationRequestInput, GetAgreementCancellationRequestOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Agreement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAgreementCancellationRequestInput, GetAgreementCancellationRequestOutput>(serviceID: serviceName, version: MarketplaceAgreementClient.version, config: config))
@@ -1728,7 +1746,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func getAgreementContacts(input: GetAgreementContactsInput) async throws -> GetAgreementContactsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1774,6 +1792,7 @@ extension MarketplaceAgreementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAgreementContactsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAgreementContactsInput, GetAgreementContactsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAgreementContactsInput, GetAgreementContactsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetAgreementContactsInput, GetAgreementContactsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Agreement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAgreementContactsInput, GetAgreementContactsOutput>(serviceID: serviceName, version: MarketplaceAgreementClient.version, config: config))
@@ -1810,7 +1829,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func getAgreementEntitlements(input: GetAgreementEntitlementsInput) async throws -> GetAgreementEntitlementsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1856,6 +1875,7 @@ extension MarketplaceAgreementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAgreementEntitlementsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAgreementEntitlementsInput, GetAgreementEntitlementsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAgreementEntitlementsInput, GetAgreementEntitlementsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetAgreementEntitlementsInput, GetAgreementEntitlementsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Agreement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAgreementEntitlementsInput, GetAgreementEntitlementsOutput>(serviceID: serviceName, version: MarketplaceAgreementClient.version, config: config))
@@ -1892,7 +1912,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func getAgreementPaymentRequest(input: GetAgreementPaymentRequestInput) async throws -> GetAgreementPaymentRequestOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1938,6 +1958,7 @@ extension MarketplaceAgreementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAgreementPaymentRequestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAgreementPaymentRequestInput, GetAgreementPaymentRequestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAgreementPaymentRequestInput, GetAgreementPaymentRequestOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetAgreementPaymentRequestInput, GetAgreementPaymentRequestOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Agreement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAgreementPaymentRequestInput, GetAgreementPaymentRequestOutput>(serviceID: serviceName, version: MarketplaceAgreementClient.version, config: config))
@@ -1974,7 +1995,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func getAgreementRequest(input: GetAgreementRequestInput) async throws -> GetAgreementRequestOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2020,6 +2041,7 @@ extension MarketplaceAgreementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAgreementRequestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAgreementRequestInput, GetAgreementRequestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAgreementRequestInput, GetAgreementRequestOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetAgreementRequestInput, GetAgreementRequestOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Agreement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAgreementRequestInput, GetAgreementRequestOutput>(serviceID: serviceName, version: MarketplaceAgreementClient.version, config: config))
@@ -2040,7 +2062,7 @@ extension MarketplaceAgreementClient {
 
     /// Performs the `GetAgreementRequestApprovalPlans` operation on the `MarketplaceAgreement` service.
     ///
-    /// Retrieves the approval plans that apply to an agreement request. Only the acceptor of the agreement request can call this operation. Each approval plan lists its approval levels and the approvers at each level. Pass the planReference of an approval plan to StartAgreementApprovals to start an agreement approval for it.
+    /// Retrieves the approval plans that apply to an agreement request. The acceptor, or the management account or a delegated administrator of the acceptor's AWS organization, can call this operation. Each approval plan lists its approval levels and the approvers at each level. Pass the planReference of an approval plan to StartAgreementApprovals to start an agreement approval for it.
     ///
     /// - Parameter input: [no documentation found] (Type: `GetAgreementRequestApprovalPlansInput`)
     ///
@@ -2056,7 +2078,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func getAgreementRequestApprovalPlans(input: GetAgreementRequestApprovalPlansInput) async throws -> GetAgreementRequestApprovalPlansOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2102,6 +2124,7 @@ extension MarketplaceAgreementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAgreementRequestApprovalPlansOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAgreementRequestApprovalPlansInput, GetAgreementRequestApprovalPlansOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAgreementRequestApprovalPlansInput, GetAgreementRequestApprovalPlansOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetAgreementRequestApprovalPlansInput, GetAgreementRequestApprovalPlansOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Agreement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAgreementRequestApprovalPlansInput, GetAgreementRequestApprovalPlansOutput>(serviceID: serviceName, version: MarketplaceAgreementClient.version, config: config))
@@ -2138,7 +2161,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func getAgreementRequestTerms(input: GetAgreementRequestTermsInput) async throws -> GetAgreementRequestTermsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2184,6 +2207,7 @@ extension MarketplaceAgreementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAgreementRequestTermsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAgreementRequestTermsInput, GetAgreementRequestTermsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAgreementRequestTermsInput, GetAgreementRequestTermsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetAgreementRequestTermsInput, GetAgreementRequestTermsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Agreement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAgreementRequestTermsInput, GetAgreementRequestTermsOutput>(serviceID: serviceName, version: MarketplaceAgreementClient.version, config: config))
@@ -2231,7 +2255,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func getAgreementTerms(input: GetAgreementTermsInput) async throws -> GetAgreementTermsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2277,6 +2301,7 @@ extension MarketplaceAgreementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAgreementTermsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAgreementTermsInput, GetAgreementTermsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAgreementTermsInput, GetAgreementTermsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetAgreementTermsInput, GetAgreementTermsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Agreement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAgreementTermsInput, GetAgreementTermsOutput>(serviceID: serviceName, version: MarketplaceAgreementClient.version, config: config))
@@ -2313,7 +2338,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func getBillingAdjustmentRequest(input: GetBillingAdjustmentRequestInput) async throws -> GetBillingAdjustmentRequestOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2359,6 +2384,7 @@ extension MarketplaceAgreementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetBillingAdjustmentRequestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetBillingAdjustmentRequestInput, GetBillingAdjustmentRequestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetBillingAdjustmentRequestInput, GetBillingAdjustmentRequestOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetBillingAdjustmentRequestInput, GetBillingAdjustmentRequestOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Agreement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetBillingAdjustmentRequestInput, GetBillingAdjustmentRequestOutput>(serviceID: serviceName, version: MarketplaceAgreementClient.version, config: config))
@@ -2394,7 +2420,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func listAgreementApprovals(input: ListAgreementApprovalsInput) async throws -> ListAgreementApprovalsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2440,6 +2466,7 @@ extension MarketplaceAgreementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAgreementApprovalsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAgreementApprovalsInput, ListAgreementApprovalsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAgreementApprovalsInput, ListAgreementApprovalsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAgreementApprovalsInput, ListAgreementApprovalsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Agreement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAgreementApprovalsInput, ListAgreementApprovalsOutput>(serviceID: serviceName, version: MarketplaceAgreementClient.version, config: config))
@@ -2475,7 +2502,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func listAgreementCancellationRequests(input: ListAgreementCancellationRequestsInput) async throws -> ListAgreementCancellationRequestsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2521,6 +2548,7 @@ extension MarketplaceAgreementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAgreementCancellationRequestsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAgreementCancellationRequestsInput, ListAgreementCancellationRequestsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAgreementCancellationRequestsInput, ListAgreementCancellationRequestsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAgreementCancellationRequestsInput, ListAgreementCancellationRequestsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Agreement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAgreementCancellationRequestsInput, ListAgreementCancellationRequestsOutput>(serviceID: serviceName, version: MarketplaceAgreementClient.version, config: config))
@@ -2556,7 +2584,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func listAgreementCharges(input: ListAgreementChargesInput) async throws -> ListAgreementChargesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2602,6 +2630,7 @@ extension MarketplaceAgreementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAgreementChargesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAgreementChargesInput, ListAgreementChargesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAgreementChargesInput, ListAgreementChargesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAgreementChargesInput, ListAgreementChargesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Agreement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAgreementChargesInput, ListAgreementChargesOutput>(serviceID: serviceName, version: MarketplaceAgreementClient.version, config: config))
@@ -2638,7 +2667,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func listAgreementInvoiceLineItems(input: ListAgreementInvoiceLineItemsInput) async throws -> ListAgreementInvoiceLineItemsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2684,6 +2713,7 @@ extension MarketplaceAgreementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAgreementInvoiceLineItemsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAgreementInvoiceLineItemsInput, ListAgreementInvoiceLineItemsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAgreementInvoiceLineItemsInput, ListAgreementInvoiceLineItemsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAgreementInvoiceLineItemsInput, ListAgreementInvoiceLineItemsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Agreement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAgreementInvoiceLineItemsInput, ListAgreementInvoiceLineItemsOutput>(serviceID: serviceName, version: MarketplaceAgreementClient.version, config: config))
@@ -2719,7 +2749,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func listAgreementPaymentRequests(input: ListAgreementPaymentRequestsInput) async throws -> ListAgreementPaymentRequestsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2765,6 +2795,7 @@ extension MarketplaceAgreementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAgreementPaymentRequestsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAgreementPaymentRequestsInput, ListAgreementPaymentRequestsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAgreementPaymentRequestsInput, ListAgreementPaymentRequestsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAgreementPaymentRequestsInput, ListAgreementPaymentRequestsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Agreement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAgreementPaymentRequestsInput, ListAgreementPaymentRequestsOutput>(serviceID: serviceName, version: MarketplaceAgreementClient.version, config: config))
@@ -2800,7 +2831,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func listAgreementRequests(input: ListAgreementRequestsInput) async throws -> ListAgreementRequestsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2846,6 +2877,7 @@ extension MarketplaceAgreementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAgreementRequestsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAgreementRequestsInput, ListAgreementRequestsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAgreementRequestsInput, ListAgreementRequestsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAgreementRequestsInput, ListAgreementRequestsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Agreement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAgreementRequestsInput, ListAgreementRequestsOutput>(serviceID: serviceName, version: MarketplaceAgreementClient.version, config: config))
@@ -2881,7 +2913,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func listBillingAdjustmentRequests(input: ListBillingAdjustmentRequestsInput) async throws -> ListBillingAdjustmentRequestsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2927,6 +2959,7 @@ extension MarketplaceAgreementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListBillingAdjustmentRequestsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListBillingAdjustmentRequestsInput, ListBillingAdjustmentRequestsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListBillingAdjustmentRequestsInput, ListBillingAdjustmentRequestsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListBillingAdjustmentRequestsInput, ListBillingAdjustmentRequestsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Agreement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListBillingAdjustmentRequestsInput, ListBillingAdjustmentRequestsOutput>(serviceID: serviceName, version: MarketplaceAgreementClient.version, config: config))
@@ -2964,7 +2997,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func rejectAgreementApproval(input: RejectAgreementApprovalInput) async throws -> RejectAgreementApprovalOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3010,6 +3043,7 @@ extension MarketplaceAgreementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<RejectAgreementApprovalOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<RejectAgreementApprovalInput, RejectAgreementApprovalOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RejectAgreementApprovalInput, RejectAgreementApprovalOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<RejectAgreementApprovalInput, RejectAgreementApprovalOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Agreement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<RejectAgreementApprovalInput, RejectAgreementApprovalOutput>(serviceID: serviceName, version: MarketplaceAgreementClient.version, config: config))
@@ -3047,7 +3081,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func rejectAgreementCancellationRequest(input: RejectAgreementCancellationRequestInput) async throws -> RejectAgreementCancellationRequestOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3093,6 +3127,7 @@ extension MarketplaceAgreementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<RejectAgreementCancellationRequestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<RejectAgreementCancellationRequestInput, RejectAgreementCancellationRequestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RejectAgreementCancellationRequestInput, RejectAgreementCancellationRequestOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<RejectAgreementCancellationRequestInput, RejectAgreementCancellationRequestOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Agreement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<RejectAgreementCancellationRequestInput, RejectAgreementCancellationRequestOutput>(serviceID: serviceName, version: MarketplaceAgreementClient.version, config: config))
@@ -3130,7 +3165,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func rejectAgreementPaymentRequest(input: RejectAgreementPaymentRequestInput) async throws -> RejectAgreementPaymentRequestOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3176,6 +3211,7 @@ extension MarketplaceAgreementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<RejectAgreementPaymentRequestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<RejectAgreementPaymentRequestInput, RejectAgreementPaymentRequestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RejectAgreementPaymentRequestInput, RejectAgreementPaymentRequestOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<RejectAgreementPaymentRequestInput, RejectAgreementPaymentRequestOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Agreement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<RejectAgreementPaymentRequestInput, RejectAgreementPaymentRequestOutput>(serviceID: serviceName, version: MarketplaceAgreementClient.version, config: config))
@@ -3211,7 +3247,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func searchAgreements(input: SearchAgreementsInput) async throws -> SearchAgreementsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3257,6 +3293,7 @@ extension MarketplaceAgreementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SearchAgreementsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SearchAgreementsInput, SearchAgreementsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SearchAgreementsInput, SearchAgreementsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SearchAgreementsInput, SearchAgreementsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Agreement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SearchAgreementsInput, SearchAgreementsOutput>(serviceID: serviceName, version: MarketplaceAgreementClient.version, config: config))
@@ -3294,7 +3331,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func sendAgreementCancellationRequest(input: SendAgreementCancellationRequestInput) async throws -> SendAgreementCancellationRequestOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3341,6 +3378,7 @@ extension MarketplaceAgreementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SendAgreementCancellationRequestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SendAgreementCancellationRequestInput, SendAgreementCancellationRequestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SendAgreementCancellationRequestInput, SendAgreementCancellationRequestOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SendAgreementCancellationRequestInput, SendAgreementCancellationRequestOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Agreement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SendAgreementCancellationRequestInput, SendAgreementCancellationRequestOutput>(serviceID: serviceName, version: MarketplaceAgreementClient.version, config: config))
@@ -3378,7 +3416,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func sendAgreementPaymentRequest(input: SendAgreementPaymentRequestInput) async throws -> SendAgreementPaymentRequestOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3425,6 +3463,7 @@ extension MarketplaceAgreementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SendAgreementPaymentRequestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SendAgreementPaymentRequestInput, SendAgreementPaymentRequestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SendAgreementPaymentRequestInput, SendAgreementPaymentRequestOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SendAgreementPaymentRequestInput, SendAgreementPaymentRequestOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Agreement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SendAgreementPaymentRequestInput, SendAgreementPaymentRequestOutput>(serviceID: serviceName, version: MarketplaceAgreementClient.version, config: config))
@@ -3462,7 +3501,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func startAgreementApprovals(input: StartAgreementApprovalsInput) async throws -> StartAgreementApprovalsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3508,6 +3547,7 @@ extension MarketplaceAgreementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartAgreementApprovalsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartAgreementApprovalsInput, StartAgreementApprovalsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartAgreementApprovalsInput, StartAgreementApprovalsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartAgreementApprovalsInput, StartAgreementApprovalsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Agreement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartAgreementApprovalsInput, StartAgreementApprovalsOutput>(serviceID: serviceName, version: MarketplaceAgreementClient.version, config: config))
@@ -3545,7 +3585,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func updatePurchaseOrders(input: UpdatePurchaseOrdersInput) async throws -> UpdatePurchaseOrdersOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3591,6 +3631,7 @@ extension MarketplaceAgreementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdatePurchaseOrdersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdatePurchaseOrdersInput, UpdatePurchaseOrdersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdatePurchaseOrdersInput, UpdatePurchaseOrdersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdatePurchaseOrdersInput, UpdatePurchaseOrdersOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Agreement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdatePurchaseOrdersInput, UpdatePurchaseOrdersOutput>(serviceID: serviceName, version: MarketplaceAgreementClient.version, config: config))

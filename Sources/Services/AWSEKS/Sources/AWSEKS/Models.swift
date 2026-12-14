@@ -791,6 +791,7 @@ extension EKSClientTypes {
         case nodeRepairEnabled
         case platformVersion
         case podIdentityAssociations
+        case previousPlatformVersion
         case previousTier
         case publicAccessCidrs
         case releaseVersion
@@ -855,6 +856,7 @@ extension EKSClientTypes {
                 .nodeRepairEnabled,
                 .platformVersion,
                 .podIdentityAssociations,
+                .previousPlatformVersion,
                 .previousTier,
                 .publicAccessCidrs,
                 .releaseVersion,
@@ -925,6 +927,7 @@ extension EKSClientTypes {
             case .nodeRepairEnabled: return "NodeRepairEnabled"
             case .platformVersion: return "PlatformVersion"
             case .podIdentityAssociations: return "PodIdentityAssociations"
+            case .previousPlatformVersion: return "PreviousPlatformVersion"
             case .previousTier: return "PreviousTier"
             case .publicAccessCidrs: return "PublicAccessCidrs"
             case .releaseVersion: return "ReleaseVersion"
@@ -962,7 +965,7 @@ extension EKSClientTypes {
 
     /// An object representing the details of an update request.
     public struct UpdateParam: Swift.Sendable {
-        /// The keys associated with an update request.
+        /// The keys associated with an update request. For a PlatformVersionUpdate, PreviousPlatformVersion is the platform version of the cluster before the update.
         public var type: EKSClientTypes.UpdateParamType?
         /// The value of the keys submitted as part of an update request.
         public var value: Swift.String?
@@ -1030,6 +1033,7 @@ extension EKSClientTypes {
         case disassociateIdentityProviderConfig
         case endpointAccessUpdate
         case loggingUpdate
+        case platformVersionUpdate
         case remoteNetworkConfigUpdate
         case upgradePolicyUpdate
         case vendedLogsUpdate
@@ -1056,6 +1060,7 @@ extension EKSClientTypes {
                 .disassociateIdentityProviderConfig,
                 .endpointAccessUpdate,
                 .loggingUpdate,
+                .platformVersionUpdate,
                 .remoteNetworkConfigUpdate,
                 .upgradePolicyUpdate,
                 .vendedLogsUpdate,
@@ -1088,6 +1093,7 @@ extension EKSClientTypes {
             case .disassociateIdentityProviderConfig: return "DisassociateIdentityProviderConfig"
             case .endpointAccessUpdate: return "EndpointAccessUpdate"
             case .loggingUpdate: return "LoggingUpdate"
+            case .platformVersionUpdate: return "PlatformVersionUpdate"
             case .remoteNetworkConfigUpdate: return "RemoteNetworkConfigUpdate"
             case .upgradePolicyUpdate: return "UpgradePolicyUpdate"
             case .vendedLogsUpdate: return "VendedLogsUpdate"
@@ -1117,7 +1123,7 @@ extension EKSClientTypes {
         public var params: [EKSClientTypes.UpdateParam]?
         /// The current status of the update.
         public var status: EKSClientTypes.UpdateStatus?
-        /// The type of the update.
+        /// The type of the update. A PlatformVersionUpdate is an update that Amazon EKS applies to the platform version of your cluster. Amazon EKS starts these updates; you don't request them. The update parameters contain the Kubernetes version of the cluster (Version), the new platform version (PlatformVersion), and the platform version before the update (PreviousPlatformVersion).
         public var type: EKSClientTypes.UpdateType?
 
         public init(

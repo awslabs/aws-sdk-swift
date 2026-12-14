@@ -28,6 +28,7 @@ import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -49,6 +50,7 @@ import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
 import struct ClientRuntime.IdempotencyTokenMiddleware
@@ -212,6 +214,7 @@ extension ChimeSDKMediaPipelinesClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: ChimeSDKMediaPipelinesClient.clientName)
         }
 
@@ -269,6 +272,7 @@ extension ChimeSDKMediaPipelinesClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: ChimeSDKMediaPipelinesClient.clientName)
         }
 
@@ -450,6 +454,7 @@ extension ChimeSDKMediaPipelinesClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: ChimeSDKMediaPipelinesClient.clientName)
         }
 
@@ -507,6 +512,7 @@ extension ChimeSDKMediaPipelinesClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: ChimeSDKMediaPipelinesClient.clientName)
         }
 
@@ -689,6 +695,7 @@ extension ChimeSDKMediaPipelinesClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateMediaCapturePipelineOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateMediaCapturePipelineInput, CreateMediaCapturePipelineOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateMediaCapturePipelineInput, CreateMediaCapturePipelineOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateMediaCapturePipelineInput, CreateMediaCapturePipelineOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Chime SDK Media Pipelines"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateMediaCapturePipelineInput, CreateMediaCapturePipelineOutput>(serviceID: serviceName, version: ChimeSDKMediaPipelinesClient.version, config: config))
@@ -769,6 +776,7 @@ extension ChimeSDKMediaPipelinesClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateMediaConcatenationPipelineOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateMediaConcatenationPipelineInput, CreateMediaConcatenationPipelineOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateMediaConcatenationPipelineInput, CreateMediaConcatenationPipelineOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateMediaConcatenationPipelineInput, CreateMediaConcatenationPipelineOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Chime SDK Media Pipelines"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateMediaConcatenationPipelineInput, CreateMediaConcatenationPipelineOutput>(serviceID: serviceName, version: ChimeSDKMediaPipelinesClient.version, config: config))
@@ -850,6 +858,7 @@ extension ChimeSDKMediaPipelinesClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateMediaInsightsPipelineOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateMediaInsightsPipelineInput, CreateMediaInsightsPipelineOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateMediaInsightsPipelineInput, CreateMediaInsightsPipelineOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateMediaInsightsPipelineInput, CreateMediaInsightsPipelineOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Chime SDK Media Pipelines"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateMediaInsightsPipelineInput, CreateMediaInsightsPipelineOutput>(serviceID: serviceName, version: ChimeSDKMediaPipelinesClient.version, config: config))
@@ -931,6 +940,7 @@ extension ChimeSDKMediaPipelinesClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateMediaInsightsPipelineConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateMediaInsightsPipelineConfigurationInput, CreateMediaInsightsPipelineConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateMediaInsightsPipelineConfigurationInput, CreateMediaInsightsPipelineConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateMediaInsightsPipelineConfigurationInput, CreateMediaInsightsPipelineConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Chime SDK Media Pipelines"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateMediaInsightsPipelineConfigurationInput, CreateMediaInsightsPipelineConfigurationOutput>(serviceID: serviceName, version: ChimeSDKMediaPipelinesClient.version, config: config))
@@ -1011,6 +1021,7 @@ extension ChimeSDKMediaPipelinesClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateMediaLiveConnectorPipelineOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateMediaLiveConnectorPipelineInput, CreateMediaLiveConnectorPipelineOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateMediaLiveConnectorPipelineInput, CreateMediaLiveConnectorPipelineOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateMediaLiveConnectorPipelineInput, CreateMediaLiveConnectorPipelineOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Chime SDK Media Pipelines"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateMediaLiveConnectorPipelineInput, CreateMediaLiveConnectorPipelineOutput>(serviceID: serviceName, version: ChimeSDKMediaPipelinesClient.version, config: config))
@@ -1092,6 +1103,7 @@ extension ChimeSDKMediaPipelinesClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateMediaPipelineKinesisVideoStreamPoolOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateMediaPipelineKinesisVideoStreamPoolInput, CreateMediaPipelineKinesisVideoStreamPoolOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateMediaPipelineKinesisVideoStreamPoolInput, CreateMediaPipelineKinesisVideoStreamPoolOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateMediaPipelineKinesisVideoStreamPoolInput, CreateMediaPipelineKinesisVideoStreamPoolOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Chime SDK Media Pipelines"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateMediaPipelineKinesisVideoStreamPoolInput, CreateMediaPipelineKinesisVideoStreamPoolOutput>(serviceID: serviceName, version: ChimeSDKMediaPipelinesClient.version, config: config))
@@ -1173,6 +1185,7 @@ extension ChimeSDKMediaPipelinesClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateMediaStreamPipelineOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateMediaStreamPipelineInput, CreateMediaStreamPipelineOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateMediaStreamPipelineInput, CreateMediaStreamPipelineOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateMediaStreamPipelineInput, CreateMediaStreamPipelineOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Chime SDK Media Pipelines"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateMediaStreamPipelineInput, CreateMediaStreamPipelineOutput>(serviceID: serviceName, version: ChimeSDKMediaPipelinesClient.version, config: config))
@@ -1251,6 +1264,7 @@ extension ChimeSDKMediaPipelinesClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteMediaCapturePipelineOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteMediaCapturePipelineInput, DeleteMediaCapturePipelineOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteMediaCapturePipelineInput, DeleteMediaCapturePipelineOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteMediaCapturePipelineInput, DeleteMediaCapturePipelineOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Chime SDK Media Pipelines"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteMediaCapturePipelineInput, DeleteMediaCapturePipelineOutput>(serviceID: serviceName, version: ChimeSDKMediaPipelinesClient.version, config: config))
@@ -1330,6 +1344,7 @@ extension ChimeSDKMediaPipelinesClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteMediaInsightsPipelineConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteMediaInsightsPipelineConfigurationInput, DeleteMediaInsightsPipelineConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteMediaInsightsPipelineConfigurationInput, DeleteMediaInsightsPipelineConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteMediaInsightsPipelineConfigurationInput, DeleteMediaInsightsPipelineConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Chime SDK Media Pipelines"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteMediaInsightsPipelineConfigurationInput, DeleteMediaInsightsPipelineConfigurationOutput>(serviceID: serviceName, version: ChimeSDKMediaPipelinesClient.version, config: config))
@@ -1409,6 +1424,7 @@ extension ChimeSDKMediaPipelinesClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteMediaPipelineOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteMediaPipelineInput, DeleteMediaPipelineOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteMediaPipelineInput, DeleteMediaPipelineOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteMediaPipelineInput, DeleteMediaPipelineOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Chime SDK Media Pipelines"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteMediaPipelineInput, DeleteMediaPipelineOutput>(serviceID: serviceName, version: ChimeSDKMediaPipelinesClient.version, config: config))
@@ -1488,6 +1504,7 @@ extension ChimeSDKMediaPipelinesClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteMediaPipelineKinesisVideoStreamPoolOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteMediaPipelineKinesisVideoStreamPoolInput, DeleteMediaPipelineKinesisVideoStreamPoolOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteMediaPipelineKinesisVideoStreamPoolInput, DeleteMediaPipelineKinesisVideoStreamPoolOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteMediaPipelineKinesisVideoStreamPoolInput, DeleteMediaPipelineKinesisVideoStreamPoolOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Chime SDK Media Pipelines"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteMediaPipelineKinesisVideoStreamPoolInput, DeleteMediaPipelineKinesisVideoStreamPoolOutput>(serviceID: serviceName, version: ChimeSDKMediaPipelinesClient.version, config: config))
@@ -1566,6 +1583,7 @@ extension ChimeSDKMediaPipelinesClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetMediaCapturePipelineOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetMediaCapturePipelineInput, GetMediaCapturePipelineOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetMediaCapturePipelineInput, GetMediaCapturePipelineOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetMediaCapturePipelineInput, GetMediaCapturePipelineOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Chime SDK Media Pipelines"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetMediaCapturePipelineInput, GetMediaCapturePipelineOutput>(serviceID: serviceName, version: ChimeSDKMediaPipelinesClient.version, config: config))
@@ -1644,6 +1662,7 @@ extension ChimeSDKMediaPipelinesClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetMediaInsightsPipelineConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetMediaInsightsPipelineConfigurationInput, GetMediaInsightsPipelineConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetMediaInsightsPipelineConfigurationInput, GetMediaInsightsPipelineConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetMediaInsightsPipelineConfigurationInput, GetMediaInsightsPipelineConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Chime SDK Media Pipelines"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetMediaInsightsPipelineConfigurationInput, GetMediaInsightsPipelineConfigurationOutput>(serviceID: serviceName, version: ChimeSDKMediaPipelinesClient.version, config: config))
@@ -1722,6 +1741,7 @@ extension ChimeSDKMediaPipelinesClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetMediaPipelineOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetMediaPipelineInput, GetMediaPipelineOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetMediaPipelineInput, GetMediaPipelineOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetMediaPipelineInput, GetMediaPipelineOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Chime SDK Media Pipelines"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetMediaPipelineInput, GetMediaPipelineOutput>(serviceID: serviceName, version: ChimeSDKMediaPipelinesClient.version, config: config))
@@ -1800,6 +1820,7 @@ extension ChimeSDKMediaPipelinesClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetMediaPipelineKinesisVideoStreamPoolOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetMediaPipelineKinesisVideoStreamPoolInput, GetMediaPipelineKinesisVideoStreamPoolOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetMediaPipelineKinesisVideoStreamPoolInput, GetMediaPipelineKinesisVideoStreamPoolOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetMediaPipelineKinesisVideoStreamPoolInput, GetMediaPipelineKinesisVideoStreamPoolOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Chime SDK Media Pipelines"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetMediaPipelineKinesisVideoStreamPoolInput, GetMediaPipelineKinesisVideoStreamPoolOutput>(serviceID: serviceName, version: ChimeSDKMediaPipelinesClient.version, config: config))
@@ -1878,6 +1899,7 @@ extension ChimeSDKMediaPipelinesClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetSpeakerSearchTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetSpeakerSearchTaskInput, GetSpeakerSearchTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetSpeakerSearchTaskInput, GetSpeakerSearchTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetSpeakerSearchTaskInput, GetSpeakerSearchTaskOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Chime SDK Media Pipelines"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetSpeakerSearchTaskInput, GetSpeakerSearchTaskOutput>(serviceID: serviceName, version: ChimeSDKMediaPipelinesClient.version, config: config))
@@ -1956,6 +1978,7 @@ extension ChimeSDKMediaPipelinesClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetVoiceToneAnalysisTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetVoiceToneAnalysisTaskInput, GetVoiceToneAnalysisTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetVoiceToneAnalysisTaskInput, GetVoiceToneAnalysisTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetVoiceToneAnalysisTaskInput, GetVoiceToneAnalysisTaskOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Chime SDK Media Pipelines"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetVoiceToneAnalysisTaskInput, GetVoiceToneAnalysisTaskOutput>(serviceID: serviceName, version: ChimeSDKMediaPipelinesClient.version, config: config))
@@ -2034,6 +2057,7 @@ extension ChimeSDKMediaPipelinesClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListMediaCapturePipelinesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListMediaCapturePipelinesInput, ListMediaCapturePipelinesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListMediaCapturePipelinesInput, ListMediaCapturePipelinesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListMediaCapturePipelinesInput, ListMediaCapturePipelinesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Chime SDK Media Pipelines"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListMediaCapturePipelinesInput, ListMediaCapturePipelinesOutput>(serviceID: serviceName, version: ChimeSDKMediaPipelinesClient.version, config: config))
@@ -2112,6 +2136,7 @@ extension ChimeSDKMediaPipelinesClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListMediaInsightsPipelineConfigurationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListMediaInsightsPipelineConfigurationsInput, ListMediaInsightsPipelineConfigurationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListMediaInsightsPipelineConfigurationsInput, ListMediaInsightsPipelineConfigurationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListMediaInsightsPipelineConfigurationsInput, ListMediaInsightsPipelineConfigurationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Chime SDK Media Pipelines"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListMediaInsightsPipelineConfigurationsInput, ListMediaInsightsPipelineConfigurationsOutput>(serviceID: serviceName, version: ChimeSDKMediaPipelinesClient.version, config: config))
@@ -2190,6 +2215,7 @@ extension ChimeSDKMediaPipelinesClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListMediaPipelineKinesisVideoStreamPoolsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListMediaPipelineKinesisVideoStreamPoolsInput, ListMediaPipelineKinesisVideoStreamPoolsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListMediaPipelineKinesisVideoStreamPoolsInput, ListMediaPipelineKinesisVideoStreamPoolsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListMediaPipelineKinesisVideoStreamPoolsInput, ListMediaPipelineKinesisVideoStreamPoolsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Chime SDK Media Pipelines"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListMediaPipelineKinesisVideoStreamPoolsInput, ListMediaPipelineKinesisVideoStreamPoolsOutput>(serviceID: serviceName, version: ChimeSDKMediaPipelinesClient.version, config: config))
@@ -2268,6 +2294,7 @@ extension ChimeSDKMediaPipelinesClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListMediaPipelinesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListMediaPipelinesInput, ListMediaPipelinesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListMediaPipelinesInput, ListMediaPipelinesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListMediaPipelinesInput, ListMediaPipelinesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Chime SDK Media Pipelines"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListMediaPipelinesInput, ListMediaPipelinesOutput>(serviceID: serviceName, version: ChimeSDKMediaPipelinesClient.version, config: config))
@@ -2346,6 +2373,7 @@ extension ChimeSDKMediaPipelinesClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTagsForResourceInput, ListTagsForResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Chime SDK Media Pipelines"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(serviceID: serviceName, version: ChimeSDKMediaPipelinesClient.version, config: config))
@@ -2427,6 +2455,7 @@ extension ChimeSDKMediaPipelinesClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartSpeakerSearchTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartSpeakerSearchTaskInput, StartSpeakerSearchTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartSpeakerSearchTaskInput, StartSpeakerSearchTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartSpeakerSearchTaskInput, StartSpeakerSearchTaskOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Chime SDK Media Pipelines"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartSpeakerSearchTaskInput, StartSpeakerSearchTaskOutput>(serviceID: serviceName, version: ChimeSDKMediaPipelinesClient.version, config: config))
@@ -2508,6 +2537,7 @@ extension ChimeSDKMediaPipelinesClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartVoiceToneAnalysisTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartVoiceToneAnalysisTaskInput, StartVoiceToneAnalysisTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartVoiceToneAnalysisTaskInput, StartVoiceToneAnalysisTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartVoiceToneAnalysisTaskInput, StartVoiceToneAnalysisTaskOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Chime SDK Media Pipelines"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartVoiceToneAnalysisTaskInput, StartVoiceToneAnalysisTaskOutput>(serviceID: serviceName, version: ChimeSDKMediaPipelinesClient.version, config: config))
@@ -2587,6 +2617,7 @@ extension ChimeSDKMediaPipelinesClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopSpeakerSearchTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopSpeakerSearchTaskInput, StopSpeakerSearchTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopSpeakerSearchTaskInput, StopSpeakerSearchTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StopSpeakerSearchTaskInput, StopSpeakerSearchTaskOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Chime SDK Media Pipelines"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopSpeakerSearchTaskInput, StopSpeakerSearchTaskOutput>(serviceID: serviceName, version: ChimeSDKMediaPipelinesClient.version, config: config))
@@ -2666,6 +2697,7 @@ extension ChimeSDKMediaPipelinesClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopVoiceToneAnalysisTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopVoiceToneAnalysisTaskInput, StopVoiceToneAnalysisTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopVoiceToneAnalysisTaskInput, StopVoiceToneAnalysisTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StopVoiceToneAnalysisTaskInput, StopVoiceToneAnalysisTaskOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Chime SDK Media Pipelines"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopVoiceToneAnalysisTaskInput, StopVoiceToneAnalysisTaskOutput>(serviceID: serviceName, version: ChimeSDKMediaPipelinesClient.version, config: config))
@@ -2745,6 +2777,7 @@ extension ChimeSDKMediaPipelinesClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<TagResourceInput, TagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Chime SDK Media Pipelines"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagResourceInput, TagResourceOutput>(serviceID: serviceName, version: ChimeSDKMediaPipelinesClient.version, config: config))
@@ -2824,6 +2857,7 @@ extension ChimeSDKMediaPipelinesClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UntagResourceInput, UntagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Chime SDK Media Pipelines"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagResourceInput, UntagResourceOutput>(serviceID: serviceName, version: ChimeSDKMediaPipelinesClient.version, config: config))
@@ -2904,6 +2938,7 @@ extension ChimeSDKMediaPipelinesClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateMediaInsightsPipelineConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateMediaInsightsPipelineConfigurationInput, UpdateMediaInsightsPipelineConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateMediaInsightsPipelineConfigurationInput, UpdateMediaInsightsPipelineConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateMediaInsightsPipelineConfigurationInput, UpdateMediaInsightsPipelineConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Chime SDK Media Pipelines"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateMediaInsightsPipelineConfigurationInput, UpdateMediaInsightsPipelineConfigurationOutput>(serviceID: serviceName, version: ChimeSDKMediaPipelinesClient.version, config: config))
@@ -2984,6 +3019,7 @@ extension ChimeSDKMediaPipelinesClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateMediaInsightsPipelineStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateMediaInsightsPipelineStatusInput, UpdateMediaInsightsPipelineStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateMediaInsightsPipelineStatusInput, UpdateMediaInsightsPipelineStatusOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateMediaInsightsPipelineStatusInput, UpdateMediaInsightsPipelineStatusOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Chime SDK Media Pipelines"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateMediaInsightsPipelineStatusInput, UpdateMediaInsightsPipelineStatusOutput>(serviceID: serviceName, version: ChimeSDKMediaPipelinesClient.version, config: config))
@@ -3064,6 +3100,7 @@ extension ChimeSDKMediaPipelinesClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateMediaPipelineKinesisVideoStreamPoolOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateMediaPipelineKinesisVideoStreamPoolInput, UpdateMediaPipelineKinesisVideoStreamPoolOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateMediaPipelineKinesisVideoStreamPoolInput, UpdateMediaPipelineKinesisVideoStreamPoolOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateMediaPipelineKinesisVideoStreamPoolInput, UpdateMediaPipelineKinesisVideoStreamPoolOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Chime SDK Media Pipelines"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateMediaPipelineKinesisVideoStreamPoolInput, UpdateMediaPipelineKinesisVideoStreamPoolOutput>(serviceID: serviceName, version: ChimeSDKMediaPipelinesClient.version, config: config))

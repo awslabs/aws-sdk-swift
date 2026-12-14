@@ -29,6 +29,7 @@ import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -50,6 +51,7 @@ import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
 import struct ClientRuntime.ContentTypeMiddleware
@@ -62,7 +64,6 @@ import struct ClientRuntime.SignerMiddleware
 import struct ClientRuntime.URLHostMiddleware
 import struct Smithy.Attributes
 @_spi(SchemaBasedSerde) import struct SmithyAWSJSON.HTTPClientProtocol
-@_spi(SchemaBasedSerde) import struct SmithyAWSJSON.Plugin
 import struct SmithyIdentity.BearerTokenIdentity
 @_spi(StaticBearerTokenIdentityResolver) import struct SmithyIdentity.StaticBearerTokenIdentityResolver
 import struct SmithyRetries.DefaultRetryStrategy
@@ -216,6 +217,7 @@ extension SageMakerClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: SageMakerClient.clientName)
         }
 
@@ -273,6 +275,7 @@ extension SageMakerClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: SageMakerClient.clientName)
         }
 
@@ -454,6 +457,7 @@ extension SageMakerClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: SageMakerClient.clientName)
         }
 
@@ -511,6 +515,7 @@ extension SageMakerClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: SageMakerClient.clientName)
         }
 
@@ -646,7 +651,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func addAssociation(input: AddAssociationInput) async throws -> AddAssociationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -689,6 +694,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AddAssociationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AddAssociationInput, AddAssociationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AddAssociationInput, AddAssociationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AddAssociationInput, AddAssociationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AddAssociationInput, AddAssociationOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -729,7 +735,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func addCandidate(input: AddCandidateInput) async throws -> AddCandidateOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -773,6 +779,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AddCandidateOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AddCandidateInput, AddCandidateOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AddCandidateInput, AddCandidateOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AddCandidateInput, AddCandidateOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AddCandidateInput, AddCandidateOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -808,7 +815,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func addInferenceGateway(input: AddInferenceGatewayInput) async throws -> AddInferenceGatewayOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -851,6 +858,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AddInferenceGatewayOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AddInferenceGatewayInput, AddInferenceGatewayOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AddInferenceGatewayInput, AddInferenceGatewayOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AddInferenceGatewayInput, AddInferenceGatewayOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AddInferenceGatewayInput, AddInferenceGatewayOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -878,7 +886,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `AddTagsOutput`)
     public func addTags(input: AddTagsInput) async throws -> AddTagsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -921,6 +929,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AddTagsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AddTagsInput, AddTagsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AddTagsInput, AddTagsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AddTagsInput, AddTagsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AddTagsInput, AddTagsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -954,7 +963,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func associateTrialComponent(input: AssociateTrialComponentInput) async throws -> AssociateTrialComponentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -997,6 +1006,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AssociateTrialComponentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AssociateTrialComponentInput, AssociateTrialComponentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AssociateTrialComponentInput, AssociateTrialComponentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AssociateTrialComponentInput, AssociateTrialComponentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AssociateTrialComponentInput, AssociateTrialComponentOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -1030,7 +1040,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func attachClusterNodeNetworkInterface(input: AttachClusterNodeNetworkInterfaceInput) async throws -> AttachClusterNodeNetworkInterfaceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1073,6 +1083,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AttachClusterNodeNetworkInterfaceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AttachClusterNodeNetworkInterfaceInput, AttachClusterNodeNetworkInterfaceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AttachClusterNodeNetworkInterfaceInput, AttachClusterNodeNetworkInterfaceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AttachClusterNodeNetworkInterfaceInput, AttachClusterNodeNetworkInterfaceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AttachClusterNodeNetworkInterfaceInput, AttachClusterNodeNetworkInterfaceOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -1105,7 +1116,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func attachClusterNodeVolume(input: AttachClusterNodeVolumeInput) async throws -> AttachClusterNodeVolumeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1148,6 +1159,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AttachClusterNodeVolumeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AttachClusterNodeVolumeInput, AttachClusterNodeVolumeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AttachClusterNodeVolumeInput, AttachClusterNodeVolumeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AttachClusterNodeVolumeInput, AttachClusterNodeVolumeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AttachClusterNodeVolumeInput, AttachClusterNodeVolumeOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -1181,7 +1193,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func batchAddClusterNodes(input: BatchAddClusterNodesInput) async throws -> BatchAddClusterNodesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1225,6 +1237,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<BatchAddClusterNodesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<BatchAddClusterNodesInput, BatchAddClusterNodesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<BatchAddClusterNodesInput, BatchAddClusterNodesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<BatchAddClusterNodesInput, BatchAddClusterNodesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<BatchAddClusterNodesInput, BatchAddClusterNodesOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -1261,7 +1274,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func batchDeleteClusterNodes(input: BatchDeleteClusterNodesInput) async throws -> BatchDeleteClusterNodesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1304,6 +1317,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<BatchDeleteClusterNodesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<BatchDeleteClusterNodesInput, BatchDeleteClusterNodesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<BatchDeleteClusterNodesInput, BatchDeleteClusterNodesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<BatchDeleteClusterNodesInput, BatchDeleteClusterNodesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<BatchDeleteClusterNodesInput, BatchDeleteClusterNodesOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -1331,7 +1345,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `BatchDescribeModelPackageOutput`)
     public func batchDescribeModelPackage(input: BatchDescribeModelPackageInput) async throws -> BatchDescribeModelPackageOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1374,6 +1388,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<BatchDescribeModelPackageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<BatchDescribeModelPackageInput, BatchDescribeModelPackageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<BatchDescribeModelPackageInput, BatchDescribeModelPackageOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<BatchDescribeModelPackageInput, BatchDescribeModelPackageOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<BatchDescribeModelPackageInput, BatchDescribeModelPackageOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -1412,7 +1427,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func batchRebootClusterNodes(input: BatchRebootClusterNodesInput) async throws -> BatchRebootClusterNodesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1455,6 +1470,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<BatchRebootClusterNodesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<BatchRebootClusterNodesInput, BatchRebootClusterNodesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<BatchRebootClusterNodesInput, BatchRebootClusterNodesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<BatchRebootClusterNodesInput, BatchRebootClusterNodesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<BatchRebootClusterNodesInput, BatchRebootClusterNodesOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -1495,7 +1511,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func batchReplaceClusterNodes(input: BatchReplaceClusterNodesInput) async throws -> BatchReplaceClusterNodesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1538,6 +1554,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<BatchReplaceClusterNodesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<BatchReplaceClusterNodesInput, BatchReplaceClusterNodesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<BatchReplaceClusterNodesInput, BatchReplaceClusterNodesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<BatchReplaceClusterNodesInput, BatchReplaceClusterNodesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<BatchReplaceClusterNodesInput, BatchReplaceClusterNodesOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -1572,7 +1589,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func createAIBenchmarkJob(input: CreateAIBenchmarkJobInput) async throws -> CreateAIBenchmarkJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1615,6 +1632,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateAIBenchmarkJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateAIBenchmarkJobInput, CreateAIBenchmarkJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateAIBenchmarkJobInput, CreateAIBenchmarkJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateAIBenchmarkJobInput, CreateAIBenchmarkJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateAIBenchmarkJobInput, CreateAIBenchmarkJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -1649,7 +1667,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func createAIRecommendationJob(input: CreateAIRecommendationJobInput) async throws -> CreateAIRecommendationJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1692,6 +1710,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateAIRecommendationJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateAIRecommendationJobInput, CreateAIRecommendationJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateAIRecommendationJobInput, CreateAIRecommendationJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateAIRecommendationJobInput, CreateAIRecommendationJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateAIRecommendationJobInput, CreateAIRecommendationJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -1725,7 +1744,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createAIWorkloadConfig(input: CreateAIWorkloadConfigInput) async throws -> CreateAIWorkloadConfigOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1768,6 +1787,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateAIWorkloadConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateAIWorkloadConfigInput, CreateAIWorkloadConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateAIWorkloadConfigInput, CreateAIWorkloadConfigOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateAIWorkloadConfigInput, CreateAIWorkloadConfigOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateAIWorkloadConfigInput, CreateAIWorkloadConfigOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -1800,7 +1820,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createAction(input: CreateActionInput) async throws -> CreateActionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1843,6 +1863,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateActionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateActionInput, CreateActionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateActionInput, CreateActionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateActionInput, CreateActionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateActionInput, CreateActionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -1870,7 +1891,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `CreateAlgorithmOutput`)
     public func createAlgorithm(input: CreateAlgorithmInput) async throws -> CreateAlgorithmOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1913,6 +1934,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateAlgorithmOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateAlgorithmInput, CreateAlgorithmOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateAlgorithmInput, CreateAlgorithmOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateAlgorithmInput, CreateAlgorithmOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateAlgorithmInput, CreateAlgorithmOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -1946,7 +1968,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createApp(input: CreateAppInput) async throws -> CreateAppOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1989,6 +2011,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateAppOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateAppInput, CreateAppOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateAppInput, CreateAppOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateAppInput, CreateAppOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateAppInput, CreateAppOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -2021,7 +2044,7 @@ extension SageMakerClient {
     /// - `ResourceInUse` : Resource being accessed is in use.
     public func createAppImageConfig(input: CreateAppImageConfigInput) async throws -> CreateAppImageConfigOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2064,6 +2087,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateAppImageConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateAppImageConfigInput, CreateAppImageConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateAppImageConfigInput, CreateAppImageConfigOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateAppImageConfigInput, CreateAppImageConfigOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateAppImageConfigInput, CreateAppImageConfigOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -2096,7 +2120,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createArtifact(input: CreateArtifactInput) async throws -> CreateArtifactOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2139,6 +2163,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateArtifactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateArtifactInput, CreateArtifactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateArtifactInput, CreateArtifactOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateArtifactInput, CreateArtifactOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateArtifactInput, CreateArtifactOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -2172,7 +2197,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createAutoMLJob(input: CreateAutoMLJobInput) async throws -> CreateAutoMLJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2215,6 +2240,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateAutoMLJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateAutoMLJobInput, CreateAutoMLJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateAutoMLJobInput, CreateAutoMLJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateAutoMLJobInput, CreateAutoMLJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateAutoMLJobInput, CreateAutoMLJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -2248,7 +2274,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createAutoMLJobV2(input: CreateAutoMLJobV2Input) async throws -> CreateAutoMLJobV2Output {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2291,6 +2317,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateAutoMLJobV2Output>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateAutoMLJobV2Input, CreateAutoMLJobV2Output>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateAutoMLJobV2Input, CreateAutoMLJobV2Output>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateAutoMLJobV2Input, CreateAutoMLJobV2Output>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateAutoMLJobV2Input, CreateAutoMLJobV2Output>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -2324,7 +2351,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createCluster(input: CreateClusterInput) async throws -> CreateClusterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2367,6 +2394,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateClusterInput, CreateClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateClusterInput, CreateClusterOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateClusterInput, CreateClusterOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateClusterInput, CreateClusterOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -2401,7 +2429,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func createClusterExtension(input: CreateClusterExtensionInput) async throws -> CreateClusterExtensionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2445,6 +2473,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateClusterExtensionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateClusterExtensionInput, CreateClusterExtensionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateClusterExtensionInput, CreateClusterExtensionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateClusterExtensionInput, CreateClusterExtensionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateClusterExtensionInput, CreateClusterExtensionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -2478,7 +2507,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createClusterSchedulerConfig(input: CreateClusterSchedulerConfigInput) async throws -> CreateClusterSchedulerConfigOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2521,6 +2550,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateClusterSchedulerConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateClusterSchedulerConfigInput, CreateClusterSchedulerConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateClusterSchedulerConfigInput, CreateClusterSchedulerConfigOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateClusterSchedulerConfigInput, CreateClusterSchedulerConfigOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateClusterSchedulerConfigInput, CreateClusterSchedulerConfigOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -2548,7 +2578,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `CreateCodeRepositoryOutput`)
     public func createCodeRepository(input: CreateCodeRepositoryInput) async throws -> CreateCodeRepositoryOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2591,6 +2621,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateCodeRepositoryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateCodeRepositoryInput, CreateCodeRepositoryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateCodeRepositoryInput, CreateCodeRepositoryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateCodeRepositoryInput, CreateCodeRepositoryOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateCodeRepositoryInput, CreateCodeRepositoryOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -2635,7 +2666,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createCompilationJob(input: CreateCompilationJobInput) async throws -> CreateCompilationJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2678,6 +2709,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateCompilationJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateCompilationJobInput, CreateCompilationJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateCompilationJobInput, CreateCompilationJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateCompilationJobInput, CreateCompilationJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateCompilationJobInput, CreateCompilationJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -2711,7 +2743,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createComputeQuota(input: CreateComputeQuotaInput) async throws -> CreateComputeQuotaOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2754,6 +2786,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateComputeQuotaOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateComputeQuotaInput, CreateComputeQuotaOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateComputeQuotaInput, CreateComputeQuotaOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateComputeQuotaInput, CreateComputeQuotaOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateComputeQuotaInput, CreateComputeQuotaOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -2786,7 +2819,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createContext(input: CreateContextInput) async throws -> CreateContextOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2829,6 +2862,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateContextOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateContextInput, CreateContextOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateContextInput, CreateContextOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateContextInput, CreateContextOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateContextInput, CreateContextOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -2862,7 +2896,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createDataQualityJobDefinition(input: CreateDataQualityJobDefinitionInput) async throws -> CreateDataQualityJobDefinitionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2905,6 +2939,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateDataQualityJobDefinitionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateDataQualityJobDefinitionInput, CreateDataQualityJobDefinitionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateDataQualityJobDefinitionInput, CreateDataQualityJobDefinitionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateDataQualityJobDefinitionInput, CreateDataQualityJobDefinitionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateDataQualityJobDefinitionInput, CreateDataQualityJobDefinitionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -2938,7 +2973,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createDeviceFleet(input: CreateDeviceFleetInput) async throws -> CreateDeviceFleetOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2981,6 +3016,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateDeviceFleetOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateDeviceFleetInput, CreateDeviceFleetOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateDeviceFleetInput, CreateDeviceFleetOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateDeviceFleetInput, CreateDeviceFleetOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateDeviceFleetInput, CreateDeviceFleetOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -3021,7 +3057,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createDomain(input: CreateDomainInput) async throws -> CreateDomainOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3064,6 +3100,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateDomainOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateDomainInput, CreateDomainOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateDomainInput, CreateDomainOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateDomainInput, CreateDomainOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateDomainInput, CreateDomainOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -3096,7 +3133,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createEdgeDeploymentPlan(input: CreateEdgeDeploymentPlanInput) async throws -> CreateEdgeDeploymentPlanOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3139,6 +3176,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateEdgeDeploymentPlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateEdgeDeploymentPlanInput, CreateEdgeDeploymentPlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateEdgeDeploymentPlanInput, CreateEdgeDeploymentPlanOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateEdgeDeploymentPlanInput, CreateEdgeDeploymentPlanOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateEdgeDeploymentPlanInput, CreateEdgeDeploymentPlanOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -3171,7 +3209,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createEdgeDeploymentStage(input: CreateEdgeDeploymentStageInput) async throws -> CreateEdgeDeploymentStageOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3214,6 +3252,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateEdgeDeploymentStageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateEdgeDeploymentStageInput, CreateEdgeDeploymentStageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateEdgeDeploymentStageInput, CreateEdgeDeploymentStageOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateEdgeDeploymentStageInput, CreateEdgeDeploymentStageOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateEdgeDeploymentStageInput, CreateEdgeDeploymentStageOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -3246,7 +3285,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createEdgePackagingJob(input: CreateEdgePackagingJobInput) async throws -> CreateEdgePackagingJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3289,6 +3328,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateEdgePackagingJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateEdgePackagingJobInput, CreateEdgePackagingJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateEdgePackagingJobInput, CreateEdgePackagingJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateEdgePackagingJobInput, CreateEdgePackagingJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateEdgePackagingJobInput, CreateEdgePackagingJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -3325,7 +3365,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createEndpoint(input: CreateEndpointInput) async throws -> CreateEndpointOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3368,6 +3408,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateEndpointOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateEndpointInput, CreateEndpointOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateEndpointInput, CreateEndpointOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateEndpointInput, CreateEndpointOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateEndpointInput, CreateEndpointOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -3400,7 +3441,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createEndpointConfig(input: CreateEndpointConfigInput) async throws -> CreateEndpointConfigOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3443,6 +3484,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateEndpointConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateEndpointConfigInput, CreateEndpointConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateEndpointConfigInput, CreateEndpointConfigOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateEndpointConfigInput, CreateEndpointConfigOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateEndpointConfigInput, CreateEndpointConfigOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -3475,7 +3517,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createExperiment(input: CreateExperimentInput) async throws -> CreateExperimentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3518,6 +3560,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateExperimentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateExperimentInput, CreateExperimentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateExperimentInput, CreateExperimentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateExperimentInput, CreateExperimentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateExperimentInput, CreateExperimentOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -3551,7 +3594,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createFeatureGroup(input: CreateFeatureGroupInput) async throws -> CreateFeatureGroupOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3594,6 +3637,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateFeatureGroupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateFeatureGroupInput, CreateFeatureGroupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateFeatureGroupInput, CreateFeatureGroupOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateFeatureGroupInput, CreateFeatureGroupOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateFeatureGroupInput, CreateFeatureGroupOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -3627,7 +3671,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createFlowDefinition(input: CreateFlowDefinitionInput) async throws -> CreateFlowDefinitionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3670,6 +3714,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateFlowDefinitionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateFlowDefinitionInput, CreateFlowDefinitionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateFlowDefinitionInput, CreateFlowDefinitionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateFlowDefinitionInput, CreateFlowDefinitionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateFlowDefinitionInput, CreateFlowDefinitionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -3703,7 +3748,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createGlobalInferenceGateway(input: CreateGlobalInferenceGatewayInput) async throws -> CreateGlobalInferenceGatewayOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3747,6 +3792,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateGlobalInferenceGatewayOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateGlobalInferenceGatewayInput, CreateGlobalInferenceGatewayOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateGlobalInferenceGatewayInput, CreateGlobalInferenceGatewayOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateGlobalInferenceGatewayInput, CreateGlobalInferenceGatewayOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateGlobalInferenceGatewayInput, CreateGlobalInferenceGatewayOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -3780,7 +3826,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createHub(input: CreateHubInput) async throws -> CreateHubOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3823,6 +3869,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateHubOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateHubInput, CreateHubOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateHubInput, CreateHubOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateHubInput, CreateHubOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateHubInput, CreateHubOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -3850,7 +3897,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `CreateHubContentPresignedUrlsOutput`)
     public func createHubContentPresignedUrls(input: CreateHubContentPresignedUrlsInput) async throws -> CreateHubContentPresignedUrlsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3893,6 +3940,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateHubContentPresignedUrlsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateHubContentPresignedUrlsInput, CreateHubContentPresignedUrlsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateHubContentPresignedUrlsInput, CreateHubContentPresignedUrlsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateHubContentPresignedUrlsInput, CreateHubContentPresignedUrlsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateHubContentPresignedUrlsInput, CreateHubContentPresignedUrlsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -3927,7 +3975,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func createHubContentReference(input: CreateHubContentReferenceInput) async throws -> CreateHubContentReferenceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3970,6 +4018,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateHubContentReferenceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateHubContentReferenceInput, CreateHubContentReferenceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateHubContentReferenceInput, CreateHubContentReferenceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateHubContentReferenceInput, CreateHubContentReferenceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateHubContentReferenceInput, CreateHubContentReferenceOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -4003,7 +4052,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createHumanTaskUi(input: CreateHumanTaskUiInput) async throws -> CreateHumanTaskUiOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4046,6 +4095,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateHumanTaskUiOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateHumanTaskUiInput, CreateHumanTaskUiOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateHumanTaskUiInput, CreateHumanTaskUiOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateHumanTaskUiInput, CreateHumanTaskUiOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateHumanTaskUiInput, CreateHumanTaskUiOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -4079,7 +4129,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createHyperParameterTuningJob(input: CreateHyperParameterTuningJobInput) async throws -> CreateHyperParameterTuningJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4122,6 +4172,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateHyperParameterTuningJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateHyperParameterTuningJobInput, CreateHyperParameterTuningJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateHyperParameterTuningJobInput, CreateHyperParameterTuningJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateHyperParameterTuningJobInput, CreateHyperParameterTuningJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateHyperParameterTuningJobInput, CreateHyperParameterTuningJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -4155,7 +4206,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createImage(input: CreateImageInput) async throws -> CreateImageOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4198,6 +4249,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateImageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateImageInput, CreateImageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateImageInput, CreateImageOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateImageInput, CreateImageOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateImageInput, CreateImageOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -4232,7 +4284,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func createImageVersion(input: CreateImageVersionInput) async throws -> CreateImageVersionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4276,6 +4328,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateImageVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateImageVersionInput, CreateImageVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateImageVersionInput, CreateImageVersionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateImageVersionInput, CreateImageVersionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateImageVersionInput, CreateImageVersionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -4308,7 +4361,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createInferenceComponent(input: CreateInferenceComponentInput) async throws -> CreateInferenceComponentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4351,6 +4404,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateInferenceComponentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateInferenceComponentInput, CreateInferenceComponentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateInferenceComponentInput, CreateInferenceComponentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateInferenceComponentInput, CreateInferenceComponentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateInferenceComponentInput, CreateInferenceComponentOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -4384,7 +4438,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createInferenceExperiment(input: CreateInferenceExperimentInput) async throws -> CreateInferenceExperimentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4427,6 +4481,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateInferenceExperimentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateInferenceExperimentInput, CreateInferenceExperimentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateInferenceExperimentInput, CreateInferenceExperimentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateInferenceExperimentInput, CreateInferenceExperimentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateInferenceExperimentInput, CreateInferenceExperimentOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -4460,7 +4515,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createInferenceRecommendationsJob(input: CreateInferenceRecommendationsJobInput) async throws -> CreateInferenceRecommendationsJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4503,6 +4558,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateInferenceRecommendationsJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateInferenceRecommendationsJobInput, CreateInferenceRecommendationsJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateInferenceRecommendationsJobInput, CreateInferenceRecommendationsJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateInferenceRecommendationsJobInput, CreateInferenceRecommendationsJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateInferenceRecommendationsJobInput, CreateInferenceRecommendationsJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -4537,7 +4593,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createInferenceRouter(input: CreateInferenceRouterInput) async throws -> CreateInferenceRouterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4581,6 +4637,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateInferenceRouterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateInferenceRouterInput, CreateInferenceRouterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateInferenceRouterInput, CreateInferenceRouterOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateInferenceRouterInput, CreateInferenceRouterOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateInferenceRouterInput, CreateInferenceRouterOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -4627,7 +4684,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func createJob(input: CreateJobInput) async throws -> CreateJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4670,6 +4727,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateJobInput, CreateJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateJobInput, CreateJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateJobInput, CreateJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateJobInput, CreateJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -4712,7 +4770,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createLabelingJob(input: CreateLabelingJobInput) async throws -> CreateLabelingJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4755,6 +4813,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateLabelingJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateLabelingJobInput, CreateLabelingJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateLabelingJobInput, CreateLabelingJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateLabelingJobInput, CreateLabelingJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateLabelingJobInput, CreateLabelingJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -4789,7 +4848,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createLeaderboard(input: CreateLeaderboardInput) async throws -> CreateLeaderboardOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4833,6 +4892,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateLeaderboardOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateLeaderboardInput, CreateLeaderboardOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateLeaderboardInput, CreateLeaderboardOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateLeaderboardInput, CreateLeaderboardOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateLeaderboardInput, CreateLeaderboardOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -4865,7 +4925,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createMlflowApp(input: CreateMlflowAppInput) async throws -> CreateMlflowAppOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4908,6 +4968,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateMlflowAppOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateMlflowAppInput, CreateMlflowAppOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateMlflowAppInput, CreateMlflowAppOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateMlflowAppInput, CreateMlflowAppOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateMlflowAppInput, CreateMlflowAppOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -4940,7 +5001,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createMlflowTrackingServer(input: CreateMlflowTrackingServerInput) async throws -> CreateMlflowTrackingServerOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4983,6 +5044,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateMlflowTrackingServerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateMlflowTrackingServerInput, CreateMlflowTrackingServerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateMlflowTrackingServerInput, CreateMlflowTrackingServerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateMlflowTrackingServerInput, CreateMlflowTrackingServerOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateMlflowTrackingServerInput, CreateMlflowTrackingServerOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -5015,7 +5077,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createModel(input: CreateModelInput) async throws -> CreateModelOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5058,6 +5120,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateModelOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateModelInput, CreateModelOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateModelInput, CreateModelOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateModelInput, CreateModelOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateModelInput, CreateModelOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -5091,7 +5154,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createModelBiasJobDefinition(input: CreateModelBiasJobDefinitionInput) async throws -> CreateModelBiasJobDefinitionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5134,6 +5197,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateModelBiasJobDefinitionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateModelBiasJobDefinitionInput, CreateModelBiasJobDefinitionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateModelBiasJobDefinitionInput, CreateModelBiasJobDefinitionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateModelBiasJobDefinitionInput, CreateModelBiasJobDefinitionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateModelBiasJobDefinitionInput, CreateModelBiasJobDefinitionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -5167,7 +5231,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createModelCard(input: CreateModelCardInput) async throws -> CreateModelCardOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5210,6 +5274,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateModelCardOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateModelCardInput, CreateModelCardOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateModelCardInput, CreateModelCardOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateModelCardInput, CreateModelCardOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateModelCardInput, CreateModelCardOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -5244,7 +5309,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func createModelCardExportJob(input: CreateModelCardExportJobInput) async throws -> CreateModelCardExportJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5287,6 +5352,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateModelCardExportJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateModelCardExportJobInput, CreateModelCardExportJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateModelCardExportJobInput, CreateModelCardExportJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateModelCardExportJobInput, CreateModelCardExportJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateModelCardExportJobInput, CreateModelCardExportJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -5320,7 +5386,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createModelExplainabilityJobDefinition(input: CreateModelExplainabilityJobDefinitionInput) async throws -> CreateModelExplainabilityJobDefinitionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5363,6 +5429,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateModelExplainabilityJobDefinitionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateModelExplainabilityJobDefinitionInput, CreateModelExplainabilityJobDefinitionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateModelExplainabilityJobDefinitionInput, CreateModelExplainabilityJobDefinitionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateModelExplainabilityJobDefinitionInput, CreateModelExplainabilityJobDefinitionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateModelExplainabilityJobDefinitionInput, CreateModelExplainabilityJobDefinitionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -5398,7 +5465,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func createModelMonitorConfig(input: CreateModelMonitorConfigInput) async throws -> CreateModelMonitorConfigOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5442,6 +5509,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateModelMonitorConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateModelMonitorConfigInput, CreateModelMonitorConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateModelMonitorConfigInput, CreateModelMonitorConfigOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateModelMonitorConfigInput, CreateModelMonitorConfigOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateModelMonitorConfigInput, CreateModelMonitorConfigOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -5479,7 +5547,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createModelPackage(input: CreateModelPackageInput) async throws -> CreateModelPackageOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5523,6 +5591,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateModelPackageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateModelPackageInput, CreateModelPackageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateModelPackageInput, CreateModelPackageOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateModelPackageInput, CreateModelPackageOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateModelPackageInput, CreateModelPackageOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -5555,7 +5624,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createModelPackageGroup(input: CreateModelPackageGroupInput) async throws -> CreateModelPackageGroupOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5598,6 +5667,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateModelPackageGroupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateModelPackageGroupInput, CreateModelPackageGroupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateModelPackageGroupInput, CreateModelPackageGroupOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateModelPackageGroupInput, CreateModelPackageGroupOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateModelPackageGroupInput, CreateModelPackageGroupOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -5631,7 +5701,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createModelQualityJobDefinition(input: CreateModelQualityJobDefinitionInput) async throws -> CreateModelQualityJobDefinitionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5674,6 +5744,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateModelQualityJobDefinitionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateModelQualityJobDefinitionInput, CreateModelQualityJobDefinitionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateModelQualityJobDefinitionInput, CreateModelQualityJobDefinitionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateModelQualityJobDefinitionInput, CreateModelQualityJobDefinitionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateModelQualityJobDefinitionInput, CreateModelQualityJobDefinitionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -5707,7 +5778,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createMonitoringSchedule(input: CreateMonitoringScheduleInput) async throws -> CreateMonitoringScheduleOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5750,6 +5821,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateMonitoringScheduleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateMonitoringScheduleInput, CreateMonitoringScheduleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateMonitoringScheduleInput, CreateMonitoringScheduleOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateMonitoringScheduleInput, CreateMonitoringScheduleOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateMonitoringScheduleInput, CreateMonitoringScheduleOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -5791,7 +5863,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createNotebookInstance(input: CreateNotebookInstanceInput) async throws -> CreateNotebookInstanceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5834,6 +5906,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateNotebookInstanceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateNotebookInstanceInput, CreateNotebookInstanceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateNotebookInstanceInput, CreateNotebookInstanceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateNotebookInstanceInput, CreateNotebookInstanceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateNotebookInstanceInput, CreateNotebookInstanceOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -5866,7 +5939,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createNotebookInstanceLifecycleConfig(input: CreateNotebookInstanceLifecycleConfigInput) async throws -> CreateNotebookInstanceLifecycleConfigOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5909,6 +5982,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateNotebookInstanceLifecycleConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateNotebookInstanceLifecycleConfigInput, CreateNotebookInstanceLifecycleConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateNotebookInstanceLifecycleConfigInput, CreateNotebookInstanceLifecycleConfigOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateNotebookInstanceLifecycleConfigInput, CreateNotebookInstanceLifecycleConfigOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateNotebookInstanceLifecycleConfigInput, CreateNotebookInstanceLifecycleConfigOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -5942,7 +6016,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createOptimizationJob(input: CreateOptimizationJobInput) async throws -> CreateOptimizationJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5985,6 +6059,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateOptimizationJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateOptimizationJobInput, CreateOptimizationJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateOptimizationJobInput, CreateOptimizationJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateOptimizationJobInput, CreateOptimizationJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateOptimizationJobInput, CreateOptimizationJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -6018,7 +6093,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createPartnerApp(input: CreatePartnerAppInput) async throws -> CreatePartnerAppOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6062,6 +6137,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreatePartnerAppOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreatePartnerAppInput, CreatePartnerAppOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreatePartnerAppInput, CreatePartnerAppOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreatePartnerAppInput, CreatePartnerAppOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreatePartnerAppInput, CreatePartnerAppOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -6094,7 +6170,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func createPartnerAppPresignedUrl(input: CreatePartnerAppPresignedUrlInput) async throws -> CreatePartnerAppPresignedUrlOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6137,6 +6213,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreatePartnerAppPresignedUrlOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreatePartnerAppPresignedUrlInput, CreatePartnerAppPresignedUrlOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreatePartnerAppPresignedUrlInput, CreatePartnerAppPresignedUrlOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreatePartnerAppPresignedUrlInput, CreatePartnerAppPresignedUrlOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreatePartnerAppPresignedUrlInput, CreatePartnerAppPresignedUrlOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -6171,7 +6248,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func createPipeline(input: CreatePipelineInput) async throws -> CreatePipelineOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6215,6 +6292,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreatePipelineOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreatePipelineInput, CreatePipelineOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreatePipelineInput, CreatePipelineOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreatePipelineInput, CreatePipelineOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreatePipelineInput, CreatePipelineOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -6251,7 +6329,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func createPresignedDomainUrl(input: CreatePresignedDomainUrlInput) async throws -> CreatePresignedDomainUrlOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6294,6 +6372,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreatePresignedDomainUrlOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreatePresignedDomainUrlInput, CreatePresignedDomainUrlOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreatePresignedDomainUrlInput, CreatePresignedDomainUrlOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreatePresignedDomainUrlInput, CreatePresignedDomainUrlOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreatePresignedDomainUrlInput, CreatePresignedDomainUrlOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -6326,7 +6405,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func createPresignedMlflowAppUrl(input: CreatePresignedMlflowAppUrlInput) async throws -> CreatePresignedMlflowAppUrlOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6369,6 +6448,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreatePresignedMlflowAppUrlOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreatePresignedMlflowAppUrlInput, CreatePresignedMlflowAppUrlOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreatePresignedMlflowAppUrlInput, CreatePresignedMlflowAppUrlOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreatePresignedMlflowAppUrlInput, CreatePresignedMlflowAppUrlOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreatePresignedMlflowAppUrlInput, CreatePresignedMlflowAppUrlOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -6401,7 +6481,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func createPresignedMlflowTrackingServerUrl(input: CreatePresignedMlflowTrackingServerUrlInput) async throws -> CreatePresignedMlflowTrackingServerUrlOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6444,6 +6524,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreatePresignedMlflowTrackingServerUrlOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreatePresignedMlflowTrackingServerUrlInput, CreatePresignedMlflowTrackingServerUrlOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreatePresignedMlflowTrackingServerUrlInput, CreatePresignedMlflowTrackingServerUrlOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreatePresignedMlflowTrackingServerUrlInput, CreatePresignedMlflowTrackingServerUrlOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreatePresignedMlflowTrackingServerUrlInput, CreatePresignedMlflowTrackingServerUrlOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -6471,7 +6552,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `CreatePresignedNotebookInstanceUrlOutput`)
     public func createPresignedNotebookInstanceUrl(input: CreatePresignedNotebookInstanceUrlInput) async throws -> CreatePresignedNotebookInstanceUrlOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6514,6 +6595,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreatePresignedNotebookInstanceUrlOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreatePresignedNotebookInstanceUrlInput, CreatePresignedNotebookInstanceUrlOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreatePresignedNotebookInstanceUrlInput, CreatePresignedNotebookInstanceUrlOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreatePresignedNotebookInstanceUrlInput, CreatePresignedNotebookInstanceUrlOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreatePresignedNotebookInstanceUrlInput, CreatePresignedNotebookInstanceUrlOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -6548,7 +6630,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func createProcessingJob(input: CreateProcessingJobInput) async throws -> CreateProcessingJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6591,6 +6673,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateProcessingJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateProcessingJobInput, CreateProcessingJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateProcessingJobInput, CreateProcessingJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateProcessingJobInput, CreateProcessingJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateProcessingJobInput, CreateProcessingJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -6630,7 +6713,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createProject(input: CreateProjectInput) async throws -> CreateProjectOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6673,6 +6756,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateProjectOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateProjectInput, CreateProjectOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateProjectInput, CreateProjectOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateProjectInput, CreateProjectOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateProjectInput, CreateProjectOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -6706,7 +6790,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createSpace(input: CreateSpaceInput) async throws -> CreateSpaceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6749,6 +6833,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateSpaceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateSpaceInput, CreateSpaceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateSpaceInput, CreateSpaceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateSpaceInput, CreateSpaceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateSpaceInput, CreateSpaceOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -6781,7 +6866,7 @@ extension SageMakerClient {
     /// - `ResourceInUse` : Resource being accessed is in use.
     public func createStudioLifecycleConfig(input: CreateStudioLifecycleConfigInput) async throws -> CreateStudioLifecycleConfigOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6824,6 +6909,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateStudioLifecycleConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateStudioLifecycleConfigInput, CreateStudioLifecycleConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateStudioLifecycleConfigInput, CreateStudioLifecycleConfigOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateStudioLifecycleConfigInput, CreateStudioLifecycleConfigOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateStudioLifecycleConfigInput, CreateStudioLifecycleConfigOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -6881,7 +6967,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func createTrainingJob(input: CreateTrainingJobInput) async throws -> CreateTrainingJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6924,6 +7010,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateTrainingJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateTrainingJobInput, CreateTrainingJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateTrainingJobInput, CreateTrainingJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateTrainingJobInput, CreateTrainingJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateTrainingJobInput, CreateTrainingJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -6985,7 +7072,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func createTrainingPlan(input: CreateTrainingPlanInput) async throws -> CreateTrainingPlanOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7028,6 +7115,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateTrainingPlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateTrainingPlanInput, CreateTrainingPlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateTrainingPlanInput, CreateTrainingPlanOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateTrainingPlanInput, CreateTrainingPlanOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateTrainingPlanInput, CreateTrainingPlanOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -7070,7 +7158,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func createTrainingSession(input: CreateTrainingSessionInput) async throws -> CreateTrainingSessionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7113,6 +7201,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateTrainingSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateTrainingSessionInput, CreateTrainingSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateTrainingSessionInput, CreateTrainingSessionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateTrainingSessionInput, CreateTrainingSessionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateTrainingSessionInput, CreateTrainingSessionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -7160,7 +7249,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func createTransformJob(input: CreateTransformJobInput) async throws -> CreateTransformJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7203,6 +7292,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateTransformJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateTransformJobInput, CreateTransformJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateTransformJobInput, CreateTransformJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateTransformJobInput, CreateTransformJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateTransformJobInput, CreateTransformJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -7236,7 +7326,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func createTrial(input: CreateTrialInput) async throws -> CreateTrialOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7279,6 +7369,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateTrialOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateTrialInput, CreateTrialOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateTrialInput, CreateTrialOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateTrialInput, CreateTrialOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateTrialInput, CreateTrialOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -7311,7 +7402,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createTrialComponent(input: CreateTrialComponentInput) async throws -> CreateTrialComponentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7354,6 +7445,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateTrialComponentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateTrialComponentInput, CreateTrialComponentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateTrialComponentInput, CreateTrialComponentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateTrialComponentInput, CreateTrialComponentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateTrialComponentInput, CreateTrialComponentOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -7387,7 +7479,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createUserProfile(input: CreateUserProfileInput) async throws -> CreateUserProfileOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7430,6 +7522,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateUserProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateUserProfileInput, CreateUserProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateUserProfileInput, CreateUserProfileOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateUserProfileInput, CreateUserProfileOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateUserProfileInput, CreateUserProfileOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -7457,7 +7550,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `CreateWorkforceOutput`)
     public func createWorkforce(input: CreateWorkforceInput) async throws -> CreateWorkforceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7500,6 +7593,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateWorkforceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateWorkforceInput, CreateWorkforceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateWorkforceInput, CreateWorkforceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateWorkforceInput, CreateWorkforceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateWorkforceInput, CreateWorkforceOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -7533,7 +7627,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func createWorkteam(input: CreateWorkteamInput) async throws -> CreateWorkteamOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7576,6 +7670,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateWorkteamOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateWorkteamInput, CreateWorkteamOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateWorkteamInput, CreateWorkteamOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateWorkteamInput, CreateWorkteamOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateWorkteamInput, CreateWorkteamOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -7608,7 +7703,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteAIBenchmarkJob(input: DeleteAIBenchmarkJobInput) async throws -> DeleteAIBenchmarkJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7651,6 +7746,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteAIBenchmarkJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteAIBenchmarkJobInput, DeleteAIBenchmarkJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteAIBenchmarkJobInput, DeleteAIBenchmarkJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteAIBenchmarkJobInput, DeleteAIBenchmarkJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteAIBenchmarkJobInput, DeleteAIBenchmarkJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -7683,7 +7779,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteAIRecommendationJob(input: DeleteAIRecommendationJobInput) async throws -> DeleteAIRecommendationJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7726,6 +7822,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteAIRecommendationJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteAIRecommendationJobInput, DeleteAIRecommendationJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteAIRecommendationJobInput, DeleteAIRecommendationJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteAIRecommendationJobInput, DeleteAIRecommendationJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteAIRecommendationJobInput, DeleteAIRecommendationJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -7759,7 +7856,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteAIWorkloadConfig(input: DeleteAIWorkloadConfigInput) async throws -> DeleteAIWorkloadConfigOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7802,6 +7899,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteAIWorkloadConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteAIWorkloadConfigInput, DeleteAIWorkloadConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteAIWorkloadConfigInput, DeleteAIWorkloadConfigOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteAIWorkloadConfigInput, DeleteAIWorkloadConfigOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteAIWorkloadConfigInput, DeleteAIWorkloadConfigOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -7834,7 +7932,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteAction(input: DeleteActionInput) async throws -> DeleteActionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7877,6 +7975,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteActionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteActionInput, DeleteActionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteActionInput, DeleteActionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteActionInput, DeleteActionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteActionInput, DeleteActionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -7909,7 +8008,7 @@ extension SageMakerClient {
     /// - `ConflictException` : There was a conflict when you attempted to modify a SageMaker entity such as an Experiment or Artifact.
     public func deleteAlgorithm(input: DeleteAlgorithmInput) async throws -> DeleteAlgorithmOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7952,6 +8051,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteAlgorithmOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteAlgorithmInput, DeleteAlgorithmOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteAlgorithmInput, DeleteAlgorithmOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteAlgorithmInput, DeleteAlgorithmOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteAlgorithmInput, DeleteAlgorithmOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -7985,7 +8085,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteApp(input: DeleteAppInput) async throws -> DeleteAppOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -8028,6 +8128,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteAppOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteAppInput, DeleteAppOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteAppInput, DeleteAppOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteAppInput, DeleteAppOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteAppInput, DeleteAppOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -8060,7 +8161,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteAppImageConfig(input: DeleteAppImageConfigInput) async throws -> DeleteAppImageConfigOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -8103,6 +8204,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteAppImageConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteAppImageConfigInput, DeleteAppImageConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteAppImageConfigInput, DeleteAppImageConfigOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteAppImageConfigInput, DeleteAppImageConfigOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteAppImageConfigInput, DeleteAppImageConfigOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -8135,7 +8237,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteArtifact(input: DeleteArtifactInput) async throws -> DeleteArtifactOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -8178,6 +8280,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteArtifactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteArtifactInput, DeleteArtifactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteArtifactInput, DeleteArtifactOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteArtifactInput, DeleteArtifactOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteArtifactInput, DeleteArtifactOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -8210,7 +8313,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteAssociation(input: DeleteAssociationInput) async throws -> DeleteAssociationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -8253,6 +8356,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteAssociationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteAssociationInput, DeleteAssociationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteAssociationInput, DeleteAssociationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteAssociationInput, DeleteAssociationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteAssociationInput, DeleteAssociationOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -8285,7 +8389,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteCandidate(input: DeleteCandidateInput) async throws -> DeleteCandidateOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -8328,6 +8432,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteCandidateOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteCandidateInput, DeleteCandidateOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteCandidateInput, DeleteCandidateOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteCandidateInput, DeleteCandidateOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteCandidateInput, DeleteCandidateOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -8361,7 +8466,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteCluster(input: DeleteClusterInput) async throws -> DeleteClusterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -8404,6 +8509,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteClusterInput, DeleteClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteClusterInput, DeleteClusterOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteClusterInput, DeleteClusterOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteClusterInput, DeleteClusterOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -8438,7 +8544,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteClusterExtension(input: DeleteClusterExtensionInput) async throws -> DeleteClusterExtensionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -8481,6 +8587,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteClusterExtensionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteClusterExtensionInput, DeleteClusterExtensionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteClusterExtensionInput, DeleteClusterExtensionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteClusterExtensionInput, DeleteClusterExtensionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteClusterExtensionInput, DeleteClusterExtensionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -8513,7 +8620,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteClusterSchedulerConfig(input: DeleteClusterSchedulerConfigInput) async throws -> DeleteClusterSchedulerConfigOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -8556,6 +8663,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteClusterSchedulerConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteClusterSchedulerConfigInput, DeleteClusterSchedulerConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteClusterSchedulerConfigInput, DeleteClusterSchedulerConfigOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteClusterSchedulerConfigInput, DeleteClusterSchedulerConfigOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteClusterSchedulerConfigInput, DeleteClusterSchedulerConfigOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -8583,7 +8691,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `DeleteCodeRepositoryOutput`)
     public func deleteCodeRepository(input: DeleteCodeRepositoryInput) async throws -> DeleteCodeRepositoryOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -8626,6 +8734,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteCodeRepositoryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteCodeRepositoryInput, DeleteCodeRepositoryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteCodeRepositoryInput, DeleteCodeRepositoryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteCodeRepositoryInput, DeleteCodeRepositoryOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteCodeRepositoryInput, DeleteCodeRepositoryOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -8658,7 +8767,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteCompilationJob(input: DeleteCompilationJobInput) async throws -> DeleteCompilationJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -8701,6 +8810,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteCompilationJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteCompilationJobInput, DeleteCompilationJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteCompilationJobInput, DeleteCompilationJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteCompilationJobInput, DeleteCompilationJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteCompilationJobInput, DeleteCompilationJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -8733,7 +8843,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteComputeQuota(input: DeleteComputeQuotaInput) async throws -> DeleteComputeQuotaOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -8776,6 +8886,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteComputeQuotaOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteComputeQuotaInput, DeleteComputeQuotaOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteComputeQuotaInput, DeleteComputeQuotaOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteComputeQuotaInput, DeleteComputeQuotaOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteComputeQuotaInput, DeleteComputeQuotaOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -8808,7 +8919,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteContext(input: DeleteContextInput) async throws -> DeleteContextOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -8851,6 +8962,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteContextOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteContextInput, DeleteContextOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteContextInput, DeleteContextOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteContextInput, DeleteContextOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteContextInput, DeleteContextOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -8883,7 +8995,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteDataQualityJobDefinition(input: DeleteDataQualityJobDefinitionInput) async throws -> DeleteDataQualityJobDefinitionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -8926,6 +9038,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteDataQualityJobDefinitionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteDataQualityJobDefinitionInput, DeleteDataQualityJobDefinitionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteDataQualityJobDefinitionInput, DeleteDataQualityJobDefinitionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteDataQualityJobDefinitionInput, DeleteDataQualityJobDefinitionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteDataQualityJobDefinitionInput, DeleteDataQualityJobDefinitionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -8958,7 +9071,7 @@ extension SageMakerClient {
     /// - `ResourceInUse` : Resource being accessed is in use.
     public func deleteDeviceFleet(input: DeleteDeviceFleetInput) async throws -> DeleteDeviceFleetOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -9001,6 +9114,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteDeviceFleetOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteDeviceFleetInput, DeleteDeviceFleetOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteDeviceFleetInput, DeleteDeviceFleetOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteDeviceFleetInput, DeleteDeviceFleetOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteDeviceFleetInput, DeleteDeviceFleetOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -9034,7 +9148,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteDomain(input: DeleteDomainInput) async throws -> DeleteDomainOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -9077,6 +9191,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteDomainOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteDomainInput, DeleteDomainOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteDomainInput, DeleteDomainOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteDomainInput, DeleteDomainOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteDomainInput, DeleteDomainOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -9109,7 +9224,7 @@ extension SageMakerClient {
     /// - `ResourceInUse` : Resource being accessed is in use.
     public func deleteEdgeDeploymentPlan(input: DeleteEdgeDeploymentPlanInput) async throws -> DeleteEdgeDeploymentPlanOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -9152,6 +9267,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteEdgeDeploymentPlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteEdgeDeploymentPlanInput, DeleteEdgeDeploymentPlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteEdgeDeploymentPlanInput, DeleteEdgeDeploymentPlanOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteEdgeDeploymentPlanInput, DeleteEdgeDeploymentPlanOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteEdgeDeploymentPlanInput, DeleteEdgeDeploymentPlanOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -9184,7 +9300,7 @@ extension SageMakerClient {
     /// - `ResourceInUse` : Resource being accessed is in use.
     public func deleteEdgeDeploymentStage(input: DeleteEdgeDeploymentStageInput) async throws -> DeleteEdgeDeploymentStageOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -9227,6 +9343,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteEdgeDeploymentStageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteEdgeDeploymentStageInput, DeleteEdgeDeploymentStageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteEdgeDeploymentStageInput, DeleteEdgeDeploymentStageOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteEdgeDeploymentStageInput, DeleteEdgeDeploymentStageOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteEdgeDeploymentStageInput, DeleteEdgeDeploymentStageOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -9254,7 +9371,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `DeleteEndpointOutput`)
     public func deleteEndpoint(input: DeleteEndpointInput) async throws -> DeleteEndpointOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -9297,6 +9414,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteEndpointOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteEndpointInput, DeleteEndpointOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteEndpointInput, DeleteEndpointOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteEndpointInput, DeleteEndpointOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteEndpointInput, DeleteEndpointOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -9324,7 +9442,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `DeleteEndpointConfigOutput`)
     public func deleteEndpointConfig(input: DeleteEndpointConfigInput) async throws -> DeleteEndpointConfigOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -9367,6 +9485,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteEndpointConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteEndpointConfigInput, DeleteEndpointConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteEndpointConfigInput, DeleteEndpointConfigOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteEndpointConfigInput, DeleteEndpointConfigOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteEndpointConfigInput, DeleteEndpointConfigOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -9399,7 +9518,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteEndpointPolicy(input: DeleteEndpointPolicyInput) async throws -> DeleteEndpointPolicyOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -9442,6 +9561,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteEndpointPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteEndpointPolicyInput, DeleteEndpointPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteEndpointPolicyInput, DeleteEndpointPolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteEndpointPolicyInput, DeleteEndpointPolicyOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteEndpointPolicyInput, DeleteEndpointPolicyOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -9474,7 +9594,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteExperiment(input: DeleteExperimentInput) async throws -> DeleteExperimentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -9517,6 +9637,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteExperimentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteExperimentInput, DeleteExperimentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteExperimentInput, DeleteExperimentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteExperimentInput, DeleteExperimentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteExperimentInput, DeleteExperimentOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -9549,7 +9670,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteFeatureGroup(input: DeleteFeatureGroupInput) async throws -> DeleteFeatureGroupOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -9592,6 +9713,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteFeatureGroupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteFeatureGroupInput, DeleteFeatureGroupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteFeatureGroupInput, DeleteFeatureGroupOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteFeatureGroupInput, DeleteFeatureGroupOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteFeatureGroupInput, DeleteFeatureGroupOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -9625,7 +9747,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteFlowDefinition(input: DeleteFlowDefinitionInput) async throws -> DeleteFlowDefinitionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -9668,6 +9790,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteFlowDefinitionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteFlowDefinitionInput, DeleteFlowDefinitionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteFlowDefinitionInput, DeleteFlowDefinitionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteFlowDefinitionInput, DeleteFlowDefinitionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteFlowDefinitionInput, DeleteFlowDefinitionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -9700,7 +9823,7 @@ extension SageMakerClient {
     /// - `ConflictException` : There was a conflict when you attempted to modify a SageMaker entity such as an Experiment or Artifact.
     public func deleteGlobalInferenceGateway(input: DeleteGlobalInferenceGatewayInput) async throws -> DeleteGlobalInferenceGatewayOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -9743,6 +9866,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteGlobalInferenceGatewayOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteGlobalInferenceGatewayInput, DeleteGlobalInferenceGatewayOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteGlobalInferenceGatewayInput, DeleteGlobalInferenceGatewayOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteGlobalInferenceGatewayInput, DeleteGlobalInferenceGatewayOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteGlobalInferenceGatewayInput, DeleteGlobalInferenceGatewayOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -9776,7 +9900,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteHub(input: DeleteHubInput) async throws -> DeleteHubOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -9819,6 +9943,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteHubOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteHubInput, DeleteHubOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteHubInput, DeleteHubOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteHubInput, DeleteHubOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteHubInput, DeleteHubOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -9852,7 +9977,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteHubContent(input: DeleteHubContentInput) async throws -> DeleteHubContentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -9895,6 +10020,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteHubContentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteHubContentInput, DeleteHubContentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteHubContentInput, DeleteHubContentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteHubContentInput, DeleteHubContentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteHubContentInput, DeleteHubContentOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -9927,7 +10053,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteHubContentReference(input: DeleteHubContentReferenceInput) async throws -> DeleteHubContentReferenceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -9970,6 +10096,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteHubContentReferenceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteHubContentReferenceInput, DeleteHubContentReferenceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteHubContentReferenceInput, DeleteHubContentReferenceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteHubContentReferenceInput, DeleteHubContentReferenceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteHubContentReferenceInput, DeleteHubContentReferenceOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -10002,7 +10129,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteHumanTaskUi(input: DeleteHumanTaskUiInput) async throws -> DeleteHumanTaskUiOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -10045,6 +10172,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteHumanTaskUiOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteHumanTaskUiInput, DeleteHumanTaskUiOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteHumanTaskUiInput, DeleteHumanTaskUiOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteHumanTaskUiInput, DeleteHumanTaskUiOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteHumanTaskUiInput, DeleteHumanTaskUiOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -10072,7 +10200,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `DeleteHyperParameterTuningJobOutput`)
     public func deleteHyperParameterTuningJob(input: DeleteHyperParameterTuningJobInput) async throws -> DeleteHyperParameterTuningJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -10115,6 +10243,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteHyperParameterTuningJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteHyperParameterTuningJobInput, DeleteHyperParameterTuningJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteHyperParameterTuningJobInput, DeleteHyperParameterTuningJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteHyperParameterTuningJobInput, DeleteHyperParameterTuningJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteHyperParameterTuningJobInput, DeleteHyperParameterTuningJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -10148,7 +10277,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteImage(input: DeleteImageInput) async throws -> DeleteImageOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -10191,6 +10320,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteImageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteImageInput, DeleteImageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteImageInput, DeleteImageOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteImageInput, DeleteImageOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteImageInput, DeleteImageOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -10224,7 +10354,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteImageVersion(input: DeleteImageVersionInput) async throws -> DeleteImageVersionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -10267,6 +10397,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteImageVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteImageVersionInput, DeleteImageVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteImageVersionInput, DeleteImageVersionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteImageVersionInput, DeleteImageVersionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteImageVersionInput, DeleteImageVersionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -10294,7 +10425,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `DeleteInferenceComponentOutput`)
     public func deleteInferenceComponent(input: DeleteInferenceComponentInput) async throws -> DeleteInferenceComponentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -10337,6 +10468,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteInferenceComponentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteInferenceComponentInput, DeleteInferenceComponentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteInferenceComponentInput, DeleteInferenceComponentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteInferenceComponentInput, DeleteInferenceComponentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteInferenceComponentInput, DeleteInferenceComponentOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -10370,7 +10502,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteInferenceExperiment(input: DeleteInferenceExperimentInput) async throws -> DeleteInferenceExperimentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -10413,6 +10545,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteInferenceExperimentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteInferenceExperimentInput, DeleteInferenceExperimentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteInferenceExperimentInput, DeleteInferenceExperimentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteInferenceExperimentInput, DeleteInferenceExperimentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteInferenceExperimentInput, DeleteInferenceExperimentOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -10446,7 +10579,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteInferenceRouter(input: DeleteInferenceRouterInput) async throws -> DeleteInferenceRouterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -10489,6 +10622,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteInferenceRouterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteInferenceRouterInput, DeleteInferenceRouterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteInferenceRouterInput, DeleteInferenceRouterOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteInferenceRouterInput, DeleteInferenceRouterOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteInferenceRouterInput, DeleteInferenceRouterOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -10528,7 +10662,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteJob(input: DeleteJobInput) async throws -> DeleteJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -10571,6 +10705,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteJobInput, DeleteJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteJobInput, DeleteJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteJobInput, DeleteJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteJobInput, DeleteJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -10604,7 +10739,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteLeaderboard(input: DeleteLeaderboardInput) async throws -> DeleteLeaderboardOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -10647,6 +10782,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteLeaderboardOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteLeaderboardInput, DeleteLeaderboardOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteLeaderboardInput, DeleteLeaderboardOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteLeaderboardInput, DeleteLeaderboardOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteLeaderboardInput, DeleteLeaderboardOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -10679,7 +10815,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteMlflowApp(input: DeleteMlflowAppInput) async throws -> DeleteMlflowAppOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -10722,6 +10858,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteMlflowAppOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteMlflowAppInput, DeleteMlflowAppOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteMlflowAppInput, DeleteMlflowAppOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteMlflowAppInput, DeleteMlflowAppOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteMlflowAppInput, DeleteMlflowAppOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -10754,7 +10891,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteMlflowTrackingServer(input: DeleteMlflowTrackingServerInput) async throws -> DeleteMlflowTrackingServerOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -10797,6 +10934,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteMlflowTrackingServerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteMlflowTrackingServerInput, DeleteMlflowTrackingServerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteMlflowTrackingServerInput, DeleteMlflowTrackingServerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteMlflowTrackingServerInput, DeleteMlflowTrackingServerOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteMlflowTrackingServerInput, DeleteMlflowTrackingServerOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -10824,7 +10962,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `DeleteModelOutput`)
     public func deleteModel(input: DeleteModelInput) async throws -> DeleteModelOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -10867,6 +11005,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteModelOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteModelInput, DeleteModelOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteModelInput, DeleteModelOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteModelInput, DeleteModelOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteModelInput, DeleteModelOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -10899,7 +11038,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteModelBiasJobDefinition(input: DeleteModelBiasJobDefinitionInput) async throws -> DeleteModelBiasJobDefinitionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -10942,6 +11081,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteModelBiasJobDefinitionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteModelBiasJobDefinitionInput, DeleteModelBiasJobDefinitionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteModelBiasJobDefinitionInput, DeleteModelBiasJobDefinitionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteModelBiasJobDefinitionInput, DeleteModelBiasJobDefinitionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteModelBiasJobDefinitionInput, DeleteModelBiasJobDefinitionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -10975,7 +11115,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteModelCard(input: DeleteModelCardInput) async throws -> DeleteModelCardOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -11018,6 +11158,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteModelCardOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteModelCardInput, DeleteModelCardOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteModelCardInput, DeleteModelCardOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteModelCardInput, DeleteModelCardOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteModelCardInput, DeleteModelCardOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -11050,7 +11191,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteModelExplainabilityJobDefinition(input: DeleteModelExplainabilityJobDefinitionInput) async throws -> DeleteModelExplainabilityJobDefinitionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -11093,6 +11234,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteModelExplainabilityJobDefinitionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteModelExplainabilityJobDefinitionInput, DeleteModelExplainabilityJobDefinitionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteModelExplainabilityJobDefinitionInput, DeleteModelExplainabilityJobDefinitionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteModelExplainabilityJobDefinitionInput, DeleteModelExplainabilityJobDefinitionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteModelExplainabilityJobDefinitionInput, DeleteModelExplainabilityJobDefinitionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -11126,7 +11268,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteModelMonitorConfig(input: DeleteModelMonitorConfigInput) async throws -> DeleteModelMonitorConfigOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -11169,6 +11311,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteModelMonitorConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteModelMonitorConfigInput, DeleteModelMonitorConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteModelMonitorConfigInput, DeleteModelMonitorConfigOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteModelMonitorConfigInput, DeleteModelMonitorConfigOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteModelMonitorConfigInput, DeleteModelMonitorConfigOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -11201,7 +11344,7 @@ extension SageMakerClient {
     /// - `ConflictException` : There was a conflict when you attempted to modify a SageMaker entity such as an Experiment or Artifact.
     public func deleteModelPackage(input: DeleteModelPackageInput) async throws -> DeleteModelPackageOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -11244,6 +11387,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteModelPackageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteModelPackageInput, DeleteModelPackageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteModelPackageInput, DeleteModelPackageOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteModelPackageInput, DeleteModelPackageOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteModelPackageInput, DeleteModelPackageOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -11276,7 +11420,7 @@ extension SageMakerClient {
     /// - `ConflictException` : There was a conflict when you attempted to modify a SageMaker entity such as an Experiment or Artifact.
     public func deleteModelPackageGroup(input: DeleteModelPackageGroupInput) async throws -> DeleteModelPackageGroupOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -11319,6 +11463,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteModelPackageGroupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteModelPackageGroupInput, DeleteModelPackageGroupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteModelPackageGroupInput, DeleteModelPackageGroupOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteModelPackageGroupInput, DeleteModelPackageGroupOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteModelPackageGroupInput, DeleteModelPackageGroupOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -11346,7 +11491,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `DeleteModelPackageGroupPolicyOutput`)
     public func deleteModelPackageGroupPolicy(input: DeleteModelPackageGroupPolicyInput) async throws -> DeleteModelPackageGroupPolicyOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -11389,6 +11534,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteModelPackageGroupPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteModelPackageGroupPolicyInput, DeleteModelPackageGroupPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteModelPackageGroupPolicyInput, DeleteModelPackageGroupPolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteModelPackageGroupPolicyInput, DeleteModelPackageGroupPolicyOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteModelPackageGroupPolicyInput, DeleteModelPackageGroupPolicyOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -11421,7 +11567,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteModelQualityJobDefinition(input: DeleteModelQualityJobDefinitionInput) async throws -> DeleteModelQualityJobDefinitionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -11464,6 +11610,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteModelQualityJobDefinitionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteModelQualityJobDefinitionInput, DeleteModelQualityJobDefinitionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteModelQualityJobDefinitionInput, DeleteModelQualityJobDefinitionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteModelQualityJobDefinitionInput, DeleteModelQualityJobDefinitionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteModelQualityJobDefinitionInput, DeleteModelQualityJobDefinitionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -11496,7 +11643,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteMonitoringSchedule(input: DeleteMonitoringScheduleInput) async throws -> DeleteMonitoringScheduleOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -11539,6 +11686,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteMonitoringScheduleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteMonitoringScheduleInput, DeleteMonitoringScheduleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteMonitoringScheduleInput, DeleteMonitoringScheduleOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteMonitoringScheduleInput, DeleteMonitoringScheduleOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteMonitoringScheduleInput, DeleteMonitoringScheduleOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -11566,7 +11714,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `DeleteNotebookInstanceOutput`)
     public func deleteNotebookInstance(input: DeleteNotebookInstanceInput) async throws -> DeleteNotebookInstanceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -11609,6 +11757,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteNotebookInstanceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteNotebookInstanceInput, DeleteNotebookInstanceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteNotebookInstanceInput, DeleteNotebookInstanceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteNotebookInstanceInput, DeleteNotebookInstanceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteNotebookInstanceInput, DeleteNotebookInstanceOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -11636,7 +11785,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `DeleteNotebookInstanceLifecycleConfigOutput`)
     public func deleteNotebookInstanceLifecycleConfig(input: DeleteNotebookInstanceLifecycleConfigInput) async throws -> DeleteNotebookInstanceLifecycleConfigOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -11679,6 +11828,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteNotebookInstanceLifecycleConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteNotebookInstanceLifecycleConfigInput, DeleteNotebookInstanceLifecycleConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteNotebookInstanceLifecycleConfigInput, DeleteNotebookInstanceLifecycleConfigOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteNotebookInstanceLifecycleConfigInput, DeleteNotebookInstanceLifecycleConfigOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteNotebookInstanceLifecycleConfigInput, DeleteNotebookInstanceLifecycleConfigOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -11711,7 +11861,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteOptimizationJob(input: DeleteOptimizationJobInput) async throws -> DeleteOptimizationJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -11754,6 +11904,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteOptimizationJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteOptimizationJobInput, DeleteOptimizationJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteOptimizationJobInput, DeleteOptimizationJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteOptimizationJobInput, DeleteOptimizationJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteOptimizationJobInput, DeleteOptimizationJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -11787,7 +11938,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deletePartnerApp(input: DeletePartnerAppInput) async throws -> DeletePartnerAppOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -11831,6 +11982,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeletePartnerAppOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeletePartnerAppInput, DeletePartnerAppOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeletePartnerAppInput, DeletePartnerAppOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeletePartnerAppInput, DeletePartnerAppOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeletePartnerAppInput, DeletePartnerAppOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -11864,7 +12016,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deletePipeline(input: DeletePipelineInput) async throws -> DeletePipelineOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -11908,6 +12060,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeletePipelineOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeletePipelineInput, DeletePipelineOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeletePipelineInput, DeletePipelineOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeletePipelineInput, DeletePipelineOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeletePipelineInput, DeletePipelineOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -11941,7 +12094,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteProcessingJob(input: DeleteProcessingJobInput) async throws -> DeleteProcessingJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -11984,6 +12137,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteProcessingJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteProcessingJobInput, DeleteProcessingJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteProcessingJobInput, DeleteProcessingJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteProcessingJobInput, DeleteProcessingJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteProcessingJobInput, DeleteProcessingJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -12016,7 +12170,7 @@ extension SageMakerClient {
     /// - `ConflictException` : There was a conflict when you attempted to modify a SageMaker entity such as an Experiment or Artifact.
     public func deleteProject(input: DeleteProjectInput) async throws -> DeleteProjectOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -12059,6 +12213,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteProjectOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteProjectInput, DeleteProjectOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteProjectInput, DeleteProjectOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteProjectInput, DeleteProjectOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteProjectInput, DeleteProjectOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -12092,7 +12247,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteSpace(input: DeleteSpaceInput) async throws -> DeleteSpaceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -12135,6 +12290,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteSpaceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteSpaceInput, DeleteSpaceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteSpaceInput, DeleteSpaceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteSpaceInput, DeleteSpaceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteSpaceInput, DeleteSpaceOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -12168,7 +12324,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteStudioLifecycleConfig(input: DeleteStudioLifecycleConfigInput) async throws -> DeleteStudioLifecycleConfigOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -12211,6 +12367,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteStudioLifecycleConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteStudioLifecycleConfigInput, DeleteStudioLifecycleConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteStudioLifecycleConfigInput, DeleteStudioLifecycleConfigOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteStudioLifecycleConfigInput, DeleteStudioLifecycleConfigOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteStudioLifecycleConfigInput, DeleteStudioLifecycleConfigOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -12238,7 +12395,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `DeleteTagsOutput`)
     public func deleteTags(input: DeleteTagsInput) async throws -> DeleteTagsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -12281,6 +12438,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteTagsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteTagsInput, DeleteTagsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteTagsInput, DeleteTagsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteTagsInput, DeleteTagsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteTagsInput, DeleteTagsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -12314,7 +12472,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteTrainingJob(input: DeleteTrainingJobInput) async throws -> DeleteTrainingJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -12357,6 +12515,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteTrainingJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteTrainingJobInput, DeleteTrainingJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteTrainingJobInput, DeleteTrainingJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteTrainingJobInput, DeleteTrainingJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteTrainingJobInput, DeleteTrainingJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -12395,7 +12554,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteTrainingSession(input: DeleteTrainingSessionInput) async throws -> DeleteTrainingSessionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -12438,6 +12597,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteTrainingSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteTrainingSessionInput, DeleteTrainingSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteTrainingSessionInput, DeleteTrainingSessionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteTrainingSessionInput, DeleteTrainingSessionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteTrainingSessionInput, DeleteTrainingSessionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -12470,7 +12630,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteTrial(input: DeleteTrialInput) async throws -> DeleteTrialOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -12513,6 +12673,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteTrialOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteTrialInput, DeleteTrialOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteTrialInput, DeleteTrialOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteTrialInput, DeleteTrialOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteTrialInput, DeleteTrialOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -12545,7 +12706,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteTrialComponent(input: DeleteTrialComponentInput) async throws -> DeleteTrialComponentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -12588,6 +12749,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteTrialComponentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteTrialComponentInput, DeleteTrialComponentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteTrialComponentInput, DeleteTrialComponentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteTrialComponentInput, DeleteTrialComponentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteTrialComponentInput, DeleteTrialComponentOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -12621,7 +12783,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func deleteUserProfile(input: DeleteUserProfileInput) async throws -> DeleteUserProfileOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -12664,6 +12826,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteUserProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteUserProfileInput, DeleteUserProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteUserProfileInput, DeleteUserProfileOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteUserProfileInput, DeleteUserProfileOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteUserProfileInput, DeleteUserProfileOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -12691,7 +12854,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `DeleteWorkforceOutput`)
     public func deleteWorkforce(input: DeleteWorkforceInput) async throws -> DeleteWorkforceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -12734,6 +12897,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteWorkforceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteWorkforceInput, DeleteWorkforceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteWorkforceInput, DeleteWorkforceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteWorkforceInput, DeleteWorkforceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteWorkforceInput, DeleteWorkforceOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -12766,7 +12930,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func deleteWorkteam(input: DeleteWorkteamInput) async throws -> DeleteWorkteamOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -12809,6 +12973,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteWorkteamOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteWorkteamInput, DeleteWorkteamOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteWorkteamInput, DeleteWorkteamOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteWorkteamInput, DeleteWorkteamOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteWorkteamInput, DeleteWorkteamOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -12836,7 +13001,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `DeregisterDevicesOutput`)
     public func deregisterDevices(input: DeregisterDevicesInput) async throws -> DeregisterDevicesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -12879,6 +13044,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeregisterDevicesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeregisterDevicesInput, DeregisterDevicesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeregisterDevicesInput, DeregisterDevicesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeregisterDevicesInput, DeregisterDevicesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeregisterDevicesInput, DeregisterDevicesOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -12911,7 +13077,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeAIBenchmarkJob(input: DescribeAIBenchmarkJobInput) async throws -> DescribeAIBenchmarkJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -12954,6 +13120,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeAIBenchmarkJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeAIBenchmarkJobInput, DescribeAIBenchmarkJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeAIBenchmarkJobInput, DescribeAIBenchmarkJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeAIBenchmarkJobInput, DescribeAIBenchmarkJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeAIBenchmarkJobInput, DescribeAIBenchmarkJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -12986,7 +13153,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeAIRecommendationJob(input: DescribeAIRecommendationJobInput) async throws -> DescribeAIRecommendationJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -13029,6 +13196,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeAIRecommendationJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeAIRecommendationJobInput, DescribeAIRecommendationJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeAIRecommendationJobInput, DescribeAIRecommendationJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeAIRecommendationJobInput, DescribeAIRecommendationJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeAIRecommendationJobInput, DescribeAIRecommendationJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -13061,7 +13229,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeAIWorkloadConfig(input: DescribeAIWorkloadConfigInput) async throws -> DescribeAIWorkloadConfigOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -13104,6 +13272,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeAIWorkloadConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeAIWorkloadConfigInput, DescribeAIWorkloadConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeAIWorkloadConfigInput, DescribeAIWorkloadConfigOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeAIWorkloadConfigInput, DescribeAIWorkloadConfigOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeAIWorkloadConfigInput, DescribeAIWorkloadConfigOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -13136,7 +13305,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeAction(input: DescribeActionInput) async throws -> DescribeActionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -13179,6 +13348,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeActionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeActionInput, DescribeActionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeActionInput, DescribeActionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeActionInput, DescribeActionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeActionInput, DescribeActionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -13206,7 +13376,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `DescribeAlgorithmOutput`)
     public func describeAlgorithm(input: DescribeAlgorithmInput) async throws -> DescribeAlgorithmOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -13249,6 +13419,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeAlgorithmOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeAlgorithmInput, DescribeAlgorithmOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeAlgorithmInput, DescribeAlgorithmOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeAlgorithmInput, DescribeAlgorithmOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeAlgorithmInput, DescribeAlgorithmOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -13281,7 +13452,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeApp(input: DescribeAppInput) async throws -> DescribeAppOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -13324,6 +13495,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeAppOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeAppInput, DescribeAppOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeAppInput, DescribeAppOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeAppInput, DescribeAppOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeAppInput, DescribeAppOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -13356,7 +13528,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeAppImageConfig(input: DescribeAppImageConfigInput) async throws -> DescribeAppImageConfigOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -13399,6 +13571,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeAppImageConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeAppImageConfigInput, DescribeAppImageConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeAppImageConfigInput, DescribeAppImageConfigOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeAppImageConfigInput, DescribeAppImageConfigOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeAppImageConfigInput, DescribeAppImageConfigOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -13431,7 +13604,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeArtifact(input: DescribeArtifactInput) async throws -> DescribeArtifactOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -13474,6 +13647,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeArtifactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeArtifactInput, DescribeArtifactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeArtifactInput, DescribeArtifactOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeArtifactInput, DescribeArtifactOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeArtifactInput, DescribeArtifactOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -13506,7 +13680,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeAutoMLJob(input: DescribeAutoMLJobInput) async throws -> DescribeAutoMLJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -13549,6 +13723,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeAutoMLJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeAutoMLJobInput, DescribeAutoMLJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeAutoMLJobInput, DescribeAutoMLJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeAutoMLJobInput, DescribeAutoMLJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeAutoMLJobInput, DescribeAutoMLJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -13581,7 +13756,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeAutoMLJobV2(input: DescribeAutoMLJobV2Input) async throws -> DescribeAutoMLJobV2Output {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -13624,6 +13799,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeAutoMLJobV2Output>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeAutoMLJobV2Input, DescribeAutoMLJobV2Output>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeAutoMLJobV2Input, DescribeAutoMLJobV2Output>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeAutoMLJobV2Input, DescribeAutoMLJobV2Output>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeAutoMLJobV2Input, DescribeAutoMLJobV2Output>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -13656,7 +13832,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeCapacityReservation(input: DescribeCapacityReservationInput) async throws -> DescribeCapacityReservationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -13699,6 +13875,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeCapacityReservationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeCapacityReservationInput, DescribeCapacityReservationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeCapacityReservationInput, DescribeCapacityReservationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeCapacityReservationInput, DescribeCapacityReservationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeCapacityReservationInput, DescribeCapacityReservationOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -13731,7 +13908,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeCluster(input: DescribeClusterInput) async throws -> DescribeClusterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -13774,6 +13951,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeClusterInput, DescribeClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeClusterInput, DescribeClusterOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeClusterInput, DescribeClusterOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeClusterInput, DescribeClusterOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -13806,7 +13984,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeClusterEvent(input: DescribeClusterEventInput) async throws -> DescribeClusterEventOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -13849,6 +14027,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeClusterEventOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeClusterEventInput, DescribeClusterEventOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeClusterEventInput, DescribeClusterEventOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeClusterEventInput, DescribeClusterEventOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeClusterEventInput, DescribeClusterEventOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -13881,7 +14060,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeClusterExtension(input: DescribeClusterExtensionInput) async throws -> DescribeClusterExtensionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -13924,6 +14103,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeClusterExtensionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeClusterExtensionInput, DescribeClusterExtensionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeClusterExtensionInput, DescribeClusterExtensionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeClusterExtensionInput, DescribeClusterExtensionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeClusterExtensionInput, DescribeClusterExtensionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -13956,7 +14136,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeClusterNode(input: DescribeClusterNodeInput) async throws -> DescribeClusterNodeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -13999,6 +14179,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeClusterNodeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeClusterNodeInput, DescribeClusterNodeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeClusterNodeInput, DescribeClusterNodeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeClusterNodeInput, DescribeClusterNodeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeClusterNodeInput, DescribeClusterNodeOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -14031,7 +14212,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeClusterOperation(input: DescribeClusterOperationInput) async throws -> DescribeClusterOperationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -14074,6 +14255,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeClusterOperationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeClusterOperationInput, DescribeClusterOperationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeClusterOperationInput, DescribeClusterOperationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeClusterOperationInput, DescribeClusterOperationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeClusterOperationInput, DescribeClusterOperationOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -14106,7 +14288,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeClusterSchedulerConfig(input: DescribeClusterSchedulerConfigInput) async throws -> DescribeClusterSchedulerConfigOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -14149,6 +14331,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeClusterSchedulerConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeClusterSchedulerConfigInput, DescribeClusterSchedulerConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeClusterSchedulerConfigInput, DescribeClusterSchedulerConfigOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeClusterSchedulerConfigInput, DescribeClusterSchedulerConfigOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeClusterSchedulerConfigInput, DescribeClusterSchedulerConfigOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -14176,7 +14359,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `DescribeCodeRepositoryOutput`)
     public func describeCodeRepository(input: DescribeCodeRepositoryInput) async throws -> DescribeCodeRepositoryOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -14219,6 +14402,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeCodeRepositoryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeCodeRepositoryInput, DescribeCodeRepositoryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeCodeRepositoryInput, DescribeCodeRepositoryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeCodeRepositoryInput, DescribeCodeRepositoryOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeCodeRepositoryInput, DescribeCodeRepositoryOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -14251,7 +14435,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeCompilationJob(input: DescribeCompilationJobInput) async throws -> DescribeCompilationJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -14294,6 +14478,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeCompilationJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeCompilationJobInput, DescribeCompilationJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeCompilationJobInput, DescribeCompilationJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeCompilationJobInput, DescribeCompilationJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeCompilationJobInput, DescribeCompilationJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -14326,7 +14511,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeComputeQuota(input: DescribeComputeQuotaInput) async throws -> DescribeComputeQuotaOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -14369,6 +14554,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeComputeQuotaOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeComputeQuotaInput, DescribeComputeQuotaOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeComputeQuotaInput, DescribeComputeQuotaOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeComputeQuotaInput, DescribeComputeQuotaOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeComputeQuotaInput, DescribeComputeQuotaOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -14401,7 +14587,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeContext(input: DescribeContextInput) async throws -> DescribeContextOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -14444,6 +14630,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeContextOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeContextInput, DescribeContextOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeContextInput, DescribeContextOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeContextInput, DescribeContextOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeContextInput, DescribeContextOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -14476,7 +14663,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeDataQualityJobDefinition(input: DescribeDataQualityJobDefinitionInput) async throws -> DescribeDataQualityJobDefinitionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -14519,6 +14706,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeDataQualityJobDefinitionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeDataQualityJobDefinitionInput, DescribeDataQualityJobDefinitionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeDataQualityJobDefinitionInput, DescribeDataQualityJobDefinitionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeDataQualityJobDefinitionInput, DescribeDataQualityJobDefinitionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeDataQualityJobDefinitionInput, DescribeDataQualityJobDefinitionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -14551,7 +14739,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeDevice(input: DescribeDeviceInput) async throws -> DescribeDeviceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -14594,6 +14782,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeDeviceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeDeviceInput, DescribeDeviceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeDeviceInput, DescribeDeviceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeDeviceInput, DescribeDeviceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeDeviceInput, DescribeDeviceOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -14626,7 +14815,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeDeviceFleet(input: DescribeDeviceFleetInput) async throws -> DescribeDeviceFleetOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -14669,6 +14858,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeDeviceFleetOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeDeviceFleetInput, DescribeDeviceFleetOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeDeviceFleetInput, DescribeDeviceFleetOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeDeviceFleetInput, DescribeDeviceFleetOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeDeviceFleetInput, DescribeDeviceFleetOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -14701,7 +14891,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeDomain(input: DescribeDomainInput) async throws -> DescribeDomainOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -14744,6 +14934,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeDomainOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeDomainInput, DescribeDomainOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeDomainInput, DescribeDomainOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeDomainInput, DescribeDomainOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeDomainInput, DescribeDomainOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -14776,7 +14967,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeEdgeDeploymentPlan(input: DescribeEdgeDeploymentPlanInput) async throws -> DescribeEdgeDeploymentPlanOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -14819,6 +15010,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeEdgeDeploymentPlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeEdgeDeploymentPlanInput, DescribeEdgeDeploymentPlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeEdgeDeploymentPlanInput, DescribeEdgeDeploymentPlanOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeEdgeDeploymentPlanInput, DescribeEdgeDeploymentPlanOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeEdgeDeploymentPlanInput, DescribeEdgeDeploymentPlanOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -14851,7 +15043,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeEdgePackagingJob(input: DescribeEdgePackagingJobInput) async throws -> DescribeEdgePackagingJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -14894,6 +15086,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeEdgePackagingJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeEdgePackagingJobInput, DescribeEdgePackagingJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeEdgePackagingJobInput, DescribeEdgePackagingJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeEdgePackagingJobInput, DescribeEdgePackagingJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeEdgePackagingJobInput, DescribeEdgePackagingJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -14921,7 +15114,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `DescribeEndpointOutput`)
     public func describeEndpoint(input: DescribeEndpointInput) async throws -> DescribeEndpointOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -14964,6 +15157,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeEndpointOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeEndpointInput, DescribeEndpointOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeEndpointInput, DescribeEndpointOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeEndpointInput, DescribeEndpointOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeEndpointInput, DescribeEndpointOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -14991,7 +15185,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `DescribeEndpointConfigOutput`)
     public func describeEndpointConfig(input: DescribeEndpointConfigInput) async throws -> DescribeEndpointConfigOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -15034,6 +15228,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeEndpointConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeEndpointConfigInput, DescribeEndpointConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeEndpointConfigInput, DescribeEndpointConfigOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeEndpointConfigInput, DescribeEndpointConfigOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeEndpointConfigInput, DescribeEndpointConfigOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -15066,7 +15261,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeExperiment(input: DescribeExperimentInput) async throws -> DescribeExperimentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -15109,6 +15304,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeExperimentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeExperimentInput, DescribeExperimentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeExperimentInput, DescribeExperimentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeExperimentInput, DescribeExperimentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeExperimentInput, DescribeExperimentOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -15141,7 +15337,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeFeatureGroup(input: DescribeFeatureGroupInput) async throws -> DescribeFeatureGroupOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -15184,6 +15380,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeFeatureGroupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeFeatureGroupInput, DescribeFeatureGroupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeFeatureGroupInput, DescribeFeatureGroupOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeFeatureGroupInput, DescribeFeatureGroupOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeFeatureGroupInput, DescribeFeatureGroupOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -15216,7 +15413,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeFeatureMetadata(input: DescribeFeatureMetadataInput) async throws -> DescribeFeatureMetadataOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -15259,6 +15456,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeFeatureMetadataOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeFeatureMetadataInput, DescribeFeatureMetadataOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeFeatureMetadataInput, DescribeFeatureMetadataOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeFeatureMetadataInput, DescribeFeatureMetadataOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeFeatureMetadataInput, DescribeFeatureMetadataOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -15291,7 +15489,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeFlowDefinition(input: DescribeFlowDefinitionInput) async throws -> DescribeFlowDefinitionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -15334,6 +15532,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeFlowDefinitionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeFlowDefinitionInput, DescribeFlowDefinitionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeFlowDefinitionInput, DescribeFlowDefinitionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeFlowDefinitionInput, DescribeFlowDefinitionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeFlowDefinitionInput, DescribeFlowDefinitionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -15366,7 +15565,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeGlobalInferenceGateway(input: DescribeGlobalInferenceGatewayInput) async throws -> DescribeGlobalInferenceGatewayOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -15409,6 +15608,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeGlobalInferenceGatewayOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeGlobalInferenceGatewayInput, DescribeGlobalInferenceGatewayOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeGlobalInferenceGatewayInput, DescribeGlobalInferenceGatewayOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeGlobalInferenceGatewayInput, DescribeGlobalInferenceGatewayOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeGlobalInferenceGatewayInput, DescribeGlobalInferenceGatewayOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -15441,7 +15641,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeHub(input: DescribeHubInput) async throws -> DescribeHubOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -15484,6 +15684,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeHubOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeHubInput, DescribeHubOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeHubInput, DescribeHubOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeHubInput, DescribeHubOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeHubInput, DescribeHubOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -15516,7 +15717,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeHubContent(input: DescribeHubContentInput) async throws -> DescribeHubContentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -15559,6 +15760,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeHubContentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeHubContentInput, DescribeHubContentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeHubContentInput, DescribeHubContentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeHubContentInput, DescribeHubContentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeHubContentInput, DescribeHubContentOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -15591,7 +15793,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeHumanTaskUi(input: DescribeHumanTaskUiInput) async throws -> DescribeHumanTaskUiOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -15634,6 +15836,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeHumanTaskUiOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeHumanTaskUiInput, DescribeHumanTaskUiOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeHumanTaskUiInput, DescribeHumanTaskUiOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeHumanTaskUiInput, DescribeHumanTaskUiOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeHumanTaskUiInput, DescribeHumanTaskUiOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -15666,7 +15869,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeHyperParameterTuningJob(input: DescribeHyperParameterTuningJobInput) async throws -> DescribeHyperParameterTuningJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -15709,6 +15912,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeHyperParameterTuningJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeHyperParameterTuningJobInput, DescribeHyperParameterTuningJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeHyperParameterTuningJobInput, DescribeHyperParameterTuningJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeHyperParameterTuningJobInput, DescribeHyperParameterTuningJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeHyperParameterTuningJobInput, DescribeHyperParameterTuningJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -15741,7 +15945,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeImage(input: DescribeImageInput) async throws -> DescribeImageOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -15784,6 +15988,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeImageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeImageInput, DescribeImageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeImageInput, DescribeImageOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeImageInput, DescribeImageOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeImageInput, DescribeImageOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -15816,7 +16021,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeImageVersion(input: DescribeImageVersionInput) async throws -> DescribeImageVersionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -15859,6 +16064,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeImageVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeImageVersionInput, DescribeImageVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeImageVersionInput, DescribeImageVersionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeImageVersionInput, DescribeImageVersionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeImageVersionInput, DescribeImageVersionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -15886,7 +16092,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `DescribeInferenceComponentOutput`)
     public func describeInferenceComponent(input: DescribeInferenceComponentInput) async throws -> DescribeInferenceComponentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -15929,6 +16135,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeInferenceComponentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeInferenceComponentInput, DescribeInferenceComponentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeInferenceComponentInput, DescribeInferenceComponentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeInferenceComponentInput, DescribeInferenceComponentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeInferenceComponentInput, DescribeInferenceComponentOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -15961,7 +16168,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeInferenceExperiment(input: DescribeInferenceExperimentInput) async throws -> DescribeInferenceExperimentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -16004,6 +16211,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeInferenceExperimentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeInferenceExperimentInput, DescribeInferenceExperimentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeInferenceExperimentInput, DescribeInferenceExperimentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeInferenceExperimentInput, DescribeInferenceExperimentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeInferenceExperimentInput, DescribeInferenceExperimentOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -16036,7 +16244,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeInferenceRecommendationsJob(input: DescribeInferenceRecommendationsJobInput) async throws -> DescribeInferenceRecommendationsJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -16079,6 +16287,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeInferenceRecommendationsJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeInferenceRecommendationsJobInput, DescribeInferenceRecommendationsJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeInferenceRecommendationsJobInput, DescribeInferenceRecommendationsJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeInferenceRecommendationsJobInput, DescribeInferenceRecommendationsJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeInferenceRecommendationsJobInput, DescribeInferenceRecommendationsJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -16111,7 +16320,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeInferenceRouter(input: DescribeInferenceRouterInput) async throws -> DescribeInferenceRouterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -16154,6 +16363,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeInferenceRouterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeInferenceRouterInput, DescribeInferenceRouterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeInferenceRouterInput, DescribeInferenceRouterOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeInferenceRouterInput, DescribeInferenceRouterOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeInferenceRouterInput, DescribeInferenceRouterOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -16194,7 +16404,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeJob(input: DescribeJobInput) async throws -> DescribeJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -16237,6 +16447,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeJobInput, DescribeJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeJobInput, DescribeJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeJobInput, DescribeJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeJobInput, DescribeJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -16273,7 +16484,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeJobSchemaVersion(input: DescribeJobSchemaVersionInput) async throws -> DescribeJobSchemaVersionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -16316,6 +16527,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeJobSchemaVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeJobSchemaVersionInput, DescribeJobSchemaVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeJobSchemaVersionInput, DescribeJobSchemaVersionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeJobSchemaVersionInput, DescribeJobSchemaVersionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeJobSchemaVersionInput, DescribeJobSchemaVersionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -16348,7 +16560,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeLabelingJob(input: DescribeLabelingJobInput) async throws -> DescribeLabelingJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -16391,6 +16603,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeLabelingJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeLabelingJobInput, DescribeLabelingJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeLabelingJobInput, DescribeLabelingJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeLabelingJobInput, DescribeLabelingJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeLabelingJobInput, DescribeLabelingJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -16423,7 +16636,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeLineageGroup(input: DescribeLineageGroupInput) async throws -> DescribeLineageGroupOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -16466,6 +16679,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeLineageGroupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeLineageGroupInput, DescribeLineageGroupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeLineageGroupInput, DescribeLineageGroupOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeLineageGroupInput, DescribeLineageGroupOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeLineageGroupInput, DescribeLineageGroupOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -16498,7 +16712,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeMlflowApp(input: DescribeMlflowAppInput) async throws -> DescribeMlflowAppOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -16541,6 +16755,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeMlflowAppOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeMlflowAppInput, DescribeMlflowAppOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeMlflowAppInput, DescribeMlflowAppOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeMlflowAppInput, DescribeMlflowAppOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeMlflowAppInput, DescribeMlflowAppOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -16573,7 +16788,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeMlflowTrackingServer(input: DescribeMlflowTrackingServerInput) async throws -> DescribeMlflowTrackingServerOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -16616,6 +16831,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeMlflowTrackingServerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeMlflowTrackingServerInput, DescribeMlflowTrackingServerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeMlflowTrackingServerInput, DescribeMlflowTrackingServerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeMlflowTrackingServerInput, DescribeMlflowTrackingServerOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeMlflowTrackingServerInput, DescribeMlflowTrackingServerOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -16643,7 +16859,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `DescribeModelOutput`)
     public func describeModel(input: DescribeModelInput) async throws -> DescribeModelOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -16686,6 +16902,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeModelOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeModelInput, DescribeModelOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeModelInput, DescribeModelOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeModelInput, DescribeModelOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeModelInput, DescribeModelOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -16718,7 +16935,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeModelBiasJobDefinition(input: DescribeModelBiasJobDefinitionInput) async throws -> DescribeModelBiasJobDefinitionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -16761,6 +16978,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeModelBiasJobDefinitionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeModelBiasJobDefinitionInput, DescribeModelBiasJobDefinitionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeModelBiasJobDefinitionInput, DescribeModelBiasJobDefinitionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeModelBiasJobDefinitionInput, DescribeModelBiasJobDefinitionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeModelBiasJobDefinitionInput, DescribeModelBiasJobDefinitionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -16793,7 +17011,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeModelCard(input: DescribeModelCardInput) async throws -> DescribeModelCardOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -16836,6 +17054,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeModelCardOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeModelCardInput, DescribeModelCardOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeModelCardInput, DescribeModelCardOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeModelCardInput, DescribeModelCardOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeModelCardInput, DescribeModelCardOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -16868,7 +17087,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeModelCardExportJob(input: DescribeModelCardExportJobInput) async throws -> DescribeModelCardExportJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -16911,6 +17130,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeModelCardExportJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeModelCardExportJobInput, DescribeModelCardExportJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeModelCardExportJobInput, DescribeModelCardExportJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeModelCardExportJobInput, DescribeModelCardExportJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeModelCardExportJobInput, DescribeModelCardExportJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -16943,7 +17163,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeModelExplainabilityJobDefinition(input: DescribeModelExplainabilityJobDefinitionInput) async throws -> DescribeModelExplainabilityJobDefinitionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -16986,6 +17206,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeModelExplainabilityJobDefinitionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeModelExplainabilityJobDefinitionInput, DescribeModelExplainabilityJobDefinitionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeModelExplainabilityJobDefinitionInput, DescribeModelExplainabilityJobDefinitionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeModelExplainabilityJobDefinitionInput, DescribeModelExplainabilityJobDefinitionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeModelExplainabilityJobDefinitionInput, DescribeModelExplainabilityJobDefinitionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -17013,7 +17234,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `DescribeModelPackageOutput`)
     public func describeModelPackage(input: DescribeModelPackageInput) async throws -> DescribeModelPackageOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -17056,6 +17277,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeModelPackageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeModelPackageInput, DescribeModelPackageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeModelPackageInput, DescribeModelPackageOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeModelPackageInput, DescribeModelPackageOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeModelPackageInput, DescribeModelPackageOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -17083,7 +17305,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `DescribeModelPackageGroupOutput`)
     public func describeModelPackageGroup(input: DescribeModelPackageGroupInput) async throws -> DescribeModelPackageGroupOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -17126,6 +17348,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeModelPackageGroupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeModelPackageGroupInput, DescribeModelPackageGroupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeModelPackageGroupInput, DescribeModelPackageGroupOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeModelPackageGroupInput, DescribeModelPackageGroupOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeModelPackageGroupInput, DescribeModelPackageGroupOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -17158,7 +17381,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeModelQualityJobDefinition(input: DescribeModelQualityJobDefinitionInput) async throws -> DescribeModelQualityJobDefinitionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -17201,6 +17424,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeModelQualityJobDefinitionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeModelQualityJobDefinitionInput, DescribeModelQualityJobDefinitionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeModelQualityJobDefinitionInput, DescribeModelQualityJobDefinitionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeModelQualityJobDefinitionInput, DescribeModelQualityJobDefinitionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeModelQualityJobDefinitionInput, DescribeModelQualityJobDefinitionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -17233,7 +17457,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeMonitoringSchedule(input: DescribeMonitoringScheduleInput) async throws -> DescribeMonitoringScheduleOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -17276,6 +17500,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeMonitoringScheduleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeMonitoringScheduleInput, DescribeMonitoringScheduleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeMonitoringScheduleInput, DescribeMonitoringScheduleOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeMonitoringScheduleInput, DescribeMonitoringScheduleOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeMonitoringScheduleInput, DescribeMonitoringScheduleOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -17303,7 +17528,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `DescribeNotebookInstanceOutput`)
     public func describeNotebookInstance(input: DescribeNotebookInstanceInput) async throws -> DescribeNotebookInstanceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -17346,6 +17571,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeNotebookInstanceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeNotebookInstanceInput, DescribeNotebookInstanceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeNotebookInstanceInput, DescribeNotebookInstanceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeNotebookInstanceInput, DescribeNotebookInstanceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeNotebookInstanceInput, DescribeNotebookInstanceOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -17373,7 +17599,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `DescribeNotebookInstanceLifecycleConfigOutput`)
     public func describeNotebookInstanceLifecycleConfig(input: DescribeNotebookInstanceLifecycleConfigInput) async throws -> DescribeNotebookInstanceLifecycleConfigOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -17416,6 +17642,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeNotebookInstanceLifecycleConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeNotebookInstanceLifecycleConfigInput, DescribeNotebookInstanceLifecycleConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeNotebookInstanceLifecycleConfigInput, DescribeNotebookInstanceLifecycleConfigOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeNotebookInstanceLifecycleConfigInput, DescribeNotebookInstanceLifecycleConfigOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeNotebookInstanceLifecycleConfigInput, DescribeNotebookInstanceLifecycleConfigOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -17448,7 +17675,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeOptimizationJob(input: DescribeOptimizationJobInput) async throws -> DescribeOptimizationJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -17491,6 +17718,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeOptimizationJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeOptimizationJobInput, DescribeOptimizationJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeOptimizationJobInput, DescribeOptimizationJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeOptimizationJobInput, DescribeOptimizationJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeOptimizationJobInput, DescribeOptimizationJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -17523,7 +17751,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describePartnerApp(input: DescribePartnerAppInput) async throws -> DescribePartnerAppOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -17566,6 +17794,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribePartnerAppOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribePartnerAppInput, DescribePartnerAppOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribePartnerAppInput, DescribePartnerAppOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribePartnerAppInput, DescribePartnerAppOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribePartnerAppInput, DescribePartnerAppOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -17598,7 +17827,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describePipeline(input: DescribePipelineInput) async throws -> DescribePipelineOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -17641,6 +17870,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribePipelineOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribePipelineInput, DescribePipelineOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribePipelineInput, DescribePipelineOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribePipelineInput, DescribePipelineOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribePipelineInput, DescribePipelineOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -17673,7 +17903,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describePipelineDefinitionForExecution(input: DescribePipelineDefinitionForExecutionInput) async throws -> DescribePipelineDefinitionForExecutionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -17716,6 +17946,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribePipelineDefinitionForExecutionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribePipelineDefinitionForExecutionInput, DescribePipelineDefinitionForExecutionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribePipelineDefinitionForExecutionInput, DescribePipelineDefinitionForExecutionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribePipelineDefinitionForExecutionInput, DescribePipelineDefinitionForExecutionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribePipelineDefinitionForExecutionInput, DescribePipelineDefinitionForExecutionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -17748,7 +17979,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describePipelineExecution(input: DescribePipelineExecutionInput) async throws -> DescribePipelineExecutionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -17791,6 +18022,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribePipelineExecutionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribePipelineExecutionInput, DescribePipelineExecutionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribePipelineExecutionInput, DescribePipelineExecutionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribePipelineExecutionInput, DescribePipelineExecutionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribePipelineExecutionInput, DescribePipelineExecutionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -17823,7 +18055,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeProcessingJob(input: DescribeProcessingJobInput) async throws -> DescribeProcessingJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -17866,6 +18098,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeProcessingJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeProcessingJobInput, DescribeProcessingJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeProcessingJobInput, DescribeProcessingJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeProcessingJobInput, DescribeProcessingJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeProcessingJobInput, DescribeProcessingJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -17893,7 +18126,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `DescribeProjectOutput`)
     public func describeProject(input: DescribeProjectInput) async throws -> DescribeProjectOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -17936,6 +18169,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeProjectOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeProjectInput, DescribeProjectOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeProjectInput, DescribeProjectOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeProjectInput, DescribeProjectOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeProjectInput, DescribeProjectOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -17968,7 +18202,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeReservedCapacity(input: DescribeReservedCapacityInput) async throws -> DescribeReservedCapacityOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -18011,6 +18245,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeReservedCapacityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeReservedCapacityInput, DescribeReservedCapacityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeReservedCapacityInput, DescribeReservedCapacityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeReservedCapacityInput, DescribeReservedCapacityOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeReservedCapacityInput, DescribeReservedCapacityOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -18043,7 +18278,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeResourceAssociations(input: DescribeResourceAssociationsInput) async throws -> DescribeResourceAssociationsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -18086,6 +18321,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeResourceAssociationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeResourceAssociationsInput, DescribeResourceAssociationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeResourceAssociationsInput, DescribeResourceAssociationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeResourceAssociationsInput, DescribeResourceAssociationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeResourceAssociationsInput, DescribeResourceAssociationsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -18118,7 +18354,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeSpace(input: DescribeSpaceInput) async throws -> DescribeSpaceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -18161,6 +18397,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeSpaceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeSpaceInput, DescribeSpaceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeSpaceInput, DescribeSpaceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeSpaceInput, DescribeSpaceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeSpaceInput, DescribeSpaceOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -18193,7 +18430,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeStudioLifecycleConfig(input: DescribeStudioLifecycleConfigInput) async throws -> DescribeStudioLifecycleConfigOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -18236,6 +18473,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeStudioLifecycleConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeStudioLifecycleConfigInput, DescribeStudioLifecycleConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeStudioLifecycleConfigInput, DescribeStudioLifecycleConfigOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeStudioLifecycleConfigInput, DescribeStudioLifecycleConfigOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeStudioLifecycleConfigInput, DescribeStudioLifecycleConfigOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -18263,7 +18501,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `DescribeSubscribedWorkteamOutput`)
     public func describeSubscribedWorkteam(input: DescribeSubscribedWorkteamInput) async throws -> DescribeSubscribedWorkteamOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -18306,6 +18544,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeSubscribedWorkteamOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeSubscribedWorkteamInput, DescribeSubscribedWorkteamOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeSubscribedWorkteamInput, DescribeSubscribedWorkteamOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeSubscribedWorkteamInput, DescribeSubscribedWorkteamOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeSubscribedWorkteamInput, DescribeSubscribedWorkteamOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -18338,7 +18577,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeTrainingJob(input: DescribeTrainingJobInput) async throws -> DescribeTrainingJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -18381,6 +18620,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeTrainingJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeTrainingJobInput, DescribeTrainingJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeTrainingJobInput, DescribeTrainingJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeTrainingJobInput, DescribeTrainingJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeTrainingJobInput, DescribeTrainingJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -18413,7 +18653,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeTrainingPlan(input: DescribeTrainingPlanInput) async throws -> DescribeTrainingPlanOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -18456,6 +18696,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeTrainingPlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeTrainingPlanInput, DescribeTrainingPlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeTrainingPlanInput, DescribeTrainingPlanOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeTrainingPlanInput, DescribeTrainingPlanOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeTrainingPlanInput, DescribeTrainingPlanOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -18488,7 +18729,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeTrainingPlanExtensionHistory(input: DescribeTrainingPlanExtensionHistoryInput) async throws -> DescribeTrainingPlanExtensionHistoryOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -18531,6 +18772,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeTrainingPlanExtensionHistoryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeTrainingPlanExtensionHistoryInput, DescribeTrainingPlanExtensionHistoryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeTrainingPlanExtensionHistoryInput, DescribeTrainingPlanExtensionHistoryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeTrainingPlanExtensionHistoryInput, DescribeTrainingPlanExtensionHistoryOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeTrainingPlanExtensionHistoryInput, DescribeTrainingPlanExtensionHistoryOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -18571,7 +18813,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeTrainingSession(input: DescribeTrainingSessionInput) async throws -> DescribeTrainingSessionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -18614,6 +18856,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeTrainingSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeTrainingSessionInput, DescribeTrainingSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeTrainingSessionInput, DescribeTrainingSessionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeTrainingSessionInput, DescribeTrainingSessionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeTrainingSessionInput, DescribeTrainingSessionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -18646,7 +18889,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeTransformJob(input: DescribeTransformJobInput) async throws -> DescribeTransformJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -18689,6 +18932,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeTransformJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeTransformJobInput, DescribeTransformJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeTransformJobInput, DescribeTransformJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeTransformJobInput, DescribeTransformJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeTransformJobInput, DescribeTransformJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -18721,7 +18965,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeTrial(input: DescribeTrialInput) async throws -> DescribeTrialOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -18764,6 +19008,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeTrialOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeTrialInput, DescribeTrialOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeTrialInput, DescribeTrialOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeTrialInput, DescribeTrialOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeTrialInput, DescribeTrialOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -18796,7 +19041,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeTrialComponent(input: DescribeTrialComponentInput) async throws -> DescribeTrialComponentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -18839,6 +19084,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeTrialComponentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeTrialComponentInput, DescribeTrialComponentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeTrialComponentInput, DescribeTrialComponentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeTrialComponentInput, DescribeTrialComponentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeTrialComponentInput, DescribeTrialComponentOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -18872,7 +19118,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func describeUserProfile(input: DescribeUserProfileInput) async throws -> DescribeUserProfileOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -18915,6 +19161,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeUserProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeUserProfileInput, DescribeUserProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeUserProfileInput, DescribeUserProfileOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeUserProfileInput, DescribeUserProfileOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeUserProfileInput, DescribeUserProfileOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -18942,7 +19189,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `DescribeWorkforceOutput`)
     public func describeWorkforce(input: DescribeWorkforceInput) async throws -> DescribeWorkforceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -18985,6 +19232,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeWorkforceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeWorkforceInput, DescribeWorkforceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeWorkforceInput, DescribeWorkforceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeWorkforceInput, DescribeWorkforceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeWorkforceInput, DescribeWorkforceOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -19012,7 +19260,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `DescribeWorkteamOutput`)
     public func describeWorkteam(input: DescribeWorkteamInput) async throws -> DescribeWorkteamOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -19055,6 +19303,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeWorkteamOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeWorkteamInput, DescribeWorkteamOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeWorkteamInput, DescribeWorkteamOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeWorkteamInput, DescribeWorkteamOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeWorkteamInput, DescribeWorkteamOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -19087,7 +19336,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func detachClusterNodeVolume(input: DetachClusterNodeVolumeInput) async throws -> DetachClusterNodeVolumeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -19130,6 +19379,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DetachClusterNodeVolumeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DetachClusterNodeVolumeInput, DetachClusterNodeVolumeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DetachClusterNodeVolumeInput, DetachClusterNodeVolumeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DetachClusterNodeVolumeInput, DetachClusterNodeVolumeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DetachClusterNodeVolumeInput, DetachClusterNodeVolumeOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -19157,7 +19407,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `DisableSagemakerServicecatalogPortfolioOutput`)
     public func disableSagemakerServicecatalogPortfolio(input: DisableSagemakerServicecatalogPortfolioInput) async throws -> DisableSagemakerServicecatalogPortfolioOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -19200,6 +19450,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DisableSagemakerServicecatalogPortfolioOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DisableSagemakerServicecatalogPortfolioInput, DisableSagemakerServicecatalogPortfolioOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisableSagemakerServicecatalogPortfolioInput, DisableSagemakerServicecatalogPortfolioOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DisableSagemakerServicecatalogPortfolioInput, DisableSagemakerServicecatalogPortfolioOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DisableSagemakerServicecatalogPortfolioInput, DisableSagemakerServicecatalogPortfolioOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -19232,7 +19483,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func disassociateTrialComponent(input: DisassociateTrialComponentInput) async throws -> DisassociateTrialComponentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -19275,6 +19526,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DisassociateTrialComponentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DisassociateTrialComponentInput, DisassociateTrialComponentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisassociateTrialComponentInput, DisassociateTrialComponentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DisassociateTrialComponentInput, DisassociateTrialComponentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DisassociateTrialComponentInput, DisassociateTrialComponentOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -19302,7 +19554,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `EnableSagemakerServicecatalogPortfolioOutput`)
     public func enableSagemakerServicecatalogPortfolio(input: EnableSagemakerServicecatalogPortfolioInput) async throws -> EnableSagemakerServicecatalogPortfolioOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -19345,6 +19597,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<EnableSagemakerServicecatalogPortfolioOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<EnableSagemakerServicecatalogPortfolioInput, EnableSagemakerServicecatalogPortfolioOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<EnableSagemakerServicecatalogPortfolioInput, EnableSagemakerServicecatalogPortfolioOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<EnableSagemakerServicecatalogPortfolioInput, EnableSagemakerServicecatalogPortfolioOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<EnableSagemakerServicecatalogPortfolioInput, EnableSagemakerServicecatalogPortfolioOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -19377,7 +19630,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func extendTrainingPlan(input: ExtendTrainingPlanInput) async throws -> ExtendTrainingPlanOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -19420,6 +19673,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ExtendTrainingPlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ExtendTrainingPlanInput, ExtendTrainingPlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ExtendTrainingPlanInput, ExtendTrainingPlanOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ExtendTrainingPlanInput, ExtendTrainingPlanOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ExtendTrainingPlanInput, ExtendTrainingPlanOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -19452,7 +19706,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func getCandidate(input: GetCandidateInput) async throws -> GetCandidateOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -19495,6 +19749,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetCandidateOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetCandidateInput, GetCandidateOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCandidateInput, GetCandidateOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetCandidateInput, GetCandidateOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetCandidateInput, GetCandidateOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -19527,7 +19782,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func getCapacityReservationUsage(input: GetCapacityReservationUsageInput) async throws -> GetCapacityReservationUsageOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -19570,6 +19825,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetCapacityReservationUsageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetCapacityReservationUsageInput, GetCapacityReservationUsageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCapacityReservationUsageInput, GetCapacityReservationUsageOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetCapacityReservationUsageInput, GetCapacityReservationUsageOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetCapacityReservationUsageInput, GetCapacityReservationUsageOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -19597,7 +19853,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `GetDeviceFleetReportOutput`)
     public func getDeviceFleetReport(input: GetDeviceFleetReportInput) async throws -> GetDeviceFleetReportOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -19640,6 +19896,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetDeviceFleetReportOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetDeviceFleetReportInput, GetDeviceFleetReportOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetDeviceFleetReportInput, GetDeviceFleetReportOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetDeviceFleetReportInput, GetDeviceFleetReportOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetDeviceFleetReportInput, GetDeviceFleetReportOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -19672,7 +19929,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func getEndpointPolicy(input: GetEndpointPolicyInput) async throws -> GetEndpointPolicyOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -19715,6 +19972,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetEndpointPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetEndpointPolicyInput, GetEndpointPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetEndpointPolicyInput, GetEndpointPolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetEndpointPolicyInput, GetEndpointPolicyOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetEndpointPolicyInput, GetEndpointPolicyOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -19747,7 +20005,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func getLeaderboard(input: GetLeaderboardInput) async throws -> GetLeaderboardOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -19790,6 +20048,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetLeaderboardOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetLeaderboardInput, GetLeaderboardOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetLeaderboardInput, GetLeaderboardOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetLeaderboardInput, GetLeaderboardOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetLeaderboardInput, GetLeaderboardOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -19822,7 +20081,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func getLineageGroupPolicy(input: GetLineageGroupPolicyInput) async throws -> GetLineageGroupPolicyOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -19865,6 +20124,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetLineageGroupPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetLineageGroupPolicyInput, GetLineageGroupPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetLineageGroupPolicyInput, GetLineageGroupPolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetLineageGroupPolicyInput, GetLineageGroupPolicyOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetLineageGroupPolicyInput, GetLineageGroupPolicyOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -19897,7 +20157,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func getModelMonitorConfig(input: GetModelMonitorConfigInput) async throws -> GetModelMonitorConfigOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -19940,6 +20200,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetModelMonitorConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetModelMonitorConfigInput, GetModelMonitorConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetModelMonitorConfigInput, GetModelMonitorConfigOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetModelMonitorConfigInput, GetModelMonitorConfigOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetModelMonitorConfigInput, GetModelMonitorConfigOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -19972,7 +20233,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func getModelMonitorExecution(input: GetModelMonitorExecutionInput) async throws -> GetModelMonitorExecutionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -20015,6 +20276,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetModelMonitorExecutionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetModelMonitorExecutionInput, GetModelMonitorExecutionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetModelMonitorExecutionInput, GetModelMonitorExecutionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetModelMonitorExecutionInput, GetModelMonitorExecutionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetModelMonitorExecutionInput, GetModelMonitorExecutionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -20042,7 +20304,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `GetModelPackageGroupPolicyOutput`)
     public func getModelPackageGroupPolicy(input: GetModelPackageGroupPolicyInput) async throws -> GetModelPackageGroupPolicyOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -20085,6 +20347,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetModelPackageGroupPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetModelPackageGroupPolicyInput, GetModelPackageGroupPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetModelPackageGroupPolicyInput, GetModelPackageGroupPolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetModelPackageGroupPolicyInput, GetModelPackageGroupPolicyOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetModelPackageGroupPolicyInput, GetModelPackageGroupPolicyOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -20112,7 +20375,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `GetSagemakerServicecatalogPortfolioStatusOutput`)
     public func getSagemakerServicecatalogPortfolioStatus(input: GetSagemakerServicecatalogPortfolioStatusInput) async throws -> GetSagemakerServicecatalogPortfolioStatusOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -20155,6 +20418,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetSagemakerServicecatalogPortfolioStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetSagemakerServicecatalogPortfolioStatusInput, GetSagemakerServicecatalogPortfolioStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetSagemakerServicecatalogPortfolioStatusInput, GetSagemakerServicecatalogPortfolioStatusOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetSagemakerServicecatalogPortfolioStatusInput, GetSagemakerServicecatalogPortfolioStatusOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetSagemakerServicecatalogPortfolioStatusInput, GetSagemakerServicecatalogPortfolioStatusOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -20187,7 +20451,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func getScalingConfigurationRecommendation(input: GetScalingConfigurationRecommendationInput) async throws -> GetScalingConfigurationRecommendationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -20230,6 +20494,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetScalingConfigurationRecommendationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetScalingConfigurationRecommendationInput, GetScalingConfigurationRecommendationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetScalingConfigurationRecommendationInput, GetScalingConfigurationRecommendationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetScalingConfigurationRecommendationInput, GetScalingConfigurationRecommendationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetScalingConfigurationRecommendationInput, GetScalingConfigurationRecommendationOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -20257,7 +20522,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `GetSearchSuggestionsOutput`)
     public func getSearchSuggestions(input: GetSearchSuggestionsInput) async throws -> GetSearchSuggestionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -20300,6 +20565,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetSearchSuggestionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetSearchSuggestionsInput, GetSearchSuggestionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetSearchSuggestionsInput, GetSearchSuggestionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetSearchSuggestionsInput, GetSearchSuggestionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetSearchSuggestionsInput, GetSearchSuggestionsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -20334,7 +20600,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func importHubContent(input: ImportHubContentInput) async throws -> ImportHubContentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -20377,6 +20643,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ImportHubContentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ImportHubContentInput, ImportHubContentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ImportHubContentInput, ImportHubContentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ImportHubContentInput, ImportHubContentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ImportHubContentInput, ImportHubContentOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -20404,7 +20671,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListAIBenchmarkJobsOutput`)
     public func listAIBenchmarkJobs(input: ListAIBenchmarkJobsInput) async throws -> ListAIBenchmarkJobsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -20447,6 +20714,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAIBenchmarkJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAIBenchmarkJobsInput, ListAIBenchmarkJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAIBenchmarkJobsInput, ListAIBenchmarkJobsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAIBenchmarkJobsInput, ListAIBenchmarkJobsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAIBenchmarkJobsInput, ListAIBenchmarkJobsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -20474,7 +20742,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListAIRecommendationJobsOutput`)
     public func listAIRecommendationJobs(input: ListAIRecommendationJobsInput) async throws -> ListAIRecommendationJobsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -20517,6 +20785,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAIRecommendationJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAIRecommendationJobsInput, ListAIRecommendationJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAIRecommendationJobsInput, ListAIRecommendationJobsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAIRecommendationJobsInput, ListAIRecommendationJobsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAIRecommendationJobsInput, ListAIRecommendationJobsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -20544,7 +20813,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListAIWorkloadConfigsOutput`)
     public func listAIWorkloadConfigs(input: ListAIWorkloadConfigsInput) async throws -> ListAIWorkloadConfigsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -20587,6 +20856,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAIWorkloadConfigsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAIWorkloadConfigsInput, ListAIWorkloadConfigsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAIWorkloadConfigsInput, ListAIWorkloadConfigsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAIWorkloadConfigsInput, ListAIWorkloadConfigsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAIWorkloadConfigsInput, ListAIWorkloadConfigsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -20619,7 +20889,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func listActions(input: ListActionsInput) async throws -> ListActionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -20662,6 +20932,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListActionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListActionsInput, ListActionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListActionsInput, ListActionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListActionsInput, ListActionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListActionsInput, ListActionsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -20689,7 +20960,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListAlgorithmsOutput`)
     public func listAlgorithms(input: ListAlgorithmsInput) async throws -> ListAlgorithmsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -20732,6 +21003,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAlgorithmsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAlgorithmsInput, ListAlgorithmsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAlgorithmsInput, ListAlgorithmsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAlgorithmsInput, ListAlgorithmsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAlgorithmsInput, ListAlgorithmsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -20764,7 +21036,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func listAliases(input: ListAliasesInput) async throws -> ListAliasesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -20807,6 +21079,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAliasesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAliasesInput, ListAliasesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAliasesInput, ListAliasesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAliasesInput, ListAliasesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAliasesInput, ListAliasesOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -20834,7 +21107,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListAppImageConfigsOutput`)
     public func listAppImageConfigs(input: ListAppImageConfigsInput) async throws -> ListAppImageConfigsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -20877,6 +21150,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAppImageConfigsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAppImageConfigsInput, ListAppImageConfigsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAppImageConfigsInput, ListAppImageConfigsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAppImageConfigsInput, ListAppImageConfigsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAppImageConfigsInput, ListAppImageConfigsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -20904,7 +21178,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListAppsOutput`)
     public func listApps(input: ListAppsInput) async throws -> ListAppsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -20947,6 +21221,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAppsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAppsInput, ListAppsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAppsInput, ListAppsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAppsInput, ListAppsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAppsInput, ListAppsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -20979,7 +21254,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func listArtifacts(input: ListArtifactsInput) async throws -> ListArtifactsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -21022,6 +21297,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListArtifactsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListArtifactsInput, ListArtifactsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListArtifactsInput, ListArtifactsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListArtifactsInput, ListArtifactsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListArtifactsInput, ListArtifactsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -21054,7 +21330,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func listAssociations(input: ListAssociationsInput) async throws -> ListAssociationsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -21097,6 +21373,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAssociationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAssociationsInput, ListAssociationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAssociationsInput, ListAssociationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAssociationsInput, ListAssociationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAssociationsInput, ListAssociationsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -21124,7 +21401,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListAutoMLJobsOutput`)
     public func listAutoMLJobs(input: ListAutoMLJobsInput) async throws -> ListAutoMLJobsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -21167,6 +21444,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAutoMLJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAutoMLJobsInput, ListAutoMLJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAutoMLJobsInput, ListAutoMLJobsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAutoMLJobsInput, ListAutoMLJobsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAutoMLJobsInput, ListAutoMLJobsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -21199,7 +21477,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func listCandidates(input: ListCandidatesInput) async throws -> ListCandidatesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -21242,6 +21520,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListCandidatesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListCandidatesInput, ListCandidatesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListCandidatesInput, ListCandidatesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListCandidatesInput, ListCandidatesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListCandidatesInput, ListCandidatesOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -21274,7 +21553,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func listCandidatesForAutoMLJob(input: ListCandidatesForAutoMLJobInput) async throws -> ListCandidatesForAutoMLJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -21317,6 +21596,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListCandidatesForAutoMLJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListCandidatesForAutoMLJobInput, ListCandidatesForAutoMLJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListCandidatesForAutoMLJobInput, ListCandidatesForAutoMLJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListCandidatesForAutoMLJobInput, ListCandidatesForAutoMLJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListCandidatesForAutoMLJobInput, ListCandidatesForAutoMLJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -21344,7 +21624,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListCapacityReservationsOutput`)
     public func listCapacityReservations(input: ListCapacityReservationsInput) async throws -> ListCapacityReservationsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -21387,6 +21667,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListCapacityReservationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListCapacityReservationsInput, ListCapacityReservationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListCapacityReservationsInput, ListCapacityReservationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListCapacityReservationsInput, ListCapacityReservationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListCapacityReservationsInput, ListCapacityReservationsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -21419,7 +21700,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func listClusterEvents(input: ListClusterEventsInput) async throws -> ListClusterEventsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -21462,6 +21743,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListClusterEventsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListClusterEventsInput, ListClusterEventsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListClusterEventsInput, ListClusterEventsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListClusterEventsInput, ListClusterEventsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListClusterEventsInput, ListClusterEventsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -21489,7 +21771,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListClusterExtensionVersionsOutput`)
     public func listClusterExtensionVersions(input: ListClusterExtensionVersionsInput) async throws -> ListClusterExtensionVersionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -21532,6 +21814,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListClusterExtensionVersionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListClusterExtensionVersionsInput, ListClusterExtensionVersionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListClusterExtensionVersionsInput, ListClusterExtensionVersionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListClusterExtensionVersionsInput, ListClusterExtensionVersionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListClusterExtensionVersionsInput, ListClusterExtensionVersionsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -21564,7 +21847,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func listClusterExtensions(input: ListClusterExtensionsInput) async throws -> ListClusterExtensionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -21607,6 +21890,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListClusterExtensionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListClusterExtensionsInput, ListClusterExtensionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListClusterExtensionsInput, ListClusterExtensionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListClusterExtensionsInput, ListClusterExtensionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListClusterExtensionsInput, ListClusterExtensionsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -21639,7 +21923,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func listClusterNodes(input: ListClusterNodesInput) async throws -> ListClusterNodesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -21682,6 +21966,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListClusterNodesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListClusterNodesInput, ListClusterNodesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListClusterNodesInput, ListClusterNodesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListClusterNodesInput, ListClusterNodesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListClusterNodesInput, ListClusterNodesOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -21714,7 +21999,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func listClusterOperations(input: ListClusterOperationsInput) async throws -> ListClusterOperationsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -21757,6 +22042,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListClusterOperationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListClusterOperationsInput, ListClusterOperationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListClusterOperationsInput, ListClusterOperationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListClusterOperationsInput, ListClusterOperationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListClusterOperationsInput, ListClusterOperationsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -21784,7 +22070,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListClusterSchedulerConfigsOutput`)
     public func listClusterSchedulerConfigs(input: ListClusterSchedulerConfigsInput) async throws -> ListClusterSchedulerConfigsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -21827,6 +22113,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListClusterSchedulerConfigsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListClusterSchedulerConfigsInput, ListClusterSchedulerConfigsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListClusterSchedulerConfigsInput, ListClusterSchedulerConfigsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListClusterSchedulerConfigsInput, ListClusterSchedulerConfigsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListClusterSchedulerConfigsInput, ListClusterSchedulerConfigsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -21854,7 +22141,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListClustersOutput`)
     public func listClusters(input: ListClustersInput) async throws -> ListClustersOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -21897,6 +22184,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListClustersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListClustersInput, ListClustersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListClustersInput, ListClustersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListClustersInput, ListClustersOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListClustersInput, ListClustersOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -21924,7 +22212,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListCodeRepositoriesOutput`)
     public func listCodeRepositories(input: ListCodeRepositoriesInput) async throws -> ListCodeRepositoriesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -21967,6 +22255,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListCodeRepositoriesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListCodeRepositoriesInput, ListCodeRepositoriesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListCodeRepositoriesInput, ListCodeRepositoriesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListCodeRepositoriesInput, ListCodeRepositoriesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListCodeRepositoriesInput, ListCodeRepositoriesOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -21994,7 +22283,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListCompilationJobsOutput`)
     public func listCompilationJobs(input: ListCompilationJobsInput) async throws -> ListCompilationJobsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -22037,6 +22326,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListCompilationJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListCompilationJobsInput, ListCompilationJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListCompilationJobsInput, ListCompilationJobsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListCompilationJobsInput, ListCompilationJobsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListCompilationJobsInput, ListCompilationJobsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -22064,7 +22354,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListComputeQuotasOutput`)
     public func listComputeQuotas(input: ListComputeQuotasInput) async throws -> ListComputeQuotasOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -22107,6 +22397,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListComputeQuotasOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListComputeQuotasInput, ListComputeQuotasOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListComputeQuotasInput, ListComputeQuotasOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListComputeQuotasInput, ListComputeQuotasOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListComputeQuotasInput, ListComputeQuotasOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -22139,7 +22430,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func listContexts(input: ListContextsInput) async throws -> ListContextsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -22182,6 +22473,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListContextsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListContextsInput, ListContextsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListContextsInput, ListContextsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListContextsInput, ListContextsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListContextsInput, ListContextsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -22209,7 +22501,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListDataQualityJobDefinitionsOutput`)
     public func listDataQualityJobDefinitions(input: ListDataQualityJobDefinitionsInput) async throws -> ListDataQualityJobDefinitionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -22252,6 +22544,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListDataQualityJobDefinitionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListDataQualityJobDefinitionsInput, ListDataQualityJobDefinitionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListDataQualityJobDefinitionsInput, ListDataQualityJobDefinitionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListDataQualityJobDefinitionsInput, ListDataQualityJobDefinitionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListDataQualityJobDefinitionsInput, ListDataQualityJobDefinitionsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -22279,7 +22572,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListDeviceFleetsOutput`)
     public func listDeviceFleets(input: ListDeviceFleetsInput) async throws -> ListDeviceFleetsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -22322,6 +22615,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListDeviceFleetsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListDeviceFleetsInput, ListDeviceFleetsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListDeviceFleetsInput, ListDeviceFleetsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListDeviceFleetsInput, ListDeviceFleetsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListDeviceFleetsInput, ListDeviceFleetsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -22349,7 +22643,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListDevicesOutput`)
     public func listDevices(input: ListDevicesInput) async throws -> ListDevicesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -22392,6 +22686,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListDevicesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListDevicesInput, ListDevicesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListDevicesInput, ListDevicesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListDevicesInput, ListDevicesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListDevicesInput, ListDevicesOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -22419,7 +22714,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListDomainsOutput`)
     public func listDomains(input: ListDomainsInput) async throws -> ListDomainsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -22462,6 +22757,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListDomainsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListDomainsInput, ListDomainsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListDomainsInput, ListDomainsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListDomainsInput, ListDomainsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListDomainsInput, ListDomainsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -22489,7 +22785,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListEdgeDeploymentPlansOutput`)
     public func listEdgeDeploymentPlans(input: ListEdgeDeploymentPlansInput) async throws -> ListEdgeDeploymentPlansOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -22532,6 +22828,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListEdgeDeploymentPlansOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListEdgeDeploymentPlansInput, ListEdgeDeploymentPlansOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListEdgeDeploymentPlansInput, ListEdgeDeploymentPlansOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListEdgeDeploymentPlansInput, ListEdgeDeploymentPlansOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListEdgeDeploymentPlansInput, ListEdgeDeploymentPlansOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -22559,7 +22856,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListEdgePackagingJobsOutput`)
     public func listEdgePackagingJobs(input: ListEdgePackagingJobsInput) async throws -> ListEdgePackagingJobsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -22602,6 +22899,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListEdgePackagingJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListEdgePackagingJobsInput, ListEdgePackagingJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListEdgePackagingJobsInput, ListEdgePackagingJobsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListEdgePackagingJobsInput, ListEdgePackagingJobsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListEdgePackagingJobsInput, ListEdgePackagingJobsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -22629,7 +22927,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListEndpointConfigsOutput`)
     public func listEndpointConfigs(input: ListEndpointConfigsInput) async throws -> ListEndpointConfigsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -22672,6 +22970,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListEndpointConfigsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListEndpointConfigsInput, ListEndpointConfigsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListEndpointConfigsInput, ListEndpointConfigsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListEndpointConfigsInput, ListEndpointConfigsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListEndpointConfigsInput, ListEndpointConfigsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -22699,7 +22998,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListEndpointsOutput`)
     public func listEndpoints(input: ListEndpointsInput) async throws -> ListEndpointsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -22742,6 +23041,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListEndpointsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListEndpointsInput, ListEndpointsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListEndpointsInput, ListEndpointsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListEndpointsInput, ListEndpointsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListEndpointsInput, ListEndpointsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -22769,7 +23069,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListExperimentsOutput`)
     public func listExperiments(input: ListExperimentsInput) async throws -> ListExperimentsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -22812,6 +23112,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListExperimentsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListExperimentsInput, ListExperimentsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListExperimentsInput, ListExperimentsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListExperimentsInput, ListExperimentsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListExperimentsInput, ListExperimentsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -22839,7 +23140,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListFeatureGroupsOutput`)
     public func listFeatureGroups(input: ListFeatureGroupsInput) async throws -> ListFeatureGroupsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -22882,6 +23183,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListFeatureGroupsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListFeatureGroupsInput, ListFeatureGroupsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListFeatureGroupsInput, ListFeatureGroupsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListFeatureGroupsInput, ListFeatureGroupsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListFeatureGroupsInput, ListFeatureGroupsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -22909,7 +23211,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListFlowDefinitionsOutput`)
     public func listFlowDefinitions(input: ListFlowDefinitionsInput) async throws -> ListFlowDefinitionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -22952,6 +23254,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListFlowDefinitionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListFlowDefinitionsInput, ListFlowDefinitionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListFlowDefinitionsInput, ListFlowDefinitionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListFlowDefinitionsInput, ListFlowDefinitionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListFlowDefinitionsInput, ListFlowDefinitionsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -22979,7 +23282,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListGlobalInferenceGatewaysOutput`)
     public func listGlobalInferenceGateways(input: ListGlobalInferenceGatewaysInput) async throws -> ListGlobalInferenceGatewaysOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -23022,6 +23325,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListGlobalInferenceGatewaysOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListGlobalInferenceGatewaysInput, ListGlobalInferenceGatewaysOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListGlobalInferenceGatewaysInput, ListGlobalInferenceGatewaysOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListGlobalInferenceGatewaysInput, ListGlobalInferenceGatewaysOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListGlobalInferenceGatewaysInput, ListGlobalInferenceGatewaysOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -23054,7 +23358,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func listHubContentVersions(input: ListHubContentVersionsInput) async throws -> ListHubContentVersionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -23097,6 +23401,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListHubContentVersionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListHubContentVersionsInput, ListHubContentVersionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListHubContentVersionsInput, ListHubContentVersionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListHubContentVersionsInput, ListHubContentVersionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListHubContentVersionsInput, ListHubContentVersionsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -23129,7 +23434,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func listHubContents(input: ListHubContentsInput) async throws -> ListHubContentsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -23172,6 +23477,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListHubContentsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListHubContentsInput, ListHubContentsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListHubContentsInput, ListHubContentsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListHubContentsInput, ListHubContentsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListHubContentsInput, ListHubContentsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -23199,7 +23505,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListHubsOutput`)
     public func listHubs(input: ListHubsInput) async throws -> ListHubsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -23242,6 +23548,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListHubsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListHubsInput, ListHubsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListHubsInput, ListHubsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListHubsInput, ListHubsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListHubsInput, ListHubsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -23269,7 +23576,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListHumanTaskUisOutput`)
     public func listHumanTaskUis(input: ListHumanTaskUisInput) async throws -> ListHumanTaskUisOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -23312,6 +23619,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListHumanTaskUisOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListHumanTaskUisInput, ListHumanTaskUisOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListHumanTaskUisInput, ListHumanTaskUisOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListHumanTaskUisInput, ListHumanTaskUisOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListHumanTaskUisInput, ListHumanTaskUisOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -23339,7 +23647,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListHyperParameterTuningJobsOutput`)
     public func listHyperParameterTuningJobs(input: ListHyperParameterTuningJobsInput) async throws -> ListHyperParameterTuningJobsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -23382,6 +23690,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListHyperParameterTuningJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListHyperParameterTuningJobsInput, ListHyperParameterTuningJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListHyperParameterTuningJobsInput, ListHyperParameterTuningJobsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListHyperParameterTuningJobsInput, ListHyperParameterTuningJobsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListHyperParameterTuningJobsInput, ListHyperParameterTuningJobsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -23414,7 +23723,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func listImageVersions(input: ListImageVersionsInput) async throws -> ListImageVersionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -23457,6 +23766,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListImageVersionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListImageVersionsInput, ListImageVersionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListImageVersionsInput, ListImageVersionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListImageVersionsInput, ListImageVersionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListImageVersionsInput, ListImageVersionsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -23484,7 +23794,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListImagesOutput`)
     public func listImages(input: ListImagesInput) async throws -> ListImagesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -23527,6 +23837,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListImagesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListImagesInput, ListImagesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListImagesInput, ListImagesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListImagesInput, ListImagesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListImagesInput, ListImagesOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -23554,7 +23865,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListInferenceComponentsOutput`)
     public func listInferenceComponents(input: ListInferenceComponentsInput) async throws -> ListInferenceComponentsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -23597,6 +23908,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListInferenceComponentsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListInferenceComponentsInput, ListInferenceComponentsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListInferenceComponentsInput, ListInferenceComponentsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListInferenceComponentsInput, ListInferenceComponentsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListInferenceComponentsInput, ListInferenceComponentsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -23624,7 +23936,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListInferenceExperimentsOutput`)
     public func listInferenceExperiments(input: ListInferenceExperimentsInput) async throws -> ListInferenceExperimentsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -23667,6 +23979,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListInferenceExperimentsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListInferenceExperimentsInput, ListInferenceExperimentsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListInferenceExperimentsInput, ListInferenceExperimentsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListInferenceExperimentsInput, ListInferenceExperimentsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListInferenceExperimentsInput, ListInferenceExperimentsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -23699,7 +24012,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func listInferenceGateways(input: ListInferenceGatewaysInput) async throws -> ListInferenceGatewaysOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -23742,6 +24055,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListInferenceGatewaysOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListInferenceGatewaysInput, ListInferenceGatewaysOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListInferenceGatewaysInput, ListInferenceGatewaysOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListInferenceGatewaysInput, ListInferenceGatewaysOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListInferenceGatewaysInput, ListInferenceGatewaysOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -23774,7 +24088,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func listInferenceRecommendationsJobSteps(input: ListInferenceRecommendationsJobStepsInput) async throws -> ListInferenceRecommendationsJobStepsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -23817,6 +24131,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListInferenceRecommendationsJobStepsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListInferenceRecommendationsJobStepsInput, ListInferenceRecommendationsJobStepsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListInferenceRecommendationsJobStepsInput, ListInferenceRecommendationsJobStepsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListInferenceRecommendationsJobStepsInput, ListInferenceRecommendationsJobStepsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListInferenceRecommendationsJobStepsInput, ListInferenceRecommendationsJobStepsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -23844,7 +24159,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListInferenceRecommendationsJobsOutput`)
     public func listInferenceRecommendationsJobs(input: ListInferenceRecommendationsJobsInput) async throws -> ListInferenceRecommendationsJobsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -23887,6 +24202,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListInferenceRecommendationsJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListInferenceRecommendationsJobsInput, ListInferenceRecommendationsJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListInferenceRecommendationsJobsInput, ListInferenceRecommendationsJobsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListInferenceRecommendationsJobsInput, ListInferenceRecommendationsJobsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListInferenceRecommendationsJobsInput, ListInferenceRecommendationsJobsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -23914,7 +24230,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListInferenceRoutersOutput`)
     public func listInferenceRouters(input: ListInferenceRoutersInput) async throws -> ListInferenceRoutersOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -23957,6 +24273,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListInferenceRoutersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListInferenceRoutersInput, ListInferenceRoutersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListInferenceRoutersInput, ListInferenceRoutersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListInferenceRoutersInput, ListInferenceRoutersOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListInferenceRoutersInput, ListInferenceRoutersOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -23993,7 +24310,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func listJobSchemaVersions(input: ListJobSchemaVersionsInput) async throws -> ListJobSchemaVersionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -24036,6 +24353,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListJobSchemaVersionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListJobSchemaVersionsInput, ListJobSchemaVersionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListJobSchemaVersionsInput, ListJobSchemaVersionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListJobSchemaVersionsInput, ListJobSchemaVersionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListJobSchemaVersionsInput, ListJobSchemaVersionsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -24067,7 +24385,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListJobsOutput`)
     public func listJobs(input: ListJobsInput) async throws -> ListJobsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -24110,6 +24428,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListJobsInput, ListJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListJobsInput, ListJobsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListJobsInput, ListJobsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListJobsInput, ListJobsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -24137,7 +24456,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListLabelingJobsOutput`)
     public func listLabelingJobs(input: ListLabelingJobsInput) async throws -> ListLabelingJobsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -24180,6 +24499,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListLabelingJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListLabelingJobsInput, ListLabelingJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListLabelingJobsInput, ListLabelingJobsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListLabelingJobsInput, ListLabelingJobsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListLabelingJobsInput, ListLabelingJobsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -24212,7 +24532,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func listLabelingJobsForWorkteam(input: ListLabelingJobsForWorkteamInput) async throws -> ListLabelingJobsForWorkteamOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -24255,6 +24575,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListLabelingJobsForWorkteamOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListLabelingJobsForWorkteamInput, ListLabelingJobsForWorkteamOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListLabelingJobsForWorkteamInput, ListLabelingJobsForWorkteamOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListLabelingJobsForWorkteamInput, ListLabelingJobsForWorkteamOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListLabelingJobsForWorkteamInput, ListLabelingJobsForWorkteamOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -24275,14 +24596,14 @@ extension SageMakerClient {
 
     /// Performs the `ListLeaderboards` operation on the `SageMaker` service.
     ///
-    /// Lists the leaderboards in the caller's account and Region.
+    /// Lists the leaderboards in your account in the current Region.
     ///
     /// - Parameter input: [no documentation found] (Type: `ListLeaderboardsInput`)
     ///
     /// - Returns: [no documentation found] (Type: `ListLeaderboardsOutput`)
     public func listLeaderboards(input: ListLeaderboardsInput) async throws -> ListLeaderboardsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -24325,6 +24646,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListLeaderboardsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListLeaderboardsInput, ListLeaderboardsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListLeaderboardsInput, ListLeaderboardsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListLeaderboardsInput, ListLeaderboardsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListLeaderboardsInput, ListLeaderboardsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -24352,7 +24674,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListLineageGroupsOutput`)
     public func listLineageGroups(input: ListLineageGroupsInput) async throws -> ListLineageGroupsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -24395,6 +24717,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListLineageGroupsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListLineageGroupsInput, ListLineageGroupsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListLineageGroupsInput, ListLineageGroupsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListLineageGroupsInput, ListLineageGroupsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListLineageGroupsInput, ListLineageGroupsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -24422,7 +24745,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListMlflowAppsOutput`)
     public func listMlflowApps(input: ListMlflowAppsInput) async throws -> ListMlflowAppsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -24465,6 +24788,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListMlflowAppsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListMlflowAppsInput, ListMlflowAppsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListMlflowAppsInput, ListMlflowAppsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListMlflowAppsInput, ListMlflowAppsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListMlflowAppsInput, ListMlflowAppsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -24492,7 +24816,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListMlflowTrackingServersOutput`)
     public func listMlflowTrackingServers(input: ListMlflowTrackingServersInput) async throws -> ListMlflowTrackingServersOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -24535,6 +24859,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListMlflowTrackingServersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListMlflowTrackingServersInput, ListMlflowTrackingServersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListMlflowTrackingServersInput, ListMlflowTrackingServersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListMlflowTrackingServersInput, ListMlflowTrackingServersOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListMlflowTrackingServersInput, ListMlflowTrackingServersOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -24562,7 +24887,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListModelBiasJobDefinitionsOutput`)
     public func listModelBiasJobDefinitions(input: ListModelBiasJobDefinitionsInput) async throws -> ListModelBiasJobDefinitionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -24605,6 +24930,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListModelBiasJobDefinitionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListModelBiasJobDefinitionsInput, ListModelBiasJobDefinitionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListModelBiasJobDefinitionsInput, ListModelBiasJobDefinitionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListModelBiasJobDefinitionsInput, ListModelBiasJobDefinitionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListModelBiasJobDefinitionsInput, ListModelBiasJobDefinitionsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -24632,7 +24958,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListModelCardExportJobsOutput`)
     public func listModelCardExportJobs(input: ListModelCardExportJobsInput) async throws -> ListModelCardExportJobsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -24675,6 +25001,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListModelCardExportJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListModelCardExportJobsInput, ListModelCardExportJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListModelCardExportJobsInput, ListModelCardExportJobsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListModelCardExportJobsInput, ListModelCardExportJobsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListModelCardExportJobsInput, ListModelCardExportJobsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -24707,7 +25034,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func listModelCardVersions(input: ListModelCardVersionsInput) async throws -> ListModelCardVersionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -24750,6 +25077,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListModelCardVersionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListModelCardVersionsInput, ListModelCardVersionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListModelCardVersionsInput, ListModelCardVersionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListModelCardVersionsInput, ListModelCardVersionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListModelCardVersionsInput, ListModelCardVersionsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -24777,7 +25105,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListModelCardsOutput`)
     public func listModelCards(input: ListModelCardsInput) async throws -> ListModelCardsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -24820,6 +25148,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListModelCardsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListModelCardsInput, ListModelCardsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListModelCardsInput, ListModelCardsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListModelCardsInput, ListModelCardsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListModelCardsInput, ListModelCardsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -24847,7 +25176,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListModelExplainabilityJobDefinitionsOutput`)
     public func listModelExplainabilityJobDefinitions(input: ListModelExplainabilityJobDefinitionsInput) async throws -> ListModelExplainabilityJobDefinitionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -24890,6 +25219,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListModelExplainabilityJobDefinitionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListModelExplainabilityJobDefinitionsInput, ListModelExplainabilityJobDefinitionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListModelExplainabilityJobDefinitionsInput, ListModelExplainabilityJobDefinitionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListModelExplainabilityJobDefinitionsInput, ListModelExplainabilityJobDefinitionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListModelExplainabilityJobDefinitionsInput, ListModelExplainabilityJobDefinitionsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -24917,7 +25247,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListModelMetadataOutput`)
     public func listModelMetadata(input: ListModelMetadataInput) async throws -> ListModelMetadataOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -24960,6 +25290,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListModelMetadataOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListModelMetadataInput, ListModelMetadataOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListModelMetadataInput, ListModelMetadataOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListModelMetadataInput, ListModelMetadataOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListModelMetadataInput, ListModelMetadataOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -24987,7 +25318,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListModelMonitorConfigsOutput`)
     public func listModelMonitorConfigs(input: ListModelMonitorConfigsInput) async throws -> ListModelMonitorConfigsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -25030,6 +25361,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListModelMonitorConfigsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListModelMonitorConfigsInput, ListModelMonitorConfigsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListModelMonitorConfigsInput, ListModelMonitorConfigsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListModelMonitorConfigsInput, ListModelMonitorConfigsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListModelMonitorConfigsInput, ListModelMonitorConfigsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -25057,7 +25389,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListModelMonitorExecutionsOutput`)
     public func listModelMonitorExecutions(input: ListModelMonitorExecutionsInput) async throws -> ListModelMonitorExecutionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -25100,6 +25432,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListModelMonitorExecutionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListModelMonitorExecutionsInput, ListModelMonitorExecutionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListModelMonitorExecutionsInput, ListModelMonitorExecutionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListModelMonitorExecutionsInput, ListModelMonitorExecutionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListModelMonitorExecutionsInput, ListModelMonitorExecutionsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -25127,7 +25460,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListModelPackageGroupsOutput`)
     public func listModelPackageGroups(input: ListModelPackageGroupsInput) async throws -> ListModelPackageGroupsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -25170,6 +25503,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListModelPackageGroupsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListModelPackageGroupsInput, ListModelPackageGroupsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListModelPackageGroupsInput, ListModelPackageGroupsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListModelPackageGroupsInput, ListModelPackageGroupsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListModelPackageGroupsInput, ListModelPackageGroupsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -25197,7 +25531,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListModelPackagesOutput`)
     public func listModelPackages(input: ListModelPackagesInput) async throws -> ListModelPackagesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -25240,6 +25574,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListModelPackagesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListModelPackagesInput, ListModelPackagesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListModelPackagesInput, ListModelPackagesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListModelPackagesInput, ListModelPackagesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListModelPackagesInput, ListModelPackagesOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -25267,7 +25602,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListModelQualityJobDefinitionsOutput`)
     public func listModelQualityJobDefinitions(input: ListModelQualityJobDefinitionsInput) async throws -> ListModelQualityJobDefinitionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -25310,6 +25645,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListModelQualityJobDefinitionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListModelQualityJobDefinitionsInput, ListModelQualityJobDefinitionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListModelQualityJobDefinitionsInput, ListModelQualityJobDefinitionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListModelQualityJobDefinitionsInput, ListModelQualityJobDefinitionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListModelQualityJobDefinitionsInput, ListModelQualityJobDefinitionsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -25337,7 +25673,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListModelsOutput`)
     public func listModels(input: ListModelsInput) async throws -> ListModelsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -25380,6 +25716,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListModelsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListModelsInput, ListModelsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListModelsInput, ListModelsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListModelsInput, ListModelsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListModelsInput, ListModelsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -25412,7 +25749,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func listMonitoringAlertHistory(input: ListMonitoringAlertHistoryInput) async throws -> ListMonitoringAlertHistoryOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -25455,6 +25792,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListMonitoringAlertHistoryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListMonitoringAlertHistoryInput, ListMonitoringAlertHistoryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListMonitoringAlertHistoryInput, ListMonitoringAlertHistoryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListMonitoringAlertHistoryInput, ListMonitoringAlertHistoryOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListMonitoringAlertHistoryInput, ListMonitoringAlertHistoryOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -25487,7 +25825,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func listMonitoringAlerts(input: ListMonitoringAlertsInput) async throws -> ListMonitoringAlertsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -25530,6 +25868,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListMonitoringAlertsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListMonitoringAlertsInput, ListMonitoringAlertsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListMonitoringAlertsInput, ListMonitoringAlertsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListMonitoringAlertsInput, ListMonitoringAlertsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListMonitoringAlertsInput, ListMonitoringAlertsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -25557,7 +25896,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListMonitoringExecutionsOutput`)
     public func listMonitoringExecutions(input: ListMonitoringExecutionsInput) async throws -> ListMonitoringExecutionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -25600,6 +25939,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListMonitoringExecutionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListMonitoringExecutionsInput, ListMonitoringExecutionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListMonitoringExecutionsInput, ListMonitoringExecutionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListMonitoringExecutionsInput, ListMonitoringExecutionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListMonitoringExecutionsInput, ListMonitoringExecutionsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -25627,7 +25967,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListMonitoringSchedulesOutput`)
     public func listMonitoringSchedules(input: ListMonitoringSchedulesInput) async throws -> ListMonitoringSchedulesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -25670,6 +26010,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListMonitoringSchedulesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListMonitoringSchedulesInput, ListMonitoringSchedulesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListMonitoringSchedulesInput, ListMonitoringSchedulesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListMonitoringSchedulesInput, ListMonitoringSchedulesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListMonitoringSchedulesInput, ListMonitoringSchedulesOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -25697,7 +26038,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListNotebookInstanceLifecycleConfigsOutput`)
     public func listNotebookInstanceLifecycleConfigs(input: ListNotebookInstanceLifecycleConfigsInput) async throws -> ListNotebookInstanceLifecycleConfigsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -25740,6 +26081,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListNotebookInstanceLifecycleConfigsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListNotebookInstanceLifecycleConfigsInput, ListNotebookInstanceLifecycleConfigsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListNotebookInstanceLifecycleConfigsInput, ListNotebookInstanceLifecycleConfigsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListNotebookInstanceLifecycleConfigsInput, ListNotebookInstanceLifecycleConfigsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListNotebookInstanceLifecycleConfigsInput, ListNotebookInstanceLifecycleConfigsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -25767,7 +26109,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListNotebookInstancesOutput`)
     public func listNotebookInstances(input: ListNotebookInstancesInput) async throws -> ListNotebookInstancesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -25810,6 +26152,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListNotebookInstancesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListNotebookInstancesInput, ListNotebookInstancesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListNotebookInstancesInput, ListNotebookInstancesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListNotebookInstancesInput, ListNotebookInstancesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListNotebookInstancesInput, ListNotebookInstancesOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -25837,7 +26180,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListOptimizationJobsOutput`)
     public func listOptimizationJobs(input: ListOptimizationJobsInput) async throws -> ListOptimizationJobsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -25880,6 +26223,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListOptimizationJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListOptimizationJobsInput, ListOptimizationJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListOptimizationJobsInput, ListOptimizationJobsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListOptimizationJobsInput, ListOptimizationJobsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListOptimizationJobsInput, ListOptimizationJobsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -25907,7 +26251,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListPartnerAppsOutput`)
     public func listPartnerApps(input: ListPartnerAppsInput) async throws -> ListPartnerAppsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -25950,6 +26294,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListPartnerAppsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListPartnerAppsInput, ListPartnerAppsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListPartnerAppsInput, ListPartnerAppsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListPartnerAppsInput, ListPartnerAppsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListPartnerAppsInput, ListPartnerAppsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -25982,7 +26327,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func listPipelineExecutionSteps(input: ListPipelineExecutionStepsInput) async throws -> ListPipelineExecutionStepsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -26025,6 +26370,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListPipelineExecutionStepsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListPipelineExecutionStepsInput, ListPipelineExecutionStepsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListPipelineExecutionStepsInput, ListPipelineExecutionStepsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListPipelineExecutionStepsInput, ListPipelineExecutionStepsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListPipelineExecutionStepsInput, ListPipelineExecutionStepsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -26057,7 +26403,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func listPipelineExecutions(input: ListPipelineExecutionsInput) async throws -> ListPipelineExecutionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -26100,6 +26446,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListPipelineExecutionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListPipelineExecutionsInput, ListPipelineExecutionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListPipelineExecutionsInput, ListPipelineExecutionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListPipelineExecutionsInput, ListPipelineExecutionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListPipelineExecutionsInput, ListPipelineExecutionsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -26132,7 +26479,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func listPipelineParametersForExecution(input: ListPipelineParametersForExecutionInput) async throws -> ListPipelineParametersForExecutionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -26175,6 +26522,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListPipelineParametersForExecutionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListPipelineParametersForExecutionInput, ListPipelineParametersForExecutionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListPipelineParametersForExecutionInput, ListPipelineParametersForExecutionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListPipelineParametersForExecutionInput, ListPipelineParametersForExecutionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListPipelineParametersForExecutionInput, ListPipelineParametersForExecutionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -26207,7 +26555,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func listPipelineVersions(input: ListPipelineVersionsInput) async throws -> ListPipelineVersionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -26250,6 +26598,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListPipelineVersionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListPipelineVersionsInput, ListPipelineVersionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListPipelineVersionsInput, ListPipelineVersionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListPipelineVersionsInput, ListPipelineVersionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListPipelineVersionsInput, ListPipelineVersionsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -26277,7 +26626,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListPipelinesOutput`)
     public func listPipelines(input: ListPipelinesInput) async throws -> ListPipelinesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -26320,6 +26669,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListPipelinesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListPipelinesInput, ListPipelinesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListPipelinesInput, ListPipelinesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListPipelinesInput, ListPipelinesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListPipelinesInput, ListPipelinesOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -26347,7 +26697,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListProcessingJobsOutput`)
     public func listProcessingJobs(input: ListProcessingJobsInput) async throws -> ListProcessingJobsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -26390,6 +26740,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListProcessingJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListProcessingJobsInput, ListProcessingJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListProcessingJobsInput, ListProcessingJobsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListProcessingJobsInput, ListProcessingJobsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListProcessingJobsInput, ListProcessingJobsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -26417,7 +26768,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListProjectsOutput`)
     public func listProjects(input: ListProjectsInput) async throws -> ListProjectsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -26460,6 +26811,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListProjectsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListProjectsInput, ListProjectsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListProjectsInput, ListProjectsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListProjectsInput, ListProjectsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListProjectsInput, ListProjectsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -26487,7 +26839,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListResourceCatalogsOutput`)
     public func listResourceCatalogs(input: ListResourceCatalogsInput) async throws -> ListResourceCatalogsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -26530,6 +26882,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListResourceCatalogsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListResourceCatalogsInput, ListResourceCatalogsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListResourceCatalogsInput, ListResourceCatalogsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListResourceCatalogsInput, ListResourceCatalogsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListResourceCatalogsInput, ListResourceCatalogsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -26557,7 +26910,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListSpacesOutput`)
     public func listSpaces(input: ListSpacesInput) async throws -> ListSpacesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -26600,6 +26953,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListSpacesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListSpacesInput, ListSpacesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListSpacesInput, ListSpacesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListSpacesInput, ListSpacesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListSpacesInput, ListSpacesOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -26627,7 +26981,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListStageDevicesOutput`)
     public func listStageDevices(input: ListStageDevicesInput) async throws -> ListStageDevicesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -26670,6 +27024,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListStageDevicesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListStageDevicesInput, ListStageDevicesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListStageDevicesInput, ListStageDevicesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListStageDevicesInput, ListStageDevicesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListStageDevicesInput, ListStageDevicesOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -26702,7 +27057,7 @@ extension SageMakerClient {
     /// - `ResourceInUse` : Resource being accessed is in use.
     public func listStudioLifecycleConfigs(input: ListStudioLifecycleConfigsInput) async throws -> ListStudioLifecycleConfigsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -26745,6 +27100,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListStudioLifecycleConfigsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListStudioLifecycleConfigsInput, ListStudioLifecycleConfigsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListStudioLifecycleConfigsInput, ListStudioLifecycleConfigsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListStudioLifecycleConfigsInput, ListStudioLifecycleConfigsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListStudioLifecycleConfigsInput, ListStudioLifecycleConfigsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -26772,7 +27128,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListSubscribedWorkteamsOutput`)
     public func listSubscribedWorkteams(input: ListSubscribedWorkteamsInput) async throws -> ListSubscribedWorkteamsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -26815,6 +27171,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListSubscribedWorkteamsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListSubscribedWorkteamsInput, ListSubscribedWorkteamsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListSubscribedWorkteamsInput, ListSubscribedWorkteamsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListSubscribedWorkteamsInput, ListSubscribedWorkteamsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListSubscribedWorkteamsInput, ListSubscribedWorkteamsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -26842,7 +27199,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListTagsOutput`)
     public func listTags(input: ListTagsInput) async throws -> ListTagsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -26885,6 +27242,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsInput, ListTagsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsInput, ListTagsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTagsInput, ListTagsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsInput, ListTagsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -26912,7 +27270,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListTrainingJobsOutput`)
     public func listTrainingJobs(input: ListTrainingJobsInput) async throws -> ListTrainingJobsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -26955,6 +27313,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTrainingJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTrainingJobsInput, ListTrainingJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTrainingJobsInput, ListTrainingJobsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTrainingJobsInput, ListTrainingJobsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTrainingJobsInput, ListTrainingJobsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -26987,7 +27346,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func listTrainingJobsForHyperParameterTuningJob(input: ListTrainingJobsForHyperParameterTuningJobInput) async throws -> ListTrainingJobsForHyperParameterTuningJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -27030,6 +27389,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTrainingJobsForHyperParameterTuningJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTrainingJobsForHyperParameterTuningJobInput, ListTrainingJobsForHyperParameterTuningJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTrainingJobsForHyperParameterTuningJobInput, ListTrainingJobsForHyperParameterTuningJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTrainingJobsForHyperParameterTuningJobInput, ListTrainingJobsForHyperParameterTuningJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTrainingJobsForHyperParameterTuningJobInput, ListTrainingJobsForHyperParameterTuningJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -27057,7 +27417,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListTrainingPlansOutput`)
     public func listTrainingPlans(input: ListTrainingPlansInput) async throws -> ListTrainingPlansOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -27100,6 +27460,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTrainingPlansOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTrainingPlansInput, ListTrainingPlansOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTrainingPlansInput, ListTrainingPlansOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTrainingPlansInput, ListTrainingPlansOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTrainingPlansInput, ListTrainingPlansOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -27131,7 +27492,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListTrainingSessionsOutput`)
     public func listTrainingSessions(input: ListTrainingSessionsInput) async throws -> ListTrainingSessionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -27174,6 +27535,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTrainingSessionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTrainingSessionsInput, ListTrainingSessionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTrainingSessionsInput, ListTrainingSessionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTrainingSessionsInput, ListTrainingSessionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTrainingSessionsInput, ListTrainingSessionsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -27201,7 +27563,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListTransformJobsOutput`)
     public func listTransformJobs(input: ListTransformJobsInput) async throws -> ListTransformJobsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -27244,6 +27606,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTransformJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTransformJobsInput, ListTransformJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTransformJobsInput, ListTransformJobsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTransformJobsInput, ListTransformJobsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTransformJobsInput, ListTransformJobsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -27282,7 +27645,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func listTrialComponents(input: ListTrialComponentsInput) async throws -> ListTrialComponentsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -27325,6 +27688,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTrialComponentsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTrialComponentsInput, ListTrialComponentsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTrialComponentsInput, ListTrialComponentsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTrialComponentsInput, ListTrialComponentsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTrialComponentsInput, ListTrialComponentsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -27357,7 +27721,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func listTrials(input: ListTrialsInput) async throws -> ListTrialsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -27400,6 +27764,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTrialsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTrialsInput, ListTrialsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTrialsInput, ListTrialsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTrialsInput, ListTrialsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTrialsInput, ListTrialsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -27432,7 +27797,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func listUltraServersByReservedCapacity(input: ListUltraServersByReservedCapacityInput) async throws -> ListUltraServersByReservedCapacityOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -27475,6 +27840,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListUltraServersByReservedCapacityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListUltraServersByReservedCapacityInput, ListUltraServersByReservedCapacityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListUltraServersByReservedCapacityInput, ListUltraServersByReservedCapacityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListUltraServersByReservedCapacityInput, ListUltraServersByReservedCapacityOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListUltraServersByReservedCapacityInput, ListUltraServersByReservedCapacityOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -27502,7 +27868,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListUserProfilesOutput`)
     public func listUserProfiles(input: ListUserProfilesInput) async throws -> ListUserProfilesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -27545,6 +27911,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListUserProfilesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListUserProfilesInput, ListUserProfilesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListUserProfilesInput, ListUserProfilesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListUserProfilesInput, ListUserProfilesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListUserProfilesInput, ListUserProfilesOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -27572,7 +27939,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListWorkforcesOutput`)
     public func listWorkforces(input: ListWorkforcesInput) async throws -> ListWorkforcesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -27615,6 +27982,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListWorkforcesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListWorkforcesInput, ListWorkforcesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListWorkforcesInput, ListWorkforcesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListWorkforcesInput, ListWorkforcesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListWorkforcesInput, ListWorkforcesOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -27642,7 +28010,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `ListWorkteamsOutput`)
     public func listWorkteams(input: ListWorkteamsInput) async throws -> ListWorkteamsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -27685,6 +28053,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListWorkteamsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListWorkteamsInput, ListWorkteamsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListWorkteamsInput, ListWorkteamsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListWorkteamsInput, ListWorkteamsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListWorkteamsInput, ListWorkteamsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -27717,7 +28086,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func moveClusterNodes(input: MoveClusterNodesInput) async throws -> MoveClusterNodesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -27761,6 +28130,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<MoveClusterNodesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<MoveClusterNodesInput, MoveClusterNodesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<MoveClusterNodesInput, MoveClusterNodesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<MoveClusterNodesInput, MoveClusterNodesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<MoveClusterNodesInput, MoveClusterNodesOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -27793,7 +28163,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func putEndpointPolicy(input: PutEndpointPolicyInput) async throws -> PutEndpointPolicyOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -27836,6 +28206,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutEndpointPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutEndpointPolicyInput, PutEndpointPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutEndpointPolicyInput, PutEndpointPolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<PutEndpointPolicyInput, PutEndpointPolicyOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutEndpointPolicyInput, PutEndpointPolicyOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -27868,7 +28239,7 @@ extension SageMakerClient {
     /// - `ConflictException` : There was a conflict when you attempted to modify a SageMaker entity such as an Experiment or Artifact.
     public func putModelPackageGroupPolicy(input: PutModelPackageGroupPolicyInput) async throws -> PutModelPackageGroupPolicyOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -27911,6 +28282,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutModelPackageGroupPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutModelPackageGroupPolicyInput, PutModelPackageGroupPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutModelPackageGroupPolicyInput, PutModelPackageGroupPolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<PutModelPackageGroupPolicyInput, PutModelPackageGroupPolicyOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutModelPackageGroupPolicyInput, PutModelPackageGroupPolicyOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -27943,7 +28315,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func queryLineage(input: QueryLineageInput) async throws -> QueryLineageOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -27986,6 +28358,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<QueryLineageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<QueryLineageInput, QueryLineageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<QueryLineageInput, QueryLineageOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<QueryLineageInput, QueryLineageOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<QueryLineageInput, QueryLineageOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -28018,7 +28391,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func registerDevices(input: RegisterDevicesInput) async throws -> RegisterDevicesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -28061,6 +28434,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<RegisterDevicesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<RegisterDevicesInput, RegisterDevicesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RegisterDevicesInput, RegisterDevicesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<RegisterDevicesInput, RegisterDevicesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<RegisterDevicesInput, RegisterDevicesOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -28094,7 +28468,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func removeInferenceGateway(input: RemoveInferenceGatewayInput) async throws -> RemoveInferenceGatewayOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -28137,6 +28511,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<RemoveInferenceGatewayOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<RemoveInferenceGatewayInput, RemoveInferenceGatewayOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RemoveInferenceGatewayInput, RemoveInferenceGatewayOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<RemoveInferenceGatewayInput, RemoveInferenceGatewayOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<RemoveInferenceGatewayInput, RemoveInferenceGatewayOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -28169,7 +28544,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func renderUiTemplate(input: RenderUiTemplateInput) async throws -> RenderUiTemplateOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -28212,6 +28587,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<RenderUiTemplateOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<RenderUiTemplateInput, RenderUiTemplateOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RenderUiTemplateInput, RenderUiTemplateOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<RenderUiTemplateInput, RenderUiTemplateOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<RenderUiTemplateInput, RenderUiTemplateOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -28246,7 +28622,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func retryPipelineExecution(input: RetryPipelineExecutionInput) async throws -> RetryPipelineExecutionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -28290,6 +28666,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<RetryPipelineExecutionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<RetryPipelineExecutionInput, RetryPipelineExecutionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RetryPipelineExecutionInput, RetryPipelineExecutionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<RetryPipelineExecutionInput, RetryPipelineExecutionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<RetryPipelineExecutionInput, RetryPipelineExecutionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -28317,7 +28694,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `SearchOutput`)
     public func search(input: SearchInput) async throws -> SearchOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -28360,6 +28737,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SearchOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SearchInput, SearchOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SearchInput, SearchOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SearchInput, SearchOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SearchInput, SearchOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -28399,7 +28777,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func searchTrainingPlanOfferings(input: SearchTrainingPlanOfferingsInput) async throws -> SearchTrainingPlanOfferingsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -28442,6 +28820,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SearchTrainingPlanOfferingsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SearchTrainingPlanOfferingsInput, SearchTrainingPlanOfferingsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SearchTrainingPlanOfferingsInput, SearchTrainingPlanOfferingsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SearchTrainingPlanOfferingsInput, SearchTrainingPlanOfferingsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SearchTrainingPlanOfferingsInput, SearchTrainingPlanOfferingsOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -28476,7 +28855,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func sendPipelineExecutionStepFailure(input: SendPipelineExecutionStepFailureInput) async throws -> SendPipelineExecutionStepFailureOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -28520,6 +28899,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SendPipelineExecutionStepFailureOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SendPipelineExecutionStepFailureInput, SendPipelineExecutionStepFailureOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SendPipelineExecutionStepFailureInput, SendPipelineExecutionStepFailureOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SendPipelineExecutionStepFailureInput, SendPipelineExecutionStepFailureOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SendPipelineExecutionStepFailureInput, SendPipelineExecutionStepFailureOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -28554,7 +28934,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func sendPipelineExecutionStepSuccess(input: SendPipelineExecutionStepSuccessInput) async throws -> SendPipelineExecutionStepSuccessOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -28598,6 +28978,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SendPipelineExecutionStepSuccessOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SendPipelineExecutionStepSuccessInput, SendPipelineExecutionStepSuccessOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SendPipelineExecutionStepSuccessInput, SendPipelineExecutionStepSuccessOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SendPipelineExecutionStepSuccessInput, SendPipelineExecutionStepSuccessOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SendPipelineExecutionStepSuccessInput, SendPipelineExecutionStepSuccessOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -28630,7 +29011,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func startClusterHealthCheck(input: StartClusterHealthCheckInput) async throws -> StartClusterHealthCheckOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -28673,6 +29054,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartClusterHealthCheckOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartClusterHealthCheckInput, StartClusterHealthCheckOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartClusterHealthCheckInput, StartClusterHealthCheckOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartClusterHealthCheckInput, StartClusterHealthCheckOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartClusterHealthCheckInput, StartClusterHealthCheckOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -28700,7 +29082,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `StartEdgeDeploymentStageOutput`)
     public func startEdgeDeploymentStage(input: StartEdgeDeploymentStageInput) async throws -> StartEdgeDeploymentStageOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -28743,6 +29125,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartEdgeDeploymentStageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartEdgeDeploymentStageInput, StartEdgeDeploymentStageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartEdgeDeploymentStageInput, StartEdgeDeploymentStageOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartEdgeDeploymentStageInput, StartEdgeDeploymentStageOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartEdgeDeploymentStageInput, StartEdgeDeploymentStageOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -28776,7 +29159,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func startInferenceExperiment(input: StartInferenceExperimentInput) async throws -> StartInferenceExperimentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -28819,6 +29202,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartInferenceExperimentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartInferenceExperimentInput, StartInferenceExperimentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartInferenceExperimentInput, StartInferenceExperimentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartInferenceExperimentInput, StartInferenceExperimentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartInferenceExperimentInput, StartInferenceExperimentOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -28852,7 +29236,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func startMlflowTrackingServer(input: StartMlflowTrackingServerInput) async throws -> StartMlflowTrackingServerOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -28895,6 +29279,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartMlflowTrackingServerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartMlflowTrackingServerInput, StartMlflowTrackingServerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartMlflowTrackingServerInput, StartMlflowTrackingServerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartMlflowTrackingServerInput, StartMlflowTrackingServerOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartMlflowTrackingServerInput, StartMlflowTrackingServerOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -28927,7 +29312,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func startMonitoringSchedule(input: StartMonitoringScheduleInput) async throws -> StartMonitoringScheduleOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -28970,6 +29355,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartMonitoringScheduleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartMonitoringScheduleInput, StartMonitoringScheduleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartMonitoringScheduleInput, StartMonitoringScheduleOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartMonitoringScheduleInput, StartMonitoringScheduleOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartMonitoringScheduleInput, StartMonitoringScheduleOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -29002,7 +29388,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func startNotebookInstance(input: StartNotebookInstanceInput) async throws -> StartNotebookInstanceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -29045,6 +29431,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartNotebookInstanceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartNotebookInstanceInput, StartNotebookInstanceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartNotebookInstanceInput, StartNotebookInstanceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartNotebookInstanceInput, StartNotebookInstanceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartNotebookInstanceInput, StartNotebookInstanceOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -29079,7 +29466,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func startPipelineExecution(input: StartPipelineExecutionInput) async throws -> StartPipelineExecutionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -29123,6 +29510,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartPipelineExecutionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartPipelineExecutionInput, StartPipelineExecutionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartPipelineExecutionInput, StartPipelineExecutionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartPipelineExecutionInput, StartPipelineExecutionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartPipelineExecutionInput, StartPipelineExecutionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -29156,7 +29544,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func startSession(input: StartSessionInput) async throws -> StartSessionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -29199,6 +29587,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartSessionInput, StartSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartSessionInput, StartSessionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartSessionInput, StartSessionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartSessionInput, StartSessionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -29231,7 +29620,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func stopAIBenchmarkJob(input: StopAIBenchmarkJobInput) async throws -> StopAIBenchmarkJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -29274,6 +29663,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopAIBenchmarkJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopAIBenchmarkJobInput, StopAIBenchmarkJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopAIBenchmarkJobInput, StopAIBenchmarkJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StopAIBenchmarkJobInput, StopAIBenchmarkJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopAIBenchmarkJobInput, StopAIBenchmarkJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -29306,7 +29696,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func stopAIRecommendationJob(input: StopAIRecommendationJobInput) async throws -> StopAIRecommendationJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -29349,6 +29739,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopAIRecommendationJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopAIRecommendationJobInput, StopAIRecommendationJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopAIRecommendationJobInput, StopAIRecommendationJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StopAIRecommendationJobInput, StopAIRecommendationJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopAIRecommendationJobInput, StopAIRecommendationJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -29381,7 +29772,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func stopAutoMLJob(input: StopAutoMLJobInput) async throws -> StopAutoMLJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -29424,6 +29815,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopAutoMLJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopAutoMLJobInput, StopAutoMLJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopAutoMLJobInput, StopAutoMLJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StopAutoMLJobInput, StopAutoMLJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopAutoMLJobInput, StopAutoMLJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -29456,7 +29848,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func stopCompilationJob(input: StopCompilationJobInput) async throws -> StopCompilationJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -29499,6 +29891,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopCompilationJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopCompilationJobInput, StopCompilationJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopCompilationJobInput, StopCompilationJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StopCompilationJobInput, StopCompilationJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopCompilationJobInput, StopCompilationJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -29526,7 +29919,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `StopEdgeDeploymentStageOutput`)
     public func stopEdgeDeploymentStage(input: StopEdgeDeploymentStageInput) async throws -> StopEdgeDeploymentStageOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -29569,6 +29962,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopEdgeDeploymentStageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopEdgeDeploymentStageInput, StopEdgeDeploymentStageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopEdgeDeploymentStageInput, StopEdgeDeploymentStageOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StopEdgeDeploymentStageInput, StopEdgeDeploymentStageOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopEdgeDeploymentStageInput, StopEdgeDeploymentStageOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -29596,7 +29990,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `StopEdgePackagingJobOutput`)
     public func stopEdgePackagingJob(input: StopEdgePackagingJobInput) async throws -> StopEdgePackagingJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -29639,6 +30033,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopEdgePackagingJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopEdgePackagingJobInput, StopEdgePackagingJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopEdgePackagingJobInput, StopEdgePackagingJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StopEdgePackagingJobInput, StopEdgePackagingJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopEdgePackagingJobInput, StopEdgePackagingJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -29671,7 +30066,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func stopHyperParameterTuningJob(input: StopHyperParameterTuningJobInput) async throws -> StopHyperParameterTuningJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -29714,6 +30109,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopHyperParameterTuningJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopHyperParameterTuningJobInput, StopHyperParameterTuningJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopHyperParameterTuningJobInput, StopHyperParameterTuningJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StopHyperParameterTuningJobInput, StopHyperParameterTuningJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopHyperParameterTuningJobInput, StopHyperParameterTuningJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -29747,7 +30143,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func stopInferenceExperiment(input: StopInferenceExperimentInput) async throws -> StopInferenceExperimentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -29790,6 +30186,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopInferenceExperimentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopInferenceExperimentInput, StopInferenceExperimentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopInferenceExperimentInput, StopInferenceExperimentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StopInferenceExperimentInput, StopInferenceExperimentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopInferenceExperimentInput, StopInferenceExperimentOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -29822,7 +30219,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func stopInferenceRecommendationsJob(input: StopInferenceRecommendationsJobInput) async throws -> StopInferenceRecommendationsJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -29865,6 +30262,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopInferenceRecommendationsJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopInferenceRecommendationsJobInput, StopInferenceRecommendationsJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopInferenceRecommendationsJobInput, StopInferenceRecommendationsJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StopInferenceRecommendationsJobInput, StopInferenceRecommendationsJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopInferenceRecommendationsJobInput, StopInferenceRecommendationsJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -29903,7 +30301,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func stopJob(input: StopJobInput) async throws -> StopJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -29946,6 +30344,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopJobInput, StopJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopJobInput, StopJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StopJobInput, StopJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopJobInput, StopJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -29978,7 +30377,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func stopLabelingJob(input: StopLabelingJobInput) async throws -> StopLabelingJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -30021,6 +30420,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopLabelingJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopLabelingJobInput, StopLabelingJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopLabelingJobInput, StopLabelingJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StopLabelingJobInput, StopLabelingJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopLabelingJobInput, StopLabelingJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -30054,7 +30454,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func stopMlflowTrackingServer(input: StopMlflowTrackingServerInput) async throws -> StopMlflowTrackingServerOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -30097,6 +30497,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopMlflowTrackingServerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopMlflowTrackingServerInput, StopMlflowTrackingServerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopMlflowTrackingServerInput, StopMlflowTrackingServerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StopMlflowTrackingServerInput, StopMlflowTrackingServerOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopMlflowTrackingServerInput, StopMlflowTrackingServerOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -30129,7 +30530,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func stopMonitoringSchedule(input: StopMonitoringScheduleInput) async throws -> StopMonitoringScheduleOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -30172,6 +30573,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopMonitoringScheduleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopMonitoringScheduleInput, StopMonitoringScheduleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopMonitoringScheduleInput, StopMonitoringScheduleOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StopMonitoringScheduleInput, StopMonitoringScheduleOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopMonitoringScheduleInput, StopMonitoringScheduleOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -30199,7 +30601,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `StopNotebookInstanceOutput`)
     public func stopNotebookInstance(input: StopNotebookInstanceInput) async throws -> StopNotebookInstanceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -30242,6 +30644,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopNotebookInstanceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopNotebookInstanceInput, StopNotebookInstanceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopNotebookInstanceInput, StopNotebookInstanceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StopNotebookInstanceInput, StopNotebookInstanceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopNotebookInstanceInput, StopNotebookInstanceOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -30274,7 +30677,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func stopOptimizationJob(input: StopOptimizationJobInput) async throws -> StopOptimizationJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -30317,6 +30720,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopOptimizationJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopOptimizationJobInput, StopOptimizationJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopOptimizationJobInput, StopOptimizationJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StopOptimizationJobInput, StopOptimizationJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopOptimizationJobInput, StopOptimizationJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -30350,7 +30754,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func stopPipelineExecution(input: StopPipelineExecutionInput) async throws -> StopPipelineExecutionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -30394,6 +30798,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopPipelineExecutionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopPipelineExecutionInput, StopPipelineExecutionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopPipelineExecutionInput, StopPipelineExecutionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StopPipelineExecutionInput, StopPipelineExecutionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopPipelineExecutionInput, StopPipelineExecutionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -30426,7 +30831,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func stopProcessingJob(input: StopProcessingJobInput) async throws -> StopProcessingJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -30469,6 +30874,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopProcessingJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopProcessingJobInput, StopProcessingJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopProcessingJobInput, StopProcessingJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StopProcessingJobInput, StopProcessingJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopProcessingJobInput, StopProcessingJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -30501,7 +30907,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func stopTrainingJob(input: StopTrainingJobInput) async throws -> StopTrainingJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -30544,6 +30950,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopTrainingJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopTrainingJobInput, StopTrainingJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopTrainingJobInput, StopTrainingJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StopTrainingJobInput, StopTrainingJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopTrainingJobInput, StopTrainingJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -30582,7 +30989,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func stopTrainingSession(input: StopTrainingSessionInput) async throws -> StopTrainingSessionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -30625,6 +31032,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopTrainingSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopTrainingSessionInput, StopTrainingSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopTrainingSessionInput, StopTrainingSessionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StopTrainingSessionInput, StopTrainingSessionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopTrainingSessionInput, StopTrainingSessionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -30657,7 +31065,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func stopTransformJob(input: StopTransformJobInput) async throws -> StopTransformJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -30700,6 +31108,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopTransformJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopTransformJobInput, StopTransformJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopTransformJobInput, StopTransformJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StopTransformJobInput, StopTransformJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopTransformJobInput, StopTransformJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -30733,7 +31142,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func updateAction(input: UpdateActionInput) async throws -> UpdateActionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -30776,6 +31185,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateActionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateActionInput, UpdateActionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateActionInput, UpdateActionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateActionInput, UpdateActionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateActionInput, UpdateActionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -30808,7 +31218,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func updateAppImageConfig(input: UpdateAppImageConfigInput) async throws -> UpdateAppImageConfigOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -30851,6 +31261,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateAppImageConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateAppImageConfigInput, UpdateAppImageConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateAppImageConfigInput, UpdateAppImageConfigOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateAppImageConfigInput, UpdateAppImageConfigOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateAppImageConfigInput, UpdateAppImageConfigOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -30884,7 +31295,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func updateArtifact(input: UpdateArtifactInput) async throws -> UpdateArtifactOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -30927,6 +31338,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateArtifactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateArtifactInput, UpdateArtifactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateArtifactInput, UpdateArtifactOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateArtifactInput, UpdateArtifactOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateArtifactInput, UpdateArtifactOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -30961,7 +31373,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func updateCluster(input: UpdateClusterInput) async throws -> UpdateClusterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -31004,6 +31416,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateClusterInput, UpdateClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateClusterInput, UpdateClusterOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateClusterInput, UpdateClusterOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateClusterInput, UpdateClusterOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -31044,7 +31457,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func updateClusterExtension(input: UpdateClusterExtensionInput) async throws -> UpdateClusterExtensionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -31088,6 +31501,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateClusterExtensionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateClusterExtensionInput, UpdateClusterExtensionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateClusterExtensionInput, UpdateClusterExtensionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateClusterExtensionInput, UpdateClusterExtensionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateClusterExtensionInput, UpdateClusterExtensionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -31122,7 +31536,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func updateClusterSchedulerConfig(input: UpdateClusterSchedulerConfigInput) async throws -> UpdateClusterSchedulerConfigOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -31165,6 +31579,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateClusterSchedulerConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateClusterSchedulerConfigInput, UpdateClusterSchedulerConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateClusterSchedulerConfigInput, UpdateClusterSchedulerConfigOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateClusterSchedulerConfigInput, UpdateClusterSchedulerConfigOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateClusterSchedulerConfigInput, UpdateClusterSchedulerConfigOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -31198,7 +31613,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func updateClusterSoftware(input: UpdateClusterSoftwareInput) async throws -> UpdateClusterSoftwareOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -31241,6 +31656,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateClusterSoftwareOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateClusterSoftwareInput, UpdateClusterSoftwareOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateClusterSoftwareInput, UpdateClusterSoftwareOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateClusterSoftwareInput, UpdateClusterSoftwareOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateClusterSoftwareInput, UpdateClusterSoftwareOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -31273,7 +31689,7 @@ extension SageMakerClient {
     /// - `ConflictException` : There was a conflict when you attempted to modify a SageMaker entity such as an Experiment or Artifact.
     public func updateCodeRepository(input: UpdateCodeRepositoryInput) async throws -> UpdateCodeRepositoryOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -31316,6 +31732,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateCodeRepositoryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateCodeRepositoryInput, UpdateCodeRepositoryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateCodeRepositoryInput, UpdateCodeRepositoryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateCodeRepositoryInput, UpdateCodeRepositoryOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateCodeRepositoryInput, UpdateCodeRepositoryOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -31350,7 +31767,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func updateComputeQuota(input: UpdateComputeQuotaInput) async throws -> UpdateComputeQuotaOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -31393,6 +31810,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateComputeQuotaOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateComputeQuotaInput, UpdateComputeQuotaOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateComputeQuotaInput, UpdateComputeQuotaOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateComputeQuotaInput, UpdateComputeQuotaOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateComputeQuotaInput, UpdateComputeQuotaOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -31426,7 +31844,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func updateContext(input: UpdateContextInput) async throws -> UpdateContextOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -31469,6 +31887,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateContextOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateContextInput, UpdateContextOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateContextInput, UpdateContextOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateContextInput, UpdateContextOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateContextInput, UpdateContextOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -31501,7 +31920,7 @@ extension SageMakerClient {
     /// - `ResourceInUse` : Resource being accessed is in use.
     public func updateDeviceFleet(input: UpdateDeviceFleetInput) async throws -> UpdateDeviceFleetOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -31544,6 +31963,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateDeviceFleetOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateDeviceFleetInput, UpdateDeviceFleetOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateDeviceFleetInput, UpdateDeviceFleetOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateDeviceFleetInput, UpdateDeviceFleetOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateDeviceFleetInput, UpdateDeviceFleetOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -31571,7 +31991,7 @@ extension SageMakerClient {
     /// - Returns: [no documentation found] (Type: `UpdateDevicesOutput`)
     public func updateDevices(input: UpdateDevicesInput) async throws -> UpdateDevicesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -31614,6 +32034,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateDevicesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateDevicesInput, UpdateDevicesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateDevicesInput, UpdateDevicesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateDevicesInput, UpdateDevicesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateDevicesInput, UpdateDevicesOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -31648,7 +32069,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func updateDomain(input: UpdateDomainInput) async throws -> UpdateDomainOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -31691,6 +32112,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateDomainOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateDomainInput, UpdateDomainOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateDomainInput, UpdateDomainOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateDomainInput, UpdateDomainOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateDomainInput, UpdateDomainOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -31723,7 +32145,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func updateEndpoint(input: UpdateEndpointInput) async throws -> UpdateEndpointOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -31766,6 +32188,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateEndpointOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateEndpointInput, UpdateEndpointOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateEndpointInput, UpdateEndpointOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateEndpointInput, UpdateEndpointOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateEndpointInput, UpdateEndpointOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -31798,7 +32221,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func updateEndpointWeightsAndCapacities(input: UpdateEndpointWeightsAndCapacitiesInput) async throws -> UpdateEndpointWeightsAndCapacitiesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -31841,6 +32264,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateEndpointWeightsAndCapacitiesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateEndpointWeightsAndCapacitiesInput, UpdateEndpointWeightsAndCapacitiesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateEndpointWeightsAndCapacitiesInput, UpdateEndpointWeightsAndCapacitiesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateEndpointWeightsAndCapacitiesInput, UpdateEndpointWeightsAndCapacitiesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateEndpointWeightsAndCapacitiesInput, UpdateEndpointWeightsAndCapacitiesOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -31874,7 +32298,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func updateExperiment(input: UpdateExperimentInput) async throws -> UpdateExperimentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -31917,6 +32341,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateExperimentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateExperimentInput, UpdateExperimentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateExperimentInput, UpdateExperimentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateExperimentInput, UpdateExperimentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateExperimentInput, UpdateExperimentOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -31950,7 +32375,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func updateFeatureGroup(input: UpdateFeatureGroupInput) async throws -> UpdateFeatureGroupOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -31993,6 +32418,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateFeatureGroupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateFeatureGroupInput, UpdateFeatureGroupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateFeatureGroupInput, UpdateFeatureGroupOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateFeatureGroupInput, UpdateFeatureGroupOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateFeatureGroupInput, UpdateFeatureGroupOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -32025,7 +32451,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func updateFeatureMetadata(input: UpdateFeatureMetadataInput) async throws -> UpdateFeatureMetadataOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -32068,6 +32494,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateFeatureMetadataOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateFeatureMetadataInput, UpdateFeatureMetadataOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateFeatureMetadataInput, UpdateFeatureMetadataOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateFeatureMetadataInput, UpdateFeatureMetadataOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateFeatureMetadataInput, UpdateFeatureMetadataOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -32101,7 +32528,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func updateGlobalInferenceGateway(input: UpdateGlobalInferenceGatewayInput) async throws -> UpdateGlobalInferenceGatewayOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -32144,6 +32571,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateGlobalInferenceGatewayOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateGlobalInferenceGatewayInput, UpdateGlobalInferenceGatewayOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateGlobalInferenceGatewayInput, UpdateGlobalInferenceGatewayOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateGlobalInferenceGatewayInput, UpdateGlobalInferenceGatewayOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateGlobalInferenceGatewayInput, UpdateGlobalInferenceGatewayOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -32176,7 +32604,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func updateHub(input: UpdateHubInput) async throws -> UpdateHubOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -32219,6 +32647,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateHubOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateHubInput, UpdateHubOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateHubInput, UpdateHubOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateHubInput, UpdateHubOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateHubInput, UpdateHubOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -32265,7 +32694,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func updateHubContent(input: UpdateHubContentInput) async throws -> UpdateHubContentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -32308,6 +32737,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateHubContentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateHubContentInput, UpdateHubContentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateHubContentInput, UpdateHubContentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateHubContentInput, UpdateHubContentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateHubContentInput, UpdateHubContentOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -32341,7 +32771,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func updateHubContentReference(input: UpdateHubContentReferenceInput) async throws -> UpdateHubContentReferenceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -32384,6 +32814,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateHubContentReferenceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateHubContentReferenceInput, UpdateHubContentReferenceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateHubContentReferenceInput, UpdateHubContentReferenceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateHubContentReferenceInput, UpdateHubContentReferenceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateHubContentReferenceInput, UpdateHubContentReferenceOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -32417,7 +32848,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func updateImage(input: UpdateImageInput) async throws -> UpdateImageOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -32460,6 +32891,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateImageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateImageInput, UpdateImageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateImageInput, UpdateImageOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateImageInput, UpdateImageOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateImageInput, UpdateImageOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -32493,7 +32925,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func updateImageVersion(input: UpdateImageVersionInput) async throws -> UpdateImageVersionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -32536,6 +32968,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateImageVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateImageVersionInput, UpdateImageVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateImageVersionInput, UpdateImageVersionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateImageVersionInput, UpdateImageVersionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateImageVersionInput, UpdateImageVersionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -32568,7 +33001,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func updateInferenceComponent(input: UpdateInferenceComponentInput) async throws -> UpdateInferenceComponentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -32611,6 +33044,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateInferenceComponentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateInferenceComponentInput, UpdateInferenceComponentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateInferenceComponentInput, UpdateInferenceComponentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateInferenceComponentInput, UpdateInferenceComponentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateInferenceComponentInput, UpdateInferenceComponentOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -32643,7 +33077,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func updateInferenceComponentRuntimeConfig(input: UpdateInferenceComponentRuntimeConfigInput) async throws -> UpdateInferenceComponentRuntimeConfigOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -32686,6 +33120,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateInferenceComponentRuntimeConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateInferenceComponentRuntimeConfigInput, UpdateInferenceComponentRuntimeConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateInferenceComponentRuntimeConfigInput, UpdateInferenceComponentRuntimeConfigOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateInferenceComponentRuntimeConfigInput, UpdateInferenceComponentRuntimeConfigOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateInferenceComponentRuntimeConfigInput, UpdateInferenceComponentRuntimeConfigOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -32719,7 +33154,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func updateInferenceExperiment(input: UpdateInferenceExperimentInput) async throws -> UpdateInferenceExperimentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -32762,6 +33197,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateInferenceExperimentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateInferenceExperimentInput, UpdateInferenceExperimentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateInferenceExperimentInput, UpdateInferenceExperimentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateInferenceExperimentInput, UpdateInferenceExperimentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateInferenceExperimentInput, UpdateInferenceExperimentOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -32796,7 +33232,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func updateInferenceRouter(input: UpdateInferenceRouterInput) async throws -> UpdateInferenceRouterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -32839,6 +33275,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateInferenceRouterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateInferenceRouterInput, UpdateInferenceRouterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateInferenceRouterInput, UpdateInferenceRouterOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateInferenceRouterInput, UpdateInferenceRouterOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateInferenceRouterInput, UpdateInferenceRouterOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -32872,7 +33309,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func updateMlflowApp(input: UpdateMlflowAppInput) async throws -> UpdateMlflowAppOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -32915,6 +33352,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateMlflowAppOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateMlflowAppInput, UpdateMlflowAppOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateMlflowAppInput, UpdateMlflowAppOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateMlflowAppInput, UpdateMlflowAppOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateMlflowAppInput, UpdateMlflowAppOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -32949,7 +33387,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func updateMlflowTrackingServer(input: UpdateMlflowTrackingServerInput) async throws -> UpdateMlflowTrackingServerOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -32992,6 +33430,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateMlflowTrackingServerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateMlflowTrackingServerInput, UpdateMlflowTrackingServerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateMlflowTrackingServerInput, UpdateMlflowTrackingServerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateMlflowTrackingServerInput, UpdateMlflowTrackingServerOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateMlflowTrackingServerInput, UpdateMlflowTrackingServerOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -33026,7 +33465,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func updateModelCard(input: UpdateModelCardInput) async throws -> UpdateModelCardOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -33069,6 +33508,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateModelCardOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateModelCardInput, UpdateModelCardOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateModelCardInput, UpdateModelCardOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateModelCardInput, UpdateModelCardOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateModelCardInput, UpdateModelCardOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -33102,7 +33542,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func updateModelMonitorConfig(input: UpdateModelMonitorConfigInput) async throws -> UpdateModelMonitorConfigOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -33146,6 +33586,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateModelMonitorConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateModelMonitorConfigInput, UpdateModelMonitorConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateModelMonitorConfigInput, UpdateModelMonitorConfigOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateModelMonitorConfigInput, UpdateModelMonitorConfigOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateModelMonitorConfigInput, UpdateModelMonitorConfigOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -33178,7 +33619,7 @@ extension SageMakerClient {
     /// - `ConflictException` : There was a conflict when you attempted to modify a SageMaker entity such as an Experiment or Artifact.
     public func updateModelPackage(input: UpdateModelPackageInput) async throws -> UpdateModelPackageOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -33221,6 +33662,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateModelPackageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateModelPackageInput, UpdateModelPackageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateModelPackageInput, UpdateModelPackageOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateModelPackageInput, UpdateModelPackageOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateModelPackageInput, UpdateModelPackageOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -33254,7 +33696,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func updateMonitoringAlert(input: UpdateMonitoringAlertInput) async throws -> UpdateMonitoringAlertOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -33297,6 +33739,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateMonitoringAlertOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateMonitoringAlertInput, UpdateMonitoringAlertOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateMonitoringAlertInput, UpdateMonitoringAlertOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateMonitoringAlertInput, UpdateMonitoringAlertOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateMonitoringAlertInput, UpdateMonitoringAlertOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -33330,7 +33773,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func updateMonitoringSchedule(input: UpdateMonitoringScheduleInput) async throws -> UpdateMonitoringScheduleOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -33373,6 +33816,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateMonitoringScheduleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateMonitoringScheduleInput, UpdateMonitoringScheduleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateMonitoringScheduleInput, UpdateMonitoringScheduleOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateMonitoringScheduleInput, UpdateMonitoringScheduleOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateMonitoringScheduleInput, UpdateMonitoringScheduleOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -33405,7 +33849,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func updateNotebookInstance(input: UpdateNotebookInstanceInput) async throws -> UpdateNotebookInstanceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -33448,6 +33892,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateNotebookInstanceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateNotebookInstanceInput, UpdateNotebookInstanceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateNotebookInstanceInput, UpdateNotebookInstanceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateNotebookInstanceInput, UpdateNotebookInstanceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateNotebookInstanceInput, UpdateNotebookInstanceOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -33480,7 +33925,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func updateNotebookInstanceLifecycleConfig(input: UpdateNotebookInstanceLifecycleConfigInput) async throws -> UpdateNotebookInstanceLifecycleConfigOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -33523,6 +33968,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateNotebookInstanceLifecycleConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateNotebookInstanceLifecycleConfigInput, UpdateNotebookInstanceLifecycleConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateNotebookInstanceLifecycleConfigInput, UpdateNotebookInstanceLifecycleConfigOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateNotebookInstanceLifecycleConfigInput, UpdateNotebookInstanceLifecycleConfigOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateNotebookInstanceLifecycleConfigInput, UpdateNotebookInstanceLifecycleConfigOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -33556,7 +34002,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func updatePartnerApp(input: UpdatePartnerAppInput) async throws -> UpdatePartnerAppOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -33600,6 +34046,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdatePartnerAppOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdatePartnerAppInput, UpdatePartnerAppOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdatePartnerAppInput, UpdatePartnerAppOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdatePartnerAppInput, UpdatePartnerAppOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdatePartnerAppInput, UpdatePartnerAppOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -33633,7 +34080,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func updatePipeline(input: UpdatePipelineInput) async throws -> UpdatePipelineOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -33676,6 +34123,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdatePipelineOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdatePipelineInput, UpdatePipelineOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdatePipelineInput, UpdatePipelineOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdatePipelineInput, UpdatePipelineOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdatePipelineInput, UpdatePipelineOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -33709,7 +34157,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func updatePipelineExecution(input: UpdatePipelineExecutionInput) async throws -> UpdatePipelineExecutionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -33752,6 +34200,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdatePipelineExecutionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdatePipelineExecutionInput, UpdatePipelineExecutionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdatePipelineExecutionInput, UpdatePipelineExecutionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdatePipelineExecutionInput, UpdatePipelineExecutionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdatePipelineExecutionInput, UpdatePipelineExecutionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -33785,7 +34234,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func updatePipelineVersion(input: UpdatePipelineVersionInput) async throws -> UpdatePipelineVersionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -33828,6 +34277,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdatePipelineVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdatePipelineVersionInput, UpdatePipelineVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdatePipelineVersionInput, UpdatePipelineVersionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdatePipelineVersionInput, UpdatePipelineVersionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdatePipelineVersionInput, UpdatePipelineVersionOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -33860,7 +34310,7 @@ extension SageMakerClient {
     /// - `ConflictException` : There was a conflict when you attempted to modify a SageMaker entity such as an Experiment or Artifact.
     public func updateProject(input: UpdateProjectInput) async throws -> UpdateProjectOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -33903,6 +34353,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateProjectOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateProjectInput, UpdateProjectOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateProjectInput, UpdateProjectOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateProjectInput, UpdateProjectOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateProjectInput, UpdateProjectOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -33937,7 +34388,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func updateSpace(input: UpdateSpaceInput) async throws -> UpdateSpaceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -33980,6 +34431,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateSpaceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateSpaceInput, UpdateSpaceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateSpaceInput, UpdateSpaceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateSpaceInput, UpdateSpaceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateSpaceInput, UpdateSpaceOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -34013,7 +34465,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func updateTrainingJob(input: UpdateTrainingJobInput) async throws -> UpdateTrainingJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -34056,6 +34508,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateTrainingJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateTrainingJobInput, UpdateTrainingJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateTrainingJobInput, UpdateTrainingJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateTrainingJobInput, UpdateTrainingJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateTrainingJobInput, UpdateTrainingJobOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -34097,7 +34550,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func updateTrainingPlan(input: UpdateTrainingPlanInput) async throws -> UpdateTrainingPlanOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -34140,6 +34593,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateTrainingPlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateTrainingPlanInput, UpdateTrainingPlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateTrainingPlanInput, UpdateTrainingPlanOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateTrainingPlanInput, UpdateTrainingPlanOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateTrainingPlanInput, UpdateTrainingPlanOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -34173,7 +34627,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func updateTrial(input: UpdateTrialInput) async throws -> UpdateTrialOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -34216,6 +34670,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateTrialOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateTrialInput, UpdateTrialOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateTrialInput, UpdateTrialOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateTrialInput, UpdateTrialOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateTrialInput, UpdateTrialOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -34249,7 +34704,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func updateTrialComponent(input: UpdateTrialComponentInput) async throws -> UpdateTrialComponentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -34292,6 +34747,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateTrialComponentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateTrialComponentInput, UpdateTrialComponentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateTrialComponentInput, UpdateTrialComponentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateTrialComponentInput, UpdateTrialComponentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateTrialComponentInput, UpdateTrialComponentOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -34326,7 +34782,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func updateUserProfile(input: UpdateUserProfileInput) async throws -> UpdateUserProfileOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -34369,6 +34825,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateUserProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateUserProfileInput, UpdateUserProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateUserProfileInput, UpdateUserProfileOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateUserProfileInput, UpdateUserProfileOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateUserProfileInput, UpdateUserProfileOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -34401,7 +34858,7 @@ extension SageMakerClient {
     /// - `ConflictException` : There was a conflict when you attempted to modify a SageMaker entity such as an Experiment or Artifact.
     public func updateWorkforce(input: UpdateWorkforceInput) async throws -> UpdateWorkforceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -34444,6 +34901,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateWorkforceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateWorkforceInput, UpdateWorkforceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateWorkforceInput, UpdateWorkforceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateWorkforceInput, UpdateWorkforceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateWorkforceInput, UpdateWorkforceOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))
@@ -34476,7 +34934,7 @@ extension SageMakerClient {
     /// - `ResourceLimitExceeded` : You have exceeded an SageMaker resource limit. For example, you might have too many training jobs created.
     public func updateWorkteam(input: UpdateWorkteamInput) async throws -> UpdateWorkteamOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -34519,6 +34977,7 @@ extension SageMakerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateWorkteamOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateWorkteamInput, UpdateWorkteamOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateWorkteamInput, UpdateWorkteamOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateWorkteamInput, UpdateWorkteamOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateWorkteamInput, UpdateWorkteamOutput>(serviceID: serviceName, version: SageMakerClient.version, config: config))

@@ -28,6 +28,7 @@ import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -49,6 +50,7 @@ import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 import struct ClientRuntime.CborValidateResponseHeaderMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
@@ -64,7 +66,6 @@ import struct Smithy.Attributes
 import struct SmithyIdentity.BearerTokenIdentity
 @_spi(StaticBearerTokenIdentityResolver) import struct SmithyIdentity.StaticBearerTokenIdentityResolver
 @_spi(SchemaBasedSerde) import struct SmithyRPCv2CBOR.HTTPClientProtocol
-@_spi(SchemaBasedSerde) import struct SmithyRPCv2CBOR.Plugin
 import struct SmithyRetries.DefaultRetryStrategy
 import struct SmithyRetriesAPI.RetryStrategyOptions
 import typealias SmithyHTTPAuthAPI.AuthSchemes
@@ -216,6 +217,7 @@ extension ServiceCatalogClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: ServiceCatalogClient.clientName)
         }
 
@@ -273,6 +275,7 @@ extension ServiceCatalogClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: ServiceCatalogClient.clientName)
         }
 
@@ -454,6 +457,7 @@ extension ServiceCatalogClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: ServiceCatalogClient.clientName)
         }
 
@@ -511,6 +515,7 @@ extension ServiceCatalogClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: ServiceCatalogClient.clientName)
         }
 
@@ -647,7 +652,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func acceptPortfolioShare(input: AcceptPortfolioShareInput) async throws -> AcceptPortfolioShareOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -693,6 +698,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AcceptPortfolioShareOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AcceptPortfolioShareInput, AcceptPortfolioShareOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AcceptPortfolioShareInput, AcceptPortfolioShareOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AcceptPortfolioShareInput, AcceptPortfolioShareOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AcceptPortfolioShareInput, AcceptPortfolioShareOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -728,7 +734,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func associateBudgetWithResource(input: AssociateBudgetWithResourceInput) async throws -> AssociateBudgetWithResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -774,6 +780,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AssociateBudgetWithResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AssociateBudgetWithResourceInput, AssociateBudgetWithResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AssociateBudgetWithResourceInput, AssociateBudgetWithResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AssociateBudgetWithResourceInput, AssociateBudgetWithResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AssociateBudgetWithResourceInput, AssociateBudgetWithResourceOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -808,7 +815,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func associatePrincipalWithPortfolio(input: AssociatePrincipalWithPortfolioInput) async throws -> AssociatePrincipalWithPortfolioOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -854,6 +861,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AssociatePrincipalWithPortfolioOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AssociatePrincipalWithPortfolioInput, AssociatePrincipalWithPortfolioOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AssociatePrincipalWithPortfolioInput, AssociatePrincipalWithPortfolioOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AssociatePrincipalWithPortfolioInput, AssociatePrincipalWithPortfolioOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AssociatePrincipalWithPortfolioInput, AssociatePrincipalWithPortfolioOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -888,7 +896,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func associateProductWithPortfolio(input: AssociateProductWithPortfolioInput) async throws -> AssociateProductWithPortfolioOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -934,6 +942,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AssociateProductWithPortfolioOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AssociateProductWithPortfolioInput, AssociateProductWithPortfolioOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AssociateProductWithPortfolioInput, AssociateProductWithPortfolioOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AssociateProductWithPortfolioInput, AssociateProductWithPortfolioOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AssociateProductWithPortfolioInput, AssociateProductWithPortfolioOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -969,7 +978,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func associateServiceActionWithProvisioningArtifact(input: AssociateServiceActionWithProvisioningArtifactInput) async throws -> AssociateServiceActionWithProvisioningArtifactOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1016,6 +1025,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AssociateServiceActionWithProvisioningArtifactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AssociateServiceActionWithProvisioningArtifactInput, AssociateServiceActionWithProvisioningArtifactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AssociateServiceActionWithProvisioningArtifactInput, AssociateServiceActionWithProvisioningArtifactOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AssociateServiceActionWithProvisioningArtifactInput, AssociateServiceActionWithProvisioningArtifactOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AssociateServiceActionWithProvisioningArtifactInput, AssociateServiceActionWithProvisioningArtifactOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -1053,7 +1063,7 @@ extension ServiceCatalogClient {
     /// - `TagOptionNotMigratedException` : An operation requiring TagOptions failed because the TagOptions migration process has not been performed for this account. Use the Amazon Web Services Management Console to perform the migration process before retrying the operation.
     public func associateTagOptionWithResource(input: AssociateTagOptionWithResourceInput) async throws -> AssociateTagOptionWithResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1099,6 +1109,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AssociateTagOptionWithResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AssociateTagOptionWithResourceInput, AssociateTagOptionWithResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AssociateTagOptionWithResourceInput, AssociateTagOptionWithResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AssociateTagOptionWithResourceInput, AssociateTagOptionWithResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AssociateTagOptionWithResourceInput, AssociateTagOptionWithResourceOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -1131,7 +1142,7 @@ extension ServiceCatalogClient {
     /// - `InvalidParametersException` : One or more parameters provided to the operation are not valid.
     public func batchAssociateServiceActionWithProvisioningArtifact(input: BatchAssociateServiceActionWithProvisioningArtifactInput) async throws -> BatchAssociateServiceActionWithProvisioningArtifactOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1177,6 +1188,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<BatchAssociateServiceActionWithProvisioningArtifactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<BatchAssociateServiceActionWithProvisioningArtifactInput, BatchAssociateServiceActionWithProvisioningArtifactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<BatchAssociateServiceActionWithProvisioningArtifactInput, BatchAssociateServiceActionWithProvisioningArtifactOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<BatchAssociateServiceActionWithProvisioningArtifactInput, BatchAssociateServiceActionWithProvisioningArtifactOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<BatchAssociateServiceActionWithProvisioningArtifactInput, BatchAssociateServiceActionWithProvisioningArtifactOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -1209,7 +1221,7 @@ extension ServiceCatalogClient {
     /// - `InvalidParametersException` : One or more parameters provided to the operation are not valid.
     public func batchDisassociateServiceActionFromProvisioningArtifact(input: BatchDisassociateServiceActionFromProvisioningArtifactInput) async throws -> BatchDisassociateServiceActionFromProvisioningArtifactOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1255,6 +1267,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<BatchDisassociateServiceActionFromProvisioningArtifactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<BatchDisassociateServiceActionFromProvisioningArtifactInput, BatchDisassociateServiceActionFromProvisioningArtifactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<BatchDisassociateServiceActionFromProvisioningArtifactInput, BatchDisassociateServiceActionFromProvisioningArtifactOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<BatchDisassociateServiceActionFromProvisioningArtifactInput, BatchDisassociateServiceActionFromProvisioningArtifactOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<BatchDisassociateServiceActionFromProvisioningArtifactInput, BatchDisassociateServiceActionFromProvisioningArtifactOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -1288,7 +1301,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func copyProduct(input: CopyProductInput) async throws -> CopyProductOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1335,6 +1348,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CopyProductOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CopyProductInput, CopyProductOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CopyProductInput, CopyProductOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CopyProductInput, CopyProductOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CopyProductInput, CopyProductOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -1370,7 +1384,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func createConstraint(input: CreateConstraintInput) async throws -> CreateConstraintOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1417,6 +1431,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateConstraintOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateConstraintInput, CreateConstraintOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateConstraintInput, CreateConstraintOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateConstraintInput, CreateConstraintOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateConstraintInput, CreateConstraintOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -1451,7 +1466,7 @@ extension ServiceCatalogClient {
     /// - `TagOptionNotMigratedException` : An operation requiring TagOptions failed because the TagOptions migration process has not been performed for this account. Use the Amazon Web Services Management Console to perform the migration process before retrying the operation.
     public func createPortfolio(input: CreatePortfolioInput) async throws -> CreatePortfolioOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1498,6 +1513,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreatePortfolioOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreatePortfolioInput, CreatePortfolioOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreatePortfolioInput, CreatePortfolioOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreatePortfolioInput, CreatePortfolioOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreatePortfolioInput, CreatePortfolioOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -1534,7 +1550,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func createPortfolioShare(input: CreatePortfolioShareInput) async throws -> CreatePortfolioShareOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1580,6 +1596,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreatePortfolioShareOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreatePortfolioShareInput, CreatePortfolioShareOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreatePortfolioShareInput, CreatePortfolioShareOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreatePortfolioShareInput, CreatePortfolioShareOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreatePortfolioShareInput, CreatePortfolioShareOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -1614,7 +1631,7 @@ extension ServiceCatalogClient {
     /// - `TagOptionNotMigratedException` : An operation requiring TagOptions failed because the TagOptions migration process has not been performed for this account. Use the Amazon Web Services Management Console to perform the migration process before retrying the operation.
     public func createProduct(input: CreateProductInput) async throws -> CreateProductOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1661,6 +1678,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateProductOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateProductInput, CreateProductOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateProductInput, CreateProductOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateProductInput, CreateProductOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateProductInput, CreateProductOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -1695,7 +1713,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func createProvisionedProductPlan(input: CreateProvisionedProductPlanInput) async throws -> CreateProvisionedProductPlanOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1742,6 +1760,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateProvisionedProductPlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateProvisionedProductPlanInput, CreateProvisionedProductPlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateProvisionedProductPlanInput, CreateProvisionedProductPlanOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateProvisionedProductPlanInput, CreateProvisionedProductPlanOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateProvisionedProductPlanInput, CreateProvisionedProductPlanOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -1776,7 +1795,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func createProvisioningArtifact(input: CreateProvisioningArtifactInput) async throws -> CreateProvisioningArtifactOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1823,6 +1842,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateProvisioningArtifactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateProvisioningArtifactInput, CreateProvisioningArtifactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateProvisioningArtifactInput, CreateProvisioningArtifactOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateProvisioningArtifactInput, CreateProvisioningArtifactOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateProvisioningArtifactInput, CreateProvisioningArtifactOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -1856,7 +1876,7 @@ extension ServiceCatalogClient {
     /// - `LimitExceededException` : The current limits of the service would have been exceeded by this operation. Decrease your resource use or increase your service limits and retry the operation.
     public func createServiceAction(input: CreateServiceActionInput) async throws -> CreateServiceActionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1903,6 +1923,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateServiceActionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateServiceActionInput, CreateServiceActionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateServiceActionInput, CreateServiceActionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateServiceActionInput, CreateServiceActionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateServiceActionInput, CreateServiceActionOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -1937,7 +1958,7 @@ extension ServiceCatalogClient {
     /// - `TagOptionNotMigratedException` : An operation requiring TagOptions failed because the TagOptions migration process has not been performed for this account. Use the Amazon Web Services Management Console to perform the migration process before retrying the operation.
     public func createTagOption(input: CreateTagOptionInput) async throws -> CreateTagOptionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1983,6 +2004,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateTagOptionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateTagOptionInput, CreateTagOptionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateTagOptionInput, CreateTagOptionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateTagOptionInput, CreateTagOptionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateTagOptionInput, CreateTagOptionOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -2016,7 +2038,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func deleteConstraint(input: DeleteConstraintInput) async throws -> DeleteConstraintOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2062,6 +2084,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteConstraintOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteConstraintInput, DeleteConstraintOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteConstraintInput, DeleteConstraintOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteConstraintInput, DeleteConstraintOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteConstraintInput, DeleteConstraintOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -2097,7 +2120,7 @@ extension ServiceCatalogClient {
     /// - `TagOptionNotMigratedException` : An operation requiring TagOptions failed because the TagOptions migration process has not been performed for this account. Use the Amazon Web Services Management Console to perform the migration process before retrying the operation.
     public func deletePortfolio(input: DeletePortfolioInput) async throws -> DeletePortfolioOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2143,6 +2166,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeletePortfolioOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeletePortfolioInput, DeletePortfolioOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeletePortfolioInput, DeletePortfolioOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeletePortfolioInput, DeletePortfolioOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeletePortfolioInput, DeletePortfolioOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -2178,7 +2202,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func deletePortfolioShare(input: DeletePortfolioShareInput) async throws -> DeletePortfolioShareOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2224,6 +2248,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeletePortfolioShareOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeletePortfolioShareInput, DeletePortfolioShareOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeletePortfolioShareInput, DeletePortfolioShareOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeletePortfolioShareInput, DeletePortfolioShareOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeletePortfolioShareInput, DeletePortfolioShareOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -2259,7 +2284,7 @@ extension ServiceCatalogClient {
     /// - `TagOptionNotMigratedException` : An operation requiring TagOptions failed because the TagOptions migration process has not been performed for this account. Use the Amazon Web Services Management Console to perform the migration process before retrying the operation.
     public func deleteProduct(input: DeleteProductInput) async throws -> DeleteProductOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2305,6 +2330,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteProductOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteProductInput, DeleteProductOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteProductInput, DeleteProductOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteProductInput, DeleteProductOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteProductInput, DeleteProductOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -2338,7 +2364,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func deleteProvisionedProductPlan(input: DeleteProvisionedProductPlanInput) async throws -> DeleteProvisionedProductPlanOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2384,6 +2410,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteProvisionedProductPlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteProvisionedProductPlanInput, DeleteProvisionedProductPlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteProvisionedProductPlanInput, DeleteProvisionedProductPlanOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteProvisionedProductPlanInput, DeleteProvisionedProductPlanOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteProvisionedProductPlanInput, DeleteProvisionedProductPlanOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -2418,7 +2445,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func deleteProvisioningArtifact(input: DeleteProvisioningArtifactInput) async throws -> DeleteProvisioningArtifactOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2464,6 +2491,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteProvisioningArtifactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteProvisioningArtifactInput, DeleteProvisioningArtifactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteProvisioningArtifactInput, DeleteProvisioningArtifactOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteProvisioningArtifactInput, DeleteProvisioningArtifactOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteProvisioningArtifactInput, DeleteProvisioningArtifactOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -2498,7 +2526,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func deleteServiceAction(input: DeleteServiceActionInput) async throws -> DeleteServiceActionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2545,6 +2573,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteServiceActionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteServiceActionInput, DeleteServiceActionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteServiceActionInput, DeleteServiceActionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteServiceActionInput, DeleteServiceActionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteServiceActionInput, DeleteServiceActionOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -2579,7 +2608,7 @@ extension ServiceCatalogClient {
     /// - `TagOptionNotMigratedException` : An operation requiring TagOptions failed because the TagOptions migration process has not been performed for this account. Use the Amazon Web Services Management Console to perform the migration process before retrying the operation.
     public func deleteTagOption(input: DeleteTagOptionInput) async throws -> DeleteTagOptionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2624,6 +2653,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteTagOptionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteTagOptionInput, DeleteTagOptionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteTagOptionInput, DeleteTagOptionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteTagOptionInput, DeleteTagOptionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteTagOptionInput, DeleteTagOptionOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -2656,7 +2686,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func describeConstraint(input: DescribeConstraintInput) async throws -> DescribeConstraintOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2702,6 +2732,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeConstraintOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeConstraintInput, DescribeConstraintOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeConstraintInput, DescribeConstraintOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeConstraintInput, DescribeConstraintOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeConstraintInput, DescribeConstraintOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -2734,7 +2765,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func describeCopyProductStatus(input: DescribeCopyProductStatusInput) async throws -> DescribeCopyProductStatusOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2780,6 +2811,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeCopyProductStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeCopyProductStatusInput, DescribeCopyProductStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeCopyProductStatusInput, DescribeCopyProductStatusOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeCopyProductStatusInput, DescribeCopyProductStatusOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeCopyProductStatusInput, DescribeCopyProductStatusOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -2812,7 +2844,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func describePortfolio(input: DescribePortfolioInput) async throws -> DescribePortfolioOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2858,6 +2890,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribePortfolioOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribePortfolioInput, DescribePortfolioOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribePortfolioInput, DescribePortfolioOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribePortfolioInput, DescribePortfolioOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribePortfolioInput, DescribePortfolioOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -2892,7 +2925,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func describePortfolioShareStatus(input: DescribePortfolioShareStatusInput) async throws -> DescribePortfolioShareStatusOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2938,6 +2971,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribePortfolioShareStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribePortfolioShareStatusInput, DescribePortfolioShareStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribePortfolioShareStatusInput, DescribePortfolioShareStatusOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribePortfolioShareStatusInput, DescribePortfolioShareStatusOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribePortfolioShareStatusInput, DescribePortfolioShareStatusOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -2971,7 +3005,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func describePortfolioShares(input: DescribePortfolioSharesInput) async throws -> DescribePortfolioSharesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3017,6 +3051,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribePortfolioSharesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribePortfolioSharesInput, DescribePortfolioSharesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribePortfolioSharesInput, DescribePortfolioSharesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribePortfolioSharesInput, DescribePortfolioSharesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribePortfolioSharesInput, DescribePortfolioSharesOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -3050,7 +3085,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func describeProduct(input: DescribeProductInput) async throws -> DescribeProductOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3096,6 +3131,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeProductOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeProductInput, DescribeProductOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeProductInput, DescribeProductOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeProductInput, DescribeProductOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeProductInput, DescribeProductOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -3129,7 +3165,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func describeProductAsAdmin(input: DescribeProductAsAdminInput) async throws -> DescribeProductAsAdminOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3175,6 +3211,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeProductAsAdminOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeProductAsAdminInput, DescribeProductAsAdminOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeProductAsAdminInput, DescribeProductAsAdminOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeProductAsAdminInput, DescribeProductAsAdminOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeProductAsAdminInput, DescribeProductAsAdminOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -3208,7 +3245,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func describeProductView(input: DescribeProductViewInput) async throws -> DescribeProductViewOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3254,6 +3291,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeProductViewOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeProductViewInput, DescribeProductViewOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeProductViewInput, DescribeProductViewOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeProductViewInput, DescribeProductViewOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeProductViewInput, DescribeProductViewOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -3287,7 +3325,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func describeProvisionedProduct(input: DescribeProvisionedProductInput) async throws -> DescribeProvisionedProductOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3333,6 +3371,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeProvisionedProductOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeProvisionedProductInput, DescribeProvisionedProductOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeProvisionedProductInput, DescribeProvisionedProductOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeProvisionedProductInput, DescribeProvisionedProductOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeProvisionedProductInput, DescribeProvisionedProductOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -3366,7 +3405,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func describeProvisionedProductPlan(input: DescribeProvisionedProductPlanInput) async throws -> DescribeProvisionedProductPlanOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3412,6 +3451,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeProvisionedProductPlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeProvisionedProductPlanInput, DescribeProvisionedProductPlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeProvisionedProductPlanInput, DescribeProvisionedProductPlanOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeProvisionedProductPlanInput, DescribeProvisionedProductPlanOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeProvisionedProductPlanInput, DescribeProvisionedProductPlanOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -3445,7 +3485,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func describeProvisioningArtifact(input: DescribeProvisioningArtifactInput) async throws -> DescribeProvisioningArtifactOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3491,6 +3531,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeProvisioningArtifactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeProvisioningArtifactInput, DescribeProvisioningArtifactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeProvisioningArtifactInput, DescribeProvisioningArtifactOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeProvisioningArtifactInput, DescribeProvisioningArtifactOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeProvisioningArtifactInput, DescribeProvisioningArtifactOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -3524,7 +3565,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func describeProvisioningParameters(input: DescribeProvisioningParametersInput) async throws -> DescribeProvisioningParametersOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3570,6 +3611,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeProvisioningParametersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeProvisioningParametersInput, DescribeProvisioningParametersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeProvisioningParametersInput, DescribeProvisioningParametersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeProvisioningParametersInput, DescribeProvisioningParametersOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeProvisioningParametersInput, DescribeProvisioningParametersOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -3602,7 +3644,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func describeRecord(input: DescribeRecordInput) async throws -> DescribeRecordOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3648,6 +3690,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeRecordOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeRecordInput, DescribeRecordOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeRecordInput, DescribeRecordOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeRecordInput, DescribeRecordOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeRecordInput, DescribeRecordOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -3680,7 +3723,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func describeServiceAction(input: DescribeServiceActionInput) async throws -> DescribeServiceActionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3726,6 +3769,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeServiceActionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeServiceActionInput, DescribeServiceActionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeServiceActionInput, DescribeServiceActionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeServiceActionInput, DescribeServiceActionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeServiceActionInput, DescribeServiceActionOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -3759,7 +3803,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func describeServiceActionExecutionParameters(input: DescribeServiceActionExecutionParametersInput) async throws -> DescribeServiceActionExecutionParametersOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3805,6 +3849,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeServiceActionExecutionParametersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeServiceActionExecutionParametersInput, DescribeServiceActionExecutionParametersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeServiceActionExecutionParametersInput, DescribeServiceActionExecutionParametersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeServiceActionExecutionParametersInput, DescribeServiceActionExecutionParametersOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeServiceActionExecutionParametersInput, DescribeServiceActionExecutionParametersOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -3838,7 +3883,7 @@ extension ServiceCatalogClient {
     /// - `TagOptionNotMigratedException` : An operation requiring TagOptions failed because the TagOptions migration process has not been performed for this account. Use the Amazon Web Services Management Console to perform the migration process before retrying the operation.
     public func describeTagOption(input: DescribeTagOptionInput) async throws -> DescribeTagOptionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3883,6 +3928,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeTagOptionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeTagOptionInput, DescribeTagOptionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeTagOptionInput, DescribeTagOptionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeTagOptionInput, DescribeTagOptionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeTagOptionInput, DescribeTagOptionOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -3917,7 +3963,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func disableAWSOrganizationsAccess(input: DisableAWSOrganizationsAccessInput) async throws -> DisableAWSOrganizationsAccessOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3962,6 +4008,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DisableAWSOrganizationsAccessOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DisableAWSOrganizationsAccessInput, DisableAWSOrganizationsAccessOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisableAWSOrganizationsAccessInput, DisableAWSOrganizationsAccessOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DisableAWSOrganizationsAccessInput, DisableAWSOrganizationsAccessOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DisableAWSOrganizationsAccessInput, DisableAWSOrganizationsAccessOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -3994,7 +4041,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func disassociateBudgetFromResource(input: DisassociateBudgetFromResourceInput) async throws -> DisassociateBudgetFromResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4040,6 +4087,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DisassociateBudgetFromResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DisassociateBudgetFromResourceInput, DisassociateBudgetFromResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisassociateBudgetFromResourceInput, DisassociateBudgetFromResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DisassociateBudgetFromResourceInput, DisassociateBudgetFromResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DisassociateBudgetFromResourceInput, DisassociateBudgetFromResourceOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -4073,7 +4121,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func disassociatePrincipalFromPortfolio(input: DisassociatePrincipalFromPortfolioInput) async throws -> DisassociatePrincipalFromPortfolioOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4119,6 +4167,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DisassociatePrincipalFromPortfolioOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DisassociatePrincipalFromPortfolioInput, DisassociatePrincipalFromPortfolioOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisassociatePrincipalFromPortfolioInput, DisassociatePrincipalFromPortfolioOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DisassociatePrincipalFromPortfolioInput, DisassociatePrincipalFromPortfolioOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DisassociatePrincipalFromPortfolioInput, DisassociatePrincipalFromPortfolioOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -4153,7 +4202,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func disassociateProductFromPortfolio(input: DisassociateProductFromPortfolioInput) async throws -> DisassociateProductFromPortfolioOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4199,6 +4248,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DisassociateProductFromPortfolioOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DisassociateProductFromPortfolioInput, DisassociateProductFromPortfolioOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisassociateProductFromPortfolioInput, DisassociateProductFromPortfolioOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DisassociateProductFromPortfolioInput, DisassociateProductFromPortfolioOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DisassociateProductFromPortfolioInput, DisassociateProductFromPortfolioOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -4232,7 +4282,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func disassociateServiceActionFromProvisioningArtifact(input: DisassociateServiceActionFromProvisioningArtifactInput) async throws -> DisassociateServiceActionFromProvisioningArtifactOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4279,6 +4329,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DisassociateServiceActionFromProvisioningArtifactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DisassociateServiceActionFromProvisioningArtifactInput, DisassociateServiceActionFromProvisioningArtifactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisassociateServiceActionFromProvisioningArtifactInput, DisassociateServiceActionFromProvisioningArtifactOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DisassociateServiceActionFromProvisioningArtifactInput, DisassociateServiceActionFromProvisioningArtifactOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DisassociateServiceActionFromProvisioningArtifactInput, DisassociateServiceActionFromProvisioningArtifactOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -4312,7 +4363,7 @@ extension ServiceCatalogClient {
     /// - `TagOptionNotMigratedException` : An operation requiring TagOptions failed because the TagOptions migration process has not been performed for this account. Use the Amazon Web Services Management Console to perform the migration process before retrying the operation.
     public func disassociateTagOptionFromResource(input: DisassociateTagOptionFromResourceInput) async throws -> DisassociateTagOptionFromResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4357,6 +4408,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DisassociateTagOptionFromResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DisassociateTagOptionFromResourceInput, DisassociateTagOptionFromResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisassociateTagOptionFromResourceInput, DisassociateTagOptionFromResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DisassociateTagOptionFromResourceInput, DisassociateTagOptionFromResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DisassociateTagOptionFromResourceInput, DisassociateTagOptionFromResourceOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -4391,7 +4443,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func enableAWSOrganizationsAccess(input: EnableAWSOrganizationsAccessInput) async throws -> EnableAWSOrganizationsAccessOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4436,6 +4488,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<EnableAWSOrganizationsAccessOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<EnableAWSOrganizationsAccessInput, EnableAWSOrganizationsAccessOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<EnableAWSOrganizationsAccessInput, EnableAWSOrganizationsAccessOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<EnableAWSOrganizationsAccessInput, EnableAWSOrganizationsAccessOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<EnableAWSOrganizationsAccessInput, EnableAWSOrganizationsAccessOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -4470,7 +4523,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func executeProvisionedProductPlan(input: ExecuteProvisionedProductPlanInput) async throws -> ExecuteProvisionedProductPlanOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4517,6 +4570,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ExecuteProvisionedProductPlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ExecuteProvisionedProductPlanInput, ExecuteProvisionedProductPlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ExecuteProvisionedProductPlanInput, ExecuteProvisionedProductPlanOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ExecuteProvisionedProductPlanInput, ExecuteProvisionedProductPlanOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ExecuteProvisionedProductPlanInput, ExecuteProvisionedProductPlanOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -4551,7 +4605,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func executeProvisionedProductServiceAction(input: ExecuteProvisionedProductServiceActionInput) async throws -> ExecuteProvisionedProductServiceActionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4598,6 +4652,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ExecuteProvisionedProductServiceActionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ExecuteProvisionedProductServiceActionInput, ExecuteProvisionedProductServiceActionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ExecuteProvisionedProductServiceActionInput, ExecuteProvisionedProductServiceActionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ExecuteProvisionedProductServiceActionInput, ExecuteProvisionedProductServiceActionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ExecuteProvisionedProductServiceActionInput, ExecuteProvisionedProductServiceActionOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -4631,7 +4686,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func getAWSOrganizationsAccessStatus(input: GetAWSOrganizationsAccessStatusInput) async throws -> GetAWSOrganizationsAccessStatusOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4676,6 +4731,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAWSOrganizationsAccessStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAWSOrganizationsAccessStatusInput, GetAWSOrganizationsAccessStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAWSOrganizationsAccessStatusInput, GetAWSOrganizationsAccessStatusOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetAWSOrganizationsAccessStatusInput, GetAWSOrganizationsAccessStatusOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAWSOrganizationsAccessStatusInput, GetAWSOrganizationsAccessStatusOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -4709,7 +4765,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func getProvisionedProductOutputs(input: GetProvisionedProductOutputsInput) async throws -> GetProvisionedProductOutputsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4755,6 +4811,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetProvisionedProductOutputsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetProvisionedProductOutputsInput, GetProvisionedProductOutputsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetProvisionedProductOutputsInput, GetProvisionedProductOutputsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetProvisionedProductOutputsInput, GetProvisionedProductOutputsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetProvisionedProductOutputsInput, GetProvisionedProductOutputsOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -4790,7 +4847,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func importAsProvisionedProduct(input: ImportAsProvisionedProductInput) async throws -> ImportAsProvisionedProductOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4837,6 +4894,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ImportAsProvisionedProductOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ImportAsProvisionedProductInput, ImportAsProvisionedProductOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ImportAsProvisionedProductInput, ImportAsProvisionedProductOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ImportAsProvisionedProductInput, ImportAsProvisionedProductOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ImportAsProvisionedProductInput, ImportAsProvisionedProductOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -4870,7 +4928,7 @@ extension ServiceCatalogClient {
     /// - `OperationNotSupportedException` : The operation is not supported.
     public func listAcceptedPortfolioShares(input: ListAcceptedPortfolioSharesInput) async throws -> ListAcceptedPortfolioSharesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4916,6 +4974,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAcceptedPortfolioSharesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAcceptedPortfolioSharesInput, ListAcceptedPortfolioSharesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAcceptedPortfolioSharesInput, ListAcceptedPortfolioSharesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAcceptedPortfolioSharesInput, ListAcceptedPortfolioSharesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAcceptedPortfolioSharesInput, ListAcceptedPortfolioSharesOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -4949,7 +5008,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func listBudgetsForResource(input: ListBudgetsForResourceInput) async throws -> ListBudgetsForResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4995,6 +5054,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListBudgetsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListBudgetsForResourceInput, ListBudgetsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListBudgetsForResourceInput, ListBudgetsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListBudgetsForResourceInput, ListBudgetsForResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListBudgetsForResourceInput, ListBudgetsForResourceOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -5028,7 +5088,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func listConstraintsForPortfolio(input: ListConstraintsForPortfolioInput) async throws -> ListConstraintsForPortfolioOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5074,6 +5134,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListConstraintsForPortfolioOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListConstraintsForPortfolioInput, ListConstraintsForPortfolioOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListConstraintsForPortfolioInput, ListConstraintsForPortfolioOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListConstraintsForPortfolioInput, ListConstraintsForPortfolioOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListConstraintsForPortfolioInput, ListConstraintsForPortfolioOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -5107,7 +5168,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func listLaunchPaths(input: ListLaunchPathsInput) async throws -> ListLaunchPathsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5153,6 +5214,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListLaunchPathsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListLaunchPathsInput, ListLaunchPathsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListLaunchPathsInput, ListLaunchPathsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListLaunchPathsInput, ListLaunchPathsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListLaunchPathsInput, ListLaunchPathsOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -5187,7 +5249,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func listOrganizationPortfolioAccess(input: ListOrganizationPortfolioAccessInput) async throws -> ListOrganizationPortfolioAccessOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5233,6 +5295,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListOrganizationPortfolioAccessOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListOrganizationPortfolioAccessInput, ListOrganizationPortfolioAccessOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListOrganizationPortfolioAccessInput, ListOrganizationPortfolioAccessOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListOrganizationPortfolioAccessInput, ListOrganizationPortfolioAccessOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListOrganizationPortfolioAccessInput, ListOrganizationPortfolioAccessOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -5266,7 +5329,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func listPortfolioAccess(input: ListPortfolioAccessInput) async throws -> ListPortfolioAccessOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5312,6 +5375,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListPortfolioAccessOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListPortfolioAccessInput, ListPortfolioAccessOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListPortfolioAccessInput, ListPortfolioAccessOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListPortfolioAccessInput, ListPortfolioAccessOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListPortfolioAccessInput, ListPortfolioAccessOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -5344,7 +5408,7 @@ extension ServiceCatalogClient {
     /// - `InvalidParametersException` : One or more parameters provided to the operation are not valid.
     public func listPortfolios(input: ListPortfoliosInput) async throws -> ListPortfoliosOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5390,6 +5454,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListPortfoliosOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListPortfoliosInput, ListPortfoliosOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListPortfoliosInput, ListPortfoliosOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListPortfoliosInput, ListPortfoliosOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListPortfoliosInput, ListPortfoliosOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -5423,7 +5488,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func listPortfoliosForProduct(input: ListPortfoliosForProductInput) async throws -> ListPortfoliosForProductOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5469,6 +5534,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListPortfoliosForProductOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListPortfoliosForProductInput, ListPortfoliosForProductOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListPortfoliosForProductInput, ListPortfoliosForProductOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListPortfoliosForProductInput, ListPortfoliosForProductOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListPortfoliosForProductInput, ListPortfoliosForProductOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -5502,7 +5568,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func listPrincipalsForPortfolio(input: ListPrincipalsForPortfolioInput) async throws -> ListPrincipalsForPortfolioOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5548,6 +5614,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListPrincipalsForPortfolioOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListPrincipalsForPortfolioInput, ListPrincipalsForPortfolioOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListPrincipalsForPortfolioInput, ListPrincipalsForPortfolioOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListPrincipalsForPortfolioInput, ListPrincipalsForPortfolioOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListPrincipalsForPortfolioInput, ListPrincipalsForPortfolioOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -5581,7 +5648,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func listProvisionedProductPlans(input: ListProvisionedProductPlansInput) async throws -> ListProvisionedProductPlansOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5627,6 +5694,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListProvisionedProductPlansOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListProvisionedProductPlansInput, ListProvisionedProductPlansOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListProvisionedProductPlansInput, ListProvisionedProductPlansOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListProvisionedProductPlansInput, ListProvisionedProductPlansOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListProvisionedProductPlansInput, ListProvisionedProductPlansOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -5660,7 +5728,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func listProvisioningArtifacts(input: ListProvisioningArtifactsInput) async throws -> ListProvisioningArtifactsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5706,6 +5774,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListProvisioningArtifactsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListProvisioningArtifactsInput, ListProvisioningArtifactsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListProvisioningArtifactsInput, ListProvisioningArtifactsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListProvisioningArtifactsInput, ListProvisioningArtifactsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListProvisioningArtifactsInput, ListProvisioningArtifactsOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -5739,7 +5808,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func listProvisioningArtifactsForServiceAction(input: ListProvisioningArtifactsForServiceActionInput) async throws -> ListProvisioningArtifactsForServiceActionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5785,6 +5854,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListProvisioningArtifactsForServiceActionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListProvisioningArtifactsForServiceActionInput, ListProvisioningArtifactsForServiceActionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListProvisioningArtifactsForServiceActionInput, ListProvisioningArtifactsForServiceActionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListProvisioningArtifactsForServiceActionInput, ListProvisioningArtifactsForServiceActionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListProvisioningArtifactsForServiceActionInput, ListProvisioningArtifactsForServiceActionOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -5817,7 +5887,7 @@ extension ServiceCatalogClient {
     /// - `InvalidParametersException` : One or more parameters provided to the operation are not valid.
     public func listRecordHistory(input: ListRecordHistoryInput) async throws -> ListRecordHistoryOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5863,6 +5933,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListRecordHistoryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListRecordHistoryInput, ListRecordHistoryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListRecordHistoryInput, ListRecordHistoryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListRecordHistoryInput, ListRecordHistoryOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListRecordHistoryInput, ListRecordHistoryOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -5897,7 +5968,7 @@ extension ServiceCatalogClient {
     /// - `TagOptionNotMigratedException` : An operation requiring TagOptions failed because the TagOptions migration process has not been performed for this account. Use the Amazon Web Services Management Console to perform the migration process before retrying the operation.
     public func listResourcesForTagOption(input: ListResourcesForTagOptionInput) async throws -> ListResourcesForTagOptionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5942,6 +6013,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListResourcesForTagOptionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListResourcesForTagOptionInput, ListResourcesForTagOptionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListResourcesForTagOptionInput, ListResourcesForTagOptionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListResourcesForTagOptionInput, ListResourcesForTagOptionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListResourcesForTagOptionInput, ListResourcesForTagOptionOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -5974,7 +6046,7 @@ extension ServiceCatalogClient {
     /// - `InvalidParametersException` : One or more parameters provided to the operation are not valid.
     public func listServiceActions(input: ListServiceActionsInput) async throws -> ListServiceActionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6020,6 +6092,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListServiceActionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListServiceActionsInput, ListServiceActionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListServiceActionsInput, ListServiceActionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListServiceActionsInput, ListServiceActionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListServiceActionsInput, ListServiceActionsOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -6053,7 +6126,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func listServiceActionsForProvisioningArtifact(input: ListServiceActionsForProvisioningArtifactInput) async throws -> ListServiceActionsForProvisioningArtifactOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6099,6 +6172,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListServiceActionsForProvisioningArtifactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListServiceActionsForProvisioningArtifactInput, ListServiceActionsForProvisioningArtifactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListServiceActionsForProvisioningArtifactInput, ListServiceActionsForProvisioningArtifactOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListServiceActionsForProvisioningArtifactInput, ListServiceActionsForProvisioningArtifactOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListServiceActionsForProvisioningArtifactInput, ListServiceActionsForProvisioningArtifactOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -6132,7 +6206,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func listStackInstancesForProvisionedProduct(input: ListStackInstancesForProvisionedProductInput) async throws -> ListStackInstancesForProvisionedProductOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6178,6 +6252,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListStackInstancesForProvisionedProductOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListStackInstancesForProvisionedProductInput, ListStackInstancesForProvisionedProductOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListStackInstancesForProvisionedProductInput, ListStackInstancesForProvisionedProductOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListStackInstancesForProvisionedProductInput, ListStackInstancesForProvisionedProductOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListStackInstancesForProvisionedProductInput, ListStackInstancesForProvisionedProductOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -6211,7 +6286,7 @@ extension ServiceCatalogClient {
     /// - `TagOptionNotMigratedException` : An operation requiring TagOptions failed because the TagOptions migration process has not been performed for this account. Use the Amazon Web Services Management Console to perform the migration process before retrying the operation.
     public func listTagOptions(input: ListTagOptionsInput) async throws -> ListTagOptionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6257,6 +6332,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagOptionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagOptionsInput, ListTagOptionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagOptionsInput, ListTagOptionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTagOptionsInput, ListTagOptionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagOptionsInput, ListTagOptionsOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -6290,7 +6366,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func notifyProvisionProductEngineWorkflowResult(input: NotifyProvisionProductEngineWorkflowResultInput) async throws -> NotifyProvisionProductEngineWorkflowResultOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6337,6 +6413,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<NotifyProvisionProductEngineWorkflowResultOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<NotifyProvisionProductEngineWorkflowResultInput, NotifyProvisionProductEngineWorkflowResultOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<NotifyProvisionProductEngineWorkflowResultInput, NotifyProvisionProductEngineWorkflowResultOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<NotifyProvisionProductEngineWorkflowResultInput, NotifyProvisionProductEngineWorkflowResultOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<NotifyProvisionProductEngineWorkflowResultInput, NotifyProvisionProductEngineWorkflowResultOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -6370,7 +6447,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func notifyTerminateProvisionedProductEngineWorkflowResult(input: NotifyTerminateProvisionedProductEngineWorkflowResultInput) async throws -> NotifyTerminateProvisionedProductEngineWorkflowResultOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6417,6 +6494,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<NotifyTerminateProvisionedProductEngineWorkflowResultOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<NotifyTerminateProvisionedProductEngineWorkflowResultInput, NotifyTerminateProvisionedProductEngineWorkflowResultOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<NotifyTerminateProvisionedProductEngineWorkflowResultInput, NotifyTerminateProvisionedProductEngineWorkflowResultOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<NotifyTerminateProvisionedProductEngineWorkflowResultInput, NotifyTerminateProvisionedProductEngineWorkflowResultOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<NotifyTerminateProvisionedProductEngineWorkflowResultInput, NotifyTerminateProvisionedProductEngineWorkflowResultOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -6450,7 +6528,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func notifyUpdateProvisionedProductEngineWorkflowResult(input: NotifyUpdateProvisionedProductEngineWorkflowResultInput) async throws -> NotifyUpdateProvisionedProductEngineWorkflowResultOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6497,6 +6575,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<NotifyUpdateProvisionedProductEngineWorkflowResultOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<NotifyUpdateProvisionedProductEngineWorkflowResultInput, NotifyUpdateProvisionedProductEngineWorkflowResultOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<NotifyUpdateProvisionedProductEngineWorkflowResultInput, NotifyUpdateProvisionedProductEngineWorkflowResultOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<NotifyUpdateProvisionedProductEngineWorkflowResultInput, NotifyUpdateProvisionedProductEngineWorkflowResultOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<NotifyUpdateProvisionedProductEngineWorkflowResultInput, NotifyUpdateProvisionedProductEngineWorkflowResultOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -6531,7 +6610,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func provisionProduct(input: ProvisionProductInput) async throws -> ProvisionProductOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6578,6 +6657,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ProvisionProductOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ProvisionProductInput, ProvisionProductOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ProvisionProductInput, ProvisionProductOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ProvisionProductInput, ProvisionProductOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ProvisionProductInput, ProvisionProductOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -6610,7 +6690,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func rejectPortfolioShare(input: RejectPortfolioShareInput) async throws -> RejectPortfolioShareOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6656,6 +6736,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<RejectPortfolioShareOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<RejectPortfolioShareInput, RejectPortfolioShareOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RejectPortfolioShareInput, RejectPortfolioShareOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<RejectPortfolioShareInput, RejectPortfolioShareOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<RejectPortfolioShareInput, RejectPortfolioShareOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -6688,7 +6769,7 @@ extension ServiceCatalogClient {
     /// - `InvalidParametersException` : One or more parameters provided to the operation are not valid.
     public func scanProvisionedProducts(input: ScanProvisionedProductsInput) async throws -> ScanProvisionedProductsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6734,6 +6815,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ScanProvisionedProductsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ScanProvisionedProductsInput, ScanProvisionedProductsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ScanProvisionedProductsInput, ScanProvisionedProductsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ScanProvisionedProductsInput, ScanProvisionedProductsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ScanProvisionedProductsInput, ScanProvisionedProductsOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -6766,7 +6848,7 @@ extension ServiceCatalogClient {
     /// - `InvalidParametersException` : One or more parameters provided to the operation are not valid.
     public func searchProducts(input: SearchProductsInput) async throws -> SearchProductsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6812,6 +6894,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SearchProductsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SearchProductsInput, SearchProductsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SearchProductsInput, SearchProductsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SearchProductsInput, SearchProductsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SearchProductsInput, SearchProductsOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -6845,7 +6928,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func searchProductsAsAdmin(input: SearchProductsAsAdminInput) async throws -> SearchProductsAsAdminOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6891,6 +6974,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SearchProductsAsAdminOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SearchProductsAsAdminInput, SearchProductsAsAdminOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SearchProductsAsAdminInput, SearchProductsAsAdminOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SearchProductsAsAdminInput, SearchProductsAsAdminOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SearchProductsAsAdminInput, SearchProductsAsAdminOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -6923,7 +7007,7 @@ extension ServiceCatalogClient {
     /// - `InvalidParametersException` : One or more parameters provided to the operation are not valid.
     public func searchProvisionedProducts(input: SearchProvisionedProductsInput) async throws -> SearchProvisionedProductsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6969,6 +7053,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SearchProvisionedProductsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SearchProvisionedProductsInput, SearchProvisionedProductsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SearchProvisionedProductsInput, SearchProvisionedProductsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SearchProvisionedProductsInput, SearchProvisionedProductsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SearchProvisionedProductsInput, SearchProvisionedProductsOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -7001,7 +7086,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func terminateProvisionedProduct(input: TerminateProvisionedProductInput) async throws -> TerminateProvisionedProductOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7048,6 +7133,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TerminateProvisionedProductOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TerminateProvisionedProductInput, TerminateProvisionedProductOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TerminateProvisionedProductInput, TerminateProvisionedProductOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<TerminateProvisionedProductInput, TerminateProvisionedProductOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TerminateProvisionedProductInput, TerminateProvisionedProductOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -7081,7 +7167,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func updateConstraint(input: UpdateConstraintInput) async throws -> UpdateConstraintOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7127,6 +7213,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateConstraintOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateConstraintInput, UpdateConstraintOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateConstraintInput, UpdateConstraintOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateConstraintInput, UpdateConstraintOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateConstraintInput, UpdateConstraintOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -7162,7 +7249,7 @@ extension ServiceCatalogClient {
     /// - `TagOptionNotMigratedException` : An operation requiring TagOptions failed because the TagOptions migration process has not been performed for this account. Use the Amazon Web Services Management Console to perform the migration process before retrying the operation.
     public func updatePortfolio(input: UpdatePortfolioInput) async throws -> UpdatePortfolioOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7208,6 +7295,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdatePortfolioOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdatePortfolioInput, UpdatePortfolioOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdatePortfolioInput, UpdatePortfolioOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdatePortfolioInput, UpdatePortfolioOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdatePortfolioInput, UpdatePortfolioOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -7243,7 +7331,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func updatePortfolioShare(input: UpdatePortfolioShareInput) async throws -> UpdatePortfolioShareOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7289,6 +7377,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdatePortfolioShareOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdatePortfolioShareInput, UpdatePortfolioShareOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdatePortfolioShareInput, UpdatePortfolioShareOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdatePortfolioShareInput, UpdatePortfolioShareOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdatePortfolioShareInput, UpdatePortfolioShareOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -7323,7 +7412,7 @@ extension ServiceCatalogClient {
     /// - `TagOptionNotMigratedException` : An operation requiring TagOptions failed because the TagOptions migration process has not been performed for this account. Use the Amazon Web Services Management Console to perform the migration process before retrying the operation.
     public func updateProduct(input: UpdateProductInput) async throws -> UpdateProductOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7369,6 +7458,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateProductOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateProductInput, UpdateProductOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateProductInput, UpdateProductOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateProductInput, UpdateProductOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateProductInput, UpdateProductOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -7402,7 +7492,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func updateProvisionedProduct(input: UpdateProvisionedProductInput) async throws -> UpdateProvisionedProductOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7449,6 +7539,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateProvisionedProductOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateProvisionedProductInput, UpdateProvisionedProductOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateProvisionedProductInput, UpdateProvisionedProductOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateProvisionedProductInput, UpdateProvisionedProductOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateProvisionedProductInput, UpdateProvisionedProductOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -7483,7 +7574,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func updateProvisionedProductProperties(input: UpdateProvisionedProductPropertiesInput) async throws -> UpdateProvisionedProductPropertiesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7530,6 +7621,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateProvisionedProductPropertiesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateProvisionedProductPropertiesInput, UpdateProvisionedProductPropertiesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateProvisionedProductPropertiesInput, UpdateProvisionedProductPropertiesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateProvisionedProductPropertiesInput, UpdateProvisionedProductPropertiesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateProvisionedProductPropertiesInput, UpdateProvisionedProductPropertiesOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -7563,7 +7655,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func updateProvisioningArtifact(input: UpdateProvisioningArtifactInput) async throws -> UpdateProvisioningArtifactOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7609,6 +7701,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateProvisioningArtifactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateProvisioningArtifactInput, UpdateProvisioningArtifactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateProvisioningArtifactInput, UpdateProvisioningArtifactOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateProvisioningArtifactInput, UpdateProvisioningArtifactOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateProvisioningArtifactInput, UpdateProvisioningArtifactOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -7642,7 +7735,7 @@ extension ServiceCatalogClient {
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func updateServiceAction(input: UpdateServiceActionInput) async throws -> UpdateServiceActionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7688,6 +7781,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateServiceActionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateServiceActionInput, UpdateServiceActionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateServiceActionInput, UpdateServiceActionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateServiceActionInput, UpdateServiceActionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateServiceActionInput, UpdateServiceActionOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))
@@ -7723,7 +7817,7 @@ extension ServiceCatalogClient {
     /// - `TagOptionNotMigratedException` : An operation requiring TagOptions failed because the TagOptions migration process has not been performed for this account. Use the Amazon Web Services Management Console to perform the migration process before retrying the operation.
     public func updateTagOption(input: UpdateTagOptionInput) async throws -> UpdateTagOptionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7769,6 +7863,7 @@ extension ServiceCatalogClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateTagOptionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateTagOptionInput, UpdateTagOptionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateTagOptionInput, UpdateTagOptionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateTagOptionInput, UpdateTagOptionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Service Catalog"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateTagOptionInput, UpdateTagOptionOutput>(serviceID: serviceName, version: ServiceCatalogClient.version, config: config))

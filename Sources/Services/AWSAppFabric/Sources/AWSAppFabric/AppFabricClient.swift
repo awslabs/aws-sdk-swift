@@ -30,6 +30,7 @@ import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -50,6 +51,7 @@ import protocol SmithyIdentity.BearerTokenIdentityResolver
 import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 @_spi(SmithyReadWrite) import struct ClientRuntime.BodyMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
@@ -217,6 +219,7 @@ extension AppFabricClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: AppFabricClient.clientName)
         }
 
@@ -274,6 +277,7 @@ extension AppFabricClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: AppFabricClient.clientName)
         }
 
@@ -455,6 +459,7 @@ extension AppFabricClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: AppFabricClient.clientName)
         }
 
@@ -512,6 +517,7 @@ extension AppFabricClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: AppFabricClient.clientName)
         }
 
@@ -687,6 +693,7 @@ extension AppFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<BatchGetUserAccessTasksOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<BatchGetUserAccessTasksInput, BatchGetUserAccessTasksOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<BatchGetUserAccessTasksInput, BatchGetUserAccessTasksOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<BatchGetUserAccessTasksInput, BatchGetUserAccessTasksOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AppFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<BatchGetUserAccessTasksInput, BatchGetUserAccessTasksOutput>(serviceID: serviceName, version: AppFabricClient.version, config: config))
@@ -760,6 +767,7 @@ extension AppFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ConnectAppAuthorizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ConnectAppAuthorizationInput, ConnectAppAuthorizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ConnectAppAuthorizationInput, ConnectAppAuthorizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ConnectAppAuthorizationInput, ConnectAppAuthorizationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AppFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ConnectAppAuthorizationInput, ConnectAppAuthorizationOutput>(serviceID: serviceName, version: AppFabricClient.version, config: config))
@@ -836,6 +844,7 @@ extension AppFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateAppAuthorizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateAppAuthorizationInput, CreateAppAuthorizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateAppAuthorizationInput, CreateAppAuthorizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateAppAuthorizationInput, CreateAppAuthorizationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AppFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateAppAuthorizationInput, CreateAppAuthorizationOutput>(serviceID: serviceName, version: AppFabricClient.version, config: config))
@@ -911,6 +920,7 @@ extension AppFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateAppBundleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateAppBundleInput, CreateAppBundleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateAppBundleInput, CreateAppBundleOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateAppBundleInput, CreateAppBundleOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AppFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateAppBundleInput, CreateAppBundleOutput>(serviceID: serviceName, version: AppFabricClient.version, config: config))
@@ -986,6 +996,7 @@ extension AppFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateIngestionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateIngestionInput, CreateIngestionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateIngestionInput, CreateIngestionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateIngestionInput, CreateIngestionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AppFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateIngestionInput, CreateIngestionOutput>(serviceID: serviceName, version: AppFabricClient.version, config: config))
@@ -1061,6 +1072,7 @@ extension AppFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateIngestionDestinationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateIngestionDestinationInput, CreateIngestionDestinationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateIngestionDestinationInput, CreateIngestionDestinationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateIngestionDestinationInput, CreateIngestionDestinationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AppFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateIngestionDestinationInput, CreateIngestionDestinationOutput>(serviceID: serviceName, version: AppFabricClient.version, config: config))
@@ -1131,6 +1143,7 @@ extension AppFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteAppAuthorizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteAppAuthorizationInput, DeleteAppAuthorizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteAppAuthorizationInput, DeleteAppAuthorizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteAppAuthorizationInput, DeleteAppAuthorizationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AppFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteAppAuthorizationInput, DeleteAppAuthorizationOutput>(serviceID: serviceName, version: AppFabricClient.version, config: config))
@@ -1201,6 +1214,7 @@ extension AppFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteAppBundleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteAppBundleInput, DeleteAppBundleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteAppBundleInput, DeleteAppBundleOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteAppBundleInput, DeleteAppBundleOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AppFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteAppBundleInput, DeleteAppBundleOutput>(serviceID: serviceName, version: AppFabricClient.version, config: config))
@@ -1271,6 +1285,7 @@ extension AppFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteIngestionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteIngestionInput, DeleteIngestionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteIngestionInput, DeleteIngestionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteIngestionInput, DeleteIngestionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AppFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteIngestionInput, DeleteIngestionOutput>(serviceID: serviceName, version: AppFabricClient.version, config: config))
@@ -1341,6 +1356,7 @@ extension AppFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteIngestionDestinationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteIngestionDestinationInput, DeleteIngestionDestinationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteIngestionDestinationInput, DeleteIngestionDestinationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteIngestionDestinationInput, DeleteIngestionDestinationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AppFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteIngestionDestinationInput, DeleteIngestionDestinationOutput>(serviceID: serviceName, version: AppFabricClient.version, config: config))
@@ -1411,6 +1427,7 @@ extension AppFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAppAuthorizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAppAuthorizationInput, GetAppAuthorizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAppAuthorizationInput, GetAppAuthorizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetAppAuthorizationInput, GetAppAuthorizationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AppFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAppAuthorizationInput, GetAppAuthorizationOutput>(serviceID: serviceName, version: AppFabricClient.version, config: config))
@@ -1481,6 +1498,7 @@ extension AppFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAppBundleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAppBundleInput, GetAppBundleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAppBundleInput, GetAppBundleOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetAppBundleInput, GetAppBundleOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AppFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAppBundleInput, GetAppBundleOutput>(serviceID: serviceName, version: AppFabricClient.version, config: config))
@@ -1551,6 +1569,7 @@ extension AppFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetIngestionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetIngestionInput, GetIngestionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetIngestionInput, GetIngestionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetIngestionInput, GetIngestionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AppFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetIngestionInput, GetIngestionOutput>(serviceID: serviceName, version: AppFabricClient.version, config: config))
@@ -1621,6 +1640,7 @@ extension AppFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetIngestionDestinationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetIngestionDestinationInput, GetIngestionDestinationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetIngestionDestinationInput, GetIngestionDestinationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetIngestionDestinationInput, GetIngestionDestinationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AppFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetIngestionDestinationInput, GetIngestionDestinationOutput>(serviceID: serviceName, version: AppFabricClient.version, config: config))
@@ -1692,6 +1712,7 @@ extension AppFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAppAuthorizationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAppAuthorizationsInput, ListAppAuthorizationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAppAuthorizationsInput, ListAppAuthorizationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAppAuthorizationsInput, ListAppAuthorizationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AppFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAppAuthorizationsInput, ListAppAuthorizationsOutput>(serviceID: serviceName, version: AppFabricClient.version, config: config))
@@ -1762,6 +1783,7 @@ extension AppFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAppBundlesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAppBundlesInput, ListAppBundlesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAppBundlesInput, ListAppBundlesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAppBundlesInput, ListAppBundlesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AppFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAppBundlesInput, ListAppBundlesOutput>(serviceID: serviceName, version: AppFabricClient.version, config: config))
@@ -1833,6 +1855,7 @@ extension AppFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListIngestionDestinationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListIngestionDestinationsInput, ListIngestionDestinationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListIngestionDestinationsInput, ListIngestionDestinationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListIngestionDestinationsInput, ListIngestionDestinationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AppFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListIngestionDestinationsInput, ListIngestionDestinationsOutput>(serviceID: serviceName, version: AppFabricClient.version, config: config))
@@ -1904,6 +1927,7 @@ extension AppFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListIngestionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListIngestionsInput, ListIngestionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListIngestionsInput, ListIngestionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListIngestionsInput, ListIngestionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AppFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListIngestionsInput, ListIngestionsOutput>(serviceID: serviceName, version: AppFabricClient.version, config: config))
@@ -1974,6 +1998,7 @@ extension AppFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTagsForResourceInput, ListTagsForResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AppFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(serviceID: serviceName, version: AppFabricClient.version, config: config))
@@ -2045,6 +2070,7 @@ extension AppFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartIngestionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartIngestionInput, StartIngestionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartIngestionInput, StartIngestionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartIngestionInput, StartIngestionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AppFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartIngestionInput, StartIngestionOutput>(serviceID: serviceName, version: AppFabricClient.version, config: config))
@@ -2118,6 +2144,7 @@ extension AppFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartUserAccessTasksOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartUserAccessTasksInput, StartUserAccessTasksOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartUserAccessTasksInput, StartUserAccessTasksOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartUserAccessTasksInput, StartUserAccessTasksOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AppFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartUserAccessTasksInput, StartUserAccessTasksOutput>(serviceID: serviceName, version: AppFabricClient.version, config: config))
@@ -2189,6 +2216,7 @@ extension AppFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopIngestionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopIngestionInput, StopIngestionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopIngestionInput, StopIngestionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StopIngestionInput, StopIngestionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AppFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopIngestionInput, StopIngestionOutput>(serviceID: serviceName, version: AppFabricClient.version, config: config))
@@ -2262,6 +2290,7 @@ extension AppFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<TagResourceInput, TagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AppFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagResourceInput, TagResourceOutput>(serviceID: serviceName, version: AppFabricClient.version, config: config))
@@ -2333,6 +2362,7 @@ extension AppFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UntagResourceInput, UntagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AppFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagResourceInput, UntagResourceOutput>(serviceID: serviceName, version: AppFabricClient.version, config: config))
@@ -2406,6 +2436,7 @@ extension AppFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateAppAuthorizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateAppAuthorizationInput, UpdateAppAuthorizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateAppAuthorizationInput, UpdateAppAuthorizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateAppAuthorizationInput, UpdateAppAuthorizationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AppFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateAppAuthorizationInput, UpdateAppAuthorizationOutput>(serviceID: serviceName, version: AppFabricClient.version, config: config))
@@ -2481,6 +2512,7 @@ extension AppFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateIngestionDestinationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateIngestionDestinationInput, UpdateIngestionDestinationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateIngestionDestinationInput, UpdateIngestionDestinationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateIngestionDestinationInput, UpdateIngestionDestinationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AppFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateIngestionDestinationInput, UpdateIngestionDestinationOutput>(serviceID: serviceName, version: AppFabricClient.version, config: config))

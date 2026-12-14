@@ -2620,6 +2620,7 @@ extension PcaConnectorAdClientTypes {
 
     public enum ServicePrincipalNameStatusReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case directoryAccessDenied
+        case directoryNotActive
         case directoryNotReachable
         case directoryResourceNotFound
         case internalFailure
@@ -2630,6 +2631,7 @@ extension PcaConnectorAdClientTypes {
         public static var allCases: [ServicePrincipalNameStatusReason] {
             return [
                 .directoryAccessDenied,
+                .directoryNotActive,
                 .directoryNotReachable,
                 .directoryResourceNotFound,
                 .internalFailure,
@@ -2646,6 +2648,7 @@ extension PcaConnectorAdClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .directoryAccessDenied: return "DIRECTORY_ACCESS_DENIED"
+            case .directoryNotActive: return "DIRECTORY_NOT_ACTIVE"
             case .directoryNotReachable: return "DIRECTORY_NOT_REACHABLE"
             case .directoryResourceNotFound: return "DIRECTORY_RESOURCE_NOT_FOUND"
             case .internalFailure: return "INTERNAL_FAILURE"

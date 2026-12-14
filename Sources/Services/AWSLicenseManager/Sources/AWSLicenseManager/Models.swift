@@ -1019,7 +1019,7 @@ extension LicenseManagerClientTypes {
 
 extension LicenseManagerClientTypes {
 
-    /// The options you can specify when you create a grant or a new version of a grant, such as activation override behavior. For more information, see [Granted licenses in License Manager](https://docs.aws.amazon.com/license-manager/latest/userguide/granted-licenses.html) in the License Manager User Guide.
+    /// The options you can specify when you create a grant or a new version of a grant, such as activation override behavior. For more information, see [Granted licenses in License Manager ](https://docs.aws.amazon.com/license-manager/latest/userguide/granted-licenses.html) in the License Manager User Guide.
     public struct Options: Swift.Sendable {
         /// An activation option for your grant that determines the behavior of activating a grant. Activation options can only be used with granted licenses sourced from the Amazon Web Services Marketplace. Additionally, the operation must activate the grant. For the CreateGrantVersion operation, specify ACTIVE for the Status parameter. For the CreateGrant operation, specify ACTIVE for the DesiredStatus option.
         ///
@@ -4857,7 +4857,7 @@ public struct ListResourceInventoryInput: Swift.Sendable {
     ///
     /// * resource_id - The ID of the resource. Logical operators are EQUALS | NOT_EQUALS.
     ///
-    /// * tag: - The key/value combination of a tag assigned to the resource. Logical operators are EQUALS (single account) or EQUALS | NOT_EQUALS (cross account).
+    /// * tag:<key> - The key/value combination of a tag assigned to the resource. Logical operators are EQUALS (single account) or EQUALS | NOT_EQUALS (cross account).
     public var filters: [LicenseManagerClientTypes.InventoryFilter]?
     /// Maximum number of results to return in a single call.
     public var maxResults: Swift.Int?

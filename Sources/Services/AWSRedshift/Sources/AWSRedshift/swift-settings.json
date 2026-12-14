@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.redshift#RedshiftServiceVersion20121201",
+    "modelPath": "codegen/sdk-codegen/aws-models/redshift.json"
+}

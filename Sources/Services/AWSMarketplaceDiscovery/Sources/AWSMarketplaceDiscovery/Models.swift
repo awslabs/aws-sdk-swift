@@ -29,7 +29,7 @@ import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
-/// You don't have sufficient access to perform this action. Verify that you have the required permissions.
+/// You don't have sufficient access to perform this operation. For the permissions that each operation requires, see [Access control for the AWS Marketplace Discovery API](https://docs.aws.amazon.com/marketplace/latest/developerguide/discovery-api-access-control.html) in the AWS Marketplace Developer Guide.
 public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
@@ -74,17 +74,21 @@ extension MarketplaceDiscoveryClientTypes {
 
 extension MarketplaceDiscoveryClientTypes {
 
-    /// The type of a fulfillment option, which is how you deploy or access the product. This field has one of the following values: AMAZON_MACHINE_IMAGE An Amazon Machine Image (AMI) that you launch on Amazon EC2. API An API that you call, such as an agent, a guardrail, a knowledge base, or a Model Context Protocol (MCP) server. CLOUDFORMATION_TEMPLATE An AWS CloudFormation template that you deploy. CONTAINER A container image. DATA_EXCHANGE A data set that you access through AWS Data Exchange. EC2_IMAGE_BUILDER_COMPONENT An EC2 Image Builder component. EKS_ADD_ON An Amazon EKS add-on. HELM A Helm chart. PROFESSIONAL_SERVICES A professional service that the seller delivers to you. SAAS A Software as a Service (SaaS) product that you access through the seller's website. SAGEMAKER_ALGORITHM An Amazon SageMaker algorithm. SAGEMAKER_MODEL An Amazon SageMaker model.
+    /// The type of a fulfillment option, which is how you deploy or access the product. This field has one of the following values: AMAZON_MACHINE_IMAGE An Amazon Machine Image (AMI) that you launch on Amazon EC2. API An API that you call, such as an agent, a guardrail, a knowledge base, or a Model Context Protocol (MCP) server. AWS_VPC_SSE_CONNECT An AWS VPC SSE Connect fulfillment option. CLOUDFORMATION_TEMPLATE An AWS CloudFormation template that you deploy. CONTAINER A container image. DATA_AS_A_SERVICE A Data as a Service fulfillment option. DATA_EXCHANGE A data set that you access through AWS Data Exchange. EC2_IMAGE_BUILDER_COMPONENT An EC2 Image Builder component. ECR_PUBLIC An Amazon Elastic Container Registry (Amazon ECR) Public fulfillment option. EKS_ADD_ON An Amazon EKS add-on. HELM A Helm chart. PROFESSIONAL_SERVICES A professional service that the seller delivers to you. RTB_MODULE An AWS RTB Fabric Module fulfillment option. SAAS A Software as a Service (SaaS) product that you access through the seller's website. SAGEMAKER_ALGORITHM An Amazon SageMaker algorithm. SAGEMAKER_MODEL An Amazon SageMaker model.
     public enum FulfillmentOptionType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case amazonMachineImage
         case api
+        case awsVpcSseConnect
         case cloudformationTemplate
         case container
+        case dataAsAService
         case dataExchange
         case ec2ImageBuilderComponent
+        case ecrPublic
         case eksAddOn
         case helm
         case professionalServices
+        case rtbModule
         case saas
         case sagemakerAlgorithm
         case sagemakerModel
@@ -94,13 +98,17 @@ extension MarketplaceDiscoveryClientTypes {
             return [
                 .amazonMachineImage,
                 .api,
+                .awsVpcSseConnect,
                 .cloudformationTemplate,
                 .container,
+                .dataAsAService,
                 .dataExchange,
                 .ec2ImageBuilderComponent,
+                .ecrPublic,
                 .eksAddOn,
                 .helm,
                 .professionalServices,
+                .rtbModule,
                 .saas,
                 .sagemakerAlgorithm,
                 .sagemakerModel
@@ -116,13 +124,17 @@ extension MarketplaceDiscoveryClientTypes {
             switch self {
             case .amazonMachineImage: return "AMAZON_MACHINE_IMAGE"
             case .api: return "API"
+            case .awsVpcSseConnect: return "AWS_VPC_SSE_CONNECT"
             case .cloudformationTemplate: return "CLOUDFORMATION_TEMPLATE"
             case .container: return "CONTAINER"
+            case .dataAsAService: return "DATA_AS_A_SERVICE"
             case .dataExchange: return "DATA_EXCHANGE"
             case .ec2ImageBuilderComponent: return "EC2_IMAGE_BUILDER_COMPONENT"
+            case .ecrPublic: return "ECR_PUBLIC"
             case .eksAddOn: return "EKS_ADD_ON"
             case .helm: return "HELM"
             case .professionalServices: return "PROFESSIONAL_SERVICES"
+            case .rtbModule: return "RTB_MODULE"
             case .saas: return "SAAS"
             case .sagemakerAlgorithm: return "SAGEMAKER_ALGORITHM"
             case .sagemakerModel: return "SAGEMAKER_MODEL"
@@ -774,7 +786,7 @@ extension MarketplaceDiscoveryClientTypes {
 
 extension MarketplaceDiscoveryClientTypes {
 
-    /// The type of purchase condition that applies to a product or listing. AVAILABLE_FOR_USE_WITHOUT_SUBSCRIPTION Indicates the product can be used without a subscription. NOT_AVAILABLE_FOR_SUBSCRIPTION Indicates the product is not available for new subscriptions.
+    /// The type of purchase condition that applies to a product or listing. This field has one of the following values: AVAILABLE_FOR_USE_WITHOUT_SUBSCRIPTION Indicates the product can be used without a subscription. NOT_AVAILABLE_FOR_SUBSCRIPTION Indicates the product is not available for new subscriptions.
     public enum PurchaseIndicatorType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case availableForUseWithoutSubscription
         case notAvailableForSubscription
@@ -1308,8 +1320,9 @@ extension MarketplaceDiscoveryClientTypes {
 
 extension MarketplaceDiscoveryClientTypes {
 
-    /// The type of a purchase option badge. This field has one of the following values: AUTO_RENEW The purchase option includes auto-renewal terms that the seller configured. FUTURE_DATED The purchase option is future-dated. PRIVATE_PRICING The purchase option has private pricing. REPLACEMENT_OFFER The purchase option replaces an existing agreement.
+    /// The type of a purchase option badge. This field has one of the following values: AMENDMENT The purchase option amends an existing agreement. AUTO_RENEW The purchase option includes auto-renewal terms that the seller configured. FUTURE_DATED The purchase option is future-dated. PRIVATE_PRICING The purchase option has private pricing. REPLACEMENT_OFFER The purchase option replaces an existing agreement.
     public enum PurchaseOptionBadgeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case amendment
         case autoRenew
         case futureDated
         case privatePricing
@@ -1318,6 +1331,7 @@ extension MarketplaceDiscoveryClientTypes {
 
         public static var allCases: [PurchaseOptionBadgeType] {
             return [
+                .amendment,
                 .autoRenew,
                 .futureDated,
                 .privatePricing,
@@ -1332,6 +1346,7 @@ extension MarketplaceDiscoveryClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .amendment: return "AMENDMENT"
             case .autoRenew: return "AUTO_RENEW"
             case .futureDated: return "FUTURE_DATED"
             case .privatePricing: return "PRIVATE_PRICING"
@@ -1363,10 +1378,75 @@ extension MarketplaceDiscoveryClientTypes {
     }
 }
 
+extension MarketplaceDiscoveryClientTypes {
+
+    /// The type of a seller compliance document. This field has one of the following values: IN_FORM_41 A Form 41 tax filing. IN_NO_PERMANENT_ESTABLISHMENT_DECLARATION A No Permanent Establishment declaration. IN_TAX_RESIDENCY_CERTIFICATE A tax residency certificate.
+    public enum SellerComplianceDocumentType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case inForm41
+        case inNoPermanentEstablishmentDeclaration
+        case inTaxResidencyCertificate
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SellerComplianceDocumentType] {
+            return [
+                .inForm41,
+                .inNoPermanentEstablishmentDeclaration,
+                .inTaxResidencyCertificate
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .inForm41: return "IN_FORM_41"
+            case .inNoPermanentEstablishmentDeclaration: return "IN_NO_PERMANENT_ESTABLISHMENT_DECLARATION"
+            case .inTaxResidencyCertificate: return "IN_TAX_RESIDENCY_CERTIFICATE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// A tax or regulatory compliance document that the seller provides.
+    public struct SellerComplianceDocument: Swift.Sendable {
+        /// The format of the document value.
+        /// This member is required.
+        public var contentType: MarketplaceDiscoveryClientTypes.ResourceContentType?
+        /// The document name.
+        public var displayName: Swift.String?
+        /// The type of compliance document.
+        /// This member is required.
+        public var documentType: MarketplaceDiscoveryClientTypes.SellerComplianceDocumentType?
+        /// The document value.
+        /// This member is required.
+        public var value: Swift.String?
+
+        public init(
+            contentType: MarketplaceDiscoveryClientTypes.ResourceContentType? = nil,
+            displayName: Swift.String? = nil,
+            documentType: MarketplaceDiscoveryClientTypes.SellerComplianceDocumentType? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.contentType = contentType
+            self.displayName = displayName
+            self.documentType = documentType
+            self.value = value
+        }
+    }
+}
+
 public struct GetOfferOutput: Swift.Sendable {
     /// An encoded string that you pass when you accept the terms and create an agreement.
     /// This member is required.
     public var agreementProposalId: Swift.String?
+    /// The identifier of the existing agreement that this offer would amend.
+    public var amendmentAgreementId: Swift.String?
     /// The products and offer sets associated with this offer.
     /// This member is required.
     public var associatedEntities: [MarketplaceDiscoveryClientTypes.OfferAssociatedEntity]?
@@ -1392,12 +1472,15 @@ public struct GetOfferOutput: Swift.Sendable {
     public var pricingModel: MarketplaceDiscoveryClientTypes.PricingModel?
     /// The identifier of the existing agreement that this offer would replace.
     public var replacementAgreementId: Swift.String?
+    /// Compliance documents provided by the seller.
+    public var sellerComplianceDocuments: [Swift.String: [MarketplaceDiscoveryClientTypes.SellerComplianceDocument]]?
     /// The entity responsible for selling the product under this offer.
     /// This member is required.
     public var sellerOfRecord: MarketplaceDiscoveryClientTypes.SellerInformation?
 
     public init(
         agreementProposalId: Swift.String? = nil,
+        amendmentAgreementId: Swift.String? = nil,
         associatedEntities: [MarketplaceDiscoveryClientTypes.OfferAssociatedEntity]? = nil,
         availableFromTime: Foundation.Date? = nil,
         badges: [MarketplaceDiscoveryClientTypes.PurchaseOptionBadge]? = nil,
@@ -1408,9 +1491,11 @@ public struct GetOfferOutput: Swift.Sendable {
         offerName: Swift.String? = nil,
         pricingModel: MarketplaceDiscoveryClientTypes.PricingModel? = nil,
         replacementAgreementId: Swift.String? = nil,
+        sellerComplianceDocuments: [Swift.String: [MarketplaceDiscoveryClientTypes.SellerComplianceDocument]]? = nil,
         sellerOfRecord: MarketplaceDiscoveryClientTypes.SellerInformation? = nil
     ) {
         self.agreementProposalId = agreementProposalId
+        self.amendmentAgreementId = amendmentAgreementId
         self.associatedEntities = associatedEntities
         self.availableFromTime = availableFromTime
         self.badges = badges
@@ -1421,6 +1506,7 @@ public struct GetOfferOutput: Swift.Sendable {
         self.offerName = offerName
         self.pricingModel = pricingModel
         self.replacementAgreementId = replacementAgreementId
+        self.sellerComplianceDocuments = sellerComplianceDocuments
         self.sellerOfRecord = sellerOfRecord
     }
 }
@@ -2489,6 +2575,39 @@ extension MarketplaceDiscoveryClientTypes {
 
 extension MarketplaceDiscoveryClientTypes {
 
+    /// The approval strategy for payment requests that the seller submits under a variable payment term. This field has one of the following values: AUTO_APPROVE_ON_CREATION The payment request is approved when the seller submits it. You don't need to take any action. AUTO_APPROVE_ON_EXPIRATION The payment request is approved automatically if you don't approve or reject it before the approval period ends. WAIT_FOR_APPROVAL The payment request is charged only after you approve it.
+    public enum VariablePaymentRequestApprovalStrategy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case autoApproveOnCreation
+        case autoApproveOnExpiration
+        case waitForApproval
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [VariablePaymentRequestApprovalStrategy] {
+            return [
+                .autoApproveOnCreation,
+                .autoApproveOnExpiration,
+                .waitForApproval
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .autoApproveOnCreation: return "AUTO_APPROVE_ON_CREATION"
+            case .autoApproveOnExpiration: return "AUTO_APPROVE_ON_EXPIRATION"
+            case .waitForApproval: return "WAIT_FOR_APPROVAL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
     /// Describes a variable payment term with a maximum total charge amount.
     public struct VariablePaymentTerm: Swift.Sendable {
         /// Defines the currency for the prices in this term.
@@ -2500,6 +2619,9 @@ extension MarketplaceDiscoveryClientTypes {
         /// The maximum total amount that can be charged under this term.
         /// This member is required.
         public var maxTotalChargeAmount: Swift.String?
+        /// The payment request approval strategies that you can choose from when you accept the term. See VariablePaymentRequestApprovalStrategy for the values.
+        /// This member is required.
+        public var paymentRequestApprovalStrategies: [MarketplaceDiscoveryClientTypes.VariablePaymentRequestApprovalStrategy]?
         /// The category of the term.
         /// This member is required.
         public var type: MarketplaceDiscoveryClientTypes.TermType?
@@ -2508,11 +2630,13 @@ extension MarketplaceDiscoveryClientTypes {
             currencyCode: Swift.String? = nil,
             id: Swift.String? = nil,
             maxTotalChargeAmount: Swift.String? = nil,
+            paymentRequestApprovalStrategies: [MarketplaceDiscoveryClientTypes.VariablePaymentRequestApprovalStrategy]? = [],
             type: MarketplaceDiscoveryClientTypes.TermType? = nil
         ) {
             self.currencyCode = currencyCode
             self.id = id
             self.maxTotalChargeAmount = maxTotalChargeAmount
+            self.paymentRequestApprovalStrategies = paymentRequestApprovalStrategies
             self.type = type
         }
     }
@@ -2760,6 +2884,40 @@ public struct ListFulfillmentOptionsInput: Swift.Sendable {
 
 extension MarketplaceDiscoveryClientTypes {
 
+    /// Describes an AWS VPC SSE Connect fulfillment option.
+    public struct AwsVpcSseConnectFulfillmentOption: Swift.Sendable {
+        /// A human-readable name for the fulfillment option type.
+        /// This member is required.
+        public var fulfillmentOptionDisplayName: Swift.String?
+        /// The unique identifier of the fulfillment option.
+        /// This member is required.
+        public var fulfillmentOptionId: Swift.String?
+        /// The category of the fulfillment option.
+        /// This member is required.
+        public var fulfillmentOptionType: MarketplaceDiscoveryClientTypes.FulfillmentOptionType?
+        /// The URL where you complete fulfillment of the product after you subscribe.
+        public var fulfillmentUrl: Swift.String?
+        /// Instructions on how to access and use this fulfillment option.
+        public var usageInstructions: Swift.String?
+
+        public init(
+            fulfillmentOptionDisplayName: Swift.String? = nil,
+            fulfillmentOptionId: Swift.String? = nil,
+            fulfillmentOptionType: MarketplaceDiscoveryClientTypes.FulfillmentOptionType? = nil,
+            fulfillmentUrl: Swift.String? = nil,
+            usageInstructions: Swift.String? = nil
+        ) {
+            self.fulfillmentOptionDisplayName = fulfillmentOptionDisplayName
+            self.fulfillmentOptionId = fulfillmentOptionId
+            self.fulfillmentOptionType = fulfillmentOptionType
+            self.fulfillmentUrl = fulfillmentUrl
+            self.usageInstructions = usageInstructions
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
     /// Describes an AWS CloudFormation template fulfillment option for infrastructure deployment.
     public struct CloudFormationFulfillmentOption: Swift.Sendable {
         /// The URL of the architecture diagram for the CloudFormation template.
@@ -2895,6 +3053,40 @@ extension MarketplaceDiscoveryClientTypes {
 
 extension MarketplaceDiscoveryClientTypes {
 
+    /// Describes a Data as a Service fulfillment option, where the seller delivers data to you as a service.
+    public struct DataAsAServiceFulfillmentOption: Swift.Sendable {
+        /// A human-readable name for the fulfillment option type.
+        /// This member is required.
+        public var fulfillmentOptionDisplayName: Swift.String?
+        /// The unique identifier of the fulfillment option.
+        /// This member is required.
+        public var fulfillmentOptionId: Swift.String?
+        /// The category of the fulfillment option.
+        /// This member is required.
+        public var fulfillmentOptionType: MarketplaceDiscoveryClientTypes.FulfillmentOptionType?
+        /// The URL where you complete fulfillment of the product after you subscribe.
+        public var fulfillmentUrl: Swift.String?
+        /// Instructions on how to access and use this fulfillment option.
+        public var usageInstructions: Swift.String?
+
+        public init(
+            fulfillmentOptionDisplayName: Swift.String? = nil,
+            fulfillmentOptionId: Swift.String? = nil,
+            fulfillmentOptionType: MarketplaceDiscoveryClientTypes.FulfillmentOptionType? = nil,
+            fulfillmentUrl: Swift.String? = nil,
+            usageInstructions: Swift.String? = nil
+        ) {
+            self.fulfillmentOptionDisplayName = fulfillmentOptionDisplayName
+            self.fulfillmentOptionId = fulfillmentOptionId
+            self.fulfillmentOptionType = fulfillmentOptionType
+            self.fulfillmentUrl = fulfillmentUrl
+            self.usageInstructions = usageInstructions
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
     /// Describes a data artifact within a Data Exchange fulfillment option.
     public struct DataArtifact: Swift.Sendable {
         /// The classification of sensitive data contained in the dataset.
@@ -2998,6 +3190,40 @@ extension MarketplaceDiscoveryClientTypes {
             self.fulfillmentOptionVersion = fulfillmentOptionVersion
             self.operatingSystems = operatingSystems
             self.releaseNotes = releaseNotes
+            self.usageInstructions = usageInstructions
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// Describes an Amazon Elastic Container Registry (Amazon ECR) Public fulfillment option, where you pull the seller's container images from Amazon ECR Public.
+    public struct EcrPublicFulfillmentOption: Swift.Sendable {
+        /// A human-readable name for the fulfillment option type.
+        /// This member is required.
+        public var fulfillmentOptionDisplayName: Swift.String?
+        /// The unique identifier of the fulfillment option.
+        /// This member is required.
+        public var fulfillmentOptionId: Swift.String?
+        /// The category of the fulfillment option.
+        /// This member is required.
+        public var fulfillmentOptionType: MarketplaceDiscoveryClientTypes.FulfillmentOptionType?
+        /// The URL where you complete fulfillment of the product after you subscribe.
+        public var fulfillmentUrl: Swift.String?
+        /// Instructions on how to access and use this fulfillment option.
+        public var usageInstructions: Swift.String?
+
+        public init(
+            fulfillmentOptionDisplayName: Swift.String? = nil,
+            fulfillmentOptionId: Swift.String? = nil,
+            fulfillmentOptionType: MarketplaceDiscoveryClientTypes.FulfillmentOptionType? = nil,
+            fulfillmentUrl: Swift.String? = nil,
+            usageInstructions: Swift.String? = nil
+        ) {
+            self.fulfillmentOptionDisplayName = fulfillmentOptionDisplayName
+            self.fulfillmentOptionId = fulfillmentOptionId
+            self.fulfillmentOptionType = fulfillmentOptionType
+            self.fulfillmentUrl = fulfillmentUrl
             self.usageInstructions = usageInstructions
         }
     }
@@ -3169,6 +3395,40 @@ extension MarketplaceDiscoveryClientTypes {
             self.fulfillmentOptionDisplayName = fulfillmentOptionDisplayName
             self.fulfillmentOptionId = fulfillmentOptionId
             self.fulfillmentOptionType = fulfillmentOptionType
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// Describes an AWS RTB Fabric Module fulfillment option, where you attach the seller's module to your AWS RTB Fabric links.
+    public struct RtbModuleFulfillmentOption: Swift.Sendable {
+        /// A human-readable name for the fulfillment option type.
+        /// This member is required.
+        public var fulfillmentOptionDisplayName: Swift.String?
+        /// The unique identifier of the fulfillment option.
+        /// This member is required.
+        public var fulfillmentOptionId: Swift.String?
+        /// The category of the fulfillment option.
+        /// This member is required.
+        public var fulfillmentOptionType: MarketplaceDiscoveryClientTypes.FulfillmentOptionType?
+        /// The URL where you complete fulfillment of the product after you subscribe.
+        public var fulfillmentUrl: Swift.String?
+        /// Instructions on how to access and use this fulfillment option.
+        public var usageInstructions: Swift.String?
+
+        public init(
+            fulfillmentOptionDisplayName: Swift.String? = nil,
+            fulfillmentOptionId: Swift.String? = nil,
+            fulfillmentOptionType: MarketplaceDiscoveryClientTypes.FulfillmentOptionType? = nil,
+            fulfillmentUrl: Swift.String? = nil,
+            usageInstructions: Swift.String? = nil
+        ) {
+            self.fulfillmentOptionDisplayName = fulfillmentOptionDisplayName
+            self.fulfillmentOptionId = fulfillmentOptionId
+            self.fulfillmentOptionType = fulfillmentOptionType
+            self.fulfillmentUrl = fulfillmentUrl
+            self.usageInstructions = usageInstructions
         }
     }
 }
@@ -3464,6 +3724,14 @@ extension MarketplaceDiscoveryClientTypes {
         case sagemakeralgorithmfulfillmentoption(MarketplaceDiscoveryClientTypes.SageMakerAlgorithmFulfillmentOption)
         /// An Amazon SageMaker model fulfillment option.
         case sagemakermodelfulfillmentoption(MarketplaceDiscoveryClientTypes.SageMakerModelFulfillmentOption)
+        /// An AWS RTB Fabric Module fulfillment option for a module that you attach to your AWS RTB Fabric links.
+        case rtbmodulefulfillmentoption(MarketplaceDiscoveryClientTypes.RtbModuleFulfillmentOption)
+        /// An Amazon ECR Public fulfillment option for container images that you pull from Amazon ECR Public.
+        case ecrpublicfulfillmentoption(MarketplaceDiscoveryClientTypes.EcrPublicFulfillmentOption)
+        /// A Data as a Service fulfillment option for data that the seller delivers to you as a service.
+        case dataasaservicefulfillmentoption(MarketplaceDiscoveryClientTypes.DataAsAServiceFulfillmentOption)
+        /// An AWS VPC SSE Connect fulfillment option.
+        case awsvpcsseconnectfulfillmentoption(MarketplaceDiscoveryClientTypes.AwsVpcSseConnectFulfillmentOption)
         case sdkUnknown(Swift.String)
     }
 }
@@ -3472,7 +3740,7 @@ public struct ListFulfillmentOptionsOutput: Swift.Sendable {
     /// The fulfillment options available for the product. Each option describes how you can deploy or access the product.
     /// This member is required.
     public var fulfillmentOptions: [MarketplaceDiscoveryClientTypes.FulfillmentOption]?
-    /// A Best Current Practice 47 (BCP 47) language tag or comma-separated priority list of language tags that specifies the preferred locale for response content. The field accepts a maximum of two language tags. The service resolves a locale string to the nearest supported locale. If no supported locale matches, the service applies the fallback behavior described in the following lists.
+    /// A Best Current Practice 47 (BCP 47) language tag or comma-separated priority list of language tags that specifies the preferred locale for response content. The field accepts a maximum of two language tags. The service resolves a locale string to the nearest supported locale. A locale string can contain the following tags:
     ///
     /// * Preferred locale (first tag) – The locale you want the service to return content in.
     ///
@@ -3554,7 +3822,7 @@ extension MarketplaceDiscoveryClientTypes {
 
 /// Contains the listing and attribute types to retrieve.
 public struct ListListingAttributesInput: Swift.Sendable {
-    /// The attribute types to retrieve. Specify one or more of the following values: CASE_STUDY Case studies associated with the listing. SPECIALIZATION_DETAIL Specializations earned for the listing. TRUST_CENTER_CERTIFICATION Trust center certifications associated with the listing. TRUST_CENTER_CONTROL Trust center controls associated with the listing. TRUST_CENTER_DOCUMENT Trust center documents associated with the listing. TRUST_CENTER_FAQ The trust center FAQ associated with the listing. TRUST_CENTER_SOURCE Trust center sources associated with the listing. TRUST_CENTER_UPDATE Trust center updates associated with the listing.
+    /// The attribute types to retrieve. Specify one or more of the following values: CASE_STUDY Case studies associated with the listing. SPECIALIZATION_DETAIL Specializations earned for the listing. TRUST_CENTER_CERTIFICATION Trust center certifications associated with the listing. TRUST_CENTER_CONTROL Trust center controls associated with the listing. TRUST_CENTER_DOCUMENT Trust center documents associated with the listing. TRUST_CENTER_FAQ The trust center FAQ associated with the listing. TRUST_CENTER_SOURCE Trust center sources associated with the listing. TRUST_CENTER_UPDATE Trust center updates associated with the listing. The order of these values does not control the order of attribute types in the response.
     /// This member is required.
     public var attributeTypes: [MarketplaceDiscoveryClientTypes.ListingAttributeType]?
     /// The unique identifier of the listing whose attributes are requested.
@@ -4126,7 +4394,7 @@ extension MarketplaceDiscoveryClientTypes {
 
 /// Contains the requested listing attributes and pagination information.
 public struct ListListingAttributesOutput: Swift.Sendable {
-    /// The requested attributes. Each entry contains one attribute type.
+    /// The requested attributes. Each entry contains one attribute type. The order of attribute types in this list is not guaranteed.
     /// This member is required.
     public var listingAttributes: [MarketplaceDiscoveryClientTypes.ListingAttributeResults]?
     /// The locale of the returned content. See Locale for details.
@@ -4485,7 +4753,7 @@ extension MarketplaceDiscoveryClientTypes {
         /// The type of filter to apply. See filterValues for the supported types and their values.
         /// This member is required.
         public var filterType: MarketplaceDiscoveryClientTypes.SearchFilterType?
-        /// The values to filter by. Term filters accept multiple values, and a result matches if it has any of them. Range filters accept a single value. The supported values for each filterType are as follows: CATEGORY One or more category identifiers. Matches listings in those categories. CERTIFICATES One or more certification identifiers, such as ISO_27001 or SOC2_TYPE_2. Matches listings that hold those certifications. DEPLOYED_ON_AWS The single value DEPLOYED_ON_AWS. Matches listings whose products are deployed on AWS infrastructure. FULFILLMENT_OPTION_TYPE One or more fulfillment option types, such as SAAS, AMAZON_MACHINE_IMAGE, or CONTAINER. Matches listings that you can deploy or access in those ways. MAX_AVERAGE_CUSTOMER_RATING A single rating between 0.0 and 5.0. Matches listings whose average customer rating is at or below that value. MIN_AVERAGE_CUSTOMER_RATING A single rating between 0.0 and 5.0. Matches listings whose average customer rating is at or above that value. NUMBER_OF_PRODUCTS SINGLE_PRODUCT or MULTI_PRODUCT. Matches single-product listings or multi-product solutions. PRICING_MODEL One or more of BYOL, CONTRACT, FREE, and USAGE. Matches listings with offers that use those pricing models. PRICING_UNIT One or more pricing units, such as USERS, HOSTS, or REQUESTS. Matches listings that bill by those units. PRODUCT_ID One or more product identifiers. Matches listings that contain those products. PUBLISHER One or more publisher identifiers. Matches listings from those sellers. SELLER_ENGAGEMENT One or more SellerEngagementType values, such as BUY_NOW or REQUEST_FOR_DEMO. Matches listings that offer those ways to engage with the seller. SPECIALIZATION One or more specialization identifiers. Matches listings that earned those specializations. SPECIALIZATION_CATEGORY One or more specialization category identifiers. Matches listings that earned a category under a specialization. TRUST_CENTER The single value HAS_TRUST_CENTER. Matches listings that have a trust center. Use SearchFacets to retrieve the values available for CATEGORY, PUBLISHER, CERTIFICATES, SPECIALIZATION, and SPECIALIZATION_CATEGORY.
+        /// The values to filter by. Term filters accept multiple values, and a result matches if it has any of them. Range filters accept a single value. For filter types that have a facet type of the same name, use SearchFacets to retrieve the available values. The supported values for each filterType are as follows: CATEGORY One or more category identifiers. Matches listings in those categories. CERTIFICATES One or more certification identifiers, such as ISO_27001 or SOC2_TYPE_2. Matches listings that hold those certifications. DEPLOYED_ON_AWS The single value DEPLOYED_ON_AWS. Matches listings whose products are deployed on AWS infrastructure. FULFILLMENT_OPTION_TYPE One or more fulfillment option types, such as SAAS, AMAZON_MACHINE_IMAGE, or CONTAINER. Matches listings that you can deploy or access in those ways. MAX_AVERAGE_CUSTOMER_RATING A single rating between 0.0 and 5.0. Matches listings whose average customer rating is at or below that value. MIN_AVERAGE_CUSTOMER_RATING A single rating between 0.0 and 5.0. Matches listings whose average customer rating is at or above that value. NUMBER_OF_PRODUCTS SINGLE_PRODUCT or MULTI_PRODUCT. Matches single-product listings or multi-product solutions. PRICING_MODEL One or more of BYOL, CONTRACT, FREE, and USAGE. Matches listings with offers that use those pricing models. PRICING_UNIT One or more pricing units, such as USERS, HOSTS, or REQUESTS. Matches listings that bill by those units. PRODUCT_ID One or more product identifiers. Matches listings that contain those products. PUBLISHER One or more publisher identifiers. Matches listings from those sellers. SELLER_ENGAGEMENT One or more SellerEngagementType values, such as BUY_NOW or REQUEST_FOR_DEMO. Matches listings that offer those ways to engage with the seller. SPECIALIZATION One or more specialization identifiers. Matches listings that earned those specializations. SPECIALIZATION_CATEGORY One or more specialization category identifiers. Matches listings that earned a category under a specialization. TRUST_CENTER The single value HAS_TRUST_CENTER. Matches listings that have a trust center.
         /// This member is required.
         public var filterValues: [Swift.String]?
 
@@ -4500,7 +4768,7 @@ extension MarketplaceDiscoveryClientTypes {
 }
 
 public struct SearchFacetsInput: Swift.Sendable {
-    /// The facet types to retrieve. If you omit this field or leave it empty, the service returns all available facets.
+    /// The facet types to retrieve. If you omit this field or leave it empty, the service returns all available facets. The values for each facet type are as follows: AVERAGE_CUSTOMER_RATING Average customer ratings. To filter by rating, use MIN_AVERAGE_CUSTOMER_RATING and MAX_AVERAGE_CUSTOMER_RATING. CATEGORY Category identifiers. CERTIFICATES Certification identifiers, such as ISO_27001 or SOC2_TYPE_2. DEPLOYED_ON_AWS The single value DEPLOYED_ON_AWS, for listings whose products are deployed on AWS infrastructure. FULFILLMENT_OPTION_TYPE Fulfillment option types, such as SAAS, AMAZON_MACHINE_IMAGE, or CONTAINER. NUMBER_OF_PRODUCTS SINGLE_PRODUCT for single-product listings and MULTI_PRODUCT for multi-product solutions. PRICING_MODEL Pricing models, such as BYOL or USAGE. PRICING_UNIT Pricing units, such as USERS, HOSTS, or REQUESTS. PUBLISHER Publisher identifiers. SELLER_ENGAGEMENT SellerEngagementType values, such as BUY_NOW or REQUEST_FOR_DEMO. SPECIALIZATION Specialization identifiers. SPECIALIZATION_CATEGORY Specialization category identifiers. TRUST_CENTER The single value HAS_TRUST_CENTER, for listings that have a trust center.
     public var facetTypes: [MarketplaceDiscoveryClientTypes.SearchFacetType]?
     /// Filters to apply before retrieving facets. A result must match every filter. Within one filter, a result matches if it has any of the values.
     public var filters: [MarketplaceDiscoveryClientTypes.SearchFilter]?
@@ -5249,6 +5517,7 @@ extension GetOfferOutput {
         let reader = responseReader
         var value = GetOfferOutput()
         value.agreementProposalId = try reader["agreementProposalId"].readIfPresent() ?? ""
+        value.amendmentAgreementId = try reader["amendmentAgreementId"].readIfPresent()
         value.associatedEntities = try reader["associatedEntities"].readListIfPresent(memberReadingClosure: MarketplaceDiscoveryClientTypes.OfferAssociatedEntity.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         value.availableFromTime = try reader["availableFromTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.badges = try reader["badges"].readListIfPresent(memberReadingClosure: MarketplaceDiscoveryClientTypes.PurchaseOptionBadge.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
@@ -5259,6 +5528,7 @@ extension GetOfferOutput {
         value.offerName = try reader["offerName"].readIfPresent()
         value.pricingModel = try reader["pricingModel"].readIfPresent(with: MarketplaceDiscoveryClientTypes.PricingModel.read(from:))
         value.replacementAgreementId = try reader["replacementAgreementId"].readIfPresent()
+        value.sellerComplianceDocuments = try reader["sellerComplianceDocuments"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: MarketplaceDiscoveryClientTypes.SellerComplianceDocument.read(from:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.sellerOfRecord = try reader["sellerOfRecord"].readIfPresent(with: MarketplaceDiscoveryClientTypes.SellerInformation.read(from:))
         return value
     }
@@ -5716,6 +5986,20 @@ extension MarketplaceDiscoveryClientTypes.AwsSupportedService {
     }
 }
 
+extension MarketplaceDiscoveryClientTypes.AwsVpcSseConnectFulfillmentOption {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceDiscoveryClientTypes.AwsVpcSseConnectFulfillmentOption {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceDiscoveryClientTypes.AwsVpcSseConnectFulfillmentOption()
+        value.fulfillmentOptionId = try reader["fulfillmentOptionId"].readIfPresent() ?? ""
+        value.fulfillmentOptionType = try reader["fulfillmentOptionType"].readIfPresent() ?? .sdkUnknown("")
+        value.fulfillmentOptionDisplayName = try reader["fulfillmentOptionDisplayName"].readIfPresent() ?? ""
+        value.usageInstructions = try reader["usageInstructions"].readIfPresent()
+        value.fulfillmentUrl = try reader["fulfillmentUrl"].readIfPresent()
+        return value
+    }
+}
+
 extension MarketplaceDiscoveryClientTypes.ByolPricingTerm {
 
     static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceDiscoveryClientTypes.ByolPricingTerm {
@@ -5878,6 +6162,20 @@ extension MarketplaceDiscoveryClientTypes.DataArtifact {
     }
 }
 
+extension MarketplaceDiscoveryClientTypes.DataAsAServiceFulfillmentOption {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceDiscoveryClientTypes.DataAsAServiceFulfillmentOption {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceDiscoveryClientTypes.DataAsAServiceFulfillmentOption()
+        value.fulfillmentOptionId = try reader["fulfillmentOptionId"].readIfPresent() ?? ""
+        value.fulfillmentOptionType = try reader["fulfillmentOptionType"].readIfPresent() ?? .sdkUnknown("")
+        value.fulfillmentOptionDisplayName = try reader["fulfillmentOptionDisplayName"].readIfPresent() ?? ""
+        value.usageInstructions = try reader["usageInstructions"].readIfPresent()
+        value.fulfillmentUrl = try reader["fulfillmentUrl"].readIfPresent()
+        return value
+    }
+}
+
 extension MarketplaceDiscoveryClientTypes.DataExchangeFulfillmentOption {
 
     static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceDiscoveryClientTypes.DataExchangeFulfillmentOption {
@@ -5929,6 +6227,20 @@ extension MarketplaceDiscoveryClientTypes.Ec2ImageBuilderComponentFulfillmentOpt
         value.awsSupportedServices = try reader["awsSupportedServices"].readListIfPresent(memberReadingClosure: MarketplaceDiscoveryClientTypes.AwsSupportedService.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.releaseNotes = try reader["releaseNotes"].readIfPresent()
         value.usageInstructions = try reader["usageInstructions"].readIfPresent()
+        return value
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes.EcrPublicFulfillmentOption {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceDiscoveryClientTypes.EcrPublicFulfillmentOption {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceDiscoveryClientTypes.EcrPublicFulfillmentOption()
+        value.fulfillmentOptionId = try reader["fulfillmentOptionId"].readIfPresent() ?? ""
+        value.fulfillmentOptionType = try reader["fulfillmentOptionType"].readIfPresent() ?? .sdkUnknown("")
+        value.fulfillmentOptionDisplayName = try reader["fulfillmentOptionDisplayName"].readIfPresent() ?? ""
+        value.usageInstructions = try reader["usageInstructions"].readIfPresent()
+        value.fulfillmentUrl = try reader["fulfillmentUrl"].readIfPresent()
         return value
     }
 }
@@ -6041,6 +6353,14 @@ extension MarketplaceDiscoveryClientTypes.FulfillmentOption {
                 return .sagemakeralgorithmfulfillmentoption(try reader["sageMakerAlgorithmFulfillmentOption"].read(with: MarketplaceDiscoveryClientTypes.SageMakerAlgorithmFulfillmentOption.read(from:)))
             case "sageMakerModelFulfillmentOption":
                 return .sagemakermodelfulfillmentoption(try reader["sageMakerModelFulfillmentOption"].read(with: MarketplaceDiscoveryClientTypes.SageMakerModelFulfillmentOption.read(from:)))
+            case "rtbModuleFulfillmentOption":
+                return .rtbmodulefulfillmentoption(try reader["rtbModuleFulfillmentOption"].read(with: MarketplaceDiscoveryClientTypes.RtbModuleFulfillmentOption.read(from:)))
+            case "ecrPublicFulfillmentOption":
+                return .ecrpublicfulfillmentoption(try reader["ecrPublicFulfillmentOption"].read(with: MarketplaceDiscoveryClientTypes.EcrPublicFulfillmentOption.read(from:)))
+            case "dataAsAServiceFulfillmentOption":
+                return .dataasaservicefulfillmentoption(try reader["dataAsAServiceFulfillmentOption"].read(with: MarketplaceDiscoveryClientTypes.DataAsAServiceFulfillmentOption.read(from:)))
+            case "awsVpcSseConnectFulfillmentOption":
+                return .awsvpcsseconnectfulfillmentoption(try reader["awsVpcSseConnectFulfillmentOption"].read(with: MarketplaceDiscoveryClientTypes.AwsVpcSseConnectFulfillmentOption.read(from:)))
             default:
                 return .sdkUnknown(name ?? "")
         }
@@ -6614,6 +6934,20 @@ extension MarketplaceDiscoveryClientTypes.ReviewSummary {
     }
 }
 
+extension MarketplaceDiscoveryClientTypes.RtbModuleFulfillmentOption {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceDiscoveryClientTypes.RtbModuleFulfillmentOption {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceDiscoveryClientTypes.RtbModuleFulfillmentOption()
+        value.fulfillmentOptionId = try reader["fulfillmentOptionId"].readIfPresent() ?? ""
+        value.fulfillmentOptionType = try reader["fulfillmentOptionType"].readIfPresent() ?? .sdkUnknown("")
+        value.fulfillmentOptionDisplayName = try reader["fulfillmentOptionDisplayName"].readIfPresent() ?? ""
+        value.usageInstructions = try reader["usageInstructions"].readIfPresent()
+        value.fulfillmentUrl = try reader["fulfillmentUrl"].readIfPresent()
+        return value
+    }
+}
+
 extension MarketplaceDiscoveryClientTypes.SaasCloudFormationDeploymentTemplate {
 
     static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceDiscoveryClientTypes.SaasCloudFormationDeploymentTemplate {
@@ -6744,6 +7078,19 @@ extension MarketplaceDiscoveryClientTypes.Selector {
         var value = MarketplaceDiscoveryClientTypes.Selector()
         value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
         value.value = try reader["value"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes.SellerComplianceDocument {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceDiscoveryClientTypes.SellerComplianceDocument {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceDiscoveryClientTypes.SellerComplianceDocument()
+        value.contentType = try reader["contentType"].readIfPresent() ?? .sdkUnknown("")
+        value.value = try reader["value"].readIfPresent() ?? ""
+        value.displayName = try reader["displayName"].readIfPresent()
+        value.documentType = try reader["documentType"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
@@ -7061,6 +7408,7 @@ extension MarketplaceDiscoveryClientTypes.VariablePaymentTerm {
         value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
         value.currencyCode = try reader["currencyCode"].readIfPresent() ?? ""
         value.maxTotalChargeAmount = try reader["maxTotalChargeAmount"].readIfPresent() ?? ""
+        value.paymentRequestApprovalStrategies = try reader["paymentRequestApprovalStrategies"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<MarketplaceDiscoveryClientTypes.VariablePaymentRequestApprovalStrategy>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
     }
 }

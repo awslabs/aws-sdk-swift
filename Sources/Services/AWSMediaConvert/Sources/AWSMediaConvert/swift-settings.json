@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.mediaconvert#MediaConvert",
+    "modelPath": "codegen/sdk-codegen/aws-models/mediaconvert.json"
+}

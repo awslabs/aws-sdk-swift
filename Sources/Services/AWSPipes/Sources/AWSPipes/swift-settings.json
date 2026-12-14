@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.pipes#Pipes",
+    "modelPath": "codegen/sdk-codegen/aws-models/pipes.json"
+}

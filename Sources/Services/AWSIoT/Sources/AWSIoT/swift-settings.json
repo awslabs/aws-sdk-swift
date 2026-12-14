@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.iot#AWSIotService",
+    "modelPath": "codegen/sdk-codegen/aws-models/iot.json"
+}

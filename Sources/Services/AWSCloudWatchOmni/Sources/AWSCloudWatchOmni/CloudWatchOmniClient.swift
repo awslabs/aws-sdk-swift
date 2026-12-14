@@ -29,6 +29,7 @@ import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -50,6 +51,7 @@ import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 import struct ClientRuntime.CborValidateResponseHeaderMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
@@ -65,7 +67,6 @@ import struct Smithy.Attributes
 import struct SmithyIdentity.BearerTokenIdentity
 @_spi(StaticBearerTokenIdentityResolver) import struct SmithyIdentity.StaticBearerTokenIdentityResolver
 @_spi(SchemaBasedSerde) import struct SmithyRPCv2CBOR.HTTPClientProtocol
-@_spi(SchemaBasedSerde) import struct SmithyRPCv2CBOR.Plugin
 import struct SmithyRetries.DefaultRetryStrategy
 import struct SmithyRetriesAPI.RetryStrategyOptions
 import typealias SmithyHTTPAuthAPI.AuthSchemes
@@ -217,6 +218,7 @@ extension CloudWatchOmniClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: CloudWatchOmniClient.clientName)
         }
 
@@ -274,6 +276,7 @@ extension CloudWatchOmniClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: CloudWatchOmniClient.clientName)
         }
 
@@ -455,6 +458,7 @@ extension CloudWatchOmniClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: CloudWatchOmniClient.clientName)
         }
 
@@ -512,6 +516,7 @@ extension CloudWatchOmniClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: CloudWatchOmniClient.clientName)
         }
 
@@ -650,7 +655,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func batchGetOmniSloReport(input: BatchGetOmniSloReportInput) async throws -> BatchGetOmniSloReportOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -696,6 +701,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<BatchGetOmniSloReportOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<BatchGetOmniSloReportInput, BatchGetOmniSloReportOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<BatchGetOmniSloReportInput, BatchGetOmniSloReportOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<BatchGetOmniSloReportInput, BatchGetOmniSloReportOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<BatchGetOmniSloReportInput, BatchGetOmniSloReportOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -733,7 +739,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func completeExperimentRun(input: CompleteExperimentRunInput) async throws -> CompleteExperimentRunOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -779,6 +785,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CompleteExperimentRunOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CompleteExperimentRunInput, CompleteExperimentRunOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CompleteExperimentRunInput, CompleteExperimentRunOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CompleteExperimentRunInput, CompleteExperimentRunOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CompleteExperimentRunInput, CompleteExperimentRunOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -817,7 +824,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func createAccessGrant(input: CreateAccessGrantInput) async throws -> CreateAccessGrantOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -864,6 +871,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateAccessGrantOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateAccessGrantInput, CreateAccessGrantOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateAccessGrantInput, CreateAccessGrantOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateAccessGrantInput, CreateAccessGrantOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateAccessGrantInput, CreateAccessGrantOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -902,7 +910,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func createAccessProfile(input: CreateAccessProfileInput) async throws -> CreateAccessProfileOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -949,6 +957,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateAccessProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateAccessProfileInput, CreateAccessProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateAccessProfileInput, CreateAccessProfileOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateAccessProfileInput, CreateAccessProfileOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateAccessProfileInput, CreateAccessProfileOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -987,7 +996,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func createAlert(input: CreateAlertInput) async throws -> CreateAlertOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1034,6 +1043,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateAlertOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateAlertInput, CreateAlertOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateAlertInput, CreateAlertOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateAlertInput, CreateAlertOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateAlertInput, CreateAlertOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -1071,7 +1081,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func createDomain(input: CreateDomainInput) async throws -> CreateDomainOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1118,6 +1128,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateDomainOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateDomainInput, CreateDomainOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateDomainInput, CreateDomainOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateDomainInput, CreateDomainOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateDomainInput, CreateDomainOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -1156,7 +1167,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func createDomainAccessGrantForOrganization(input: CreateDomainAccessGrantForOrganizationInput) async throws -> CreateDomainAccessGrantForOrganizationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1203,6 +1214,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateDomainAccessGrantForOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateDomainAccessGrantForOrganizationInput, CreateDomainAccessGrantForOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateDomainAccessGrantForOrganizationInput, CreateDomainAccessGrantForOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateDomainAccessGrantForOrganizationInput, CreateDomainAccessGrantForOrganizationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateDomainAccessGrantForOrganizationInput, CreateDomainAccessGrantForOrganizationOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -1239,7 +1251,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func createDomainForOrganization(input: CreateDomainForOrganizationInput) async throws -> CreateDomainForOrganizationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1286,6 +1298,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateDomainForOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateDomainForOrganizationInput, CreateDomainForOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateDomainForOrganizationInput, CreateDomainForOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateDomainForOrganizationInput, CreateDomainForOrganizationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateDomainForOrganizationInput, CreateDomainForOrganizationOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -1323,7 +1336,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func createExperiment(input: CreateExperimentInput) async throws -> CreateExperimentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1370,6 +1383,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateExperimentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateExperimentInput, CreateExperimentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateExperimentInput, CreateExperimentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateExperimentInput, CreateExperimentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateExperimentInput, CreateExperimentOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -1407,7 +1421,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func createIntegration(input: CreateIntegrationInput) async throws -> CreateIntegrationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1454,6 +1468,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateIntegrationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateIntegrationInput, CreateIntegrationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateIntegrationInput, CreateIntegrationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateIntegrationInput, CreateIntegrationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateIntegrationInput, CreateIntegrationOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -1491,7 +1506,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func createLookup(input: CreateLookupInput) async throws -> CreateLookupOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1538,6 +1553,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateLookupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateLookupInput, CreateLookupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateLookupInput, CreateLookupOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateLookupInput, CreateLookupOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateLookupInput, CreateLookupOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -1576,7 +1592,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func createOmniDashboard(input: CreateOmniDashboardInput) async throws -> CreateOmniDashboardOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1623,6 +1639,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateOmniDashboardOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateOmniDashboardInput, CreateOmniDashboardOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateOmniDashboardInput, CreateOmniDashboardOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateOmniDashboardInput, CreateOmniDashboardOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateOmniDashboardInput, CreateOmniDashboardOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -1661,7 +1678,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func createOmniSlo(input: CreateOmniSloInput) async throws -> CreateOmniSloOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1708,6 +1725,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateOmniSloOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateOmniSloInput, CreateOmniSloOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateOmniSloInput, CreateOmniSloOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateOmniSloInput, CreateOmniSloOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateOmniSloInput, CreateOmniSloOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -1744,7 +1762,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func createOneTimeDeepLinkCode(input: CreateOneTimeDeepLinkCodeInput) async throws -> CreateOneTimeDeepLinkCodeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1790,6 +1808,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateOneTimeDeepLinkCodeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateOneTimeDeepLinkCodeInput, CreateOneTimeDeepLinkCodeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateOneTimeDeepLinkCodeInput, CreateOneTimeDeepLinkCodeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateOneTimeDeepLinkCodeInput, CreateOneTimeDeepLinkCodeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateOneTimeDeepLinkCodeInput, CreateOneTimeDeepLinkCodeOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -1828,7 +1847,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func createProvisioningRolesForOrganization(input: CreateProvisioningRolesForOrganizationInput) async throws -> CreateProvisioningRolesForOrganizationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1875,6 +1894,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateProvisioningRolesForOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateProvisioningRolesForOrganizationInput, CreateProvisioningRolesForOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateProvisioningRolesForOrganizationInput, CreateProvisioningRolesForOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateProvisioningRolesForOrganizationInput, CreateProvisioningRolesForOrganizationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateProvisioningRolesForOrganizationInput, CreateProvisioningRolesForOrganizationOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -1913,7 +1933,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func createSpace(input: CreateSpaceInput) async throws -> CreateSpaceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1960,6 +1980,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateSpaceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateSpaceInput, CreateSpaceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateSpaceInput, CreateSpaceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateSpaceInput, CreateSpaceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateSpaceInput, CreateSpaceOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -1996,7 +2017,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func createView(input: CreateViewInput) async throws -> CreateViewOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2043,6 +2064,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateViewOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateViewInput, CreateViewOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateViewInput, CreateViewOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateViewInput, CreateViewOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateViewInput, CreateViewOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -2079,7 +2101,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func deleteAccessGrant(input: DeleteAccessGrantInput) async throws -> DeleteAccessGrantOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2125,6 +2147,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteAccessGrantOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteAccessGrantInput, DeleteAccessGrantOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteAccessGrantInput, DeleteAccessGrantOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteAccessGrantInput, DeleteAccessGrantOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteAccessGrantInput, DeleteAccessGrantOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -2161,7 +2184,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func deleteAccessProfile(input: DeleteAccessProfileInput) async throws -> DeleteAccessProfileOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2207,6 +2230,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteAccessProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteAccessProfileInput, DeleteAccessProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteAccessProfileInput, DeleteAccessProfileOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteAccessProfileInput, DeleteAccessProfileOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteAccessProfileInput, DeleteAccessProfileOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -2242,7 +2266,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func deleteAlert(input: DeleteAlertInput) async throws -> DeleteAlertOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2288,6 +2312,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteAlertOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteAlertInput, DeleteAlertOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteAlertInput, DeleteAlertOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteAlertInput, DeleteAlertOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteAlertInput, DeleteAlertOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -2324,7 +2349,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func deleteDomain(input: DeleteDomainInput) async throws -> DeleteDomainOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2370,6 +2395,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteDomainOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteDomainInput, DeleteDomainOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteDomainInput, DeleteDomainOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteDomainInput, DeleteDomainOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteDomainInput, DeleteDomainOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -2406,7 +2432,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func deleteDomainAccessGrantForOrganization(input: DeleteDomainAccessGrantForOrganizationInput) async throws -> DeleteDomainAccessGrantForOrganizationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2452,6 +2478,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteDomainAccessGrantForOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteDomainAccessGrantForOrganizationInput, DeleteDomainAccessGrantForOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteDomainAccessGrantForOrganizationInput, DeleteDomainAccessGrantForOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteDomainAccessGrantForOrganizationInput, DeleteDomainAccessGrantForOrganizationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteDomainAccessGrantForOrganizationInput, DeleteDomainAccessGrantForOrganizationOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -2488,7 +2515,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func deleteDomainForOrganization(input: DeleteDomainForOrganizationInput) async throws -> DeleteDomainForOrganizationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2534,6 +2561,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteDomainForOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteDomainForOrganizationInput, DeleteDomainForOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteDomainForOrganizationInput, DeleteDomainForOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteDomainForOrganizationInput, DeleteDomainForOrganizationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteDomainForOrganizationInput, DeleteDomainForOrganizationOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -2570,7 +2598,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func deleteExperiment(input: DeleteExperimentInput) async throws -> DeleteExperimentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2616,6 +2644,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteExperimentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteExperimentInput, DeleteExperimentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteExperimentInput, DeleteExperimentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteExperimentInput, DeleteExperimentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteExperimentInput, DeleteExperimentOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -2653,7 +2682,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func deleteExperimentRun(input: DeleteExperimentRunInput) async throws -> DeleteExperimentRunOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2699,6 +2728,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteExperimentRunOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteExperimentRunInput, DeleteExperimentRunOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteExperimentRunInput, DeleteExperimentRunOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteExperimentRunInput, DeleteExperimentRunOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteExperimentRunInput, DeleteExperimentRunOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -2734,7 +2764,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func deleteIntegration(input: DeleteIntegrationInput) async throws -> DeleteIntegrationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2780,6 +2810,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteIntegrationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteIntegrationInput, DeleteIntegrationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteIntegrationInput, DeleteIntegrationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteIntegrationInput, DeleteIntegrationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteIntegrationInput, DeleteIntegrationOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -2816,7 +2847,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func deleteLookup(input: DeleteLookupInput) async throws -> DeleteLookupOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2862,6 +2893,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteLookupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteLookupInput, DeleteLookupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteLookupInput, DeleteLookupOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteLookupInput, DeleteLookupOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteLookupInput, DeleteLookupOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -2898,7 +2930,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func deleteOmniDashboard(input: DeleteOmniDashboardInput) async throws -> DeleteOmniDashboardOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2944,6 +2976,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteOmniDashboardOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteOmniDashboardInput, DeleteOmniDashboardOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteOmniDashboardInput, DeleteOmniDashboardOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteOmniDashboardInput, DeleteOmniDashboardOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteOmniDashboardInput, DeleteOmniDashboardOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -2980,7 +3013,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func deleteOmniSlo(input: DeleteOmniSloInput) async throws -> DeleteOmniSloOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3026,6 +3059,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteOmniSloOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteOmniSloInput, DeleteOmniSloOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteOmniSloInput, DeleteOmniSloOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteOmniSloInput, DeleteOmniSloOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteOmniSloInput, DeleteOmniSloOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -3062,7 +3096,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func deleteSpace(input: DeleteSpaceInput) async throws -> DeleteSpaceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3108,6 +3142,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteSpaceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteSpaceInput, DeleteSpaceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteSpaceInput, DeleteSpaceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteSpaceInput, DeleteSpaceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteSpaceInput, DeleteSpaceOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -3144,7 +3179,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func deleteView(input: DeleteViewInput) async throws -> DeleteViewOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3190,6 +3225,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteViewOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteViewInput, DeleteViewOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteViewInput, DeleteViewOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteViewInput, DeleteViewOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteViewInput, DeleteViewOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -3226,7 +3262,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getAccessGrant(input: GetAccessGrantInput) async throws -> GetAccessGrantOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3272,6 +3308,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAccessGrantOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAccessGrantInput, GetAccessGrantOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAccessGrantInput, GetAccessGrantOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetAccessGrantInput, GetAccessGrantOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAccessGrantInput, GetAccessGrantOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -3308,7 +3345,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getAccessProfile(input: GetAccessProfileInput) async throws -> GetAccessProfileOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3354,6 +3391,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAccessProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAccessProfileInput, GetAccessProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAccessProfileInput, GetAccessProfileOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetAccessProfileInput, GetAccessProfileOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAccessProfileInput, GetAccessProfileOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -3390,7 +3428,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getAlert(input: GetAlertInput) async throws -> GetAlertOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3436,6 +3474,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAlertOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAlertInput, GetAlertOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAlertInput, GetAlertOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetAlertInput, GetAlertOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAlertInput, GetAlertOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -3471,7 +3510,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getContextGraph(input: GetContextGraphInput) async throws -> GetContextGraphOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3517,6 +3556,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetContextGraphOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetContextGraphInput, GetContextGraphOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetContextGraphInput, GetContextGraphOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetContextGraphInput, GetContextGraphOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetContextGraphInput, GetContextGraphOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -3553,7 +3593,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getDomain(input: GetDomainInput) async throws -> GetDomainOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3599,6 +3639,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetDomainOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetDomainInput, GetDomainOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetDomainInput, GetDomainOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetDomainInput, GetDomainOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetDomainInput, GetDomainOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -3635,7 +3676,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getDomainAccessGrantForOrganization(input: GetDomainAccessGrantForOrganizationInput) async throws -> GetDomainAccessGrantForOrganizationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3681,6 +3722,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetDomainAccessGrantForOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetDomainAccessGrantForOrganizationInput, GetDomainAccessGrantForOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetDomainAccessGrantForOrganizationInput, GetDomainAccessGrantForOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetDomainAccessGrantForOrganizationInput, GetDomainAccessGrantForOrganizationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetDomainAccessGrantForOrganizationInput, GetDomainAccessGrantForOrganizationOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -3717,7 +3759,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getDomainForOrganization(input: GetDomainForOrganizationInput) async throws -> GetDomainForOrganizationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3763,6 +3805,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetDomainForOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetDomainForOrganizationInput, GetDomainForOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetDomainForOrganizationInput, GetDomainForOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetDomainForOrganizationInput, GetDomainForOrganizationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetDomainForOrganizationInput, GetDomainForOrganizationOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -3799,7 +3842,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getExperiment(input: GetExperimentInput) async throws -> GetExperimentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3845,6 +3888,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetExperimentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetExperimentInput, GetExperimentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetExperimentInput, GetExperimentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetExperimentInput, GetExperimentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetExperimentInput, GetExperimentOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -3881,7 +3925,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getExperimentRun(input: GetExperimentRunInput) async throws -> GetExperimentRunOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3927,6 +3971,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetExperimentRunOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetExperimentRunInput, GetExperimentRunOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetExperimentRunInput, GetExperimentRunOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetExperimentRunInput, GetExperimentRunOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetExperimentRunInput, GetExperimentRunOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -3963,7 +4008,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getIntegration(input: GetIntegrationInput) async throws -> GetIntegrationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4009,6 +4054,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetIntegrationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetIntegrationInput, GetIntegrationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetIntegrationInput, GetIntegrationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetIntegrationInput, GetIntegrationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetIntegrationInput, GetIntegrationOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -4044,7 +4090,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getIntelligenceConfiguration(input: GetIntelligenceConfigurationInput) async throws -> GetIntelligenceConfigurationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4089,6 +4135,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetIntelligenceConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetIntelligenceConfigurationInput, GetIntelligenceConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetIntelligenceConfigurationInput, GetIntelligenceConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetIntelligenceConfigurationInput, GetIntelligenceConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetIntelligenceConfigurationInput, GetIntelligenceConfigurationOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -4125,7 +4172,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getLookup(input: GetLookupInput) async throws -> GetLookupOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4171,6 +4218,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetLookupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetLookupInput, GetLookupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetLookupInput, GetLookupOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetLookupInput, GetLookupOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetLookupInput, GetLookupOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -4207,7 +4255,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getLookupData(input: GetLookupDataInput) async throws -> GetLookupDataOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4253,6 +4301,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetLookupDataOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetLookupDataInput, GetLookupDataOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetLookupDataInput, GetLookupDataOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetLookupDataInput, GetLookupDataOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetLookupDataInput, GetLookupDataOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -4289,7 +4338,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getOmniDashboard(input: GetOmniDashboardInput) async throws -> GetOmniDashboardOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4335,6 +4384,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetOmniDashboardOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetOmniDashboardInput, GetOmniDashboardOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetOmniDashboardInput, GetOmniDashboardOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetOmniDashboardInput, GetOmniDashboardOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetOmniDashboardInput, GetOmniDashboardOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -4371,7 +4421,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getOmniSlo(input: GetOmniSloInput) async throws -> GetOmniSloOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4417,6 +4467,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetOmniSloOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetOmniSloInput, GetOmniSloOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetOmniSloInput, GetOmniSloOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetOmniSloInput, GetOmniSloOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetOmniSloInput, GetOmniSloOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -4453,7 +4504,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getSpace(input: GetSpaceInput) async throws -> GetSpaceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4499,6 +4550,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetSpaceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetSpaceInput, GetSpaceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetSpaceInput, GetSpaceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetSpaceInput, GetSpaceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetSpaceInput, GetSpaceOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -4535,7 +4587,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getSpaceCredentialsForOrganization(input: GetSpaceCredentialsForOrganizationInput) async throws -> GetSpaceCredentialsForOrganizationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4581,6 +4633,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetSpaceCredentialsForOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetSpaceCredentialsForOrganizationInput, GetSpaceCredentialsForOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetSpaceCredentialsForOrganizationInput, GetSpaceCredentialsForOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetSpaceCredentialsForOrganizationInput, GetSpaceCredentialsForOrganizationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetSpaceCredentialsForOrganizationInput, GetSpaceCredentialsForOrganizationOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -4618,7 +4671,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getSpaceDataAccess(input: GetSpaceDataAccessInput) async throws -> GetSpaceDataAccessOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4664,6 +4717,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetSpaceDataAccessOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetSpaceDataAccessInput, GetSpaceDataAccessOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetSpaceDataAccessInput, GetSpaceDataAccessOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetSpaceDataAccessInput, GetSpaceDataAccessOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetSpaceDataAccessInput, GetSpaceDataAccessOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -4700,7 +4754,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getTelemetryQueryResults(input: GetTelemetryQueryResultsInput) async throws -> GetTelemetryQueryResultsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4746,6 +4800,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetTelemetryQueryResultsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetTelemetryQueryResultsInput, GetTelemetryQueryResultsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetTelemetryQueryResultsInput, GetTelemetryQueryResultsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetTelemetryQueryResultsInput, GetTelemetryQueryResultsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetTelemetryQueryResultsInput, GetTelemetryQueryResultsOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -4781,7 +4836,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getView(input: GetViewInput) async throws -> GetViewOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4827,6 +4882,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetViewOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetViewInput, GetViewOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetViewInput, GetViewOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetViewInput, GetViewOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetViewInput, GetViewOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -4863,7 +4919,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func listAccessGrants(input: ListAccessGrantsInput) async throws -> ListAccessGrantsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4909,6 +4965,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAccessGrantsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAccessGrantsInput, ListAccessGrantsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAccessGrantsInput, ListAccessGrantsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAccessGrantsInput, ListAccessGrantsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAccessGrantsInput, ListAccessGrantsOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -4945,7 +5002,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func listAccessProfiles(input: ListAccessProfilesInput) async throws -> ListAccessProfilesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4991,6 +5048,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAccessProfilesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAccessProfilesInput, ListAccessProfilesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAccessProfilesInput, ListAccessProfilesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAccessProfilesInput, ListAccessProfilesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAccessProfilesInput, ListAccessProfilesOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -5027,7 +5085,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func listAlerts(input: ListAlertsInput) async throws -> ListAlertsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5073,6 +5131,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAlertsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAlertsInput, ListAlertsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAlertsInput, ListAlertsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAlertsInput, ListAlertsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAlertsInput, ListAlertsOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -5108,7 +5167,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func listAnomalies(input: ListAnomaliesInput) async throws -> ListAnomaliesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5154,6 +5213,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAnomaliesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAnomaliesInput, ListAnomaliesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAnomaliesInput, ListAnomaliesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAnomaliesInput, ListAnomaliesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAnomaliesInput, ListAnomaliesOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -5190,7 +5250,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func listDomainAccessGrantsForOrganization(input: ListDomainAccessGrantsForOrganizationInput) async throws -> ListDomainAccessGrantsForOrganizationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5236,6 +5296,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListDomainAccessGrantsForOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListDomainAccessGrantsForOrganizationInput, ListDomainAccessGrantsForOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListDomainAccessGrantsForOrganizationInput, ListDomainAccessGrantsForOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListDomainAccessGrantsForOrganizationInput, ListDomainAccessGrantsForOrganizationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListDomainAccessGrantsForOrganizationInput, ListDomainAccessGrantsForOrganizationOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -5271,7 +5332,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func listDomains(input: ListDomainsInput) async throws -> ListDomainsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5317,6 +5378,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListDomainsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListDomainsInput, ListDomainsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListDomainsInput, ListDomainsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListDomainsInput, ListDomainsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListDomainsInput, ListDomainsOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -5353,7 +5415,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func listExperimentRuns(input: ListExperimentRunsInput) async throws -> ListExperimentRunsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5399,6 +5461,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListExperimentRunsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListExperimentRunsInput, ListExperimentRunsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListExperimentRunsInput, ListExperimentRunsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListExperimentRunsInput, ListExperimentRunsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListExperimentRunsInput, ListExperimentRunsOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -5434,7 +5497,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func listExperiments(input: ListExperimentsInput) async throws -> ListExperimentsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5480,6 +5543,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListExperimentsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListExperimentsInput, ListExperimentsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListExperimentsInput, ListExperimentsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListExperimentsInput, ListExperimentsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListExperimentsInput, ListExperimentsOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -5515,7 +5579,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func listIntegrations(input: ListIntegrationsInput) async throws -> ListIntegrationsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5561,6 +5625,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListIntegrationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListIntegrationsInput, ListIntegrationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListIntegrationsInput, ListIntegrationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListIntegrationsInput, ListIntegrationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListIntegrationsInput, ListIntegrationsOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -5595,7 +5660,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func listLookups(input: ListLookupsInput) async throws -> ListLookupsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5641,6 +5706,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListLookupsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListLookupsInput, ListLookupsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListLookupsInput, ListLookupsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListLookupsInput, ListLookupsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListLookupsInput, ListLookupsOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -5676,7 +5742,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func listObservations(input: ListObservationsInput) async throws -> ListObservationsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5722,6 +5788,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListObservationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListObservationsInput, ListObservationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListObservationsInput, ListObservationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListObservationsInput, ListObservationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListObservationsInput, ListObservationsOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -5758,7 +5825,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func listOmniDashboards(input: ListOmniDashboardsInput) async throws -> ListOmniDashboardsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5804,6 +5871,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListOmniDashboardsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListOmniDashboardsInput, ListOmniDashboardsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListOmniDashboardsInput, ListOmniDashboardsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListOmniDashboardsInput, ListOmniDashboardsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListOmniDashboardsInput, ListOmniDashboardsOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -5840,7 +5908,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func listOmniSlos(input: ListOmniSlosInput) async throws -> ListOmniSlosOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5886,6 +5954,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListOmniSlosOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListOmniSlosInput, ListOmniSlosOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListOmniSlosInput, ListOmniSlosOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListOmniSlosInput, ListOmniSlosOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListOmniSlosInput, ListOmniSlosOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -5922,7 +5991,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func listSpaces(input: ListSpacesInput) async throws -> ListSpacesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5968,6 +6037,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListSpacesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListSpacesInput, ListSpacesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListSpacesInput, ListSpacesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListSpacesInput, ListSpacesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListSpacesInput, ListSpacesOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -6004,7 +6074,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func listSpacesForOrganization(input: ListSpacesForOrganizationInput) async throws -> ListSpacesForOrganizationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6050,6 +6120,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListSpacesForOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListSpacesForOrganizationInput, ListSpacesForOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListSpacesForOrganizationInput, ListSpacesForOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListSpacesForOrganizationInput, ListSpacesForOrganizationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListSpacesForOrganizationInput, ListSpacesForOrganizationOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -6085,7 +6156,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func listTelemetryFields(input: ListTelemetryFieldsInput) async throws -> ListTelemetryFieldsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6131,6 +6202,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTelemetryFieldsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTelemetryFieldsInput, ListTelemetryFieldsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTelemetryFieldsInput, ListTelemetryFieldsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTelemetryFieldsInput, ListTelemetryFieldsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTelemetryFieldsInput, ListTelemetryFieldsOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -6165,7 +6237,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func listTelemetryQuerySessions(input: ListTelemetryQuerySessionsInput) async throws -> ListTelemetryQuerySessionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6211,6 +6283,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTelemetryQuerySessionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTelemetryQuerySessionsInput, ListTelemetryQuerySessionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTelemetryQuerySessionsInput, ListTelemetryQuerySessionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTelemetryQuerySessionsInput, ListTelemetryQuerySessionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTelemetryQuerySessionsInput, ListTelemetryQuerySessionsOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -6245,7 +6318,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func listViews(input: ListViewsInput) async throws -> ListViewsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6291,6 +6364,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListViewsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListViewsInput, ListViewsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListViewsInput, ListViewsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListViewsInput, ListViewsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListViewsInput, ListViewsOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -6329,7 +6403,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func putExperimentRunResults(input: PutExperimentRunResultsInput) async throws -> PutExperimentRunResultsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6376,6 +6450,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutExperimentRunResultsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutExperimentRunResultsInput, PutExperimentRunResultsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutExperimentRunResultsInput, PutExperimentRunResultsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<PutExperimentRunResultsInput, PutExperimentRunResultsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutExperimentRunResultsInput, PutExperimentRunResultsOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -6412,7 +6487,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func putIntelligenceConfiguration(input: PutIntelligenceConfigurationInput) async throws -> PutIntelligenceConfigurationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6459,6 +6534,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutIntelligenceConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutIntelligenceConfigurationInput, PutIntelligenceConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutIntelligenceConfigurationInput, PutIntelligenceConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<PutIntelligenceConfigurationInput, PutIntelligenceConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutIntelligenceConfigurationInput, PutIntelligenceConfigurationOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -6495,7 +6571,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func searchPrincipals(input: SearchPrincipalsInput) async throws -> SearchPrincipalsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6541,6 +6617,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SearchPrincipalsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SearchPrincipalsInput, SearchPrincipalsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SearchPrincipalsInput, SearchPrincipalsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SearchPrincipalsInput, SearchPrincipalsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SearchPrincipalsInput, SearchPrincipalsOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -6579,7 +6656,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func startExperimentRun(input: StartExperimentRunInput) async throws -> StartExperimentRunOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6626,6 +6703,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartExperimentRunOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartExperimentRunInput, StartExperimentRunOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartExperimentRunInput, StartExperimentRunOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartExperimentRunInput, StartExperimentRunOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartExperimentRunInput, StartExperimentRunOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -6661,7 +6739,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func startTelemetryQuery(input: StartTelemetryQueryInput) async throws -> StartTelemetryQueryOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6707,6 +6785,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartTelemetryQueryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartTelemetryQueryInput, StartTelemetryQueryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartTelemetryQueryInput, StartTelemetryQueryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartTelemetryQueryInput, StartTelemetryQueryOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartTelemetryQueryInput, StartTelemetryQueryOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -6743,7 +6822,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func startTelemetryQuerySession(input: StartTelemetryQuerySessionInput) async throws -> StartTelemetryQuerySessionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6789,6 +6868,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartTelemetryQuerySessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartTelemetryQuerySessionInput, StartTelemetryQuerySessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartTelemetryQuerySessionInput, StartTelemetryQuerySessionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartTelemetryQuerySessionInput, StartTelemetryQuerySessionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartTelemetryQuerySessionInput, StartTelemetryQuerySessionOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -6826,7 +6906,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func stopExperimentRun(input: StopExperimentRunInput) async throws -> StopExperimentRunOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6872,6 +6952,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopExperimentRunOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopExperimentRunInput, StopExperimentRunOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopExperimentRunInput, StopExperimentRunOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StopExperimentRunInput, StopExperimentRunOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopExperimentRunInput, StopExperimentRunOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -6908,7 +6989,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func stopTelemetryQuery(input: StopTelemetryQueryInput) async throws -> StopTelemetryQueryOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6954,6 +7035,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopTelemetryQueryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopTelemetryQueryInput, StopTelemetryQueryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopTelemetryQueryInput, StopTelemetryQueryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StopTelemetryQueryInput, StopTelemetryQueryOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopTelemetryQueryInput, StopTelemetryQueryOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -6989,7 +7071,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func stopTelemetryQuerySession(input: StopTelemetryQuerySessionInput) async throws -> StopTelemetryQuerySessionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7035,6 +7117,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopTelemetryQuerySessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopTelemetryQuerySessionInput, StopTelemetryQuerySessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopTelemetryQuerySessionInput, StopTelemetryQuerySessionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StopTelemetryQuerySessionInput, StopTelemetryQuerySessionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopTelemetryQuerySessionInput, StopTelemetryQuerySessionOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -7070,7 +7153,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func submitFeedback(input: SubmitFeedbackInput) async throws -> SubmitFeedbackOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7116,6 +7199,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SubmitFeedbackOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SubmitFeedbackInput, SubmitFeedbackOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SubmitFeedbackInput, SubmitFeedbackOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SubmitFeedbackInput, SubmitFeedbackOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SubmitFeedbackInput, SubmitFeedbackOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -7154,7 +7238,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func updateAccessProfile(input: UpdateAccessProfileInput) async throws -> UpdateAccessProfileOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7200,6 +7284,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateAccessProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateAccessProfileInput, UpdateAccessProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateAccessProfileInput, UpdateAccessProfileOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateAccessProfileInput, UpdateAccessProfileOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateAccessProfileInput, UpdateAccessProfileOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -7237,7 +7322,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func updateAlert(input: UpdateAlertInput) async throws -> UpdateAlertOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7283,6 +7368,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateAlertOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateAlertInput, UpdateAlertOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateAlertInput, UpdateAlertOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateAlertInput, UpdateAlertOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateAlertInput, UpdateAlertOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -7321,7 +7407,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func updateDomain(input: UpdateDomainInput) async throws -> UpdateDomainOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7367,6 +7453,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateDomainOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateDomainInput, UpdateDomainOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateDomainInput, UpdateDomainOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateDomainInput, UpdateDomainOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateDomainInput, UpdateDomainOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -7404,7 +7491,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func updateDomainForOrganization(input: UpdateDomainForOrganizationInput) async throws -> UpdateDomainForOrganizationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7450,6 +7537,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateDomainForOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateDomainForOrganizationInput, UpdateDomainForOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateDomainForOrganizationInput, UpdateDomainForOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateDomainForOrganizationInput, UpdateDomainForOrganizationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateDomainForOrganizationInput, UpdateDomainForOrganizationOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -7487,7 +7575,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func updateExperiment(input: UpdateExperimentInput) async throws -> UpdateExperimentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7533,6 +7621,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateExperimentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateExperimentInput, UpdateExperimentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateExperimentInput, UpdateExperimentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateExperimentInput, UpdateExperimentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateExperimentInput, UpdateExperimentOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -7569,7 +7658,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func updateIntegration(input: UpdateIntegrationInput) async throws -> UpdateIntegrationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7615,6 +7704,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateIntegrationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateIntegrationInput, UpdateIntegrationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateIntegrationInput, UpdateIntegrationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateIntegrationInput, UpdateIntegrationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateIntegrationInput, UpdateIntegrationOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -7652,7 +7742,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func updateLookup(input: UpdateLookupInput) async throws -> UpdateLookupOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7698,6 +7788,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateLookupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateLookupInput, UpdateLookupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateLookupInput, UpdateLookupOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateLookupInput, UpdateLookupOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateLookupInput, UpdateLookupOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -7736,7 +7827,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func updateOmniDashboard(input: UpdateOmniDashboardInput) async throws -> UpdateOmniDashboardOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7782,6 +7873,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateOmniDashboardOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateOmniDashboardInput, UpdateOmniDashboardOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateOmniDashboardInput, UpdateOmniDashboardOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateOmniDashboardInput, UpdateOmniDashboardOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateOmniDashboardInput, UpdateOmniDashboardOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -7819,7 +7911,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func updateOmniSlo(input: UpdateOmniSloInput) async throws -> UpdateOmniSloOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7865,6 +7957,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateOmniSloOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateOmniSloInput, UpdateOmniSloOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateOmniSloInput, UpdateOmniSloOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateOmniSloInput, UpdateOmniSloOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateOmniSloInput, UpdateOmniSloOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -7903,7 +7996,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func updateSpace(input: UpdateSpaceInput) async throws -> UpdateSpaceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7949,6 +8042,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateSpaceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateSpaceInput, UpdateSpaceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateSpaceInput, UpdateSpaceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateSpaceInput, UpdateSpaceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateSpaceInput, UpdateSpaceOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -7986,7 +8080,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func updateView(input: UpdateViewInput) async throws -> UpdateViewOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -8032,6 +8126,7 @@ extension CloudWatchOmniClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateViewOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateViewInput, UpdateViewOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateViewInput, UpdateViewOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateViewInput, UpdateViewOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateViewInput, UpdateViewOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))

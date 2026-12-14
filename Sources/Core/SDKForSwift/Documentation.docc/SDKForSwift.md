@@ -27,6 +27,8 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 
 [SmithyChecksumsAPI](/sdk-for-swift/latest/api/smithychecksumsapi/documentation/smithychecksumsapi)
 
+[SmithyEC2Query](/sdk-for-swift/latest/api/smithyec2query/documentation/smithyec2query)
+
 [SmithyEventStreams](/sdk-for-swift/latest/api/smithyeventstreams/documentation/smithyeventstreams)
 
 [SmithyEventStreamsAPI](/sdk-for-swift/latest/api/smithyeventstreamsapi/documentation/smithyeventstreamsapi)
@@ -56,6 +58,8 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 [SmithyReadWrite](/sdk-for-swift/latest/api/smithyreadwrite/documentation/smithyreadwrite)
 
 [SmithyRestJSON1](/sdk-for-swift/latest/api/smithyrestjson1/documentation/smithyrestjson1)
+
+[SmithyRestXML](/sdk-for-swift/latest/api/smithyrestxml/documentation/smithyrestxml)
 
 [SmithyRetries](/sdk-for-swift/latest/api/smithyretries/documentation/smithyretries)
 

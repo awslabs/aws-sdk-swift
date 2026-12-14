@@ -29,6 +29,7 @@ import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -50,6 +51,7 @@ import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
 import struct ClientRuntime.ContentTypeMiddleware
@@ -62,7 +64,6 @@ import struct ClientRuntime.SignerMiddleware
 import struct ClientRuntime.URLHostMiddleware
 import struct Smithy.Attributes
 @_spi(SchemaBasedSerde) import struct SmithyAWSJSON.HTTPClientProtocol
-@_spi(SchemaBasedSerde) import struct SmithyAWSJSON.Plugin
 import struct SmithyIdentity.BearerTokenIdentity
 @_spi(StaticBearerTokenIdentityResolver) import struct SmithyIdentity.StaticBearerTokenIdentityResolver
 import struct SmithyRetries.DefaultRetryStrategy
@@ -216,6 +217,7 @@ extension OdbClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: OdbClient.clientName)
         }
 
@@ -273,6 +275,7 @@ extension OdbClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: OdbClient.clientName)
         }
 
@@ -454,6 +457,7 @@ extension OdbClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: OdbClient.clientName)
         }
 
@@ -511,6 +515,7 @@ extension OdbClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: OdbClient.clientName)
         }
 
@@ -649,7 +654,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func acceptMarketplaceRegistration(input: AcceptMarketplaceRegistrationInput) async throws -> AcceptMarketplaceRegistrationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -692,6 +697,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AcceptMarketplaceRegistrationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AcceptMarketplaceRegistrationInput, AcceptMarketplaceRegistrationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AcceptMarketplaceRegistrationInput, AcceptMarketplaceRegistrationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AcceptMarketplaceRegistrationInput, AcceptMarketplaceRegistrationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AcceptMarketplaceRegistrationInput, AcceptMarketplaceRegistrationOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -729,7 +735,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func associateIamRoleToResource(input: AssociateIamRoleToResourceInput) async throws -> AssociateIamRoleToResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -772,6 +778,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AssociateIamRoleToResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AssociateIamRoleToResourceInput, AssociateIamRoleToResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AssociateIamRoleToResourceInput, AssociateIamRoleToResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AssociateIamRoleToResourceInput, AssociateIamRoleToResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AssociateIamRoleToResourceInput, AssociateIamRoleToResourceOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -809,7 +816,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func associateVirtualMachinesToCloudVmCluster(input: AssociateVirtualMachinesToCloudVmClusterInput) async throws -> AssociateVirtualMachinesToCloudVmClusterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -852,6 +859,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AssociateVirtualMachinesToCloudVmClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AssociateVirtualMachinesToCloudVmClusterInput, AssociateVirtualMachinesToCloudVmClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AssociateVirtualMachinesToCloudVmClusterInput, AssociateVirtualMachinesToCloudVmClusterOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AssociateVirtualMachinesToCloudVmClusterInput, AssociateVirtualMachinesToCloudVmClusterOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AssociateVirtualMachinesToCloudVmClusterInput, AssociateVirtualMachinesToCloudVmClusterOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -890,7 +898,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func associateVirtualMachinesToExadbVmCluster(input: AssociateVirtualMachinesToExadbVmClusterInput) async throws -> AssociateVirtualMachinesToExadbVmClusterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -933,6 +941,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AssociateVirtualMachinesToExadbVmClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AssociateVirtualMachinesToExadbVmClusterInput, AssociateVirtualMachinesToExadbVmClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AssociateVirtualMachinesToExadbVmClusterInput, AssociateVirtualMachinesToExadbVmClusterOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AssociateVirtualMachinesToExadbVmClusterInput, AssociateVirtualMachinesToExadbVmClusterOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AssociateVirtualMachinesToExadbVmClusterInput, AssociateVirtualMachinesToExadbVmClusterOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -971,7 +980,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func createAutonomousDatabase(input: CreateAutonomousDatabaseInput) async throws -> CreateAutonomousDatabaseOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1015,6 +1024,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateAutonomousDatabaseOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateAutonomousDatabaseInput, CreateAutonomousDatabaseOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateAutonomousDatabaseInput, CreateAutonomousDatabaseOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateAutonomousDatabaseInput, CreateAutonomousDatabaseOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateAutonomousDatabaseInput, CreateAutonomousDatabaseOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -1053,7 +1063,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func createAutonomousDatabaseBackup(input: CreateAutonomousDatabaseBackupInput) async throws -> CreateAutonomousDatabaseBackupOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1097,6 +1107,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateAutonomousDatabaseBackupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateAutonomousDatabaseBackupInput, CreateAutonomousDatabaseBackupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateAutonomousDatabaseBackupInput, CreateAutonomousDatabaseBackupOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateAutonomousDatabaseBackupInput, CreateAutonomousDatabaseBackupOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateAutonomousDatabaseBackupInput, CreateAutonomousDatabaseBackupOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -1133,7 +1144,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func createAutonomousDatabaseWallet(input: CreateAutonomousDatabaseWalletInput) async throws -> CreateAutonomousDatabaseWalletOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1177,6 +1188,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateAutonomousDatabaseWalletOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateAutonomousDatabaseWalletInput, CreateAutonomousDatabaseWalletOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateAutonomousDatabaseWalletInput, CreateAutonomousDatabaseWalletOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateAutonomousDatabaseWalletInput, CreateAutonomousDatabaseWalletOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateAutonomousDatabaseWalletInput, CreateAutonomousDatabaseWalletOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -1215,7 +1227,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func createCloudAutonomousVmCluster(input: CreateCloudAutonomousVmClusterInput) async throws -> CreateCloudAutonomousVmClusterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1259,6 +1271,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateCloudAutonomousVmClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateCloudAutonomousVmClusterInput, CreateCloudAutonomousVmClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateCloudAutonomousVmClusterInput, CreateCloudAutonomousVmClusterOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateCloudAutonomousVmClusterInput, CreateCloudAutonomousVmClusterOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateCloudAutonomousVmClusterInput, CreateCloudAutonomousVmClusterOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -1296,7 +1309,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func createCloudExadataInfrastructure(input: CreateCloudExadataInfrastructureInput) async throws -> CreateCloudExadataInfrastructureOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1340,6 +1353,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateCloudExadataInfrastructureOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateCloudExadataInfrastructureInput, CreateCloudExadataInfrastructureOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateCloudExadataInfrastructureInput, CreateCloudExadataInfrastructureOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateCloudExadataInfrastructureInput, CreateCloudExadataInfrastructureOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateCloudExadataInfrastructureInput, CreateCloudExadataInfrastructureOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -1378,7 +1392,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func createCloudVmCluster(input: CreateCloudVmClusterInput) async throws -> CreateCloudVmClusterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1422,6 +1436,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateCloudVmClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateCloudVmClusterInput, CreateCloudVmClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateCloudVmClusterInput, CreateCloudVmClusterOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateCloudVmClusterInput, CreateCloudVmClusterOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateCloudVmClusterInput, CreateCloudVmClusterOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -1460,7 +1475,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func createExadbVmCluster(input: CreateExadbVmClusterInput) async throws -> CreateExadbVmClusterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1504,6 +1519,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateExadbVmClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateExadbVmClusterInput, CreateExadbVmClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateExadbVmClusterInput, CreateExadbVmClusterOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateExadbVmClusterInput, CreateExadbVmClusterOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateExadbVmClusterInput, CreateExadbVmClusterOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -1542,7 +1558,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func createExascaleDbStorageVault(input: CreateExascaleDbStorageVaultInput) async throws -> CreateExascaleDbStorageVaultOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1586,6 +1602,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateExascaleDbStorageVaultOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateExascaleDbStorageVaultInput, CreateExascaleDbStorageVaultOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateExascaleDbStorageVaultInput, CreateExascaleDbStorageVaultOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateExascaleDbStorageVaultInput, CreateExascaleDbStorageVaultOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateExascaleDbStorageVaultInput, CreateExascaleDbStorageVaultOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -1623,7 +1640,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func createOdbNetwork(input: CreateOdbNetworkInput) async throws -> CreateOdbNetworkOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1667,6 +1684,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateOdbNetworkOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateOdbNetworkInput, CreateOdbNetworkOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateOdbNetworkInput, CreateOdbNetworkOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateOdbNetworkInput, CreateOdbNetworkOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateOdbNetworkInput, CreateOdbNetworkOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -1704,7 +1722,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func createOdbPeeringConnection(input: CreateOdbPeeringConnectionInput) async throws -> CreateOdbPeeringConnectionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1748,6 +1766,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateOdbPeeringConnectionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateOdbPeeringConnectionInput, CreateOdbPeeringConnectionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateOdbPeeringConnectionInput, CreateOdbPeeringConnectionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateOdbPeeringConnectionInput, CreateOdbPeeringConnectionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateOdbPeeringConnectionInput, CreateOdbPeeringConnectionOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -1785,7 +1804,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func deleteAutonomousDatabase(input: DeleteAutonomousDatabaseInput) async throws -> DeleteAutonomousDatabaseOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1828,6 +1847,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteAutonomousDatabaseOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteAutonomousDatabaseInput, DeleteAutonomousDatabaseOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteAutonomousDatabaseInput, DeleteAutonomousDatabaseOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteAutonomousDatabaseInput, DeleteAutonomousDatabaseOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteAutonomousDatabaseInput, DeleteAutonomousDatabaseOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -1865,7 +1885,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func deleteAutonomousDatabaseBackup(input: DeleteAutonomousDatabaseBackupInput) async throws -> DeleteAutonomousDatabaseBackupOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1908,6 +1928,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteAutonomousDatabaseBackupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteAutonomousDatabaseBackupInput, DeleteAutonomousDatabaseBackupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteAutonomousDatabaseBackupInput, DeleteAutonomousDatabaseBackupOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteAutonomousDatabaseBackupInput, DeleteAutonomousDatabaseBackupOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteAutonomousDatabaseBackupInput, DeleteAutonomousDatabaseBackupOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -1944,7 +1965,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func deleteCloudAutonomousVmCluster(input: DeleteCloudAutonomousVmClusterInput) async throws -> DeleteCloudAutonomousVmClusterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1987,6 +2008,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteCloudAutonomousVmClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteCloudAutonomousVmClusterInput, DeleteCloudAutonomousVmClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteCloudAutonomousVmClusterInput, DeleteCloudAutonomousVmClusterOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteCloudAutonomousVmClusterInput, DeleteCloudAutonomousVmClusterOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteCloudAutonomousVmClusterInput, DeleteCloudAutonomousVmClusterOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -2024,7 +2046,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func deleteCloudExadataInfrastructure(input: DeleteCloudExadataInfrastructureInput) async throws -> DeleteCloudExadataInfrastructureOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2067,6 +2089,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteCloudExadataInfrastructureOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteCloudExadataInfrastructureInput, DeleteCloudExadataInfrastructureOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteCloudExadataInfrastructureInput, DeleteCloudExadataInfrastructureOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteCloudExadataInfrastructureInput, DeleteCloudExadataInfrastructureOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteCloudExadataInfrastructureInput, DeleteCloudExadataInfrastructureOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -2103,7 +2126,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func deleteCloudVmCluster(input: DeleteCloudVmClusterInput) async throws -> DeleteCloudVmClusterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2146,6 +2169,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteCloudVmClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteCloudVmClusterInput, DeleteCloudVmClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteCloudVmClusterInput, DeleteCloudVmClusterOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteCloudVmClusterInput, DeleteCloudVmClusterOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteCloudVmClusterInput, DeleteCloudVmClusterOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -2183,7 +2207,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func deleteExadbVmCluster(input: DeleteExadbVmClusterInput) async throws -> DeleteExadbVmClusterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2226,6 +2250,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteExadbVmClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteExadbVmClusterInput, DeleteExadbVmClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteExadbVmClusterInput, DeleteExadbVmClusterOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteExadbVmClusterInput, DeleteExadbVmClusterOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteExadbVmClusterInput, DeleteExadbVmClusterOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -2263,7 +2288,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func deleteExascaleDbStorageVault(input: DeleteExascaleDbStorageVaultInput) async throws -> DeleteExascaleDbStorageVaultOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2306,6 +2331,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteExascaleDbStorageVaultOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteExascaleDbStorageVaultInput, DeleteExascaleDbStorageVaultOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteExascaleDbStorageVaultInput, DeleteExascaleDbStorageVaultOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteExascaleDbStorageVaultInput, DeleteExascaleDbStorageVaultOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteExascaleDbStorageVaultInput, DeleteExascaleDbStorageVaultOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -2342,7 +2368,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func deleteOdbNetwork(input: DeleteOdbNetworkInput) async throws -> DeleteOdbNetworkOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2385,6 +2411,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteOdbNetworkOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteOdbNetworkInput, DeleteOdbNetworkOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteOdbNetworkInput, DeleteOdbNetworkOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteOdbNetworkInput, DeleteOdbNetworkOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteOdbNetworkInput, DeleteOdbNetworkOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -2421,7 +2448,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func deleteOdbPeeringConnection(input: DeleteOdbPeeringConnectionInput) async throws -> DeleteOdbPeeringConnectionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2464,6 +2491,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteOdbPeeringConnectionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteOdbPeeringConnectionInput, DeleteOdbPeeringConnectionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteOdbPeeringConnectionInput, DeleteOdbPeeringConnectionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteOdbPeeringConnectionInput, DeleteOdbPeeringConnectionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteOdbPeeringConnectionInput, DeleteOdbPeeringConnectionOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -2501,7 +2529,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func disassociateIamRoleFromResource(input: DisassociateIamRoleFromResourceInput) async throws -> DisassociateIamRoleFromResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2544,6 +2572,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DisassociateIamRoleFromResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DisassociateIamRoleFromResourceInput, DisassociateIamRoleFromResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisassociateIamRoleFromResourceInput, DisassociateIamRoleFromResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DisassociateIamRoleFromResourceInput, DisassociateIamRoleFromResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DisassociateIamRoleFromResourceInput, DisassociateIamRoleFromResourceOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -2581,7 +2610,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func disassociateVirtualMachinesFromCloudVmCluster(input: DisassociateVirtualMachinesFromCloudVmClusterInput) async throws -> DisassociateVirtualMachinesFromCloudVmClusterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2624,6 +2653,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DisassociateVirtualMachinesFromCloudVmClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DisassociateVirtualMachinesFromCloudVmClusterInput, DisassociateVirtualMachinesFromCloudVmClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisassociateVirtualMachinesFromCloudVmClusterInput, DisassociateVirtualMachinesFromCloudVmClusterOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DisassociateVirtualMachinesFromCloudVmClusterInput, DisassociateVirtualMachinesFromCloudVmClusterOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DisassociateVirtualMachinesFromCloudVmClusterInput, DisassociateVirtualMachinesFromCloudVmClusterOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -2661,7 +2691,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func disassociateVirtualMachinesFromExadbVmCluster(input: DisassociateVirtualMachinesFromExadbVmClusterInput) async throws -> DisassociateVirtualMachinesFromExadbVmClusterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2704,6 +2734,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DisassociateVirtualMachinesFromExadbVmClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DisassociateVirtualMachinesFromExadbVmClusterInput, DisassociateVirtualMachinesFromExadbVmClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisassociateVirtualMachinesFromExadbVmClusterInput, DisassociateVirtualMachinesFromExadbVmClusterOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DisassociateVirtualMachinesFromExadbVmClusterInput, DisassociateVirtualMachinesFromExadbVmClusterOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DisassociateVirtualMachinesFromExadbVmClusterInput, DisassociateVirtualMachinesFromExadbVmClusterOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -2741,7 +2772,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func failoverAutonomousDatabase(input: FailoverAutonomousDatabaseInput) async throws -> FailoverAutonomousDatabaseOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2784,6 +2815,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<FailoverAutonomousDatabaseOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<FailoverAutonomousDatabaseInput, FailoverAutonomousDatabaseOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<FailoverAutonomousDatabaseInput, FailoverAutonomousDatabaseOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<FailoverAutonomousDatabaseInput, FailoverAutonomousDatabaseOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<FailoverAutonomousDatabaseInput, FailoverAutonomousDatabaseOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -2820,7 +2852,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func getAutonomousDatabase(input: GetAutonomousDatabaseInput) async throws -> GetAutonomousDatabaseOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2863,6 +2895,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAutonomousDatabaseOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAutonomousDatabaseInput, GetAutonomousDatabaseOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAutonomousDatabaseInput, GetAutonomousDatabaseOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetAutonomousDatabaseInput, GetAutonomousDatabaseOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAutonomousDatabaseInput, GetAutonomousDatabaseOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -2899,7 +2932,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func getAutonomousDatabaseBackup(input: GetAutonomousDatabaseBackupInput) async throws -> GetAutonomousDatabaseBackupOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2942,6 +2975,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAutonomousDatabaseBackupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAutonomousDatabaseBackupInput, GetAutonomousDatabaseBackupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAutonomousDatabaseBackupInput, GetAutonomousDatabaseBackupOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetAutonomousDatabaseBackupInput, GetAutonomousDatabaseBackupOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAutonomousDatabaseBackupInput, GetAutonomousDatabaseBackupOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -2978,7 +3012,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func getAutonomousDatabaseWalletDetails(input: GetAutonomousDatabaseWalletDetailsInput) async throws -> GetAutonomousDatabaseWalletDetailsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3021,6 +3055,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAutonomousDatabaseWalletDetailsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAutonomousDatabaseWalletDetailsInput, GetAutonomousDatabaseWalletDetailsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAutonomousDatabaseWalletDetailsInput, GetAutonomousDatabaseWalletDetailsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetAutonomousDatabaseWalletDetailsInput, GetAutonomousDatabaseWalletDetailsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAutonomousDatabaseWalletDetailsInput, GetAutonomousDatabaseWalletDetailsOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -3057,7 +3092,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func getCloudAutonomousVmCluster(input: GetCloudAutonomousVmClusterInput) async throws -> GetCloudAutonomousVmClusterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3100,6 +3135,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetCloudAutonomousVmClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetCloudAutonomousVmClusterInput, GetCloudAutonomousVmClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCloudAutonomousVmClusterInput, GetCloudAutonomousVmClusterOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetCloudAutonomousVmClusterInput, GetCloudAutonomousVmClusterOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetCloudAutonomousVmClusterInput, GetCloudAutonomousVmClusterOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -3136,7 +3172,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func getCloudExadataInfrastructure(input: GetCloudExadataInfrastructureInput) async throws -> GetCloudExadataInfrastructureOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3179,6 +3215,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetCloudExadataInfrastructureOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetCloudExadataInfrastructureInput, GetCloudExadataInfrastructureOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCloudExadataInfrastructureInput, GetCloudExadataInfrastructureOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetCloudExadataInfrastructureInput, GetCloudExadataInfrastructureOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetCloudExadataInfrastructureInput, GetCloudExadataInfrastructureOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -3215,7 +3252,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func getCloudExadataInfrastructureUnallocatedResources(input: GetCloudExadataInfrastructureUnallocatedResourcesInput) async throws -> GetCloudExadataInfrastructureUnallocatedResourcesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3258,6 +3295,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetCloudExadataInfrastructureUnallocatedResourcesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetCloudExadataInfrastructureUnallocatedResourcesInput, GetCloudExadataInfrastructureUnallocatedResourcesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCloudExadataInfrastructureUnallocatedResourcesInput, GetCloudExadataInfrastructureUnallocatedResourcesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetCloudExadataInfrastructureUnallocatedResourcesInput, GetCloudExadataInfrastructureUnallocatedResourcesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetCloudExadataInfrastructureUnallocatedResourcesInput, GetCloudExadataInfrastructureUnallocatedResourcesOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -3294,7 +3332,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func getCloudVmCluster(input: GetCloudVmClusterInput) async throws -> GetCloudVmClusterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3337,6 +3375,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetCloudVmClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetCloudVmClusterInput, GetCloudVmClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCloudVmClusterInput, GetCloudVmClusterOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetCloudVmClusterInput, GetCloudVmClusterOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetCloudVmClusterInput, GetCloudVmClusterOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -3373,7 +3412,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func getDbNode(input: GetDbNodeInput) async throws -> GetDbNodeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3416,6 +3455,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetDbNodeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetDbNodeInput, GetDbNodeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetDbNodeInput, GetDbNodeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetDbNodeInput, GetDbNodeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetDbNodeInput, GetDbNodeOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -3452,7 +3492,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func getDbServer(input: GetDbServerInput) async throws -> GetDbServerOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3495,6 +3535,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetDbServerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetDbServerInput, GetDbServerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetDbServerInput, GetDbServerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetDbServerInput, GetDbServerOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetDbServerInput, GetDbServerOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -3531,7 +3572,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func getExadbVmCluster(input: GetExadbVmClusterInput) async throws -> GetExadbVmClusterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3574,6 +3615,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetExadbVmClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetExadbVmClusterInput, GetExadbVmClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetExadbVmClusterInput, GetExadbVmClusterOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetExadbVmClusterInput, GetExadbVmClusterOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetExadbVmClusterInput, GetExadbVmClusterOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -3610,7 +3652,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func getExascaleDbStorageVault(input: GetExascaleDbStorageVaultInput) async throws -> GetExascaleDbStorageVaultOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3653,6 +3695,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetExascaleDbStorageVaultOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetExascaleDbStorageVaultInput, GetExascaleDbStorageVaultOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetExascaleDbStorageVaultInput, GetExascaleDbStorageVaultOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetExascaleDbStorageVaultInput, GetExascaleDbStorageVaultOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetExascaleDbStorageVaultInput, GetExascaleDbStorageVaultOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -3688,7 +3731,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func getOciOnboardingStatus(input: GetOciOnboardingStatusInput) async throws -> GetOciOnboardingStatusOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3731,6 +3774,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetOciOnboardingStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetOciOnboardingStatusInput, GetOciOnboardingStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetOciOnboardingStatusInput, GetOciOnboardingStatusOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetOciOnboardingStatusInput, GetOciOnboardingStatusOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetOciOnboardingStatusInput, GetOciOnboardingStatusOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -3767,7 +3811,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func getOdbNetwork(input: GetOdbNetworkInput) async throws -> GetOdbNetworkOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3810,6 +3854,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetOdbNetworkOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetOdbNetworkInput, GetOdbNetworkOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetOdbNetworkInput, GetOdbNetworkOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetOdbNetworkInput, GetOdbNetworkOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetOdbNetworkInput, GetOdbNetworkOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -3846,7 +3891,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func getOdbPeeringConnection(input: GetOdbPeeringConnectionInput) async throws -> GetOdbPeeringConnectionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3889,6 +3934,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetOdbPeeringConnectionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetOdbPeeringConnectionInput, GetOdbPeeringConnectionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetOdbPeeringConnectionInput, GetOdbPeeringConnectionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetOdbPeeringConnectionInput, GetOdbPeeringConnectionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetOdbPeeringConnectionInput, GetOdbPeeringConnectionOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -3924,7 +3970,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func initializeService(input: InitializeServiceInput) async throws -> InitializeServiceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3967,6 +4013,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<InitializeServiceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<InitializeServiceInput, InitializeServiceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<InitializeServiceInput, InitializeServiceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<InitializeServiceInput, InitializeServiceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<InitializeServiceInput, InitializeServiceOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -4003,7 +4050,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listAutonomousDatabaseBackups(input: ListAutonomousDatabaseBackupsInput) async throws -> ListAutonomousDatabaseBackupsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4046,6 +4093,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAutonomousDatabaseBackupsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAutonomousDatabaseBackupsInput, ListAutonomousDatabaseBackupsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAutonomousDatabaseBackupsInput, ListAutonomousDatabaseBackupsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAutonomousDatabaseBackupsInput, ListAutonomousDatabaseBackupsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAutonomousDatabaseBackupsInput, ListAutonomousDatabaseBackupsOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -4081,7 +4129,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listAutonomousDatabaseCharacterSets(input: ListAutonomousDatabaseCharacterSetsInput) async throws -> ListAutonomousDatabaseCharacterSetsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4124,6 +4172,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAutonomousDatabaseCharacterSetsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAutonomousDatabaseCharacterSetsInput, ListAutonomousDatabaseCharacterSetsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAutonomousDatabaseCharacterSetsInput, ListAutonomousDatabaseCharacterSetsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAutonomousDatabaseCharacterSetsInput, ListAutonomousDatabaseCharacterSetsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAutonomousDatabaseCharacterSetsInput, ListAutonomousDatabaseCharacterSetsOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -4160,7 +4209,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listAutonomousDatabaseClones(input: ListAutonomousDatabaseClonesInput) async throws -> ListAutonomousDatabaseClonesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4203,6 +4252,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAutonomousDatabaseClonesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAutonomousDatabaseClonesInput, ListAutonomousDatabaseClonesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAutonomousDatabaseClonesInput, ListAutonomousDatabaseClonesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAutonomousDatabaseClonesInput, ListAutonomousDatabaseClonesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAutonomousDatabaseClonesInput, ListAutonomousDatabaseClonesOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -4239,7 +4289,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listAutonomousDatabasePeers(input: ListAutonomousDatabasePeersInput) async throws -> ListAutonomousDatabasePeersOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4282,6 +4332,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAutonomousDatabasePeersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAutonomousDatabasePeersInput, ListAutonomousDatabasePeersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAutonomousDatabasePeersInput, ListAutonomousDatabasePeersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAutonomousDatabasePeersInput, ListAutonomousDatabasePeersOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAutonomousDatabasePeersInput, ListAutonomousDatabasePeersOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -4318,7 +4369,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listAutonomousDatabaseRefreshableClones(input: ListAutonomousDatabaseRefreshableClonesInput) async throws -> ListAutonomousDatabaseRefreshableClonesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4361,6 +4412,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAutonomousDatabaseRefreshableClonesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAutonomousDatabaseRefreshableClonesInput, ListAutonomousDatabaseRefreshableClonesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAutonomousDatabaseRefreshableClonesInput, ListAutonomousDatabaseRefreshableClonesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAutonomousDatabaseRefreshableClonesInput, ListAutonomousDatabaseRefreshableClonesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAutonomousDatabaseRefreshableClonesInput, ListAutonomousDatabaseRefreshableClonesOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -4396,7 +4448,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listAutonomousDatabaseVersions(input: ListAutonomousDatabaseVersionsInput) async throws -> ListAutonomousDatabaseVersionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4439,6 +4491,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAutonomousDatabaseVersionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAutonomousDatabaseVersionsInput, ListAutonomousDatabaseVersionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAutonomousDatabaseVersionsInput, ListAutonomousDatabaseVersionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAutonomousDatabaseVersionsInput, ListAutonomousDatabaseVersionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAutonomousDatabaseVersionsInput, ListAutonomousDatabaseVersionsOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -4474,7 +4527,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listAutonomousDatabases(input: ListAutonomousDatabasesInput) async throws -> ListAutonomousDatabasesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4517,6 +4570,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAutonomousDatabasesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAutonomousDatabasesInput, ListAutonomousDatabasesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAutonomousDatabasesInput, ListAutonomousDatabasesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAutonomousDatabasesInput, ListAutonomousDatabasesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAutonomousDatabasesInput, ListAutonomousDatabasesOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -4553,7 +4607,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listAutonomousVirtualMachines(input: ListAutonomousVirtualMachinesInput) async throws -> ListAutonomousVirtualMachinesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4596,6 +4650,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAutonomousVirtualMachinesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAutonomousVirtualMachinesInput, ListAutonomousVirtualMachinesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAutonomousVirtualMachinesInput, ListAutonomousVirtualMachinesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAutonomousVirtualMachinesInput, ListAutonomousVirtualMachinesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAutonomousVirtualMachinesInput, ListAutonomousVirtualMachinesOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -4632,7 +4687,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listCloudAutonomousVmClusters(input: ListCloudAutonomousVmClustersInput) async throws -> ListCloudAutonomousVmClustersOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4675,6 +4730,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListCloudAutonomousVmClustersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListCloudAutonomousVmClustersInput, ListCloudAutonomousVmClustersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListCloudAutonomousVmClustersInput, ListCloudAutonomousVmClustersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListCloudAutonomousVmClustersInput, ListCloudAutonomousVmClustersOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListCloudAutonomousVmClustersInput, ListCloudAutonomousVmClustersOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -4710,7 +4766,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listCloudExadataInfrastructures(input: ListCloudExadataInfrastructuresInput) async throws -> ListCloudExadataInfrastructuresOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4753,6 +4809,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListCloudExadataInfrastructuresOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListCloudExadataInfrastructuresInput, ListCloudExadataInfrastructuresOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListCloudExadataInfrastructuresInput, ListCloudExadataInfrastructuresOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListCloudExadataInfrastructuresInput, ListCloudExadataInfrastructuresOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListCloudExadataInfrastructuresInput, ListCloudExadataInfrastructuresOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -4789,7 +4846,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listCloudVmClusters(input: ListCloudVmClustersInput) async throws -> ListCloudVmClustersOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4832,6 +4889,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListCloudVmClustersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListCloudVmClustersInput, ListCloudVmClustersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListCloudVmClustersInput, ListCloudVmClustersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListCloudVmClustersInput, ListCloudVmClustersOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListCloudVmClustersInput, ListCloudVmClustersOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -4868,7 +4926,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listDbNodes(input: ListDbNodesInput) async throws -> ListDbNodesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4911,6 +4969,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListDbNodesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListDbNodesInput, ListDbNodesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListDbNodesInput, ListDbNodesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListDbNodesInput, ListDbNodesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListDbNodesInput, ListDbNodesOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -4947,7 +5006,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listDbServers(input: ListDbServersInput) async throws -> ListDbServersOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4990,6 +5049,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListDbServersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListDbServersInput, ListDbServersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListDbServersInput, ListDbServersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListDbServersInput, ListDbServersOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListDbServersInput, ListDbServersOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -5025,7 +5085,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listDbSystemShapes(input: ListDbSystemShapesInput) async throws -> ListDbSystemShapesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5068,6 +5128,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListDbSystemShapesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListDbSystemShapesInput, ListDbSystemShapesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListDbSystemShapesInput, ListDbSystemShapesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListDbSystemShapesInput, ListDbSystemShapesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListDbSystemShapesInput, ListDbSystemShapesOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -5104,7 +5165,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listExadbVmClusters(input: ListExadbVmClustersInput) async throws -> ListExadbVmClustersOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5147,6 +5208,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListExadbVmClustersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListExadbVmClustersInput, ListExadbVmClustersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListExadbVmClustersInput, ListExadbVmClustersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListExadbVmClustersInput, ListExadbVmClustersOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListExadbVmClustersInput, ListExadbVmClustersOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -5183,7 +5245,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listExascaleDbStorageVaults(input: ListExascaleDbStorageVaultsInput) async throws -> ListExascaleDbStorageVaultsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5226,6 +5288,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListExascaleDbStorageVaultsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListExascaleDbStorageVaultsInput, ListExascaleDbStorageVaultsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListExascaleDbStorageVaultsInput, ListExascaleDbStorageVaultsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListExascaleDbStorageVaultsInput, ListExascaleDbStorageVaultsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListExascaleDbStorageVaultsInput, ListExascaleDbStorageVaultsOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -5261,7 +5324,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listFlexComponents(input: ListFlexComponentsInput) async throws -> ListFlexComponentsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5304,6 +5367,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListFlexComponentsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListFlexComponentsInput, ListFlexComponentsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListFlexComponentsInput, ListFlexComponentsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListFlexComponentsInput, ListFlexComponentsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListFlexComponentsInput, ListFlexComponentsOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -5339,7 +5403,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listGiMinorVersions(input: ListGiMinorVersionsInput) async throws -> ListGiMinorVersionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5382,6 +5446,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListGiMinorVersionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListGiMinorVersionsInput, ListGiMinorVersionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListGiMinorVersionsInput, ListGiMinorVersionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListGiMinorVersionsInput, ListGiMinorVersionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListGiMinorVersionsInput, ListGiMinorVersionsOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -5417,7 +5482,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listGiVersions(input: ListGiVersionsInput) async throws -> ListGiVersionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5460,6 +5525,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListGiVersionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListGiVersionsInput, ListGiVersionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListGiVersionsInput, ListGiVersionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListGiVersionsInput, ListGiVersionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListGiVersionsInput, ListGiVersionsOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -5495,7 +5561,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listOdbNetworks(input: ListOdbNetworksInput) async throws -> ListOdbNetworksOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5538,6 +5604,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListOdbNetworksOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListOdbNetworksInput, ListOdbNetworksOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListOdbNetworksInput, ListOdbNetworksOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListOdbNetworksInput, ListOdbNetworksOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListOdbNetworksInput, ListOdbNetworksOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -5574,7 +5641,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listOdbPeeringConnections(input: ListOdbPeeringConnectionsInput) async throws -> ListOdbPeeringConnectionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5617,6 +5684,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListOdbPeeringConnectionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListOdbPeeringConnectionsInput, ListOdbPeeringConnectionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListOdbPeeringConnectionsInput, ListOdbPeeringConnectionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListOdbPeeringConnectionsInput, ListOdbPeeringConnectionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListOdbPeeringConnectionsInput, ListOdbPeeringConnectionsOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -5653,7 +5721,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listSystemVersions(input: ListSystemVersionsInput) async throws -> ListSystemVersionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5696,6 +5764,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListSystemVersionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListSystemVersionsInput, ListSystemVersionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListSystemVersionsInput, ListSystemVersionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListSystemVersionsInput, ListSystemVersionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListSystemVersionsInput, ListSystemVersionsOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -5728,7 +5797,7 @@ extension OdbClient {
     /// - `ResourceNotFoundException` : The operation tried to access a resource that doesn't exist. Make sure you provided the correct resource and try again.
     public func listTagsForResource(input: ListTagsForResourceInput) async throws -> ListTagsForResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5771,6 +5840,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTagsForResourceInput, ListTagsForResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -5808,7 +5878,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func rebootAutonomousDatabase(input: RebootAutonomousDatabaseInput) async throws -> RebootAutonomousDatabaseOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5851,6 +5921,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<RebootAutonomousDatabaseOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<RebootAutonomousDatabaseInput, RebootAutonomousDatabaseOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RebootAutonomousDatabaseInput, RebootAutonomousDatabaseOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<RebootAutonomousDatabaseInput, RebootAutonomousDatabaseOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<RebootAutonomousDatabaseInput, RebootAutonomousDatabaseOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -5887,7 +5958,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func rebootDbNode(input: RebootDbNodeInput) async throws -> RebootDbNodeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5930,6 +6001,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<RebootDbNodeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<RebootDbNodeInput, RebootDbNodeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RebootDbNodeInput, RebootDbNodeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<RebootDbNodeInput, RebootDbNodeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<RebootDbNodeInput, RebootDbNodeOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -5967,7 +6039,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func restoreAutonomousDatabase(input: RestoreAutonomousDatabaseInput) async throws -> RestoreAutonomousDatabaseOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6010,6 +6082,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<RestoreAutonomousDatabaseOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<RestoreAutonomousDatabaseInput, RestoreAutonomousDatabaseOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RestoreAutonomousDatabaseInput, RestoreAutonomousDatabaseOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<RestoreAutonomousDatabaseInput, RestoreAutonomousDatabaseOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<RestoreAutonomousDatabaseInput, RestoreAutonomousDatabaseOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -6047,7 +6120,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func shrinkAutonomousDatabase(input: ShrinkAutonomousDatabaseInput) async throws -> ShrinkAutonomousDatabaseOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6090,6 +6163,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ShrinkAutonomousDatabaseOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ShrinkAutonomousDatabaseInput, ShrinkAutonomousDatabaseOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ShrinkAutonomousDatabaseInput, ShrinkAutonomousDatabaseOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ShrinkAutonomousDatabaseInput, ShrinkAutonomousDatabaseOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ShrinkAutonomousDatabaseInput, ShrinkAutonomousDatabaseOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -6127,7 +6201,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func startAutonomousDatabase(input: StartAutonomousDatabaseInput) async throws -> StartAutonomousDatabaseOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6170,6 +6244,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartAutonomousDatabaseOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartAutonomousDatabaseInput, StartAutonomousDatabaseOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartAutonomousDatabaseInput, StartAutonomousDatabaseOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartAutonomousDatabaseInput, StartAutonomousDatabaseOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartAutonomousDatabaseInput, StartAutonomousDatabaseOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -6207,7 +6282,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func startAutonomousDatabaseRefresh(input: StartAutonomousDatabaseRefreshInput) async throws -> StartAutonomousDatabaseRefreshOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6250,6 +6325,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartAutonomousDatabaseRefreshOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartAutonomousDatabaseRefreshInput, StartAutonomousDatabaseRefreshOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartAutonomousDatabaseRefreshInput, StartAutonomousDatabaseRefreshOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartAutonomousDatabaseRefreshInput, StartAutonomousDatabaseRefreshOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartAutonomousDatabaseRefreshInput, StartAutonomousDatabaseRefreshOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -6286,7 +6362,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func startDbNode(input: StartDbNodeInput) async throws -> StartDbNodeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6329,6 +6405,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartDbNodeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartDbNodeInput, StartDbNodeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartDbNodeInput, StartDbNodeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartDbNodeInput, StartDbNodeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartDbNodeInput, StartDbNodeOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -6366,7 +6443,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func stopAutonomousDatabase(input: StopAutonomousDatabaseInput) async throws -> StopAutonomousDatabaseOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6409,6 +6486,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopAutonomousDatabaseOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopAutonomousDatabaseInput, StopAutonomousDatabaseOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopAutonomousDatabaseInput, StopAutonomousDatabaseOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StopAutonomousDatabaseInput, StopAutonomousDatabaseOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopAutonomousDatabaseInput, StopAutonomousDatabaseOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -6445,7 +6523,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func stopDbNode(input: StopDbNodeInput) async throws -> StopDbNodeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6488,6 +6566,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopDbNodeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopDbNodeInput, StopDbNodeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopDbNodeInput, StopDbNodeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StopDbNodeInput, StopDbNodeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopDbNodeInput, StopDbNodeOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -6525,7 +6604,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func switchoverAutonomousDatabase(input: SwitchoverAutonomousDatabaseInput) async throws -> SwitchoverAutonomousDatabaseOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6568,6 +6647,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SwitchoverAutonomousDatabaseOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SwitchoverAutonomousDatabaseInput, SwitchoverAutonomousDatabaseOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SwitchoverAutonomousDatabaseInput, SwitchoverAutonomousDatabaseOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SwitchoverAutonomousDatabaseInput, SwitchoverAutonomousDatabaseOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SwitchoverAutonomousDatabaseInput, SwitchoverAutonomousDatabaseOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -6601,7 +6681,7 @@ extension OdbClient {
     /// - `ServiceQuotaExceededException` : You have exceeded the service quota.
     public func tagResource(input: TagResourceInput) async throws -> TagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6644,6 +6724,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<TagResourceInput, TagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagResourceInput, TagResourceOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -6676,7 +6757,7 @@ extension OdbClient {
     /// - `ResourceNotFoundException` : The operation tried to access a resource that doesn't exist. Make sure you provided the correct resource and try again.
     public func untagResource(input: UntagResourceInput) async throws -> UntagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6719,6 +6800,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UntagResourceInput, UntagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagResourceInput, UntagResourceOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -6756,7 +6838,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func updateAutonomousDatabase(input: UpdateAutonomousDatabaseInput) async throws -> UpdateAutonomousDatabaseOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6799,6 +6881,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateAutonomousDatabaseOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateAutonomousDatabaseInput, UpdateAutonomousDatabaseOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateAutonomousDatabaseInput, UpdateAutonomousDatabaseOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateAutonomousDatabaseInput, UpdateAutonomousDatabaseOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateAutonomousDatabaseInput, UpdateAutonomousDatabaseOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -6836,7 +6919,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func updateAutonomousDatabaseBackup(input: UpdateAutonomousDatabaseBackupInput) async throws -> UpdateAutonomousDatabaseBackupOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6879,6 +6962,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateAutonomousDatabaseBackupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateAutonomousDatabaseBackupInput, UpdateAutonomousDatabaseBackupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateAutonomousDatabaseBackupInput, UpdateAutonomousDatabaseBackupOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateAutonomousDatabaseBackupInput, UpdateAutonomousDatabaseBackupOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateAutonomousDatabaseBackupInput, UpdateAutonomousDatabaseBackupOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -6916,7 +7000,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func updateCloudAutonomousVmCluster(input: UpdateCloudAutonomousVmClusterInput) async throws -> UpdateCloudAutonomousVmClusterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6959,6 +7043,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateCloudAutonomousVmClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateCloudAutonomousVmClusterInput, UpdateCloudAutonomousVmClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateCloudAutonomousVmClusterInput, UpdateCloudAutonomousVmClusterOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateCloudAutonomousVmClusterInput, UpdateCloudAutonomousVmClusterOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateCloudAutonomousVmClusterInput, UpdateCloudAutonomousVmClusterOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -6996,7 +7081,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func updateCloudExadataInfrastructure(input: UpdateCloudExadataInfrastructureInput) async throws -> UpdateCloudExadataInfrastructureOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7039,6 +7124,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateCloudExadataInfrastructureOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateCloudExadataInfrastructureInput, UpdateCloudExadataInfrastructureOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateCloudExadataInfrastructureInput, UpdateCloudExadataInfrastructureOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateCloudExadataInfrastructureInput, UpdateCloudExadataInfrastructureOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateCloudExadataInfrastructureInput, UpdateCloudExadataInfrastructureOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -7076,7 +7162,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func updateCloudExadataInfrastructureStorageCapacity(input: UpdateCloudExadataInfrastructureStorageCapacityInput) async throws -> UpdateCloudExadataInfrastructureStorageCapacityOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7119,6 +7205,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateCloudExadataInfrastructureStorageCapacityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateCloudExadataInfrastructureStorageCapacityInput, UpdateCloudExadataInfrastructureStorageCapacityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateCloudExadataInfrastructureStorageCapacityInput, UpdateCloudExadataInfrastructureStorageCapacityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateCloudExadataInfrastructureStorageCapacityInput, UpdateCloudExadataInfrastructureStorageCapacityOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateCloudExadataInfrastructureStorageCapacityInput, UpdateCloudExadataInfrastructureStorageCapacityOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -7156,7 +7243,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func updateCloudVmCluster(input: UpdateCloudVmClusterInput) async throws -> UpdateCloudVmClusterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7199,6 +7286,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateCloudVmClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateCloudVmClusterInput, UpdateCloudVmClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateCloudVmClusterInput, UpdateCloudVmClusterOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateCloudVmClusterInput, UpdateCloudVmClusterOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateCloudVmClusterInput, UpdateCloudVmClusterOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -7236,7 +7324,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func updateExadbVmCluster(input: UpdateExadbVmClusterInput) async throws -> UpdateExadbVmClusterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7279,6 +7367,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateExadbVmClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateExadbVmClusterInput, UpdateExadbVmClusterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateExadbVmClusterInput, UpdateExadbVmClusterOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateExadbVmClusterInput, UpdateExadbVmClusterOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateExadbVmClusterInput, UpdateExadbVmClusterOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -7316,7 +7405,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func updateExascaleCloudExadataInfrastructure(input: UpdateExascaleCloudExadataInfrastructureInput) async throws -> UpdateExascaleCloudExadataInfrastructureOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7359,6 +7448,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateExascaleCloudExadataInfrastructureOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateExascaleCloudExadataInfrastructureInput, UpdateExascaleCloudExadataInfrastructureOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateExascaleCloudExadataInfrastructureInput, UpdateExascaleCloudExadataInfrastructureOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateExascaleCloudExadataInfrastructureInput, UpdateExascaleCloudExadataInfrastructureOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateExascaleCloudExadataInfrastructureInput, UpdateExascaleCloudExadataInfrastructureOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -7396,7 +7486,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func updateExascaleDbStorageVault(input: UpdateExascaleDbStorageVaultInput) async throws -> UpdateExascaleDbStorageVaultOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7439,6 +7529,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateExascaleDbStorageVaultOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateExascaleDbStorageVaultInput, UpdateExascaleDbStorageVaultOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateExascaleDbStorageVaultInput, UpdateExascaleDbStorageVaultOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateExascaleDbStorageVaultInput, UpdateExascaleDbStorageVaultOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateExascaleDbStorageVaultInput, UpdateExascaleDbStorageVaultOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -7476,7 +7567,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func updateOdbNetwork(input: UpdateOdbNetworkInput) async throws -> UpdateOdbNetworkOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7519,6 +7610,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateOdbNetworkOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateOdbNetworkInput, UpdateOdbNetworkOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateOdbNetworkInput, UpdateOdbNetworkOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateOdbNetworkInput, UpdateOdbNetworkOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateOdbNetworkInput, UpdateOdbNetworkOutput>(serviceID: serviceName, version: OdbClient.version, config: config))
@@ -7556,7 +7648,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func updateOdbPeeringConnection(input: UpdateOdbPeeringConnectionInput) async throws -> UpdateOdbPeeringConnectionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7599,6 +7691,7 @@ extension OdbClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateOdbPeeringConnectionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateOdbPeeringConnectionInput, UpdateOdbPeeringConnectionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateOdbPeeringConnectionInput, UpdateOdbPeeringConnectionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateOdbPeeringConnectionInput, UpdateOdbPeeringConnectionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "odb"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateOdbPeeringConnectionInput, UpdateOdbPeeringConnectionOutput>(serviceID: serviceName, version: OdbClient.version, config: config))

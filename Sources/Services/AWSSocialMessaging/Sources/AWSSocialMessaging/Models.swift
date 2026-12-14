@@ -432,6 +432,10 @@ extension SocialMessagingClientTypes {
         /// The quality rating of the phone number.
         /// This member is required.
         public var qualityRating: Swift.String?
+        /// The business username of the phone number. Omitted when the phone number has no username.
+        public var username: Swift.String?
+        /// The status of the phone number's username: approved or reserved. Omitted when the phone number has no username.
+        public var usernameStatus: Swift.String?
 
         public init(
             arn: Swift.String? = nil,
@@ -441,7 +445,9 @@ extension SocialMessagingClientTypes {
             metaPhoneNumberId: Swift.String? = nil,
             phoneNumber: Swift.String? = nil,
             phoneNumberId: Swift.String? = nil,
-            qualityRating: Swift.String? = nil
+            qualityRating: Swift.String? = nil,
+            username: Swift.String? = nil,
+            usernameStatus: Swift.String? = nil
         ) {
             self.arn = arn
             self.dataLocalizationRegion = dataLocalizationRegion
@@ -451,6 +457,8 @@ extension SocialMessagingClientTypes {
             self.phoneNumber = phoneNumber
             self.phoneNumberId = phoneNumberId
             self.qualityRating = qualityRating
+            self.username = username
+            self.usernameStatus = usernameStatus
         }
     }
 }
@@ -1034,6 +1042,23 @@ public struct DeleteWhatsAppMessageTemplateInput: Swift.Sendable {
 }
 
 public struct DeleteWhatsAppMessageTemplateOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteWhatsAppUsernameInput: Swift.Sendable {
+    /// The unique identifier of the phone number whose username to delete. The phone number identifiers are formatted as phone-number-id-01234567890123456789012345678901. Use GetLinkedWhatsAppBusinessAccount to find a phone number's ID.
+    /// This member is required.
+    public var originationPhoneNumberId: Swift.String?
+
+    public init(
+        originationPhoneNumberId: Swift.String? = nil
+    ) {
+        self.originationPhoneNumberId = originationPhoneNumberId
+    }
+}
+
+public struct DeleteWhatsAppUsernameOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -2558,6 +2583,30 @@ public struct UpdateWhatsAppMessageTemplateOutput: Swift.Sendable {
     public init() { }
 }
 
+public struct ListWhatsAppUsernameSuggestionsInput: Swift.Sendable {
+    /// The unique identifier of the phone number to list username suggestions for. The phone number identifiers are formatted as phone-number-id-01234567890123456789012345678901. Use GetLinkedWhatsAppBusinessAccount to find a phone number's ID.
+    /// This member is required.
+    public var originationPhoneNumberId: Swift.String?
+
+    public init(
+        originationPhoneNumberId: Swift.String? = nil
+    ) {
+        self.originationPhoneNumberId = originationPhoneNumberId
+    }
+}
+
+public struct ListWhatsAppUsernameSuggestionsOutput: Swift.Sendable {
+    /// The usernames that Meta reserved for the business portfolio. The list is empty when there are none.
+    /// This member is required.
+    public var metaUsernameSuggestions: [Swift.String]?
+
+    public init(
+        metaUsernameSuggestions: [Swift.String]? = nil
+    ) {
+        self.metaUsernameSuggestions = metaUsernameSuggestions
+    }
+}
+
 public struct PostWhatsAppMessageMediaInput: Swift.Sendable {
     /// The ID of the phone number to associate with the WhatsApp media file. The phone number identifiers are formatted as phone-number-id-01234567890123456789012345678901. Use [GetLinkedWhatsAppBusinessAccount](https://docs.aws.amazon.com/social-messaging/latest/APIReference/API_GetLinkedWhatsAppBusinessAccount.html) to find a phone number's id.
     /// This member is required.
@@ -2722,6 +2771,43 @@ public struct UpdateLinkedWhatsAppBusinessAccountPhoneNumberOutput: Swift.Sendab
         phoneNumberId: Swift.String? = nil
     ) {
         self.phoneNumberId = phoneNumberId
+    }
+}
+
+public struct UpdateWhatsAppUsernameInput: Swift.Sendable {
+    /// The unique identifier of the phone number to set the username for. The phone number identifiers are formatted as phone-number-id-01234567890123456789012345678901. Use GetLinkedWhatsAppBusinessAccount to find a phone number's ID.
+    /// This member is required.
+    public var originationPhoneNumberId: Swift.String?
+    /// What to do when another phone number in the same business portfolio already uses the username. Valid values are none and force_transfer. With none, the default, the request fails. With force_transfer, the username moves from the other phone number to this one.
+    public var transferAction: Swift.String?
+    /// The username to adopt. A username is 3 to 35 characters long and can contain only lowercase letters (a-z), digits (0-9), periods (.), and underscores (_). It must contain at least one letter, can't start or end with a period or contain two consecutive periods, can't start with www, and can't end with a domain suffix such as .com. Usernames are compared without regard to case. Meta can reject a username that meets these rules. If a Facebook Page or Instagram account already uses the username, you must link your phone number to that account first.
+    /// This member is required.
+    public var username: Swift.String?
+
+    public init(
+        originationPhoneNumberId: Swift.String? = nil,
+        transferAction: Swift.String? = nil,
+        username: Swift.String? = nil
+    ) {
+        self.originationPhoneNumberId = originationPhoneNumberId
+        self.transferAction = transferAction
+        self.username = username
+    }
+}
+
+extension UpdateWhatsAppUsernameInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UpdateWhatsAppUsernameInput(originationPhoneNumberId: \(Swift.String(describing: originationPhoneNumberId)), transferAction: \(Swift.String(describing: transferAction)), username: \"CONTENT_REDACTED\")"}
+}
+
+public struct UpdateWhatsAppUsernameOutput: Swift.Sendable {
+    /// The status of the username. Valid values are approved, when WhatsApp users can see the username, and reserved, when the username is held for the phone number but not yet visible.
+    public var status: Swift.String?
+
+    public init(
+        status: Swift.String? = nil
+    ) {
+        self.status = status
     }
 }
 
@@ -2958,6 +3044,27 @@ extension DeleteWhatsAppMessageTemplateInput {
         }
         let idQueryItem = Smithy.URIQueryItem(name: "id".urlPercentEncoding(), value: Swift.String(id).urlPercentEncoding())
         items.append(idQueryItem)
+        return items
+    }
+}
+
+extension DeleteWhatsAppUsernameInput {
+
+    static func urlPathProvider(_ value: DeleteWhatsAppUsernameInput) -> Swift.String? {
+        return "/v1/whatsapp/username"
+    }
+}
+
+extension DeleteWhatsAppUsernameInput {
+
+    static func queryItemProvider(_ value: DeleteWhatsAppUsernameInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        guard let originationPhoneNumberId = value.originationPhoneNumberId else {
+            let message = "Creating a URL Query Item failed. originationPhoneNumberId is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let originationPhoneNumberIdQueryItem = Smithy.URIQueryItem(name: "originationPhoneNumberId".urlPercentEncoding(), value: Swift.String(originationPhoneNumberId).urlPercentEncoding())
+        items.append(originationPhoneNumberIdQueryItem)
         return items
     }
 }
@@ -3316,6 +3423,27 @@ extension ListWhatsAppTemplateLibraryInput {
     }
 }
 
+extension ListWhatsAppUsernameSuggestionsInput {
+
+    static func urlPathProvider(_ value: ListWhatsAppUsernameSuggestionsInput) -> Swift.String? {
+        return "/v1/whatsapp/username/suggestions"
+    }
+}
+
+extension ListWhatsAppUsernameSuggestionsInput {
+
+    static func queryItemProvider(_ value: ListWhatsAppUsernameSuggestionsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        guard let originationPhoneNumberId = value.originationPhoneNumberId else {
+            let message = "Creating a URL Query Item failed. originationPhoneNumberId is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let originationPhoneNumberIdQueryItem = Smithy.URIQueryItem(name: "originationPhoneNumberId".urlPercentEncoding(), value: Swift.String(originationPhoneNumberId).urlPercentEncoding())
+        items.append(originationPhoneNumberIdQueryItem)
+        return items
+    }
+}
+
 extension PostWhatsAppMessageMediaInput {
 
     static func urlPathProvider(_ value: PostWhatsAppMessageMediaInput) -> Swift.String? {
@@ -3418,6 +3546,13 @@ extension UpdateWhatsAppMessageTemplateInput {
 
     static func urlPathProvider(_ value: UpdateWhatsAppMessageTemplateInput) -> Swift.String? {
         return "/v1/whatsapp/template"
+    }
+}
+
+extension UpdateWhatsAppUsernameInput {
+
+    static func urlPathProvider(_ value: UpdateWhatsAppUsernameInput) -> Swift.String? {
+        return "/v1/whatsapp/username"
     }
 }
 
@@ -3652,6 +3787,16 @@ extension UpdateWhatsAppMessageTemplateInput {
     }
 }
 
+extension UpdateWhatsAppUsernameInput {
+
+    static func write(value: UpdateWhatsAppUsernameInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["originationPhoneNumberId"].write(value.originationPhoneNumberId)
+        try writer["transferAction"].write(value.transferAction)
+        try writer["username"].write(value.username)
+    }
+}
+
 extension AssociateWhatsAppBusinessAccountOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> AssociateWhatsAppBusinessAccountOutput {
@@ -3754,6 +3899,13 @@ extension DeleteWhatsAppMessageTemplateOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteWhatsAppMessageTemplateOutput {
         return DeleteWhatsAppMessageTemplateOutput()
+    }
+}
+
+extension DeleteWhatsAppUsernameOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteWhatsAppUsernameOutput {
+        return DeleteWhatsAppUsernameOutput()
     }
 }
 
@@ -3962,6 +4114,18 @@ extension ListWhatsAppTemplateLibraryOutput {
     }
 }
 
+extension ListWhatsAppUsernameSuggestionsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListWhatsAppUsernameSuggestionsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListWhatsAppUsernameSuggestionsOutput()
+        value.metaUsernameSuggestions = try reader["metaUsernameSuggestions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
 extension PostWhatsAppMessageMediaOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PostWhatsAppMessageMediaOutput {
@@ -4090,6 +4254,18 @@ extension UpdateWhatsAppMessageTemplateOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateWhatsAppMessageTemplateOutput {
         return UpdateWhatsAppMessageTemplateOutput()
+    }
+}
+
+extension UpdateWhatsAppUsernameOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateWhatsAppUsernameOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateWhatsAppUsernameOutput()
+        value.status = try reader["status"].readIfPresent()
+        return value
     }
 }
 
@@ -4269,6 +4445,26 @@ enum DeleteWhatsAppMessageTemplateOutputError {
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
             case "AccessDeniedByMetaException": return try AccessDeniedByMetaException.makeError(baseError: baseError)
+            case "DependencyException": return try DependencyException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "InvalidParametersException": return try InvalidParametersException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottledRequestException": return try ThrottledRequestException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteWhatsAppUsernameOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "DependencyException": return try DependencyException.makeError(baseError: baseError)
             case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
             case "InvalidParametersException": return try InvalidParametersException.makeError(baseError: baseError)
@@ -4591,6 +4787,26 @@ enum ListWhatsAppTemplateLibraryOutputError {
     }
 }
 
+enum ListWhatsAppUsernameSuggestionsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "DependencyException": return try DependencyException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "InvalidParametersException": return try InvalidParametersException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottledRequestException": return try ThrottledRequestException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum PostWhatsAppMessageMediaOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -4833,6 +5049,26 @@ enum UpdateWhatsAppMessageTemplateOutputError {
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
             case "AccessDeniedByMetaException": return try AccessDeniedByMetaException.makeError(baseError: baseError)
+            case "DependencyException": return try DependencyException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "InvalidParametersException": return try InvalidParametersException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottledRequestException": return try ThrottledRequestException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateWhatsAppUsernameOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "DependencyException": return try DependencyException.makeError(baseError: baseError)
             case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
             case "InvalidParametersException": return try InvalidParametersException.makeError(baseError: baseError)
@@ -5387,6 +5623,8 @@ extension SocialMessagingClientTypes.WhatsAppPhoneNumberDetail {
         value.displayPhoneNumber = try reader["displayPhoneNumber"].readIfPresent() ?? ""
         value.qualityRating = try reader["qualityRating"].readIfPresent() ?? ""
         value.dataLocalizationRegion = try reader["dataLocalizationRegion"].readIfPresent()
+        value.username = try reader["username"].readIfPresent()
+        value.usernameStatus = try reader["usernameStatus"].readIfPresent()
         return value
     }
 }

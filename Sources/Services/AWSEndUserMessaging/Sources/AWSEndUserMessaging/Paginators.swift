@@ -11,64 +11,34 @@ import protocol ClientRuntime.PaginateToken
 import struct ClientRuntime.PaginatorSequence
 
 extension EndUserMessagingClient {
-    /// Paginate over `[ListBrandProfileAttributesOutput]` results.
+    /// Paginate over `[ListAgreementsOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
     /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
     /// until then. If there are errors in your request, you will see the failures only after you start iterating.
     /// - Parameters:
-    ///     - input: A `[ListBrandProfileAttributesInput]` to start pagination
-    /// - Returns: An `AsyncSequence` that can iterate over `ListBrandProfileAttributesOutput`
-    public func listBrandProfileAttributesPaginated(input: ListBrandProfileAttributesInput) -> ClientRuntime.PaginatorSequence<ListBrandProfileAttributesInput, ListBrandProfileAttributesOutput> {
-        return ClientRuntime.PaginatorSequence<ListBrandProfileAttributesInput, ListBrandProfileAttributesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listBrandProfileAttributes(input:))
+    ///     - input: A `[ListAgreementsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListAgreementsOutput`
+    public func listAgreementsPaginated(input: ListAgreementsInput) -> ClientRuntime.PaginatorSequence<ListAgreementsInput, ListAgreementsOutput> {
+        return ClientRuntime.PaginatorSequence<ListAgreementsInput, ListAgreementsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listAgreements(input:))
     }
 }
 
-extension ListBrandProfileAttributesInput: ClientRuntime.PaginateToken {
-    public func usingPaginationToken(_ token: Swift.String) -> ListBrandProfileAttributesInput {
-        return ListBrandProfileAttributesInput(
-            brandProfileId: self.brandProfileId,
+extension ListAgreementsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListAgreementsInput {
+        return ListAgreementsInput(
+            filters: self.filters,
             maxResults: self.maxResults,
             nextToken: token
         )}
 }
 
-extension PaginatorSequence where OperationStackInput == ListBrandProfileAttributesInput, OperationStackOutput == ListBrandProfileAttributesOutput {
-    /// This paginator transforms the `AsyncSequence` returned by `listBrandProfileAttributesPaginated`
-    /// to access the nested member `[EndUserMessagingClientTypes.BrandProfileAttributeSummary]`
-    /// - Returns: `[EndUserMessagingClientTypes.BrandProfileAttributeSummary]`
-    public func brandProfileAttributes() async throws -> [EndUserMessagingClientTypes.BrandProfileAttributeSummary] {
-        return try await self.asyncCompactMap { item in item.brandProfileAttributes }
-    }
-}
-extension EndUserMessagingClient {
-    /// Paginate over `[ListBrandProfilesOutput]` results.
-    ///
-    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
-    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
-    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
-    /// - Parameters:
-    ///     - input: A `[ListBrandProfilesInput]` to start pagination
-    /// - Returns: An `AsyncSequence` that can iterate over `ListBrandProfilesOutput`
-    public func listBrandProfilesPaginated(input: ListBrandProfilesInput) -> ClientRuntime.PaginatorSequence<ListBrandProfilesInput, ListBrandProfilesOutput> {
-        return ClientRuntime.PaginatorSequence<ListBrandProfilesInput, ListBrandProfilesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listBrandProfiles(input:))
-    }
-}
-
-extension ListBrandProfilesInput: ClientRuntime.PaginateToken {
-    public func usingPaginationToken(_ token: Swift.String) -> ListBrandProfilesInput {
-        return ListBrandProfilesInput(
-            maxResults: self.maxResults,
-            nextToken: token
-        )}
-}
-
-extension PaginatorSequence where OperationStackInput == ListBrandProfilesInput, OperationStackOutput == ListBrandProfilesOutput {
-    /// This paginator transforms the `AsyncSequence` returned by `listBrandProfilesPaginated`
-    /// to access the nested member `[EndUserMessagingClientTypes.BrandProfileInfo]`
-    /// - Returns: `[EndUserMessagingClientTypes.BrandProfileInfo]`
-    public func brandProfiles() async throws -> [EndUserMessagingClientTypes.BrandProfileInfo] {
-        return try await self.asyncCompactMap { item in item.brandProfiles }
+extension PaginatorSequence where OperationStackInput == ListAgreementsInput, OperationStackOutput == ListAgreementsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listAgreementsPaginated`
+    /// to access the nested member `[EndUserMessagingClientTypes.Agreement]`
+    /// - Returns: `[EndUserMessagingClientTypes.Agreement]`
+    public func agreements() async throws -> [EndUserMessagingClientTypes.Agreement] {
+        return try await self.asyncCompactMap { item in item.agreements }
     }
 }
 extension EndUserMessagingClient {
@@ -102,66 +72,5 @@ extension PaginatorSequence where OperationStackInput == ListJobsInput, Operatio
     /// - Returns: `[EndUserMessagingClientTypes.JobSummary]`
     public func jobs() async throws -> [EndUserMessagingClientTypes.JobSummary] {
         return try await self.asyncCompactMap { item in item.jobs }
-    }
-}
-extension EndUserMessagingClient {
-    /// Paginate over `[ListNotifyCodeConfigurationsOutput]` results.
-    ///
-    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
-    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
-    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
-    /// - Parameters:
-    ///     - input: A `[ListNotifyCodeConfigurationsInput]` to start pagination
-    /// - Returns: An `AsyncSequence` that can iterate over `ListNotifyCodeConfigurationsOutput`
-    public func listNotifyCodeConfigurationsPaginated(input: ListNotifyCodeConfigurationsInput) -> ClientRuntime.PaginatorSequence<ListNotifyCodeConfigurationsInput, ListNotifyCodeConfigurationsOutput> {
-        return ClientRuntime.PaginatorSequence<ListNotifyCodeConfigurationsInput, ListNotifyCodeConfigurationsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listNotifyCodeConfigurations(input:))
-    }
-}
-
-extension ListNotifyCodeConfigurationsInput: ClientRuntime.PaginateToken {
-    public func usingPaginationToken(_ token: Swift.String) -> ListNotifyCodeConfigurationsInput {
-        return ListNotifyCodeConfigurationsInput(
-            maxResults: self.maxResults,
-            nextToken: token
-        )}
-}
-
-extension PaginatorSequence where OperationStackInput == ListNotifyCodeConfigurationsInput, OperationStackOutput == ListNotifyCodeConfigurationsOutput {
-    /// This paginator transforms the `AsyncSequence` returned by `listNotifyCodeConfigurationsPaginated`
-    /// to access the nested member `[EndUserMessagingClientTypes.NotifyCodeConfiguration]`
-    /// - Returns: `[EndUserMessagingClientTypes.NotifyCodeConfiguration]`
-    public func notifyCodeConfigurations() async throws -> [EndUserMessagingClientTypes.NotifyCodeConfiguration] {
-        return try await self.asyncCompactMap { item in item.notifyCodeConfigurations }
-    }
-}
-extension EndUserMessagingClient {
-    /// Paginate over `[ListRegistrationsFromBrandProfileOutput]` results.
-    ///
-    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
-    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
-    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
-    /// - Parameters:
-    ///     - input: A `[ListRegistrationsFromBrandProfileInput]` to start pagination
-    /// - Returns: An `AsyncSequence` that can iterate over `ListRegistrationsFromBrandProfileOutput`
-    public func listRegistrationsFromBrandProfilePaginated(input: ListRegistrationsFromBrandProfileInput) -> ClientRuntime.PaginatorSequence<ListRegistrationsFromBrandProfileInput, ListRegistrationsFromBrandProfileOutput> {
-        return ClientRuntime.PaginatorSequence<ListRegistrationsFromBrandProfileInput, ListRegistrationsFromBrandProfileOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listRegistrationsFromBrandProfile(input:))
-    }
-}
-
-extension ListRegistrationsFromBrandProfileInput: ClientRuntime.PaginateToken {
-    public func usingPaginationToken(_ token: Swift.String) -> ListRegistrationsFromBrandProfileInput {
-        return ListRegistrationsFromBrandProfileInput(
-            brandProfileId: self.brandProfileId,
-            maxResults: self.maxResults,
-            nextToken: token
-        )}
-}
-
-extension PaginatorSequence where OperationStackInput == ListRegistrationsFromBrandProfileInput, OperationStackOutput == ListRegistrationsFromBrandProfileOutput {
-    /// This paginator transforms the `AsyncSequence` returned by `listRegistrationsFromBrandProfilePaginated`
-    /// to access the nested member `[EndUserMessagingClientTypes.RegistrationAssociationSummary]`
-    /// - Returns: `[EndUserMessagingClientTypes.RegistrationAssociationSummary]`
-    public func registrationAssociations() async throws -> [EndUserMessagingClientTypes.RegistrationAssociationSummary] {
-        return try await self.asyncCompactMap { item in item.registrationAssociations }
     }
 }
