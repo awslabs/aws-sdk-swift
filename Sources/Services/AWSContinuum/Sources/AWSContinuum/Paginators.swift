@@ -75,6 +75,304 @@ extension PaginatorSequence where OperationStackInput == ListPackageDecisionsInp
     }
 }
 extension ContinuumClient {
+    /// Paginate over `[ListPentestActorMessagesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListPentestActorMessagesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListPentestActorMessagesOutput`
+    public func listPentestActorMessagesPaginated(input: ListPentestActorMessagesInput) -> ClientRuntime.PaginatorSequence<ListPentestActorMessagesInput, ListPentestActorMessagesOutput> {
+        return ClientRuntime.PaginatorSequence<ListPentestActorMessagesInput, ListPentestActorMessagesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listPentestActorMessages(input:))
+    }
+}
+
+extension ListPentestActorMessagesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListPentestActorMessagesInput {
+        return ListPentestActorMessagesInput(
+            actorIdentifier: self.actorIdentifier,
+            environmentId: self.environmentId,
+            maxResults: self.maxResults,
+            nextToken: token,
+            pentestId: self.pentestId
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListPentestActorMessagesInput, OperationStackOutput == ListPentestActorMessagesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listPentestActorMessagesPaginated`
+    /// to access the nested member `[ContinuumClientTypes.PentestActorMessage]`
+    /// - Returns: `[ContinuumClientTypes.PentestActorMessage]`
+    public func messages() async throws -> [ContinuumClientTypes.PentestActorMessage] {
+        return try await self.asyncCompactMap { item in item.messages }
+    }
+}
+extension ContinuumClient {
+    /// Paginate over `[ListPentestDiscoveredEndpointsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListPentestDiscoveredEndpointsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListPentestDiscoveredEndpointsOutput`
+    public func listPentestDiscoveredEndpointsPaginated(input: ListPentestDiscoveredEndpointsInput) -> ClientRuntime.PaginatorSequence<ListPentestDiscoveredEndpointsInput, ListPentestDiscoveredEndpointsOutput> {
+        return ClientRuntime.PaginatorSequence<ListPentestDiscoveredEndpointsInput, ListPentestDiscoveredEndpointsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listPentestDiscoveredEndpoints(input:))
+    }
+}
+
+extension ListPentestDiscoveredEndpointsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListPentestDiscoveredEndpointsInput {
+        return ListPentestDiscoveredEndpointsInput(
+            environmentId: self.environmentId,
+            maxResults: self.maxResults,
+            nextToken: token,
+            pentestJobId: self.pentestJobId,
+            prefix: self.prefix
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListPentestDiscoveredEndpointsInput, OperationStackOutput == ListPentestDiscoveredEndpointsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listPentestDiscoveredEndpointsPaginated`
+    /// to access the nested member `[ContinuumClientTypes.PentestDiscoveredEndpoint]`
+    /// - Returns: `[ContinuumClientTypes.PentestDiscoveredEndpoint]`
+    public func discoveredEndpoints() async throws -> [ContinuumClientTypes.PentestDiscoveredEndpoint] {
+        return try await self.asyncCompactMap { item in item.discoveredEndpoints }
+    }
+}
+extension ContinuumClient {
+    /// Paginate over `[ListPentestFindingsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListPentestFindingsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListPentestFindingsOutput`
+    public func listPentestFindingsPaginated(input: ListPentestFindingsInput) -> ClientRuntime.PaginatorSequence<ListPentestFindingsInput, ListPentestFindingsOutput> {
+        return ClientRuntime.PaginatorSequence<ListPentestFindingsInput, ListPentestFindingsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listPentestFindings(input:))
+    }
+}
+
+extension ListPentestFindingsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListPentestFindingsInput {
+        return ListPentestFindingsInput(
+            confidence: self.confidence,
+            environmentId: self.environmentId,
+            maxResults: self.maxResults,
+            name: self.name,
+            nextToken: token,
+            pentestJobId: self.pentestJobId,
+            riskLevel: self.riskLevel,
+            riskType: self.riskType,
+            status: self.status
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListPentestFindingsInput, OperationStackOutput == ListPentestFindingsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listPentestFindingsPaginated`
+    /// to access the nested member `[ContinuumClientTypes.PentestFindingSummary]`
+    /// - Returns: `[ContinuumClientTypes.PentestFindingSummary]`
+    public func findingsSummaries() async throws -> [ContinuumClientTypes.PentestFindingSummary] {
+        return try await self.asyncCompactMap { item in item.findingsSummaries }
+    }
+}
+extension ContinuumClient {
+    /// Paginate over `[ListPentestIntegratedResourcesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListPentestIntegratedResourcesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListPentestIntegratedResourcesOutput`
+    public func listPentestIntegratedResourcesPaginated(input: ListPentestIntegratedResourcesInput) -> ClientRuntime.PaginatorSequence<ListPentestIntegratedResourcesInput, ListPentestIntegratedResourcesOutput> {
+        return ClientRuntime.PaginatorSequence<ListPentestIntegratedResourcesInput, ListPentestIntegratedResourcesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listPentestIntegratedResources(input:))
+    }
+}
+
+extension ListPentestIntegratedResourcesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListPentestIntegratedResourcesInput {
+        return ListPentestIntegratedResourcesInput(
+            environmentId: self.environmentId,
+            integrationId: self.integrationId,
+            maxResults: self.maxResults,
+            nextToken: token,
+            resourceType: self.resourceType
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListPentestIntegratedResourcesInput, OperationStackOutput == ListPentestIntegratedResourcesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listPentestIntegratedResourcesPaginated`
+    /// to access the nested member `[ContinuumClientTypes.PentestIntegratedResourceSummary]`
+    /// - Returns: `[ContinuumClientTypes.PentestIntegratedResourceSummary]`
+    public func integratedResourceSummaries() async throws -> [ContinuumClientTypes.PentestIntegratedResourceSummary] {
+        return try await self.asyncCompactMap { item in item.integratedResourceSummaries }
+    }
+}
+extension ContinuumClient {
+    /// Paginate over `[ListPentestJobsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListPentestJobsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListPentestJobsOutput`
+    public func listPentestJobsPaginated(input: ListPentestJobsInput) -> ClientRuntime.PaginatorSequence<ListPentestJobsInput, ListPentestJobsOutput> {
+        return ClientRuntime.PaginatorSequence<ListPentestJobsInput, ListPentestJobsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listPentestJobs(input:))
+    }
+}
+
+extension ListPentestJobsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListPentestJobsInput {
+        return ListPentestJobsInput(
+            environmentId: self.environmentId,
+            jobType: self.jobType,
+            maxResults: self.maxResults,
+            nextToken: token,
+            pentestId: self.pentestId
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListPentestJobsInput, OperationStackOutput == ListPentestJobsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listPentestJobsPaginated`
+    /// to access the nested member `[ContinuumClientTypes.PentestJobSummary]`
+    /// - Returns: `[ContinuumClientTypes.PentestJobSummary]`
+    public func pentestJobSummaries() async throws -> [ContinuumClientTypes.PentestJobSummary] {
+        return try await self.asyncCompactMap { item in item.pentestJobSummaries }
+    }
+}
+extension ContinuumClient {
+    /// Paginate over `[ListPentestJobTasksOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListPentestJobTasksInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListPentestJobTasksOutput`
+    public func listPentestJobTasksPaginated(input: ListPentestJobTasksInput) -> ClientRuntime.PaginatorSequence<ListPentestJobTasksInput, ListPentestJobTasksOutput> {
+        return ClientRuntime.PaginatorSequence<ListPentestJobTasksInput, ListPentestJobTasksOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listPentestJobTasks(input:))
+    }
+}
+
+extension ListPentestJobTasksInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListPentestJobTasksInput {
+        return ListPentestJobTasksInput(
+            categoryName: self.categoryName,
+            environmentId: self.environmentId,
+            maxResults: self.maxResults,
+            nextToken: token,
+            pentestJobId: self.pentestJobId,
+            stepName: self.stepName
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListPentestJobTasksInput, OperationStackOutput == ListPentestJobTasksOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listPentestJobTasksPaginated`
+    /// to access the nested member `[ContinuumClientTypes.PentestTaskSummary]`
+    /// - Returns: `[ContinuumClientTypes.PentestTaskSummary]`
+    public func taskSummaries() async throws -> [ContinuumClientTypes.PentestTaskSummary] {
+        return try await self.asyncCompactMap { item in item.taskSummaries }
+    }
+}
+extension ContinuumClient {
+    /// Paginate over `[ListPentestsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListPentestsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListPentestsOutput`
+    public func listPentestsPaginated(input: ListPentestsInput) -> ClientRuntime.PaginatorSequence<ListPentestsInput, ListPentestsOutput> {
+        return ClientRuntime.PaginatorSequence<ListPentestsInput, ListPentestsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listPentests(input:))
+    }
+}
+
+extension ListPentestsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListPentestsInput {
+        return ListPentestsInput(
+            environmentId: self.environmentId,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListPentestsInput, OperationStackOutput == ListPentestsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listPentestsPaginated`
+    /// to access the nested member `[ContinuumClientTypes.PentestSummary]`
+    /// - Returns: `[ContinuumClientTypes.PentestSummary]`
+    public func pentestSummaries() async throws -> [ContinuumClientTypes.PentestSummary] {
+        return try await self.asyncCompactMap { item in item.pentestSummaries }
+    }
+}
+extension ContinuumClient {
+    /// Paginate over `[ListPentestThreatModelRunsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListPentestThreatModelRunsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListPentestThreatModelRunsOutput`
+    public func listPentestThreatModelRunsPaginated(input: ListPentestThreatModelRunsInput) -> ClientRuntime.PaginatorSequence<ListPentestThreatModelRunsInput, ListPentestThreatModelRunsOutput> {
+        return ClientRuntime.PaginatorSequence<ListPentestThreatModelRunsInput, ListPentestThreatModelRunsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listPentestThreatModelRuns(input:))
+    }
+}
+
+extension ListPentestThreatModelRunsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListPentestThreatModelRunsInput {
+        return ListPentestThreatModelRunsInput(
+            environmentId: self.environmentId,
+            maxResults: self.maxResults,
+            nextToken: token,
+            pentestId: self.pentestId
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListPentestThreatModelRunsInput, OperationStackOutput == ListPentestThreatModelRunsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listPentestThreatModelRunsPaginated`
+    /// to access the nested member `[ContinuumClientTypes.PentestThreatModelRunSummary]`
+    /// - Returns: `[ContinuumClientTypes.PentestThreatModelRunSummary]`
+    public func pentestThreatModelRunSummaries() async throws -> [ContinuumClientTypes.PentestThreatModelRunSummary] {
+        return try await self.asyncCompactMap { item in item.pentestThreatModelRunSummaries }
+    }
+}
+extension ContinuumClient {
+    /// Paginate over `[ListPentestThreatsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListPentestThreatsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListPentestThreatsOutput`
+    public func listPentestThreatsPaginated(input: ListPentestThreatsInput) -> ClientRuntime.PaginatorSequence<ListPentestThreatsInput, ListPentestThreatsOutput> {
+        return ClientRuntime.PaginatorSequence<ListPentestThreatsInput, ListPentestThreatsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listPentestThreats(input:))
+    }
+}
+
+extension ListPentestThreatsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListPentestThreatsInput {
+        return ListPentestThreatsInput(
+            environmentId: self.environmentId,
+            maxResults: self.maxResults,
+            nextToken: token,
+            pentestThreatModelRunId: self.pentestThreatModelRunId
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListPentestThreatsInput, OperationStackOutput == ListPentestThreatsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listPentestThreatsPaginated`
+    /// to access the nested member `[ContinuumClientTypes.PentestThreatSummary]`
+    /// - Returns: `[ContinuumClientTypes.PentestThreatSummary]`
+    public func threats() async throws -> [ContinuumClientTypes.PentestThreatSummary] {
+        return try await self.asyncCompactMap { item in item.threats }
+    }
+}
+extension ContinuumClient {
     /// Paginate over `[ListSupplyChainPoliciesOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -133,5 +431,35 @@ extension PaginatorSequence where OperationStackInput == ListSupplyChainPolicyEx
     /// - Returns: `[ContinuumClientTypes.PolicyExceptionSummary]`
     public func exceptions() async throws -> [ContinuumClientTypes.PolicyExceptionSummary] {
         return try await self.asyncCompactMap { item in item.exceptions }
+    }
+}
+extension ContinuumClient {
+    /// Paginate over `[ListTargetDomainsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListTargetDomainsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListTargetDomainsOutput`
+    public func listTargetDomainsPaginated(input: ListTargetDomainsInput) -> ClientRuntime.PaginatorSequence<ListTargetDomainsInput, ListTargetDomainsOutput> {
+        return ClientRuntime.PaginatorSequence<ListTargetDomainsInput, ListTargetDomainsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listTargetDomains(input:))
+    }
+}
+
+extension ListTargetDomainsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListTargetDomainsInput {
+        return ListTargetDomainsInput(
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListTargetDomainsInput, OperationStackOutput == ListTargetDomainsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listTargetDomainsPaginated`
+    /// to access the nested member `[ContinuumClientTypes.TargetDomainSummary]`
+    /// - Returns: `[ContinuumClientTypes.TargetDomainSummary]`
+    public func targetDomainSummaries() async throws -> [ContinuumClientTypes.TargetDomainSummary] {
+        return try await self.asyncCompactMap { item in item.targetDomainSummaries }
     }
 }

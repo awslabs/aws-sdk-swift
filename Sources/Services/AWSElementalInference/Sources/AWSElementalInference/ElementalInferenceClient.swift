@@ -31,6 +31,7 @@ import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -51,6 +52,7 @@ import protocol SmithyIdentity.BearerTokenIdentityResolver
 import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 @_spi(SmithyReadWrite) import struct ClientRuntime.BodyMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
@@ -218,6 +220,7 @@ extension ElementalInferenceClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: ElementalInferenceClient.clientName)
         }
 
@@ -275,6 +278,7 @@ extension ElementalInferenceClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: ElementalInferenceClient.clientName)
         }
 
@@ -456,6 +460,7 @@ extension ElementalInferenceClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: ElementalInferenceClient.clientName)
         }
 
@@ -513,6 +518,7 @@ extension ElementalInferenceClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: ElementalInferenceClient.clientName)
         }
 
@@ -700,6 +706,7 @@ extension ElementalInferenceClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AssociateFeedOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AssociateFeedInput, AssociateFeedOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AssociateFeedInput, AssociateFeedOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AssociateFeedInput, AssociateFeedOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ElementalInference"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AssociateFeedInput, AssociateFeedOutput>(serviceID: serviceName, version: ElementalInferenceClient.version, config: config))
@@ -774,6 +781,7 @@ extension ElementalInferenceClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateDictionaryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateDictionaryInput, CreateDictionaryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateDictionaryInput, CreateDictionaryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateDictionaryInput, CreateDictionaryOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ElementalInference"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateDictionaryInput, CreateDictionaryOutput>(serviceID: serviceName, version: ElementalInferenceClient.version, config: config))
@@ -848,6 +856,7 @@ extension ElementalInferenceClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateFeedOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateFeedInput, CreateFeedOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateFeedInput, CreateFeedOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateFeedInput, CreateFeedOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ElementalInference"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateFeedInput, CreateFeedOutput>(serviceID: serviceName, version: ElementalInferenceClient.version, config: config))
@@ -922,6 +931,7 @@ extension ElementalInferenceClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateFunctionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateFunctionInput, CreateFunctionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateFunctionInput, CreateFunctionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateFunctionInput, CreateFunctionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ElementalInference"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateFunctionInput, CreateFunctionOutput>(serviceID: serviceName, version: ElementalInferenceClient.version, config: config))
@@ -1005,6 +1015,7 @@ extension ElementalInferenceClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateQuestionSetOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateQuestionSetInput, CreateQuestionSetOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateQuestionSetInput, CreateQuestionSetOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateQuestionSetInput, CreateQuestionSetOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ElementalInference"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateQuestionSetInput, CreateQuestionSetOutput>(serviceID: serviceName, version: ElementalInferenceClient.version, config: config))
@@ -1080,6 +1091,7 @@ extension ElementalInferenceClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateQuestionSetVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateQuestionSetVersionInput, CreateQuestionSetVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateQuestionSetVersionInput, CreateQuestionSetVersionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateQuestionSetVersionInput, CreateQuestionSetVersionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ElementalInference"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateQuestionSetVersionInput, CreateQuestionSetVersionOutput>(serviceID: serviceName, version: ElementalInferenceClient.version, config: config))
@@ -1155,6 +1167,7 @@ extension ElementalInferenceClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateScheduleActionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateScheduleActionInput, CreateScheduleActionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateScheduleActionInput, CreateScheduleActionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateScheduleActionInput, CreateScheduleActionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ElementalInference"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateScheduleActionInput, CreateScheduleActionOutput>(serviceID: serviceName, version: ElementalInferenceClient.version, config: config))
@@ -1226,6 +1239,7 @@ extension ElementalInferenceClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteDictionaryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteDictionaryInput, DeleteDictionaryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteDictionaryInput, DeleteDictionaryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteDictionaryInput, DeleteDictionaryOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ElementalInference"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteDictionaryInput, DeleteDictionaryOutput>(serviceID: serviceName, version: ElementalInferenceClient.version, config: config))
@@ -1297,6 +1311,7 @@ extension ElementalInferenceClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteFeedOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteFeedInput, DeleteFeedOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteFeedInput, DeleteFeedOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteFeedInput, DeleteFeedOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ElementalInference"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteFeedInput, DeleteFeedOutput>(serviceID: serviceName, version: ElementalInferenceClient.version, config: config))
@@ -1368,6 +1383,7 @@ extension ElementalInferenceClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteFeedPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteFeedPolicyInput, DeleteFeedPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteFeedPolicyInput, DeleteFeedPolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteFeedPolicyInput, DeleteFeedPolicyOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ElementalInference"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteFeedPolicyInput, DeleteFeedPolicyOutput>(serviceID: serviceName, version: ElementalInferenceClient.version, config: config))
@@ -1439,6 +1455,7 @@ extension ElementalInferenceClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteFunctionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteFunctionInput, DeleteFunctionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteFunctionInput, DeleteFunctionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteFunctionInput, DeleteFunctionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ElementalInference"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteFunctionInput, DeleteFunctionOutput>(serviceID: serviceName, version: ElementalInferenceClient.version, config: config))
@@ -1510,6 +1527,7 @@ extension ElementalInferenceClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteQuestionSetOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteQuestionSetInput, DeleteQuestionSetOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteQuestionSetInput, DeleteQuestionSetOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteQuestionSetInput, DeleteQuestionSetOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ElementalInference"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteQuestionSetInput, DeleteQuestionSetOutput>(serviceID: serviceName, version: ElementalInferenceClient.version, config: config))
@@ -1581,6 +1599,7 @@ extension ElementalInferenceClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteQuestionSetVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteQuestionSetVersionInput, DeleteQuestionSetVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteQuestionSetVersionInput, DeleteQuestionSetVersionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteQuestionSetVersionInput, DeleteQuestionSetVersionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ElementalInference"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteQuestionSetVersionInput, DeleteQuestionSetVersionOutput>(serviceID: serviceName, version: ElementalInferenceClient.version, config: config))
@@ -1653,6 +1672,7 @@ extension ElementalInferenceClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteScheduleActionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteScheduleActionInput, DeleteScheduleActionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteScheduleActionInput, DeleteScheduleActionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteScheduleActionInput, DeleteScheduleActionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ElementalInference"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteScheduleActionInput, DeleteScheduleActionOutput>(serviceID: serviceName, version: ElementalInferenceClient.version, config: config))
@@ -1728,6 +1748,7 @@ extension ElementalInferenceClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DisassociateFeedOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DisassociateFeedInput, DisassociateFeedOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisassociateFeedInput, DisassociateFeedOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DisassociateFeedInput, DisassociateFeedOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ElementalInference"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DisassociateFeedInput, DisassociateFeedOutput>(serviceID: serviceName, version: ElementalInferenceClient.version, config: config))
@@ -1798,6 +1819,7 @@ extension ElementalInferenceClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ExportDictionaryEntriesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ExportDictionaryEntriesInput, ExportDictionaryEntriesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ExportDictionaryEntriesInput, ExportDictionaryEntriesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ExportDictionaryEntriesInput, ExportDictionaryEntriesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ElementalInference"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ExportDictionaryEntriesInput, ExportDictionaryEntriesOutput>(serviceID: serviceName, version: ElementalInferenceClient.version, config: config))
@@ -1868,6 +1890,7 @@ extension ElementalInferenceClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetDictionaryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetDictionaryInput, GetDictionaryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetDictionaryInput, GetDictionaryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetDictionaryInput, GetDictionaryOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ElementalInference"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetDictionaryInput, GetDictionaryOutput>(serviceID: serviceName, version: ElementalInferenceClient.version, config: config))
@@ -1937,6 +1960,7 @@ extension ElementalInferenceClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetFeedOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetFeedInput, GetFeedOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetFeedInput, GetFeedOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetFeedInput, GetFeedOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ElementalInference"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetFeedInput, GetFeedOutput>(serviceID: serviceName, version: ElementalInferenceClient.version, config: config))
@@ -2007,6 +2031,7 @@ extension ElementalInferenceClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetFeedPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetFeedPolicyInput, GetFeedPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetFeedPolicyInput, GetFeedPolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetFeedPolicyInput, GetFeedPolicyOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ElementalInference"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetFeedPolicyInput, GetFeedPolicyOutput>(serviceID: serviceName, version: ElementalInferenceClient.version, config: config))
@@ -2079,6 +2104,7 @@ extension ElementalInferenceClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetFixtureOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetFixtureInput, GetFixtureOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetFixtureInput, GetFixtureOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetFixtureInput, GetFixtureOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ElementalInference"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetFixtureInput, GetFixtureOutput>(serviceID: serviceName, version: ElementalInferenceClient.version, config: config))
@@ -2149,6 +2175,7 @@ extension ElementalInferenceClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetFunctionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetFunctionInput, GetFunctionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetFunctionInput, GetFunctionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetFunctionInput, GetFunctionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ElementalInference"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetFunctionInput, GetFunctionOutput>(serviceID: serviceName, version: ElementalInferenceClient.version, config: config))
@@ -2220,6 +2247,7 @@ extension ElementalInferenceClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetQuestionSetOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetQuestionSetInput, GetQuestionSetOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetQuestionSetInput, GetQuestionSetOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetQuestionSetInput, GetQuestionSetOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ElementalInference"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetQuestionSetInput, GetQuestionSetOutput>(serviceID: serviceName, version: ElementalInferenceClient.version, config: config))
@@ -2290,6 +2318,7 @@ extension ElementalInferenceClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListDictionariesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListDictionariesInput, ListDictionariesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListDictionariesInput, ListDictionariesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListDictionariesInput, ListDictionariesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ElementalInference"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListDictionariesInput, ListDictionariesOutput>(serviceID: serviceName, version: ElementalInferenceClient.version, config: config))
@@ -2361,6 +2390,7 @@ extension ElementalInferenceClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListFeedsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListFeedsInput, ListFeedsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListFeedsInput, ListFeedsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListFeedsInput, ListFeedsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ElementalInference"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListFeedsInput, ListFeedsOutput>(serviceID: serviceName, version: ElementalInferenceClient.version, config: config))
@@ -2431,6 +2461,7 @@ extension ElementalInferenceClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListFunctionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListFunctionsInput, ListFunctionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListFunctionsInput, ListFunctionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListFunctionsInput, ListFunctionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ElementalInference"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListFunctionsInput, ListFunctionsOutput>(serviceID: serviceName, version: ElementalInferenceClient.version, config: config))
@@ -2502,6 +2533,7 @@ extension ElementalInferenceClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListQuestionSetVersionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListQuestionSetVersionsInput, ListQuestionSetVersionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListQuestionSetVersionsInput, ListQuestionSetVersionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListQuestionSetVersionsInput, ListQuestionSetVersionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ElementalInference"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListQuestionSetVersionsInput, ListQuestionSetVersionsOutput>(serviceID: serviceName, version: ElementalInferenceClient.version, config: config))
@@ -2572,6 +2604,7 @@ extension ElementalInferenceClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListQuestionSetsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListQuestionSetsInput, ListQuestionSetsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListQuestionSetsInput, ListQuestionSetsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListQuestionSetsInput, ListQuestionSetsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ElementalInference"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListQuestionSetsInput, ListQuestionSetsOutput>(serviceID: serviceName, version: ElementalInferenceClient.version, config: config))
@@ -2643,6 +2676,7 @@ extension ElementalInferenceClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListScheduleActionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListScheduleActionsInput, ListScheduleActionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListScheduleActionsInput, ListScheduleActionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListScheduleActionsInput, ListScheduleActionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ElementalInference"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListScheduleActionsInput, ListScheduleActionsOutput>(serviceID: serviceName, version: ElementalInferenceClient.version, config: config))
@@ -2713,6 +2747,7 @@ extension ElementalInferenceClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTagsForResourceInput, ListTagsForResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ElementalInference"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(serviceID: serviceName, version: ElementalInferenceClient.version, config: config))
@@ -2787,6 +2822,7 @@ extension ElementalInferenceClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutFeedPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutFeedPolicyInput, PutFeedPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutFeedPolicyInput, PutFeedPolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<PutFeedPolicyInput, PutFeedPolicyOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ElementalInference"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutFeedPolicyInput, PutFeedPolicyOutput>(serviceID: serviceName, version: ElementalInferenceClient.version, config: config))
@@ -2861,6 +2897,7 @@ extension ElementalInferenceClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SearchFixturesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SearchFixturesInput, SearchFixturesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SearchFixturesInput, SearchFixturesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SearchFixturesInput, SearchFixturesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ElementalInference"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SearchFixturesInput, SearchFixturesOutput>(serviceID: serviceName, version: ElementalInferenceClient.version, config: config))
@@ -2935,6 +2972,7 @@ extension ElementalInferenceClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<TagResourceInput, TagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ElementalInference"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagResourceInput, TagResourceOutput>(serviceID: serviceName, version: ElementalInferenceClient.version, config: config))
@@ -3007,6 +3045,7 @@ extension ElementalInferenceClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UntagResourceInput, UntagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ElementalInference"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagResourceInput, UntagResourceOutput>(serviceID: serviceName, version: ElementalInferenceClient.version, config: config))
@@ -3081,6 +3120,7 @@ extension ElementalInferenceClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateDictionaryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateDictionaryInput, UpdateDictionaryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateDictionaryInput, UpdateDictionaryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateDictionaryInput, UpdateDictionaryOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ElementalInference"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateDictionaryInput, UpdateDictionaryOutput>(serviceID: serviceName, version: ElementalInferenceClient.version, config: config))
@@ -3156,6 +3196,7 @@ extension ElementalInferenceClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateFeedOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateFeedInput, UpdateFeedOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateFeedInput, UpdateFeedOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateFeedInput, UpdateFeedOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ElementalInference"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateFeedInput, UpdateFeedOutput>(serviceID: serviceName, version: ElementalInferenceClient.version, config: config))
@@ -3230,6 +3271,7 @@ extension ElementalInferenceClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateFunctionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateFunctionInput, UpdateFunctionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateFunctionInput, UpdateFunctionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateFunctionInput, UpdateFunctionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ElementalInference"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateFunctionInput, UpdateFunctionOutput>(serviceID: serviceName, version: ElementalInferenceClient.version, config: config))
@@ -3304,6 +3346,7 @@ extension ElementalInferenceClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateQuestionSetOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateQuestionSetInput, UpdateQuestionSetOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateQuestionSetInput, UpdateQuestionSetOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateQuestionSetInput, UpdateQuestionSetOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ElementalInference"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateQuestionSetInput, UpdateQuestionSetOutput>(serviceID: serviceName, version: ElementalInferenceClient.version, config: config))

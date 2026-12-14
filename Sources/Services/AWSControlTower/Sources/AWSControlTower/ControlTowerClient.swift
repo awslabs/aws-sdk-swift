@@ -28,6 +28,7 @@ import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -49,6 +50,7 @@ import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
 import struct ClientRuntime.LoggerMiddleware
@@ -212,6 +214,7 @@ extension ControlTowerClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: ControlTowerClient.clientName)
         }
 
@@ -269,6 +272,7 @@ extension ControlTowerClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: ControlTowerClient.clientName)
         }
 
@@ -450,6 +454,7 @@ extension ControlTowerClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: ControlTowerClient.clientName)
         }
 
@@ -507,6 +512,7 @@ extension ControlTowerClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: ControlTowerClient.clientName)
         }
 
@@ -686,6 +692,7 @@ extension ControlTowerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateLandingZoneOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateLandingZoneInput, CreateLandingZoneOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateLandingZoneInput, CreateLandingZoneOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateLandingZoneInput, CreateLandingZoneOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ControlTower"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateLandingZoneInput, CreateLandingZoneOutput>(serviceID: serviceName, version: ControlTowerClient.version, config: config))
@@ -764,6 +771,7 @@ extension ControlTowerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteLandingZoneOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteLandingZoneInput, DeleteLandingZoneOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteLandingZoneInput, DeleteLandingZoneOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteLandingZoneInput, DeleteLandingZoneOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ControlTower"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteLandingZoneInput, DeleteLandingZoneOutput>(serviceID: serviceName, version: ControlTowerClient.version, config: config))
@@ -843,6 +851,7 @@ extension ControlTowerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DisableBaselineOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DisableBaselineInput, DisableBaselineOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisableBaselineInput, DisableBaselineOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DisableBaselineInput, DisableBaselineOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ControlTower"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DisableBaselineInput, DisableBaselineOutput>(serviceID: serviceName, version: ControlTowerClient.version, config: config))
@@ -922,6 +931,7 @@ extension ControlTowerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DisableControlOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DisableControlInput, DisableControlOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisableControlInput, DisableControlOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DisableControlInput, DisableControlOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ControlTower"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DisableControlInput, DisableControlOutput>(serviceID: serviceName, version: ControlTowerClient.version, config: config))
@@ -1001,6 +1011,7 @@ extension ControlTowerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<EnableBaselineOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<EnableBaselineInput, EnableBaselineOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<EnableBaselineInput, EnableBaselineOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<EnableBaselineInput, EnableBaselineOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ControlTower"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<EnableBaselineInput, EnableBaselineOutput>(serviceID: serviceName, version: ControlTowerClient.version, config: config))
@@ -1080,6 +1091,7 @@ extension ControlTowerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<EnableControlOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<EnableControlInput, EnableControlOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<EnableControlInput, EnableControlOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<EnableControlInput, EnableControlOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ControlTower"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<EnableControlInput, EnableControlOutput>(serviceID: serviceName, version: ControlTowerClient.version, config: config))
@@ -1157,6 +1169,7 @@ extension ControlTowerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetBaselineOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetBaselineInput, GetBaselineOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetBaselineInput, GetBaselineOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetBaselineInput, GetBaselineOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ControlTower"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetBaselineInput, GetBaselineOutput>(serviceID: serviceName, version: ControlTowerClient.version, config: config))
@@ -1234,6 +1247,7 @@ extension ControlTowerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetBaselineOperationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetBaselineOperationInput, GetBaselineOperationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetBaselineOperationInput, GetBaselineOperationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetBaselineOperationInput, GetBaselineOperationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ControlTower"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetBaselineOperationInput, GetBaselineOperationOutput>(serviceID: serviceName, version: ControlTowerClient.version, config: config))
@@ -1311,6 +1325,7 @@ extension ControlTowerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetControlOperationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetControlOperationInput, GetControlOperationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetControlOperationInput, GetControlOperationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetControlOperationInput, GetControlOperationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ControlTower"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetControlOperationInput, GetControlOperationOutput>(serviceID: serviceName, version: ControlTowerClient.version, config: config))
@@ -1388,6 +1403,7 @@ extension ControlTowerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetEnabledBaselineOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetEnabledBaselineInput, GetEnabledBaselineOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetEnabledBaselineInput, GetEnabledBaselineOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetEnabledBaselineInput, GetEnabledBaselineOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ControlTower"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetEnabledBaselineInput, GetEnabledBaselineOutput>(serviceID: serviceName, version: ControlTowerClient.version, config: config))
@@ -1465,6 +1481,7 @@ extension ControlTowerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetEnabledControlOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetEnabledControlInput, GetEnabledControlOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetEnabledControlInput, GetEnabledControlOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetEnabledControlInput, GetEnabledControlOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ControlTower"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetEnabledControlInput, GetEnabledControlOutput>(serviceID: serviceName, version: ControlTowerClient.version, config: config))
@@ -1542,6 +1559,7 @@ extension ControlTowerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetLandingZoneOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetLandingZoneInput, GetLandingZoneOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetLandingZoneInput, GetLandingZoneOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetLandingZoneInput, GetLandingZoneOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ControlTower"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetLandingZoneInput, GetLandingZoneOutput>(serviceID: serviceName, version: ControlTowerClient.version, config: config))
@@ -1619,6 +1637,7 @@ extension ControlTowerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetLandingZoneOperationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetLandingZoneOperationInput, GetLandingZoneOperationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetLandingZoneOperationInput, GetLandingZoneOperationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetLandingZoneOperationInput, GetLandingZoneOperationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ControlTower"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetLandingZoneOperationInput, GetLandingZoneOperationOutput>(serviceID: serviceName, version: ControlTowerClient.version, config: config))
@@ -1695,6 +1714,7 @@ extension ControlTowerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListBaselinesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListBaselinesInput, ListBaselinesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListBaselinesInput, ListBaselinesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListBaselinesInput, ListBaselinesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ControlTower"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListBaselinesInput, ListBaselinesOutput>(serviceID: serviceName, version: ControlTowerClient.version, config: config))
@@ -1771,6 +1791,7 @@ extension ControlTowerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListControlOperationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListControlOperationsInput, ListControlOperationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListControlOperationsInput, ListControlOperationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListControlOperationsInput, ListControlOperationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ControlTower"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListControlOperationsInput, ListControlOperationsOutput>(serviceID: serviceName, version: ControlTowerClient.version, config: config))
@@ -1847,6 +1868,7 @@ extension ControlTowerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListEnabledBaselinesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListEnabledBaselinesInput, ListEnabledBaselinesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListEnabledBaselinesInput, ListEnabledBaselinesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListEnabledBaselinesInput, ListEnabledBaselinesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ControlTower"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListEnabledBaselinesInput, ListEnabledBaselinesOutput>(serviceID: serviceName, version: ControlTowerClient.version, config: config))
@@ -1924,6 +1946,7 @@ extension ControlTowerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListEnabledControlsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListEnabledControlsInput, ListEnabledControlsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListEnabledControlsInput, ListEnabledControlsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListEnabledControlsInput, ListEnabledControlsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ControlTower"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListEnabledControlsInput, ListEnabledControlsOutput>(serviceID: serviceName, version: ControlTowerClient.version, config: config))
@@ -2000,6 +2023,7 @@ extension ControlTowerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListLandingZoneOperationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListLandingZoneOperationsInput, ListLandingZoneOperationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListLandingZoneOperationsInput, ListLandingZoneOperationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListLandingZoneOperationsInput, ListLandingZoneOperationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ControlTower"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListLandingZoneOperationsInput, ListLandingZoneOperationsOutput>(serviceID: serviceName, version: ControlTowerClient.version, config: config))
@@ -2076,6 +2100,7 @@ extension ControlTowerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListLandingZonesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListLandingZonesInput, ListLandingZonesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListLandingZonesInput, ListLandingZonesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListLandingZonesInput, ListLandingZonesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ControlTower"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListLandingZonesInput, ListLandingZonesOutput>(serviceID: serviceName, version: ControlTowerClient.version, config: config))
@@ -2150,6 +2175,7 @@ extension ControlTowerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTagsForResourceInput, ListTagsForResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ControlTower"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(serviceID: serviceName, version: ControlTowerClient.version, config: config))
@@ -2229,6 +2255,7 @@ extension ControlTowerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ResetEnabledBaselineOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ResetEnabledBaselineInput, ResetEnabledBaselineOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ResetEnabledBaselineInput, ResetEnabledBaselineOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ResetEnabledBaselineInput, ResetEnabledBaselineOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ControlTower"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ResetEnabledBaselineInput, ResetEnabledBaselineOutput>(serviceID: serviceName, version: ControlTowerClient.version, config: config))
@@ -2308,6 +2335,7 @@ extension ControlTowerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ResetEnabledControlOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ResetEnabledControlInput, ResetEnabledControlOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ResetEnabledControlInput, ResetEnabledControlOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ResetEnabledControlInput, ResetEnabledControlOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ControlTower"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ResetEnabledControlInput, ResetEnabledControlOutput>(serviceID: serviceName, version: ControlTowerClient.version, config: config))
@@ -2386,6 +2414,7 @@ extension ControlTowerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ResetLandingZoneOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ResetLandingZoneInput, ResetLandingZoneOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ResetLandingZoneInput, ResetLandingZoneOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ResetLandingZoneInput, ResetLandingZoneOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ControlTower"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ResetLandingZoneInput, ResetLandingZoneOutput>(serviceID: serviceName, version: ControlTowerClient.version, config: config))
@@ -2461,6 +2490,7 @@ extension ControlTowerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<TagResourceInput, TagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ControlTower"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagResourceInput, TagResourceOutput>(serviceID: serviceName, version: ControlTowerClient.version, config: config))
@@ -2535,6 +2565,7 @@ extension ControlTowerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UntagResourceInput, UntagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ControlTower"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagResourceInput, UntagResourceOutput>(serviceID: serviceName, version: ControlTowerClient.version, config: config))
@@ -2614,6 +2645,7 @@ extension ControlTowerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateEnabledBaselineOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateEnabledBaselineInput, UpdateEnabledBaselineOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateEnabledBaselineInput, UpdateEnabledBaselineOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateEnabledBaselineInput, UpdateEnabledBaselineOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ControlTower"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateEnabledBaselineInput, UpdateEnabledBaselineOutput>(serviceID: serviceName, version: ControlTowerClient.version, config: config))
@@ -2693,6 +2725,7 @@ extension ControlTowerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateEnabledControlOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateEnabledControlInput, UpdateEnabledControlOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateEnabledControlInput, UpdateEnabledControlOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateEnabledControlInput, UpdateEnabledControlOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ControlTower"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateEnabledControlInput, UpdateEnabledControlOutput>(serviceID: serviceName, version: ControlTowerClient.version, config: config))
@@ -2771,6 +2804,7 @@ extension ControlTowerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateLandingZoneOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateLandingZoneInput, UpdateLandingZoneOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateLandingZoneInput, UpdateLandingZoneOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateLandingZoneInput, UpdateLandingZoneOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ControlTower"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateLandingZoneInput, UpdateLandingZoneOutput>(serviceID: serviceName, version: ControlTowerClient.version, config: config))

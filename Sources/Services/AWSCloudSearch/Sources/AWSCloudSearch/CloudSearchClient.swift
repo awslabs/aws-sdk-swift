@@ -28,6 +28,7 @@ import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -49,6 +50,7 @@ import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
 import struct ClientRuntime.ContentTypeMiddleware
@@ -212,6 +214,7 @@ extension CloudSearchClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: CloudSearchClient.clientName)
         }
 
@@ -269,6 +272,7 @@ extension CloudSearchClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: CloudSearchClient.clientName)
         }
 
@@ -450,6 +454,7 @@ extension CloudSearchClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: CloudSearchClient.clientName)
         }
 
@@ -507,6 +512,7 @@ extension CloudSearchClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: CloudSearchClient.clientName)
         }
 
@@ -686,6 +692,7 @@ extension CloudSearchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<BuildSuggestersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<BuildSuggestersInput, BuildSuggestersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<BuildSuggestersInput, BuildSuggestersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<BuildSuggestersInput, BuildSuggestersOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudSearch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<BuildSuggestersInput, BuildSuggestersOutput>(serviceID: serviceName, version: CloudSearchClient.version, config: config))
@@ -764,6 +771,7 @@ extension CloudSearchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateDomainOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateDomainInput, CreateDomainOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateDomainInput, CreateDomainOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateDomainInput, CreateDomainOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudSearch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateDomainInput, CreateDomainOutput>(serviceID: serviceName, version: CloudSearchClient.version, config: config))
@@ -843,6 +851,7 @@ extension CloudSearchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DefineAnalysisSchemeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DefineAnalysisSchemeInput, DefineAnalysisSchemeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DefineAnalysisSchemeInput, DefineAnalysisSchemeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DefineAnalysisSchemeInput, DefineAnalysisSchemeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudSearch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DefineAnalysisSchemeInput, DefineAnalysisSchemeOutput>(serviceID: serviceName, version: CloudSearchClient.version, config: config))
@@ -922,6 +931,7 @@ extension CloudSearchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DefineExpressionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DefineExpressionInput, DefineExpressionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DefineExpressionInput, DefineExpressionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DefineExpressionInput, DefineExpressionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudSearch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DefineExpressionInput, DefineExpressionOutput>(serviceID: serviceName, version: CloudSearchClient.version, config: config))
@@ -1001,6 +1011,7 @@ extension CloudSearchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DefineIndexFieldOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DefineIndexFieldInput, DefineIndexFieldOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DefineIndexFieldInput, DefineIndexFieldOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DefineIndexFieldInput, DefineIndexFieldOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudSearch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DefineIndexFieldInput, DefineIndexFieldOutput>(serviceID: serviceName, version: CloudSearchClient.version, config: config))
@@ -1080,6 +1091,7 @@ extension CloudSearchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DefineSuggesterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DefineSuggesterInput, DefineSuggesterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DefineSuggesterInput, DefineSuggesterOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DefineSuggesterInput, DefineSuggesterOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudSearch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DefineSuggesterInput, DefineSuggesterOutput>(serviceID: serviceName, version: CloudSearchClient.version, config: config))
@@ -1158,6 +1170,7 @@ extension CloudSearchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteAnalysisSchemeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteAnalysisSchemeInput, DeleteAnalysisSchemeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteAnalysisSchemeInput, DeleteAnalysisSchemeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteAnalysisSchemeInput, DeleteAnalysisSchemeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudSearch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteAnalysisSchemeInput, DeleteAnalysisSchemeOutput>(serviceID: serviceName, version: CloudSearchClient.version, config: config))
@@ -1233,6 +1246,7 @@ extension CloudSearchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteDomainOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteDomainInput, DeleteDomainOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteDomainInput, DeleteDomainOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteDomainInput, DeleteDomainOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudSearch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteDomainInput, DeleteDomainOutput>(serviceID: serviceName, version: CloudSearchClient.version, config: config))
@@ -1311,6 +1325,7 @@ extension CloudSearchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteExpressionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteExpressionInput, DeleteExpressionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteExpressionInput, DeleteExpressionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteExpressionInput, DeleteExpressionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudSearch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteExpressionInput, DeleteExpressionOutput>(serviceID: serviceName, version: CloudSearchClient.version, config: config))
@@ -1389,6 +1404,7 @@ extension CloudSearchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteIndexFieldOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteIndexFieldInput, DeleteIndexFieldOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteIndexFieldInput, DeleteIndexFieldOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteIndexFieldInput, DeleteIndexFieldOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudSearch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteIndexFieldInput, DeleteIndexFieldOutput>(serviceID: serviceName, version: CloudSearchClient.version, config: config))
@@ -1467,6 +1483,7 @@ extension CloudSearchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteSuggesterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteSuggesterInput, DeleteSuggesterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteSuggesterInput, DeleteSuggesterOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteSuggesterInput, DeleteSuggesterOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudSearch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteSuggesterInput, DeleteSuggesterOutput>(serviceID: serviceName, version: CloudSearchClient.version, config: config))
@@ -1543,6 +1560,7 @@ extension CloudSearchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeAnalysisSchemesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeAnalysisSchemesInput, DescribeAnalysisSchemesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeAnalysisSchemesInput, DescribeAnalysisSchemesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeAnalysisSchemesInput, DescribeAnalysisSchemesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudSearch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeAnalysisSchemesInput, DescribeAnalysisSchemesOutput>(serviceID: serviceName, version: CloudSearchClient.version, config: config))
@@ -1622,6 +1640,7 @@ extension CloudSearchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeAvailabilityOptionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeAvailabilityOptionsInput, DescribeAvailabilityOptionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeAvailabilityOptionsInput, DescribeAvailabilityOptionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeAvailabilityOptionsInput, DescribeAvailabilityOptionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudSearch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeAvailabilityOptionsInput, DescribeAvailabilityOptionsOutput>(serviceID: serviceName, version: CloudSearchClient.version, config: config))
@@ -1700,6 +1719,7 @@ extension CloudSearchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeDomainEndpointOptionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeDomainEndpointOptionsInput, DescribeDomainEndpointOptionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeDomainEndpointOptionsInput, DescribeDomainEndpointOptionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeDomainEndpointOptionsInput, DescribeDomainEndpointOptionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudSearch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeDomainEndpointOptionsInput, DescribeDomainEndpointOptionsOutput>(serviceID: serviceName, version: CloudSearchClient.version, config: config))
@@ -1775,6 +1795,7 @@ extension CloudSearchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeDomainsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeDomainsInput, DescribeDomainsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeDomainsInput, DescribeDomainsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeDomainsInput, DescribeDomainsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudSearch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeDomainsInput, DescribeDomainsOutput>(serviceID: serviceName, version: CloudSearchClient.version, config: config))
@@ -1851,6 +1872,7 @@ extension CloudSearchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeExpressionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeExpressionsInput, DescribeExpressionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeExpressionsInput, DescribeExpressionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeExpressionsInput, DescribeExpressionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudSearch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeExpressionsInput, DescribeExpressionsOutput>(serviceID: serviceName, version: CloudSearchClient.version, config: config))
@@ -1927,6 +1949,7 @@ extension CloudSearchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeIndexFieldsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeIndexFieldsInput, DescribeIndexFieldsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeIndexFieldsInput, DescribeIndexFieldsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeIndexFieldsInput, DescribeIndexFieldsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudSearch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeIndexFieldsInput, DescribeIndexFieldsOutput>(serviceID: serviceName, version: CloudSearchClient.version, config: config))
@@ -2003,6 +2026,7 @@ extension CloudSearchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeScalingParametersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeScalingParametersInput, DescribeScalingParametersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeScalingParametersInput, DescribeScalingParametersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeScalingParametersInput, DescribeScalingParametersOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudSearch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeScalingParametersInput, DescribeScalingParametersOutput>(serviceID: serviceName, version: CloudSearchClient.version, config: config))
@@ -2079,6 +2103,7 @@ extension CloudSearchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeServiceAccessPoliciesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeServiceAccessPoliciesInput, DescribeServiceAccessPoliciesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeServiceAccessPoliciesInput, DescribeServiceAccessPoliciesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeServiceAccessPoliciesInput, DescribeServiceAccessPoliciesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudSearch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeServiceAccessPoliciesInput, DescribeServiceAccessPoliciesOutput>(serviceID: serviceName, version: CloudSearchClient.version, config: config))
@@ -2155,6 +2180,7 @@ extension CloudSearchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeSuggestersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeSuggestersInput, DescribeSuggestersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeSuggestersInput, DescribeSuggestersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeSuggestersInput, DescribeSuggestersOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudSearch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeSuggestersInput, DescribeSuggestersOutput>(serviceID: serviceName, version: CloudSearchClient.version, config: config))
@@ -2232,6 +2258,7 @@ extension CloudSearchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<IndexDocumentsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<IndexDocumentsInput, IndexDocumentsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<IndexDocumentsInput, IndexDocumentsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<IndexDocumentsInput, IndexDocumentsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudSearch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<IndexDocumentsInput, IndexDocumentsOutput>(serviceID: serviceName, version: CloudSearchClient.version, config: config))
@@ -2306,6 +2333,7 @@ extension CloudSearchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListDomainNamesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListDomainNamesInput, ListDomainNamesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListDomainNamesInput, ListDomainNamesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListDomainNamesInput, ListDomainNamesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudSearch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListDomainNamesInput, ListDomainNamesOutput>(serviceID: serviceName, version: CloudSearchClient.version, config: config))
@@ -2386,6 +2414,7 @@ extension CloudSearchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateAvailabilityOptionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateAvailabilityOptionsInput, UpdateAvailabilityOptionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateAvailabilityOptionsInput, UpdateAvailabilityOptionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateAvailabilityOptionsInput, UpdateAvailabilityOptionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudSearch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateAvailabilityOptionsInput, UpdateAvailabilityOptionsOutput>(serviceID: serviceName, version: CloudSearchClient.version, config: config))
@@ -2466,6 +2495,7 @@ extension CloudSearchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateDomainEndpointOptionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateDomainEndpointOptionsInput, UpdateDomainEndpointOptionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateDomainEndpointOptionsInput, UpdateDomainEndpointOptionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateDomainEndpointOptionsInput, UpdateDomainEndpointOptionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudSearch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateDomainEndpointOptionsInput, UpdateDomainEndpointOptionsOutput>(serviceID: serviceName, version: CloudSearchClient.version, config: config))
@@ -2545,6 +2575,7 @@ extension CloudSearchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateScalingParametersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateScalingParametersInput, UpdateScalingParametersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateScalingParametersInput, UpdateScalingParametersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateScalingParametersInput, UpdateScalingParametersOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudSearch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateScalingParametersInput, UpdateScalingParametersOutput>(serviceID: serviceName, version: CloudSearchClient.version, config: config))
@@ -2624,6 +2655,7 @@ extension CloudSearchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateServiceAccessPoliciesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateServiceAccessPoliciesInput, UpdateServiceAccessPoliciesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateServiceAccessPoliciesInput, UpdateServiceAccessPoliciesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateServiceAccessPoliciesInput, UpdateServiceAccessPoliciesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudSearch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateServiceAccessPoliciesInput, UpdateServiceAccessPoliciesOutput>(serviceID: serviceName, version: CloudSearchClient.version, config: config))

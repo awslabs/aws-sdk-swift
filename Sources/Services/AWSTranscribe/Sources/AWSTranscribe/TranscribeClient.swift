@@ -29,6 +29,7 @@ import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -50,6 +51,7 @@ import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 import struct ClientRuntime.CborValidateResponseHeaderMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
@@ -215,6 +217,7 @@ extension TranscribeClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: TranscribeClient.clientName)
         }
 
@@ -272,6 +275,7 @@ extension TranscribeClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: TranscribeClient.clientName)
         }
 
@@ -453,6 +457,7 @@ extension TranscribeClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: TranscribeClient.clientName)
         }
 
@@ -510,6 +515,7 @@ extension TranscribeClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: TranscribeClient.clientName)
         }
 
@@ -693,6 +699,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateCallAnalyticsCategoryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateCallAnalyticsCategoryInput, CreateCallAnalyticsCategoryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateCallAnalyticsCategoryInput, CreateCallAnalyticsCategoryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateCallAnalyticsCategoryInput, CreateCallAnalyticsCategoryOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateCallAnalyticsCategoryInput, CreateCallAnalyticsCategoryOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -782,6 +789,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateLanguageModelOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateLanguageModelInput, CreateLanguageModelOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateLanguageModelInput, CreateLanguageModelOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateLanguageModelInput, CreateLanguageModelOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateLanguageModelInput, CreateLanguageModelOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -863,6 +871,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateMedicalVocabularyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateMedicalVocabularyInput, CreateMedicalVocabularyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateMedicalVocabularyInput, CreateMedicalVocabularyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateMedicalVocabularyInput, CreateMedicalVocabularyOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateMedicalVocabularyInput, CreateMedicalVocabularyOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -944,6 +953,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateVocabularyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateVocabularyInput, CreateVocabularyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateVocabularyInput, CreateVocabularyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateVocabularyInput, CreateVocabularyOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateVocabularyInput, CreateVocabularyOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -1025,6 +1035,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateVocabularyFilterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateVocabularyFilterInput, CreateVocabularyFilterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateVocabularyFilterInput, CreateVocabularyFilterOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateVocabularyFilterInput, CreateVocabularyFilterOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateVocabularyFilterInput, CreateVocabularyFilterOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -1105,6 +1116,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteCallAnalyticsCategoryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteCallAnalyticsCategoryInput, DeleteCallAnalyticsCategoryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteCallAnalyticsCategoryInput, DeleteCallAnalyticsCategoryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteCallAnalyticsCategoryInput, DeleteCallAnalyticsCategoryOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteCallAnalyticsCategoryInput, DeleteCallAnalyticsCategoryOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -1184,6 +1196,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteCallAnalyticsJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteCallAnalyticsJobInput, DeleteCallAnalyticsJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteCallAnalyticsJobInput, DeleteCallAnalyticsJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteCallAnalyticsJobInput, DeleteCallAnalyticsJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteCallAnalyticsJobInput, DeleteCallAnalyticsJobOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -1263,6 +1276,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteLanguageModelOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteLanguageModelInput, DeleteLanguageModelOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteLanguageModelInput, DeleteLanguageModelOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteLanguageModelInput, DeleteLanguageModelOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteLanguageModelInput, DeleteLanguageModelOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -1342,6 +1356,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteMedicalScribeJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteMedicalScribeJobInput, DeleteMedicalScribeJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteMedicalScribeJobInput, DeleteMedicalScribeJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteMedicalScribeJobInput, DeleteMedicalScribeJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteMedicalScribeJobInput, DeleteMedicalScribeJobOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -1421,6 +1436,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteMedicalTranscriptionJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteMedicalTranscriptionJobInput, DeleteMedicalTranscriptionJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteMedicalTranscriptionJobInput, DeleteMedicalTranscriptionJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteMedicalTranscriptionJobInput, DeleteMedicalTranscriptionJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteMedicalTranscriptionJobInput, DeleteMedicalTranscriptionJobOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -1501,6 +1517,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteMedicalVocabularyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteMedicalVocabularyInput, DeleteMedicalVocabularyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteMedicalVocabularyInput, DeleteMedicalVocabularyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteMedicalVocabularyInput, DeleteMedicalVocabularyOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteMedicalVocabularyInput, DeleteMedicalVocabularyOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -1580,6 +1597,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteTranscriptionJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteTranscriptionJobInput, DeleteTranscriptionJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteTranscriptionJobInput, DeleteTranscriptionJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteTranscriptionJobInput, DeleteTranscriptionJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteTranscriptionJobInput, DeleteTranscriptionJobOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -1660,6 +1678,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteVocabularyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteVocabularyInput, DeleteVocabularyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteVocabularyInput, DeleteVocabularyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteVocabularyInput, DeleteVocabularyOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteVocabularyInput, DeleteVocabularyOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -1740,6 +1759,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteVocabularyFilterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteVocabularyFilterInput, DeleteVocabularyFilterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteVocabularyFilterInput, DeleteVocabularyFilterOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteVocabularyFilterInput, DeleteVocabularyFilterOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteVocabularyFilterInput, DeleteVocabularyFilterOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -1820,6 +1840,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeLanguageModelOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeLanguageModelInput, DescribeLanguageModelOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeLanguageModelInput, DescribeLanguageModelOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeLanguageModelInput, DescribeLanguageModelOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeLanguageModelInput, DescribeLanguageModelOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -1900,6 +1921,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetCallAnalyticsCategoryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetCallAnalyticsCategoryInput, GetCallAnalyticsCategoryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCallAnalyticsCategoryInput, GetCallAnalyticsCategoryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetCallAnalyticsCategoryInput, GetCallAnalyticsCategoryOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetCallAnalyticsCategoryInput, GetCallAnalyticsCategoryOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -1980,6 +2002,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetCallAnalyticsJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetCallAnalyticsJobInput, GetCallAnalyticsJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCallAnalyticsJobInput, GetCallAnalyticsJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetCallAnalyticsJobInput, GetCallAnalyticsJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetCallAnalyticsJobInput, GetCallAnalyticsJobOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -2060,6 +2083,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetMedicalScribeJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetMedicalScribeJobInput, GetMedicalScribeJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetMedicalScribeJobInput, GetMedicalScribeJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetMedicalScribeJobInput, GetMedicalScribeJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetMedicalScribeJobInput, GetMedicalScribeJobOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -2140,6 +2164,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetMedicalTranscriptionJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetMedicalTranscriptionJobInput, GetMedicalTranscriptionJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetMedicalTranscriptionJobInput, GetMedicalTranscriptionJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetMedicalTranscriptionJobInput, GetMedicalTranscriptionJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetMedicalTranscriptionJobInput, GetMedicalTranscriptionJobOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -2220,6 +2245,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetMedicalVocabularyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetMedicalVocabularyInput, GetMedicalVocabularyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetMedicalVocabularyInput, GetMedicalVocabularyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetMedicalVocabularyInput, GetMedicalVocabularyOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetMedicalVocabularyInput, GetMedicalVocabularyOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -2300,6 +2326,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetTranscriptionJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetTranscriptionJobInput, GetTranscriptionJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetTranscriptionJobInput, GetTranscriptionJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetTranscriptionJobInput, GetTranscriptionJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetTranscriptionJobInput, GetTranscriptionJobOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -2380,6 +2407,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetVocabularyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetVocabularyInput, GetVocabularyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetVocabularyInput, GetVocabularyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetVocabularyInput, GetVocabularyOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetVocabularyInput, GetVocabularyOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -2460,6 +2488,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetVocabularyFilterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetVocabularyFilterInput, GetVocabularyFilterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetVocabularyFilterInput, GetVocabularyFilterOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetVocabularyFilterInput, GetVocabularyFilterOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetVocabularyFilterInput, GetVocabularyFilterOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -2539,6 +2568,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListCallAnalyticsCategoriesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListCallAnalyticsCategoriesInput, ListCallAnalyticsCategoriesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListCallAnalyticsCategoriesInput, ListCallAnalyticsCategoriesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListCallAnalyticsCategoriesInput, ListCallAnalyticsCategoriesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListCallAnalyticsCategoriesInput, ListCallAnalyticsCategoriesOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -2618,6 +2648,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListCallAnalyticsJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListCallAnalyticsJobsInput, ListCallAnalyticsJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListCallAnalyticsJobsInput, ListCallAnalyticsJobsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListCallAnalyticsJobsInput, ListCallAnalyticsJobsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListCallAnalyticsJobsInput, ListCallAnalyticsJobsOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -2697,6 +2728,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListLanguageModelsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListLanguageModelsInput, ListLanguageModelsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListLanguageModelsInput, ListLanguageModelsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListLanguageModelsInput, ListLanguageModelsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListLanguageModelsInput, ListLanguageModelsOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -2776,6 +2808,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListMedicalScribeJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListMedicalScribeJobsInput, ListMedicalScribeJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListMedicalScribeJobsInput, ListMedicalScribeJobsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListMedicalScribeJobsInput, ListMedicalScribeJobsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListMedicalScribeJobsInput, ListMedicalScribeJobsOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -2855,6 +2888,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListMedicalTranscriptionJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListMedicalTranscriptionJobsInput, ListMedicalTranscriptionJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListMedicalTranscriptionJobsInput, ListMedicalTranscriptionJobsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListMedicalTranscriptionJobsInput, ListMedicalTranscriptionJobsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListMedicalTranscriptionJobsInput, ListMedicalTranscriptionJobsOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -2934,6 +2968,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListMedicalVocabulariesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListMedicalVocabulariesInput, ListMedicalVocabulariesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListMedicalVocabulariesInput, ListMedicalVocabulariesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListMedicalVocabulariesInput, ListMedicalVocabulariesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListMedicalVocabulariesInput, ListMedicalVocabulariesOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -3014,6 +3049,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTagsForResourceInput, ListTagsForResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -3093,6 +3129,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTranscriptionJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTranscriptionJobsInput, ListTranscriptionJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTranscriptionJobsInput, ListTranscriptionJobsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTranscriptionJobsInput, ListTranscriptionJobsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTranscriptionJobsInput, ListTranscriptionJobsOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -3172,6 +3209,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListVocabulariesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListVocabulariesInput, ListVocabulariesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListVocabulariesInput, ListVocabulariesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListVocabulariesInput, ListVocabulariesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListVocabulariesInput, ListVocabulariesOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -3251,6 +3289,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListVocabularyFiltersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListVocabularyFiltersInput, ListVocabularyFiltersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListVocabularyFiltersInput, ListVocabularyFiltersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListVocabularyFiltersInput, ListVocabularyFiltersOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListVocabularyFiltersInput, ListVocabularyFiltersOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -3341,6 +3380,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartCallAnalyticsJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartCallAnalyticsJobInput, StartCallAnalyticsJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartCallAnalyticsJobInput, StartCallAnalyticsJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartCallAnalyticsJobInput, StartCallAnalyticsJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartCallAnalyticsJobInput, StartCallAnalyticsJobOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -3434,6 +3474,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartMedicalScribeJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartMedicalScribeJobInput, StartMedicalScribeJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartMedicalScribeJobInput, StartMedicalScribeJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartMedicalScribeJobInput, StartMedicalScribeJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartMedicalScribeJobInput, StartMedicalScribeJobOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -3529,6 +3570,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartMedicalTranscriptionJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartMedicalTranscriptionJobInput, StartMedicalTranscriptionJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartMedicalTranscriptionJobInput, StartMedicalTranscriptionJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartMedicalTranscriptionJobInput, StartMedicalTranscriptionJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartMedicalTranscriptionJobInput, StartMedicalTranscriptionJobOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -3618,6 +3660,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartTranscriptionJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartTranscriptionJobInput, StartTranscriptionJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartTranscriptionJobInput, StartTranscriptionJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartTranscriptionJobInput, StartTranscriptionJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartTranscriptionJobInput, StartTranscriptionJobOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -3700,6 +3743,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<TagResourceInput, TagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagResourceInput, TagResourceOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -3787,6 +3831,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TranscribeAudioOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TranscribeAudioInput, TranscribeAudioOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TranscribeAudioInput, TranscribeAudioOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<TranscribeAudioInput, TranscribeAudioOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TranscribeAudioInput, TranscribeAudioOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -3868,6 +3913,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UntagResourceInput, UntagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagResourceInput, UntagResourceOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -3950,6 +3996,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateCallAnalyticsCategoryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateCallAnalyticsCategoryInput, UpdateCallAnalyticsCategoryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateCallAnalyticsCategoryInput, UpdateCallAnalyticsCategoryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateCallAnalyticsCategoryInput, UpdateCallAnalyticsCategoryOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateCallAnalyticsCategoryInput, UpdateCallAnalyticsCategoryOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -4032,6 +4079,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateLanguageModelOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateLanguageModelInput, UpdateLanguageModelOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateLanguageModelInput, UpdateLanguageModelOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateLanguageModelInput, UpdateLanguageModelOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateLanguageModelInput, UpdateLanguageModelOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -4114,6 +4162,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateMedicalVocabularyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateMedicalVocabularyInput, UpdateMedicalVocabularyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateMedicalVocabularyInput, UpdateMedicalVocabularyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateMedicalVocabularyInput, UpdateMedicalVocabularyOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateMedicalVocabularyInput, UpdateMedicalVocabularyOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -4196,6 +4245,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateVocabularyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateVocabularyInput, UpdateVocabularyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateVocabularyInput, UpdateVocabularyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateVocabularyInput, UpdateVocabularyOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateVocabularyInput, UpdateVocabularyOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))
@@ -4278,6 +4328,7 @@ extension TranscribeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateVocabularyFilterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateVocabularyFilterInput, UpdateVocabularyFilterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateVocabularyFilterInput, UpdateVocabularyFilterOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateVocabularyFilterInput, UpdateVocabularyFilterOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Transcribe"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateVocabularyFilterInput, UpdateVocabularyFilterOutput>(serviceID: serviceName, version: TranscribeClient.version, config: config))

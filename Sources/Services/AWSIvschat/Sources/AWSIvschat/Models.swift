@@ -576,7 +576,7 @@ extension IvschatClientTypes {
 
     /// Configuration information for optional message review.
     public struct MessageReviewHandler: Swift.Sendable {
-        /// Specifies the fallback behavior (whether the message is allowed or denied) if the handler does not return a valid response, encounters an error, or times out. (For the timeout period, see [ Service Quotas](https://docs.aws.amazon.com/ivs/latest/userguide/service-quotas.html).) If allowed, the message is delivered with returned content to all users connected to the room. If denied, the message is not delivered to any user. Default: ALLOW.
+        /// Specifies the fallback behavior (whether the message is allowed or denied) if the handler does not return a valid response, encounters an error, or times out. (For the timeout period, see [ Service Quotas](https://docs.aws.amazon.com/ivs/latest/ChatUserGuide/service-quotas.html).) If allowed, the message is delivered with returned content to all users connected to the room. If denied, the message is not delivered to any user. Default: ALLOW.
         public var fallbackResult: IvschatClientTypes.FallbackResult?
         /// Identifier of the message review handler. Currently this must be an ARN of a lambda function.
         public var uri: Swift.String?
@@ -1158,7 +1158,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 }
 
 public struct SendEventInput: Swift.Sendable {
-    /// Application-defined metadata to attach to the event sent to clients. The maximum length of the metadata is 1 KB total.
+    /// Application-defined metadata to attach to the event sent to clients. The maximum length of the metadata is 4 KB total.
     public var attributes: [Swift.String: Swift.String]?
     /// Application-defined name of the event to send to clients.
     /// This member is required.
@@ -1215,7 +1215,7 @@ public struct UntagResourceInput: Swift.Sendable {
     /// The ARN of the resource to be untagged. The ARN must be URL-encoded.
     /// This member is required.
     public var resourceArn: Swift.String?
-    /// Array of tags to be removed. Array of maps, each of the form string:string (key:value). See [Best practices and strategies](https://docs.aws.amazon.com/tag-editor/latest/userguide/best-practices-and-strats.html) in Tagging Amazon Web Services Resources and Tag Editor for details, including restrictions that apply to tags and "Tag naming limits and requirements"; Amazon IVS Chat has no constraints beyond what is documented there.
+    /// Array of tag keys (strings) for the tags to be removed. See [Best practices and strategies](https://docs.aws.amazon.com/tag-editor/latest/userguide/best-practices-and-strats.html) in Tagging Amazon Web Services Resources and Tag Editor for details, including restrictions that apply to tags and "Tag naming limits and requirements"; Amazon IVS Chat has no constraints on tags beyond what is documented there.
     /// This member is required.
     public var tagKeys: [Swift.String]?
 

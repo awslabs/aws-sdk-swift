@@ -28,6 +28,7 @@ import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -49,6 +50,7 @@ import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
 import struct ClientRuntime.IdempotencyTokenMiddleware
@@ -212,6 +214,7 @@ extension AppMeshClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: AppMeshClient.clientName)
         }
 
@@ -269,6 +272,7 @@ extension AppMeshClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: AppMeshClient.clientName)
         }
 
@@ -450,6 +454,7 @@ extension AppMeshClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: AppMeshClient.clientName)
         }
 
@@ -507,6 +512,7 @@ extension AppMeshClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: AppMeshClient.clientName)
         }
 
@@ -690,6 +696,7 @@ extension AppMeshClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateGatewayRouteOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateGatewayRouteInput, CreateGatewayRouteOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateGatewayRouteInput, CreateGatewayRouteOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateGatewayRouteInput, CreateGatewayRouteOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "App Mesh"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateGatewayRouteInput, CreateGatewayRouteOutput>(serviceID: serviceName, version: AppMeshClient.version, config: config))
@@ -771,6 +778,7 @@ extension AppMeshClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateMeshOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateMeshInput, CreateMeshOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateMeshInput, CreateMeshOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateMeshInput, CreateMeshOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "App Mesh"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateMeshInput, CreateMeshOutput>(serviceID: serviceName, version: AppMeshClient.version, config: config))
@@ -852,6 +860,7 @@ extension AppMeshClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateRouteOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateRouteInput, CreateRouteOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateRouteInput, CreateRouteOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateRouteInput, CreateRouteOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "App Mesh"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateRouteInput, CreateRouteOutput>(serviceID: serviceName, version: AppMeshClient.version, config: config))
@@ -933,6 +942,7 @@ extension AppMeshClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateVirtualGatewayOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateVirtualGatewayInput, CreateVirtualGatewayOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateVirtualGatewayInput, CreateVirtualGatewayOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateVirtualGatewayInput, CreateVirtualGatewayOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "App Mesh"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateVirtualGatewayInput, CreateVirtualGatewayOutput>(serviceID: serviceName, version: AppMeshClient.version, config: config))
@@ -1014,6 +1024,7 @@ extension AppMeshClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateVirtualNodeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateVirtualNodeInput, CreateVirtualNodeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateVirtualNodeInput, CreateVirtualNodeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateVirtualNodeInput, CreateVirtualNodeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "App Mesh"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateVirtualNodeInput, CreateVirtualNodeOutput>(serviceID: serviceName, version: AppMeshClient.version, config: config))
@@ -1095,6 +1106,7 @@ extension AppMeshClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateVirtualRouterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateVirtualRouterInput, CreateVirtualRouterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateVirtualRouterInput, CreateVirtualRouterOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateVirtualRouterInput, CreateVirtualRouterOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "App Mesh"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateVirtualRouterInput, CreateVirtualRouterOutput>(serviceID: serviceName, version: AppMeshClient.version, config: config))
@@ -1176,6 +1188,7 @@ extension AppMeshClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateVirtualServiceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateVirtualServiceInput, CreateVirtualServiceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateVirtualServiceInput, CreateVirtualServiceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateVirtualServiceInput, CreateVirtualServiceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "App Mesh"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateVirtualServiceInput, CreateVirtualServiceOutput>(serviceID: serviceName, version: AppMeshClient.version, config: config))
@@ -1254,6 +1267,7 @@ extension AppMeshClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteGatewayRouteOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteGatewayRouteInput, DeleteGatewayRouteOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteGatewayRouteInput, DeleteGatewayRouteOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteGatewayRouteInput, DeleteGatewayRouteOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "App Mesh"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteGatewayRouteInput, DeleteGatewayRouteOutput>(serviceID: serviceName, version: AppMeshClient.version, config: config))
@@ -1332,6 +1346,7 @@ extension AppMeshClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteMeshOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteMeshInput, DeleteMeshOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteMeshInput, DeleteMeshOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteMeshInput, DeleteMeshOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "App Mesh"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteMeshInput, DeleteMeshOutput>(serviceID: serviceName, version: AppMeshClient.version, config: config))
@@ -1410,6 +1425,7 @@ extension AppMeshClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteRouteOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteRouteInput, DeleteRouteOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteRouteInput, DeleteRouteOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteRouteInput, DeleteRouteOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "App Mesh"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteRouteInput, DeleteRouteOutput>(serviceID: serviceName, version: AppMeshClient.version, config: config))
@@ -1488,6 +1504,7 @@ extension AppMeshClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteVirtualGatewayOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteVirtualGatewayInput, DeleteVirtualGatewayOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteVirtualGatewayInput, DeleteVirtualGatewayOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteVirtualGatewayInput, DeleteVirtualGatewayOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "App Mesh"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteVirtualGatewayInput, DeleteVirtualGatewayOutput>(serviceID: serviceName, version: AppMeshClient.version, config: config))
@@ -1566,6 +1583,7 @@ extension AppMeshClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteVirtualNodeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteVirtualNodeInput, DeleteVirtualNodeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteVirtualNodeInput, DeleteVirtualNodeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteVirtualNodeInput, DeleteVirtualNodeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "App Mesh"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteVirtualNodeInput, DeleteVirtualNodeOutput>(serviceID: serviceName, version: AppMeshClient.version, config: config))
@@ -1644,6 +1662,7 @@ extension AppMeshClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteVirtualRouterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteVirtualRouterInput, DeleteVirtualRouterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteVirtualRouterInput, DeleteVirtualRouterOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteVirtualRouterInput, DeleteVirtualRouterOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "App Mesh"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteVirtualRouterInput, DeleteVirtualRouterOutput>(serviceID: serviceName, version: AppMeshClient.version, config: config))
@@ -1722,6 +1741,7 @@ extension AppMeshClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteVirtualServiceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteVirtualServiceInput, DeleteVirtualServiceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteVirtualServiceInput, DeleteVirtualServiceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteVirtualServiceInput, DeleteVirtualServiceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "App Mesh"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteVirtualServiceInput, DeleteVirtualServiceOutput>(serviceID: serviceName, version: AppMeshClient.version, config: config))
@@ -1799,6 +1819,7 @@ extension AppMeshClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeGatewayRouteOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeGatewayRouteInput, DescribeGatewayRouteOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeGatewayRouteInput, DescribeGatewayRouteOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeGatewayRouteInput, DescribeGatewayRouteOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "App Mesh"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeGatewayRouteInput, DescribeGatewayRouteOutput>(serviceID: serviceName, version: AppMeshClient.version, config: config))
@@ -1876,6 +1897,7 @@ extension AppMeshClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeMeshOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeMeshInput, DescribeMeshOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeMeshInput, DescribeMeshOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeMeshInput, DescribeMeshOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "App Mesh"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeMeshInput, DescribeMeshOutput>(serviceID: serviceName, version: AppMeshClient.version, config: config))
@@ -1953,6 +1975,7 @@ extension AppMeshClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeRouteOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeRouteInput, DescribeRouteOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeRouteInput, DescribeRouteOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeRouteInput, DescribeRouteOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "App Mesh"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeRouteInput, DescribeRouteOutput>(serviceID: serviceName, version: AppMeshClient.version, config: config))
@@ -2030,6 +2053,7 @@ extension AppMeshClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeVirtualGatewayOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeVirtualGatewayInput, DescribeVirtualGatewayOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeVirtualGatewayInput, DescribeVirtualGatewayOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeVirtualGatewayInput, DescribeVirtualGatewayOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "App Mesh"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeVirtualGatewayInput, DescribeVirtualGatewayOutput>(serviceID: serviceName, version: AppMeshClient.version, config: config))
@@ -2107,6 +2131,7 @@ extension AppMeshClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeVirtualNodeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeVirtualNodeInput, DescribeVirtualNodeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeVirtualNodeInput, DescribeVirtualNodeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeVirtualNodeInput, DescribeVirtualNodeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "App Mesh"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeVirtualNodeInput, DescribeVirtualNodeOutput>(serviceID: serviceName, version: AppMeshClient.version, config: config))
@@ -2184,6 +2209,7 @@ extension AppMeshClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeVirtualRouterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeVirtualRouterInput, DescribeVirtualRouterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeVirtualRouterInput, DescribeVirtualRouterOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeVirtualRouterInput, DescribeVirtualRouterOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "App Mesh"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeVirtualRouterInput, DescribeVirtualRouterOutput>(serviceID: serviceName, version: AppMeshClient.version, config: config))
@@ -2261,6 +2287,7 @@ extension AppMeshClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeVirtualServiceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeVirtualServiceInput, DescribeVirtualServiceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeVirtualServiceInput, DescribeVirtualServiceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeVirtualServiceInput, DescribeVirtualServiceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "App Mesh"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeVirtualServiceInput, DescribeVirtualServiceOutput>(serviceID: serviceName, version: AppMeshClient.version, config: config))
@@ -2338,6 +2365,7 @@ extension AppMeshClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListGatewayRoutesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListGatewayRoutesInput, ListGatewayRoutesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListGatewayRoutesInput, ListGatewayRoutesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListGatewayRoutesInput, ListGatewayRoutesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "App Mesh"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListGatewayRoutesInput, ListGatewayRoutesOutput>(serviceID: serviceName, version: AppMeshClient.version, config: config))
@@ -2415,6 +2443,7 @@ extension AppMeshClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListMeshesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListMeshesInput, ListMeshesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListMeshesInput, ListMeshesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListMeshesInput, ListMeshesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "App Mesh"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListMeshesInput, ListMeshesOutput>(serviceID: serviceName, version: AppMeshClient.version, config: config))
@@ -2492,6 +2521,7 @@ extension AppMeshClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListRoutesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListRoutesInput, ListRoutesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListRoutesInput, ListRoutesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListRoutesInput, ListRoutesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "App Mesh"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListRoutesInput, ListRoutesOutput>(serviceID: serviceName, version: AppMeshClient.version, config: config))
@@ -2569,6 +2599,7 @@ extension AppMeshClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTagsForResourceInput, ListTagsForResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "App Mesh"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(serviceID: serviceName, version: AppMeshClient.version, config: config))
@@ -2646,6 +2677,7 @@ extension AppMeshClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListVirtualGatewaysOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListVirtualGatewaysInput, ListVirtualGatewaysOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListVirtualGatewaysInput, ListVirtualGatewaysOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListVirtualGatewaysInput, ListVirtualGatewaysOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "App Mesh"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListVirtualGatewaysInput, ListVirtualGatewaysOutput>(serviceID: serviceName, version: AppMeshClient.version, config: config))
@@ -2723,6 +2755,7 @@ extension AppMeshClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListVirtualNodesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListVirtualNodesInput, ListVirtualNodesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListVirtualNodesInput, ListVirtualNodesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListVirtualNodesInput, ListVirtualNodesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "App Mesh"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListVirtualNodesInput, ListVirtualNodesOutput>(serviceID: serviceName, version: AppMeshClient.version, config: config))
@@ -2800,6 +2833,7 @@ extension AppMeshClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListVirtualRoutersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListVirtualRoutersInput, ListVirtualRoutersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListVirtualRoutersInput, ListVirtualRoutersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListVirtualRoutersInput, ListVirtualRoutersOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "App Mesh"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListVirtualRoutersInput, ListVirtualRoutersOutput>(serviceID: serviceName, version: AppMeshClient.version, config: config))
@@ -2877,6 +2911,7 @@ extension AppMeshClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListVirtualServicesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListVirtualServicesInput, ListVirtualServicesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListVirtualServicesInput, ListVirtualServicesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListVirtualServicesInput, ListVirtualServicesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "App Mesh"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListVirtualServicesInput, ListVirtualServicesOutput>(serviceID: serviceName, version: AppMeshClient.version, config: config))
@@ -2956,6 +2991,7 @@ extension AppMeshClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<TagResourceInput, TagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "App Mesh"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagResourceInput, TagResourceOutput>(serviceID: serviceName, version: AppMeshClient.version, config: config))
@@ -3034,6 +3070,7 @@ extension AppMeshClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UntagResourceInput, UntagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "App Mesh"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagResourceInput, UntagResourceOutput>(serviceID: serviceName, version: AppMeshClient.version, config: config))
@@ -3115,6 +3152,7 @@ extension AppMeshClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateGatewayRouteOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateGatewayRouteInput, UpdateGatewayRouteOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateGatewayRouteInput, UpdateGatewayRouteOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateGatewayRouteInput, UpdateGatewayRouteOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "App Mesh"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateGatewayRouteInput, UpdateGatewayRouteOutput>(serviceID: serviceName, version: AppMeshClient.version, config: config))
@@ -3195,6 +3233,7 @@ extension AppMeshClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateMeshOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateMeshInput, UpdateMeshOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateMeshInput, UpdateMeshOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateMeshInput, UpdateMeshOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "App Mesh"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateMeshInput, UpdateMeshOutput>(serviceID: serviceName, version: AppMeshClient.version, config: config))
@@ -3276,6 +3315,7 @@ extension AppMeshClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateRouteOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateRouteInput, UpdateRouteOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateRouteInput, UpdateRouteOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateRouteInput, UpdateRouteOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "App Mesh"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateRouteInput, UpdateRouteOutput>(serviceID: serviceName, version: AppMeshClient.version, config: config))
@@ -3357,6 +3397,7 @@ extension AppMeshClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateVirtualGatewayOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateVirtualGatewayInput, UpdateVirtualGatewayOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateVirtualGatewayInput, UpdateVirtualGatewayOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateVirtualGatewayInput, UpdateVirtualGatewayOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "App Mesh"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateVirtualGatewayInput, UpdateVirtualGatewayOutput>(serviceID: serviceName, version: AppMeshClient.version, config: config))
@@ -3438,6 +3479,7 @@ extension AppMeshClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateVirtualNodeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateVirtualNodeInput, UpdateVirtualNodeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateVirtualNodeInput, UpdateVirtualNodeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateVirtualNodeInput, UpdateVirtualNodeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "App Mesh"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateVirtualNodeInput, UpdateVirtualNodeOutput>(serviceID: serviceName, version: AppMeshClient.version, config: config))
@@ -3519,6 +3561,7 @@ extension AppMeshClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateVirtualRouterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateVirtualRouterInput, UpdateVirtualRouterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateVirtualRouterInput, UpdateVirtualRouterOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateVirtualRouterInput, UpdateVirtualRouterOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "App Mesh"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateVirtualRouterInput, UpdateVirtualRouterOutput>(serviceID: serviceName, version: AppMeshClient.version, config: config))
@@ -3600,6 +3643,7 @@ extension AppMeshClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateVirtualServiceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateVirtualServiceInput, UpdateVirtualServiceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateVirtualServiceInput, UpdateVirtualServiceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateVirtualServiceInput, UpdateVirtualServiceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "App Mesh"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateVirtualServiceInput, UpdateVirtualServiceOutput>(serviceID: serviceName, version: AppMeshClient.version, config: config))

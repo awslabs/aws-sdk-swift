@@ -33,6 +33,7 @@ import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
 import enum Smithy.ByteStream
 @_spi(SmithyReadWrite) import enum SmithyReadWrite.WritingClosures
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -53,6 +54,7 @@ import protocol SmithyIdentity.BearerTokenIdentityResolver
 import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 import struct ClientRuntime.BlobBodyMiddleware
 @_spi(SmithyReadWrite) import struct ClientRuntime.BodyMiddleware
@@ -220,6 +222,7 @@ extension SageMakerTrainingSessionRuntimeClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: SageMakerTrainingSessionRuntimeClient.clientName)
         }
 
@@ -277,6 +280,7 @@ extension SageMakerTrainingSessionRuntimeClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: SageMakerTrainingSessionRuntimeClient.clientName)
         }
 
@@ -458,6 +462,7 @@ extension SageMakerTrainingSessionRuntimeClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: SageMakerTrainingSessionRuntimeClient.clientName)
         }
 
@@ -515,6 +520,7 @@ extension SageMakerTrainingSessionRuntimeClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: SageMakerTrainingSessionRuntimeClient.clientName)
         }
 
@@ -690,6 +696,7 @@ extension SageMakerTrainingSessionRuntimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ExecuteSamplingOperationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ExecuteSamplingOperationInput, ExecuteSamplingOperationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ExecuteSamplingOperationInput, ExecuteSamplingOperationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ExecuteSamplingOperationInput, ExecuteSamplingOperationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMakerTrainingSessionRuntime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ExecuteSamplingOperationInput, ExecuteSamplingOperationOutput>(serviceID: serviceName, version: SageMakerTrainingSessionRuntimeClient.version, config: config))
@@ -763,6 +770,7 @@ extension SageMakerTrainingSessionRuntimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ExecuteTrainingOperationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ExecuteTrainingOperationInput, ExecuteTrainingOperationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ExecuteTrainingOperationInput, ExecuteTrainingOperationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ExecuteTrainingOperationInput, ExecuteTrainingOperationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMakerTrainingSessionRuntime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ExecuteTrainingOperationInput, ExecuteTrainingOperationOutput>(serviceID: serviceName, version: SageMakerTrainingSessionRuntimeClient.version, config: config))
@@ -832,6 +840,7 @@ extension SageMakerTrainingSessionRuntimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetSamplingOperationResultOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetSamplingOperationResultInput, GetSamplingOperationResultOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetSamplingOperationResultInput, GetSamplingOperationResultOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetSamplingOperationResultInput, GetSamplingOperationResultOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMakerTrainingSessionRuntime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetSamplingOperationResultInput, GetSamplingOperationResultOutput>(serviceID: serviceName, version: SageMakerTrainingSessionRuntimeClient.version, config: config))
@@ -901,6 +910,7 @@ extension SageMakerTrainingSessionRuntimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetTrainingOperationResultOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetTrainingOperationResultInput, GetTrainingOperationResultOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetTrainingOperationResultInput, GetTrainingOperationResultOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetTrainingOperationResultInput, GetTrainingOperationResultOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMakerTrainingSessionRuntime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetTrainingOperationResultInput, GetTrainingOperationResultOutput>(serviceID: serviceName, version: SageMakerTrainingSessionRuntimeClient.version, config: config))
@@ -975,6 +985,7 @@ extension SageMakerTrainingSessionRuntimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SampleTrainingSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SampleTrainingSessionInput, SampleTrainingSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SampleTrainingSessionInput, SampleTrainingSessionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SampleTrainingSessionInput, SampleTrainingSessionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMakerTrainingSessionRuntime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SampleTrainingSessionInput, SampleTrainingSessionOutput>(serviceID: serviceName, version: SageMakerTrainingSessionRuntimeClient.version, config: config))
@@ -1049,6 +1060,7 @@ extension SageMakerTrainingSessionRuntimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SampleTrainingSessionWithResponseStreamOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SampleTrainingSessionWithResponseStreamInput, SampleTrainingSessionWithResponseStreamOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SampleTrainingSessionWithResponseStreamInput, SampleTrainingSessionWithResponseStreamOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout, isStreaming: true))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SampleTrainingSessionWithResponseStreamInput, SampleTrainingSessionWithResponseStreamOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMakerTrainingSessionRuntime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SampleTrainingSessionWithResponseStreamInput, SampleTrainingSessionWithResponseStreamOutput>(serviceID: serviceName, version: SageMakerTrainingSessionRuntimeClient.version, config: config))

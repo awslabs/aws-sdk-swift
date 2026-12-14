@@ -1029,6 +1029,81 @@ extension PaymentCryptographyDataClientTypes {
 
 extension PaymentCryptographyDataClientTypes {
 
+    public enum ZkaEncryptionMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case cbc
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ZkaEncryptionMode] {
+            return [
+                .cbc
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .cbc: return "CBC"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension PaymentCryptographyDataClientTypes {
+
+    /// Parameters that are required to decrypt ciphertext using a DK (ZKA) key.
+    public struct ZkaDecryptAttributes: Swift.Sendable {
+        /// An input used to provide the initial state. This value must be 16 hexadecimal characters. If no value is provided, Amazon Web Services Payment Cryptography defaults it to zero.
+        public var initializationVector: Swift.String?
+        /// The block cipher method to use for decryption.
+        /// This member is required.
+        public var mode: PaymentCryptographyDataClientTypes.ZkaEncryptionMode?
+        /// The random value that you receive from the encrypting party to derive the data session key.
+        /// This member is required.
+        public var randomValue: Swift.String?
+
+        public init(
+            initializationVector: Swift.String? = nil,
+            mode: PaymentCryptographyDataClientTypes.ZkaEncryptionMode? = nil,
+            randomValue: Swift.String? = nil
+        ) {
+            self.initializationVector = initializationVector
+            self.mode = mode
+            self.randomValue = randomValue
+        }
+    }
+}
+
+extension PaymentCryptographyDataClientTypes {
+
+    /// Parameters that are required to encrypt plaintext data using a DK (ZKA) key.
+    public struct ZkaEncryptAttributes: Swift.Sendable {
+        /// An input used to provide the initial state. This value must be 16 hexadecimal characters. If no value is provided, Amazon Web Services Payment Cryptography defaults it to zero.
+        public var initializationVector: Swift.String?
+        /// The block cipher method to use for encryption.
+        /// This member is required.
+        public var mode: PaymentCryptographyDataClientTypes.ZkaEncryptionMode?
+        /// The random value to derive the data session key. If no value is provided, Amazon Web Services Payment Cryptography generates one and returns it in the response.
+        public var randomValue: Swift.String?
+
+        public init(
+            initializationVector: Swift.String? = nil,
+            mode: PaymentCryptographyDataClientTypes.ZkaEncryptionMode? = nil,
+            randomValue: Swift.String? = nil
+        ) {
+            self.initializationVector = initializationVector
+            self.mode = mode
+            self.randomValue = randomValue
+        }
+    }
+}
+
+extension PaymentCryptographyDataClientTypes {
+
     /// Parameters that are required to perform encryption and decryption operations.
     public enum EncryptionDecryptionAttributes: Swift.Sendable {
         /// Parameters that are required to perform encryption and decryption using symmetric keys.
@@ -1039,6 +1114,10 @@ extension PaymentCryptographyDataClientTypes {
         case dukpt(PaymentCryptographyDataClientTypes.DukptEncryptionAttributes)
         /// Parameters for plaintext encryption using EMV keys.
         case emv(PaymentCryptographyDataClientTypes.EmvEncryptionAttributes)
+        /// Parameters for plaintext encryption using DK (ZKA) keys. You can use these parameters only with EncryptData.
+        case zkaencrypt(PaymentCryptographyDataClientTypes.ZkaEncryptAttributes)
+        /// Parameters for ciphertext decryption using DK (ZKA) keys. You can use these parameters only with DecryptData.
+        case zkadecrypt(PaymentCryptographyDataClientTypes.ZkaDecryptAttributes)
         case sdkUnknown(Swift.String)
     }
 }
@@ -1574,15 +1653,19 @@ public struct EncryptDataOutput: Swift.Sendable {
     public var keyArn: Swift.String?
     /// The key check value (KCV) of the encryption key. The KCV is used to check if all parties holding a given key have the same key or to detect that a key has changed. Amazon Web Services Payment Cryptography computes the KCV according to the CMAC specification.
     public var keyCheckValue: Swift.String?
+    /// This is the random value used to derive the data session key. Amazon Web Services Payment Cryptography returns it only when EncryptionAttributes is ZkaEncrypt. If you provided a RandomValue in the request, this is the same value.
+    public var randomValue: Swift.String?
 
     public init(
         cipherText: Swift.String? = nil,
         keyArn: Swift.String? = nil,
-        keyCheckValue: Swift.String? = nil
+        keyCheckValue: Swift.String? = nil,
+        randomValue: Swift.String? = nil
     ) {
         self.cipherText = cipherText
         self.keyArn = keyArn
         self.keyCheckValue = keyCheckValue
+        self.randomValue = randomValue
     }
 }
 
@@ -2098,9 +2181,80 @@ extension PaymentCryptographyDataClientTypes {
 
 extension PaymentCryptographyDataClientTypes {
 
+    public enum ZkaMacAlgorithm: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case iso9797Algorithm3
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ZkaMacAlgorithm] {
+            return [
+                .iso9797Algorithm3
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .iso9797Algorithm3: return "ISO9797_ALGORITHM3"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension PaymentCryptographyDataClientTypes {
+
+    /// Parameters required for DK (ZKA) MAC generation.
+    public struct MacAlgorithmZkaGenerate: Swift.Sendable {
+        /// The encryption algorithm for MAC generation.
+        /// This member is required.
+        public var algorithm: PaymentCryptographyDataClientTypes.ZkaMacAlgorithm?
+        /// The random value to derive the MAC session key. If no value is provided, Amazon Web Services Payment Cryptography generates one and returns it in the response.
+        public var randomValue: Swift.String?
+
+        public init(
+            algorithm: PaymentCryptographyDataClientTypes.ZkaMacAlgorithm? = nil,
+            randomValue: Swift.String? = nil
+        ) {
+            self.algorithm = algorithm
+            self.randomValue = randomValue
+        }
+    }
+}
+
+extension PaymentCryptographyDataClientTypes {
+
+    /// Parameters required for DK (ZKA) MAC verification.
+    public struct MacAlgorithmZkaVerify: Swift.Sendable {
+        /// The encryption algorithm for MAC verification.
+        /// This member is required.
+        public var algorithm: PaymentCryptographyDataClientTypes.ZkaMacAlgorithm?
+        /// The random value that you receive from the generating party to derive the MAC session key.
+        /// This member is required.
+        public var randomValue: Swift.String?
+
+        public init(
+            algorithm: PaymentCryptographyDataClientTypes.ZkaMacAlgorithm? = nil,
+            randomValue: Swift.String? = nil
+        ) {
+            self.algorithm = algorithm
+            self.randomValue = randomValue
+        }
+    }
+}
+
+extension PaymentCryptographyDataClientTypes {
+
     /// Parameters that are required for DUKPT, HMAC, or EMV MAC generation or verification.
     public enum MacAttributes: Swift.Sendable {
-        /// The encryption algorithm for MAC generation or verification.
+        /// The encryption algorithm for MAC generation or verification. For HMAC, the algorithm you choose depends on the key algorithm of the TR31_M7_HMAC_KEY key:
+        ///
+        /// * HMAC: the key algorithm must be HMAC_SHA224, HMAC_SHA256, HMAC_SHA384, or HMAC_SHA512. The hash algorithm is the one set by the key.
+        ///
+        /// * HMAC_SHA224, HMAC_SHA256, HMAC_SHA384, and HMAC_SHA512: the key algorithm must be TDES_2KEY, TDES_3KEY, AES_128, AES_192, or AES_256. You cannot use these values with an HMAC_SHA* key; use HMAC instead.
         case algorithm(PaymentCryptographyDataClientTypes.MacAlgorithm)
         /// Parameters that are required for MAC generation or verification using EMV MAC algorithm.
         case emvmac(PaymentCryptographyDataClientTypes.MacAlgorithmEmv)
@@ -2110,6 +2264,10 @@ extension PaymentCryptographyDataClientTypes {
         case dukptiso9797algorithm3(PaymentCryptographyDataClientTypes.MacAlgorithmDukpt)
         /// Parameters that are required for MAC generation or verification using DUKPT CMAC algorithm.
         case dukptcmac(PaymentCryptographyDataClientTypes.MacAlgorithmDukpt)
+        /// Parameters that are required for MAC generation using a DK (ZKA) key. You can use these parameters only with GenerateMac.
+        case zkagenerate(PaymentCryptographyDataClientTypes.MacAlgorithmZkaGenerate)
+        /// Parameters that are required for MAC verification using a DK (ZKA) key. You can use these parameters only with VerifyMac.
+        case zkaverify(PaymentCryptographyDataClientTypes.MacAlgorithmZkaVerify)
         case sdkUnknown(Swift.String)
     }
 }
@@ -2121,7 +2279,28 @@ public struct GenerateMacInput: Swift.Sendable {
     /// The keyARN of the MAC generation encryption key.
     /// This member is required.
     public var keyIdentifier: Swift.String?
-    /// The length of a MAC under generation.
+    /// The length of a MAC under generation. The unit and valid values depend on the MAC algorithm:
+    ///
+    /// * ISO9797_ALGORITHM1, ISO9797_ALGORITHM3, and CMAC with a TDES key: 8 or 16 hexadecimal characters.
+    ///
+    /// * CMAC with an AES key: 8, 16, or 32 hexadecimal characters.
+    ///
+    /// * AS2805_4_1: 8 hexadecimal characters.
+    ///
+    /// * DukptCmac, DukptIso9797Algorithm1, and DukptIso9797Algorithm3:
+    ///
+    /// * TDES working key: 8 or 16 hexadecimal characters.
+    ///
+    /// * AES working key: 8, 16, or 32 hexadecimal characters.
+    ///
+    ///
+    ///
+    ///
+    /// * EmvMac: 4 or 8 bytes.
+    ///
+    /// * ZkaGenerate: 8 or 16 hexadecimal characters.
+    ///
+    /// * HMAC: this value is currently ignored. The MAC is always the full output of the hash algorithm: 56, 64, 96, or 128 hexadecimal characters for SHA-224, SHA-256, SHA-384, or SHA-512.
     public var macLength: Swift.Int?
     /// The data for which a MAC is under generation. This value must be hexBinary.
     /// This member is required.
@@ -2150,15 +2329,19 @@ public struct GenerateMacOutput: Swift.Sendable {
     /// The MAC cryptogram generated within Amazon Web Services Payment Cryptography.
     /// This member is required.
     public var mac: Swift.String?
+    /// This is the random value used to derive the MAC session key. Amazon Web Services Payment Cryptography returns it only when GenerationAttributes is ZkaGenerate. If you provided a RandomValue in the request, this is the same value.
+    public var randomValue: Swift.String?
 
     public init(
         keyArn: Swift.String? = nil,
         keyCheckValue: Swift.String? = nil,
-        mac: Swift.String? = nil
+        mac: Swift.String? = nil,
+        randomValue: Swift.String? = nil
     ) {
         self.keyArn = keyArn
         self.keyCheckValue = keyCheckValue
         self.mac = mac
+        self.randomValue = randomValue
     }
 }
 
@@ -2704,6 +2887,22 @@ extension PaymentCryptographyDataClientTypes {
 
 extension PaymentCryptographyDataClientTypes {
 
+    /// Parameter information to use an incoming PEK derived from a DK (ZKA) key.
+    public struct IncomingZkaPekDerivationAttributes: Swift.Sendable {
+        /// The random value that you receive from the sending party to derive the incoming PIN block session key.
+        /// This member is required.
+        public var randomValue: Swift.String?
+
+        public init(
+            randomValue: Swift.String? = nil
+        ) {
+            self.randomValue = randomValue
+        }
+    }
+}
+
+extension PaymentCryptographyDataClientTypes {
+
     /// Parameter information of the TR31WrappedKeyBlock containing the transaction key wrapped using a KEK.
     public struct OutgoingTr31KeyBlock: Swift.Sendable {
         /// The keyARN of the KEK used to wrap the transaction key.
@@ -2725,6 +2924,21 @@ extension PaymentCryptographyDataClientTypes {
         /// Parameter information of the TR31WrappedKeyBlock containing the transaction key wrapped using a KEK.
         case tr31keyblock(PaymentCryptographyDataClientTypes.OutgoingTr31KeyBlock)
         case sdkUnknown(Swift.String)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes {
+
+    /// Parameter information to use an outgoing PEK derived from a DK (ZKA) key. Amazon Web Services Payment Cryptography generates the random value for the derivation and returns it in the response.
+    public struct OutgoingZkaPekDerivationAttributes: Swift.Sendable {
+        /// Amazon Web Services Payment Cryptography generates this value. You can't specify it.
+        public var randomValue: Swift.String?
+
+        public init(
+            randomValue: Swift.String? = nil
+        ) {
+            self.randomValue = randomValue
+        }
     }
 }
 
@@ -2962,7 +3176,7 @@ public struct TranslatePinDataInput: Swift.Sendable {
     public var incomingAs2805Attributes: PaymentCryptographyDataClientTypes.As2805PekDerivationAttributes?
     /// The attributes and values to use for incoming DUKPT encryption key for PIN block translation.
     public var incomingDukptAttributes: PaymentCryptographyDataClientTypes.DukptDerivationAttributes?
-    /// The keyARN of the encryption key under which incoming PIN block data is encrypted. This key type can be PEK or BDK. For dynamic keys, it is the keyARN of KEK of the TR-31 wrapped PEK. For ECDH, it is the keyARN of the asymmetric ECC key.
+    /// The keyARN of the encryption key under which incoming PIN block data is encrypted. This key type can be PEK, BDK, or DK (ZKA) key. For dynamic keys, it is the keyARN of KEK of the TR-31 wrapped PEK. For ECDH, it is the keyARN of the asymmetric ECC key.
     /// This member is required.
     public var incomingKeyIdentifier: Swift.String?
     /// The format of the incoming PIN block data for translation within Amazon Web Services Payment Cryptography.
@@ -2970,9 +3184,11 @@ public struct TranslatePinDataInput: Swift.Sendable {
     public var incomingTranslationAttributes: PaymentCryptographyDataClientTypes.TranslationIsoFormats?
     /// The WrappedKeyBlock containing the encryption key under which incoming PIN block data is encrypted.
     public var incomingWrappedKey: PaymentCryptographyDataClientTypes.WrappedKey?
+    /// The attributes and values to use for incoming DK (ZKA) key for PIN block translation. These attributes are required when the incoming key is a DK (ZKA) key, and you can't use them with any other incoming key.
+    public var incomingZkaAttributes: PaymentCryptographyDataClientTypes.IncomingZkaPekDerivationAttributes?
     /// The attributes and values to use for outgoing DUKPT encryption key after PIN block translation.
     public var outgoingDukptAttributes: PaymentCryptographyDataClientTypes.DukptDerivationAttributes?
-    /// The keyARN of the encryption key for encrypting outgoing PIN block data. This key type can be PEK or BDK. For ECDH, it is the keyARN of the asymmetric ECC key.
+    /// The keyARN of the encryption key for encrypting outgoing PIN block data. This key type can be PEK, BDK, or DK (ZKA) key. For ECDH, it is the keyARN of the asymmetric ECC key.
     /// This member is required.
     public var outgoingKeyIdentifier: Swift.String?
     /// The format of the outgoing PIN block data after translation by Amazon Web Services Payment Cryptography.
@@ -2980,6 +3196,8 @@ public struct TranslatePinDataInput: Swift.Sendable {
     public var outgoingTranslationAttributes: PaymentCryptographyDataClientTypes.TranslationIsoFormats?
     /// The WrappedKeyBlock containing the encryption key for encrypting outgoing PIN block data.
     public var outgoingWrappedKey: PaymentCryptographyDataClientTypes.WrappedKey?
+    /// The attributes and values to use for outgoing DK (ZKA) key after PIN block translation. These attributes are optional, and you can use them only when the outgoing key is a DK (ZKA) key.
+    public var outgoingZkaAttributes: PaymentCryptographyDataClientTypes.OutgoingZkaPekDerivationAttributes?
 
     public init(
         encryptedPinBlock: Swift.String? = nil,
@@ -2988,10 +3206,12 @@ public struct TranslatePinDataInput: Swift.Sendable {
         incomingKeyIdentifier: Swift.String? = nil,
         incomingTranslationAttributes: PaymentCryptographyDataClientTypes.TranslationIsoFormats? = nil,
         incomingWrappedKey: PaymentCryptographyDataClientTypes.WrappedKey? = nil,
+        incomingZkaAttributes: PaymentCryptographyDataClientTypes.IncomingZkaPekDerivationAttributes? = nil,
         outgoingDukptAttributes: PaymentCryptographyDataClientTypes.DukptDerivationAttributes? = nil,
         outgoingKeyIdentifier: Swift.String? = nil,
         outgoingTranslationAttributes: PaymentCryptographyDataClientTypes.TranslationIsoFormats? = nil,
-        outgoingWrappedKey: PaymentCryptographyDataClientTypes.WrappedKey? = nil
+        outgoingWrappedKey: PaymentCryptographyDataClientTypes.WrappedKey? = nil,
+        outgoingZkaAttributes: PaymentCryptographyDataClientTypes.OutgoingZkaPekDerivationAttributes? = nil
     ) {
         self.encryptedPinBlock = encryptedPinBlock
         self.incomingAs2805Attributes = incomingAs2805Attributes
@@ -2999,10 +3219,12 @@ public struct TranslatePinDataInput: Swift.Sendable {
         self.incomingKeyIdentifier = incomingKeyIdentifier
         self.incomingTranslationAttributes = incomingTranslationAttributes
         self.incomingWrappedKey = incomingWrappedKey
+        self.incomingZkaAttributes = incomingZkaAttributes
         self.outgoingDukptAttributes = outgoingDukptAttributes
         self.outgoingKeyIdentifier = outgoingKeyIdentifier
         self.outgoingTranslationAttributes = outgoingTranslationAttributes
         self.outgoingWrappedKey = outgoingWrappedKey
+        self.outgoingZkaAttributes = outgoingZkaAttributes
     }
 }
 
@@ -3016,15 +3238,19 @@ public struct TranslatePinDataOutput: Swift.Sendable {
     /// The outgoing encrypted PIN block data after translation.
     /// This member is required.
     public var pinBlock: Swift.String?
+    /// This is the random value used to derive the outgoing PIN block session key. Amazon Web Services Payment Cryptography returns it only when the outgoing key is a DK (ZKA) key.
+    public var randomValue: Swift.String?
 
     public init(
         keyArn: Swift.String? = nil,
         keyCheckValue: Swift.String? = nil,
-        pinBlock: Swift.String? = nil
+        pinBlock: Swift.String? = nil,
+        randomValue: Swift.String? = nil
     ) {
         self.keyArn = keyArn
         self.keyCheckValue = keyCheckValue
         self.pinBlock = pinBlock
+        self.randomValue = randomValue
     }
 }
 
@@ -3200,7 +3426,31 @@ public struct VerifyMacInput: Swift.Sendable {
     /// The MAC being verified.
     /// This member is required.
     public var mac: Swift.String?
-    /// The length of the MAC.
+    /// The length of the MAC. The unit and valid values depend on the MAC algorithm:
+    ///
+    /// * ISO9797_ALGORITHM1, ISO9797_ALGORITHM3, and CMAC with a TDES key: 8 or 16 hexadecimal characters.
+    ///
+    /// * CMAC with an AES key: 8, 16, or 32 hexadecimal characters.
+    ///
+    /// * AS2805_4_1: 8 hexadecimal characters.
+    ///
+    /// * DukptCmac, DukptIso9797Algorithm1, and DukptIso9797Algorithm3:
+    ///
+    /// * TDES working key: 8 or 16 hexadecimal characters.
+    ///
+    /// * AES working key: 8, 16, or 32 hexadecimal characters.
+    ///
+    ///
+    ///
+    ///
+    /// * EmvMac: 4 or 8 bytes.
+    ///
+    /// * ZkaVerify: 8 or 16 hexadecimal characters.
+    ///
+    /// * HMAC: this value is currently ignored. Mac must be the full output of the hash algorithm: 56, 64, 96, or 128 hexadecimal characters for SHA-224, SHA-256, SHA-384, or SHA-512.
+    ///
+    ///
+    /// For ISO9797_ALGORITHM1, ISO9797_ALGORITHM3, CMAC, and ZkaVerify, the number of hexadecimal characters in Mac must equal this value.
     public var macLength: Swift.Int?
     /// The data on for which MAC is under verification. This value must be hexBinary.
     /// This member is required.
@@ -3288,7 +3538,7 @@ public struct VerifyPinDataInput: Swift.Sendable {
     /// The PIN encoding format for pin data generation as specified in ISO 9564. Amazon Web Services Payment Cryptography supports ISO_Format_0 and ISO_Format_3. The ISO_Format_0 PIN block format is equivalent to the ANSI X9.8, VISA-1, and ECI-1 PIN block formats. It is similar to a VISA-4 PIN block format. It supports a PIN from 4 to 12 digits in length. The ISO_Format_3 PIN block format is the same as ISO_Format_0 except that the fill digits are random values from 10 to 15.
     /// This member is required.
     public var pinBlockFormat: PaymentCryptographyDataClientTypes.PinBlockFormatForPinData?
-    /// The length of PIN being verified.
+    /// The length of PIN being verified. This value can be from 4 to 12 digits. If you do not specify this parameter, the entire PIN length that is protected by the offset value is validated. If you want to validate only a part of the PIN, use the PinDataLength parameter. For example, if PinDataLength is set to 4 but the actual PIN is 6 digits, only the rightmost 4 digits are validated and 2 digits are not checked. You might do this intentionally if the cardholder PIN is 6 digits but the incoming PIN is only 4 digits, such as when the incoming network or merchant only supports a 4-digit PIN.
     public var pinDataLength: Swift.Int?
     /// The Primary Account Number (PAN), a unique identifier for a payment credit or debit card that associates the card with a specific account holder.
     public var primaryAccountNumber: Swift.String?

@@ -9825,7 +9825,7 @@ public struct GetPartOutput: Swift.Sendable {
     public var serverSideEncryption: S3ClientTypes.ServerSideEncryption?
     /// If present, indicates the ID of the KMS key that was used for object encryption.
     public var ssekmsKeyId: Swift.String?
-    /// Provides storage class information about where this part is stored. For in-progress multipart uploads, this header can return any of the valid values listed for this header. For completed multipart uploads, GetPart doesn't support the GLACIER, DEEP_ARCHIVE, or INTELLIGENT_TIERING storage classes.
+    /// Provides storage class information about where this part is stored. For in-progress multipart uploads, this header can return any of the valid values listed for this header. For completed multipart uploads, GetPart doesn't support the GLACIER, DEEP_ARCHIVE, or objects in the Archive Access tier or Deep Archive Access tier of the INTELLIGENT_TIERING storage classes.
     public var storageClass: S3ClientTypes.StorageClass?
     /// Version ID of the object.
     public var versionId: Swift.String?

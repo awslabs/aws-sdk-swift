@@ -31,6 +31,7 @@ import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -51,6 +52,7 @@ import protocol SmithyIdentity.BearerTokenIdentityResolver
 import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 @_spi(SmithyReadWrite) import struct ClientRuntime.BodyMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
@@ -218,6 +220,7 @@ extension EndUserMessagingClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: EndUserMessagingClient.clientName)
         }
 
@@ -275,6 +278,7 @@ extension EndUserMessagingClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: EndUserMessagingClient.clientName)
         }
 
@@ -456,6 +460,7 @@ extension EndUserMessagingClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: EndUserMessagingClient.clientName)
         }
 
@@ -513,6 +518,7 @@ extension EndUserMessagingClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: EndUserMessagingClient.clientName)
         }
 
@@ -689,6 +695,7 @@ extension EndUserMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateAgreementAcceptanceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateAgreementAcceptanceInput, CreateAgreementAcceptanceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateAgreementAcceptanceInput, CreateAgreementAcceptanceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateAgreementAcceptanceInput, CreateAgreementAcceptanceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateAgreementAcceptanceInput, CreateAgreementAcceptanceOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
@@ -764,6 +771,7 @@ extension EndUserMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateBrandProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateBrandProfileInput, CreateBrandProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateBrandProfileInput, CreateBrandProfileOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateBrandProfileInput, CreateBrandProfileOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateBrandProfileInput, CreateBrandProfileOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
@@ -840,6 +848,7 @@ extension EndUserMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateBrandProfileAttributesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateBrandProfileAttributesInput, CreateBrandProfileAttributesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateBrandProfileAttributesInput, CreateBrandProfileAttributesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateBrandProfileAttributesInput, CreateBrandProfileAttributesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateBrandProfileAttributesInput, CreateBrandProfileAttributesOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
@@ -916,6 +925,7 @@ extension EndUserMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateBrandProfileFromRegistrationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateBrandProfileFromRegistrationInput, CreateBrandProfileFromRegistrationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateBrandProfileFromRegistrationInput, CreateBrandProfileFromRegistrationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateBrandProfileFromRegistrationInput, CreateBrandProfileFromRegistrationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateBrandProfileFromRegistrationInput, CreateBrandProfileFromRegistrationOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
@@ -991,6 +1001,7 @@ extension EndUserMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateNotifyCodeConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateNotifyCodeConfigurationInput, CreateNotifyCodeConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateNotifyCodeConfigurationInput, CreateNotifyCodeConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateNotifyCodeConfigurationInput, CreateNotifyCodeConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateNotifyCodeConfigurationInput, CreateNotifyCodeConfigurationOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
@@ -1066,6 +1077,7 @@ extension EndUserMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateRegistrationsFromBrandProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateRegistrationsFromBrandProfileInput, CreateRegistrationsFromBrandProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateRegistrationsFromBrandProfileInput, CreateRegistrationsFromBrandProfileOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateRegistrationsFromBrandProfileInput, CreateRegistrationsFromBrandProfileOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateRegistrationsFromBrandProfileInput, CreateRegistrationsFromBrandProfileOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
@@ -1136,6 +1148,7 @@ extension EndUserMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteAgreementAcceptanceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteAgreementAcceptanceInput, DeleteAgreementAcceptanceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteAgreementAcceptanceInput, DeleteAgreementAcceptanceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteAgreementAcceptanceInput, DeleteAgreementAcceptanceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteAgreementAcceptanceInput, DeleteAgreementAcceptanceOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
@@ -1207,6 +1220,7 @@ extension EndUserMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteBrandProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteBrandProfileInput, DeleteBrandProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteBrandProfileInput, DeleteBrandProfileOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteBrandProfileInput, DeleteBrandProfileOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteBrandProfileInput, DeleteBrandProfileOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
@@ -1278,6 +1292,7 @@ extension EndUserMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteBrandProfileAttributeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteBrandProfileAttributeInput, DeleteBrandProfileAttributeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteBrandProfileAttributeInput, DeleteBrandProfileAttributeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteBrandProfileAttributeInput, DeleteBrandProfileAttributeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteBrandProfileAttributeInput, DeleteBrandProfileAttributeOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
@@ -1349,6 +1364,7 @@ extension EndUserMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteNotifyCodeConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteNotifyCodeConfigurationInput, DeleteNotifyCodeConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteNotifyCodeConfigurationInput, DeleteNotifyCodeConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteNotifyCodeConfigurationInput, DeleteNotifyCodeConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteNotifyCodeConfigurationInput, DeleteNotifyCodeConfigurationOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
@@ -1419,6 +1435,7 @@ extension EndUserMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAgreementOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAgreementInput, GetAgreementOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAgreementInput, GetAgreementOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetAgreementInput, GetAgreementOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAgreementInput, GetAgreementOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
@@ -1490,6 +1507,7 @@ extension EndUserMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAgreementAcceptanceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAgreementAcceptanceInput, GetAgreementAcceptanceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAgreementAcceptanceInput, GetAgreementAcceptanceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetAgreementAcceptanceInput, GetAgreementAcceptanceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAgreementAcceptanceInput, GetAgreementAcceptanceOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
@@ -1560,6 +1578,7 @@ extension EndUserMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetBrandProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetBrandProfileInput, GetBrandProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetBrandProfileInput, GetBrandProfileOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetBrandProfileInput, GetBrandProfileOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetBrandProfileInput, GetBrandProfileOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
@@ -1630,6 +1649,7 @@ extension EndUserMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetBrandProfileAttributeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetBrandProfileAttributeInput, GetBrandProfileAttributeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetBrandProfileAttributeInput, GetBrandProfileAttributeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetBrandProfileAttributeInput, GetBrandProfileAttributeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetBrandProfileAttributeInput, GetBrandProfileAttributeOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
@@ -1700,6 +1720,7 @@ extension EndUserMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetJobInput, GetJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetJobInput, GetJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetJobInput, GetJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetJobInput, GetJobOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
@@ -1770,6 +1791,7 @@ extension EndUserMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetNotifyCodeConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetNotifyCodeConfigurationInput, GetNotifyCodeConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetNotifyCodeConfigurationInput, GetNotifyCodeConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetNotifyCodeConfigurationInput, GetNotifyCodeConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetNotifyCodeConfigurationInput, GetNotifyCodeConfigurationOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
@@ -1842,6 +1864,7 @@ extension EndUserMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAgreementAcceptancesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAgreementAcceptancesInput, ListAgreementAcceptancesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAgreementAcceptancesInput, ListAgreementAcceptancesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAgreementAcceptancesInput, ListAgreementAcceptancesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAgreementAcceptancesInput, ListAgreementAcceptancesOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
@@ -1914,6 +1937,7 @@ extension EndUserMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAgreementsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAgreementsInput, ListAgreementsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAgreementsInput, ListAgreementsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAgreementsInput, ListAgreementsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAgreementsInput, ListAgreementsOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
@@ -1985,6 +2009,7 @@ extension EndUserMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListBrandProfileAttributesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListBrandProfileAttributesInput, ListBrandProfileAttributesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListBrandProfileAttributesInput, ListBrandProfileAttributesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListBrandProfileAttributesInput, ListBrandProfileAttributesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListBrandProfileAttributesInput, ListBrandProfileAttributesOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
@@ -2055,6 +2080,7 @@ extension EndUserMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListBrandProfilesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListBrandProfilesInput, ListBrandProfilesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListBrandProfilesInput, ListBrandProfilesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListBrandProfilesInput, ListBrandProfilesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListBrandProfilesInput, ListBrandProfilesOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
@@ -2125,6 +2151,7 @@ extension EndUserMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListJobsInput, ListJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListJobsInput, ListJobsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListJobsInput, ListJobsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListJobsInput, ListJobsOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
@@ -2195,6 +2222,7 @@ extension EndUserMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListNotifyCodeConfigurationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListNotifyCodeConfigurationsInput, ListNotifyCodeConfigurationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListNotifyCodeConfigurationsInput, ListNotifyCodeConfigurationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListNotifyCodeConfigurationsInput, ListNotifyCodeConfigurationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListNotifyCodeConfigurationsInput, ListNotifyCodeConfigurationsOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
@@ -2266,6 +2294,7 @@ extension EndUserMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListRegistrationsFromBrandProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListRegistrationsFromBrandProfileInput, ListRegistrationsFromBrandProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListRegistrationsFromBrandProfileInput, ListRegistrationsFromBrandProfileOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListRegistrationsFromBrandProfileInput, ListRegistrationsFromBrandProfileOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListRegistrationsFromBrandProfileInput, ListRegistrationsFromBrandProfileOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
@@ -2336,6 +2365,7 @@ extension EndUserMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTagsForResourceInput, ListTagsForResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
@@ -2411,6 +2441,7 @@ extension EndUserMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SendNotifyCodeVerificationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SendNotifyCodeVerificationInput, SendNotifyCodeVerificationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SendNotifyCodeVerificationInput, SendNotifyCodeVerificationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SendNotifyCodeVerificationInput, SendNotifyCodeVerificationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SendNotifyCodeVerificationInput, SendNotifyCodeVerificationOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
@@ -2485,6 +2516,7 @@ extension EndUserMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<TagResourceInput, TagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagResourceInput, TagResourceOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
@@ -2556,6 +2588,7 @@ extension EndUserMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UntagResourceInput, UntagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagResourceInput, UntagResourceOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
@@ -2630,6 +2663,7 @@ extension EndUserMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateAgreementAcceptanceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateAgreementAcceptanceInput, UpdateAgreementAcceptanceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateAgreementAcceptanceInput, UpdateAgreementAcceptanceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateAgreementAcceptanceInput, UpdateAgreementAcceptanceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateAgreementAcceptanceInput, UpdateAgreementAcceptanceOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
@@ -2704,6 +2738,7 @@ extension EndUserMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateBrandProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateBrandProfileInput, UpdateBrandProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateBrandProfileInput, UpdateBrandProfileOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateBrandProfileInput, UpdateBrandProfileOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateBrandProfileInput, UpdateBrandProfileOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
@@ -2778,6 +2813,7 @@ extension EndUserMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateBrandProfileAttributeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateBrandProfileAttributeInput, UpdateBrandProfileAttributeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateBrandProfileAttributeInput, UpdateBrandProfileAttributeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateBrandProfileAttributeInput, UpdateBrandProfileAttributeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateBrandProfileAttributeInput, UpdateBrandProfileAttributeOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
@@ -2853,6 +2889,7 @@ extension EndUserMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateBrandProfileFromRegistrationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateBrandProfileFromRegistrationInput, UpdateBrandProfileFromRegistrationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateBrandProfileFromRegistrationInput, UpdateBrandProfileFromRegistrationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateBrandProfileFromRegistrationInput, UpdateBrandProfileFromRegistrationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateBrandProfileFromRegistrationInput, UpdateBrandProfileFromRegistrationOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
@@ -2927,6 +2964,7 @@ extension EndUserMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateNotifyCodeConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateNotifyCodeConfigurationInput, UpdateNotifyCodeConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateNotifyCodeConfigurationInput, UpdateNotifyCodeConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateNotifyCodeConfigurationInput, UpdateNotifyCodeConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateNotifyCodeConfigurationInput, UpdateNotifyCodeConfigurationOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
@@ -3002,6 +3040,7 @@ extension EndUserMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateRegistrationsFromBrandProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateRegistrationsFromBrandProfileInput, UpdateRegistrationsFromBrandProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateRegistrationsFromBrandProfileInput, UpdateRegistrationsFromBrandProfileOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateRegistrationsFromBrandProfileInput, UpdateRegistrationsFromBrandProfileOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateRegistrationsFromBrandProfileInput, UpdateRegistrationsFromBrandProfileOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
@@ -3074,6 +3113,7 @@ extension EndUserMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ValidateNotifyCodeVerificationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ValidateNotifyCodeVerificationInput, ValidateNotifyCodeVerificationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ValidateNotifyCodeVerificationInput, ValidateNotifyCodeVerificationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ValidateNotifyCodeVerificationInput, ValidateNotifyCodeVerificationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ValidateNotifyCodeVerificationInput, ValidateNotifyCodeVerificationOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))

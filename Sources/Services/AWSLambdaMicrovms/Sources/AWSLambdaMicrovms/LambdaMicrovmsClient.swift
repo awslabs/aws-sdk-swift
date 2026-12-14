@@ -31,6 +31,7 @@ import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -51,6 +52,7 @@ import protocol SmithyIdentity.BearerTokenIdentityResolver
 import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 @_spi(SmithyReadWrite) import struct ClientRuntime.BodyMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
@@ -218,6 +220,7 @@ extension LambdaMicrovmsClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: LambdaMicrovmsClient.clientName)
         }
 
@@ -275,6 +278,7 @@ extension LambdaMicrovmsClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: LambdaMicrovmsClient.clientName)
         }
 
@@ -456,6 +460,7 @@ extension LambdaMicrovmsClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: LambdaMicrovmsClient.clientName)
         }
 
@@ -513,6 +518,7 @@ extension LambdaMicrovmsClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: LambdaMicrovmsClient.clientName)
         }
 
@@ -689,6 +695,7 @@ extension LambdaMicrovmsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateMicrovmAuthTokenOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateMicrovmAuthTokenInput, CreateMicrovmAuthTokenOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateMicrovmAuthTokenInput, CreateMicrovmAuthTokenOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateMicrovmAuthTokenInput, CreateMicrovmAuthTokenOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Microvms"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateMicrovmAuthTokenInput, CreateMicrovmAuthTokenOutput>(serviceID: serviceName, version: LambdaMicrovmsClient.version, config: config))
@@ -765,6 +772,7 @@ extension LambdaMicrovmsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateMicrovmImageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateMicrovmImageInput, CreateMicrovmImageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateMicrovmImageInput, CreateMicrovmImageOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateMicrovmImageInput, CreateMicrovmImageOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Microvms"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateMicrovmImageInput, CreateMicrovmImageOutput>(serviceID: serviceName, version: LambdaMicrovmsClient.version, config: config))
@@ -839,6 +847,7 @@ extension LambdaMicrovmsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateMicrovmShellAuthTokenOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateMicrovmShellAuthTokenInput, CreateMicrovmShellAuthTokenOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateMicrovmShellAuthTokenInput, CreateMicrovmShellAuthTokenOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateMicrovmShellAuthTokenInput, CreateMicrovmShellAuthTokenOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Microvms"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateMicrovmShellAuthTokenInput, CreateMicrovmShellAuthTokenOutput>(serviceID: serviceName, version: LambdaMicrovmsClient.version, config: config))
@@ -910,6 +919,7 @@ extension LambdaMicrovmsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteMicrovmImageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteMicrovmImageInput, DeleteMicrovmImageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteMicrovmImageInput, DeleteMicrovmImageOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteMicrovmImageInput, DeleteMicrovmImageOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Microvms"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteMicrovmImageInput, DeleteMicrovmImageOutput>(serviceID: serviceName, version: LambdaMicrovmsClient.version, config: config))
@@ -981,6 +991,7 @@ extension LambdaMicrovmsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteMicrovmImageVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteMicrovmImageVersionInput, DeleteMicrovmImageVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteMicrovmImageVersionInput, DeleteMicrovmImageVersionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteMicrovmImageVersionInput, DeleteMicrovmImageVersionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Microvms"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteMicrovmImageVersionInput, DeleteMicrovmImageVersionOutput>(serviceID: serviceName, version: LambdaMicrovmsClient.version, config: config))
@@ -1051,6 +1062,7 @@ extension LambdaMicrovmsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetMicrovmOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetMicrovmInput, GetMicrovmOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetMicrovmInput, GetMicrovmOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetMicrovmInput, GetMicrovmOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Microvms"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetMicrovmInput, GetMicrovmOutput>(serviceID: serviceName, version: LambdaMicrovmsClient.version, config: config))
@@ -1121,6 +1133,7 @@ extension LambdaMicrovmsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetMicrovmImageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetMicrovmImageInput, GetMicrovmImageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetMicrovmImageInput, GetMicrovmImageOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetMicrovmImageInput, GetMicrovmImageOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Microvms"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetMicrovmImageInput, GetMicrovmImageOutput>(serviceID: serviceName, version: LambdaMicrovmsClient.version, config: config))
@@ -1191,6 +1204,7 @@ extension LambdaMicrovmsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetMicrovmImageBuildOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetMicrovmImageBuildInput, GetMicrovmImageBuildOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetMicrovmImageBuildInput, GetMicrovmImageBuildOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetMicrovmImageBuildInput, GetMicrovmImageBuildOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Microvms"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetMicrovmImageBuildInput, GetMicrovmImageBuildOutput>(serviceID: serviceName, version: LambdaMicrovmsClient.version, config: config))
@@ -1261,6 +1275,7 @@ extension LambdaMicrovmsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetMicrovmImageVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetMicrovmImageVersionInput, GetMicrovmImageVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetMicrovmImageVersionInput, GetMicrovmImageVersionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetMicrovmImageVersionInput, GetMicrovmImageVersionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Microvms"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetMicrovmImageVersionInput, GetMicrovmImageVersionOutput>(serviceID: serviceName, version: LambdaMicrovmsClient.version, config: config))
@@ -1332,6 +1347,7 @@ extension LambdaMicrovmsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListManagedMicrovmImageVersionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListManagedMicrovmImageVersionsInput, ListManagedMicrovmImageVersionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListManagedMicrovmImageVersionsInput, ListManagedMicrovmImageVersionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListManagedMicrovmImageVersionsInput, ListManagedMicrovmImageVersionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Microvms"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListManagedMicrovmImageVersionsInput, ListManagedMicrovmImageVersionsOutput>(serviceID: serviceName, version: LambdaMicrovmsClient.version, config: config))
@@ -1402,6 +1418,7 @@ extension LambdaMicrovmsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListManagedMicrovmImagesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListManagedMicrovmImagesInput, ListManagedMicrovmImagesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListManagedMicrovmImagesInput, ListManagedMicrovmImagesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListManagedMicrovmImagesInput, ListManagedMicrovmImagesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Microvms"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListManagedMicrovmImagesInput, ListManagedMicrovmImagesOutput>(serviceID: serviceName, version: LambdaMicrovmsClient.version, config: config))
@@ -1473,6 +1490,7 @@ extension LambdaMicrovmsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListMicrovmImageBuildsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListMicrovmImageBuildsInput, ListMicrovmImageBuildsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListMicrovmImageBuildsInput, ListMicrovmImageBuildsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListMicrovmImageBuildsInput, ListMicrovmImageBuildsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Microvms"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListMicrovmImageBuildsInput, ListMicrovmImageBuildsOutput>(serviceID: serviceName, version: LambdaMicrovmsClient.version, config: config))
@@ -1544,6 +1562,7 @@ extension LambdaMicrovmsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListMicrovmImageVersionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListMicrovmImageVersionsInput, ListMicrovmImageVersionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListMicrovmImageVersionsInput, ListMicrovmImageVersionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListMicrovmImageVersionsInput, ListMicrovmImageVersionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Microvms"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListMicrovmImageVersionsInput, ListMicrovmImageVersionsOutput>(serviceID: serviceName, version: LambdaMicrovmsClient.version, config: config))
@@ -1614,6 +1633,7 @@ extension LambdaMicrovmsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListMicrovmImagesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListMicrovmImagesInput, ListMicrovmImagesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListMicrovmImagesInput, ListMicrovmImagesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListMicrovmImagesInput, ListMicrovmImagesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Microvms"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListMicrovmImagesInput, ListMicrovmImagesOutput>(serviceID: serviceName, version: LambdaMicrovmsClient.version, config: config))
@@ -1685,6 +1705,7 @@ extension LambdaMicrovmsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListMicrovmsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListMicrovmsInput, ListMicrovmsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListMicrovmsInput, ListMicrovmsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListMicrovmsInput, ListMicrovmsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Microvms"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListMicrovmsInput, ListMicrovmsOutput>(serviceID: serviceName, version: LambdaMicrovmsClient.version, config: config))
@@ -1758,6 +1779,7 @@ extension LambdaMicrovmsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsInput, ListTagsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsInput, ListTagsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTagsInput, ListTagsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Microvms"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsInput, ListTagsOutput>(serviceID: serviceName, version: LambdaMicrovmsClient.version, config: config))
@@ -1829,6 +1851,7 @@ extension LambdaMicrovmsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ResumeMicrovmOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ResumeMicrovmInput, ResumeMicrovmOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ResumeMicrovmInput, ResumeMicrovmOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ResumeMicrovmInput, ResumeMicrovmOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Microvms"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ResumeMicrovmInput, ResumeMicrovmOutput>(serviceID: serviceName, version: LambdaMicrovmsClient.version, config: config))
@@ -1906,6 +1929,7 @@ extension LambdaMicrovmsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<RunMicrovmOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<RunMicrovmInput, RunMicrovmOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RunMicrovmInput, RunMicrovmOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<RunMicrovmInput, RunMicrovmOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Microvms"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<RunMicrovmInput, RunMicrovmOutput>(serviceID: serviceName, version: LambdaMicrovmsClient.version, config: config))
@@ -1977,6 +2001,7 @@ extension LambdaMicrovmsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SuspendMicrovmOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SuspendMicrovmInput, SuspendMicrovmOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SuspendMicrovmInput, SuspendMicrovmOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SuspendMicrovmInput, SuspendMicrovmOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Microvms"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SuspendMicrovmInput, SuspendMicrovmOutput>(serviceID: serviceName, version: LambdaMicrovmsClient.version, config: config))
@@ -2054,6 +2079,7 @@ extension LambdaMicrovmsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<TagResourceInput, TagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Microvms"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagResourceInput, TagResourceOutput>(serviceID: serviceName, version: LambdaMicrovmsClient.version, config: config))
@@ -2125,6 +2151,7 @@ extension LambdaMicrovmsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TerminateMicrovmOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TerminateMicrovmInput, TerminateMicrovmOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TerminateMicrovmInput, TerminateMicrovmOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<TerminateMicrovmInput, TerminateMicrovmOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Microvms"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TerminateMicrovmInput, TerminateMicrovmOutput>(serviceID: serviceName, version: LambdaMicrovmsClient.version, config: config))
@@ -2200,6 +2227,7 @@ extension LambdaMicrovmsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UntagResourceInput, UntagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Microvms"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagResourceInput, UntagResourceOutput>(serviceID: serviceName, version: LambdaMicrovmsClient.version, config: config))
@@ -2276,6 +2304,7 @@ extension LambdaMicrovmsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateMicrovmImageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateMicrovmImageInput, UpdateMicrovmImageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateMicrovmImageInput, UpdateMicrovmImageOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateMicrovmImageInput, UpdateMicrovmImageOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Microvms"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateMicrovmImageInput, UpdateMicrovmImageOutput>(serviceID: serviceName, version: LambdaMicrovmsClient.version, config: config))
@@ -2350,6 +2379,7 @@ extension LambdaMicrovmsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateMicrovmImageVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateMicrovmImageVersionInput, UpdateMicrovmImageVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateMicrovmImageVersionInput, UpdateMicrovmImageVersionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateMicrovmImageVersionInput, UpdateMicrovmImageVersionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Microvms"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateMicrovmImageVersionInput, UpdateMicrovmImageVersionOutput>(serviceID: serviceName, version: LambdaMicrovmsClient.version, config: config))

@@ -59,6 +59,8 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 
 [SmithyRestJSON1](/sdk-for-swift/latest/api/smithyrestjson1/documentation/smithyrestjson1)
 
+[SmithyRestXML](/sdk-for-swift/latest/api/smithyrestxml/documentation/smithyrestxml)
+
 [SmithyRetries](/sdk-for-swift/latest/api/smithyretries/documentation/smithyretries)
 
 [SmithyRetriesAPI](/sdk-for-swift/latest/api/smithyretriesapi/documentation/smithyretriesapi)

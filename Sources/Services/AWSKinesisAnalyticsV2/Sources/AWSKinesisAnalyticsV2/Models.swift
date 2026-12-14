@@ -4334,7 +4334,7 @@ public struct DeleteApplicationSnapshotInput: Swift.Sendable {
     /// The name of an existing application.
     /// This member is required.
     public var applicationName: Swift.String?
-    /// The creation timestamp of the application snapshot to delete. You can retrieve this value using or .
+    /// The creation timestamp of the application snapshot to delete. You can retrieve this value using [DescribeApplicationSnapshot] or [ListApplicationSnapshots].
     /// This member is required.
     public var snapshotCreationTimestamp: Foundation.Date?
     /// The identifier for the snapshot delete.
@@ -4507,7 +4507,7 @@ public struct DescribeApplicationSnapshotInput: Swift.Sendable {
     /// The name of an existing application.
     /// This member is required.
     public var applicationName: Swift.String?
-    /// The identifier of an application snapshot. You can retrieve this value using .
+    /// The identifier of an application snapshot. You can retrieve this value using [ListApplicationSnapshots].
     /// This member is required.
     public var snapshotName: Swift.String?
 

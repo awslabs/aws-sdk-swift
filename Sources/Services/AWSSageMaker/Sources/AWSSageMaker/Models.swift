@@ -1588,9 +1588,9 @@ extension SageMakerClientTypes {
     ///
     /// You must specify RAG_KNOWLEDGE_BASE_ARN and RAG_NUMBER_OF_RESULTS together. Each key can appear only once. Dimension values can't contain whitespace, control characters, format characters, or the | character.
     public struct LeaderboardCustomerModelConfig: Swift.Sendable {
-        /// The dataset the candidate was evaluated on: the ARN of a SageMaker hub content DataSet, or the S3 URI of the dataset. Optional.
+        /// The dataset that the candidate was evaluated on. Optional. Specify the ARN of a SageMaker hub content DataSet, or the Amazon S3 URI of the dataset.
         public var datasetArn: Swift.String?
-        /// Additional key-value pairs that define the candidate, such as the retrieval-augmented generation (RAG) Knowledge Base, RAG prompt template, and RAG number of results. Dimensions are part of the candidate's identity: two candidates that differ only in their dimensions are distinct candidates. Each key can appear at most once.
+        /// Additional key-value pairs that define the candidate, such as the retrieval-augmented generation (RAG) knowledge base, RAG prompt template, and RAG number of results. Dimensions are part of the candidate's identity: two candidates that differ only in their dimensions are distinct candidates. Each key can appear at most once.
         public var dimensions: [SageMakerClientTypes.LeaderboardCandidateDimension]?
         /// The ARN of the evaluation criteria that the candidate was evaluated with. Specify the ARN of a SageMaker hub content document of type JsonDoc, optionally with its version, for example arn:aws:sagemaker:aa-example-3:111122223333:hub-content/my-hub/JsonDoc/my-criteria/1.0.0. For content in a public hub, the account is aws.
         /// This member is required.
@@ -34451,6 +34451,249 @@ extension SageMakerClientTypes {
 
 extension SageMakerClientTypes {
 
+    public enum DcgmMetricLevel: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case advanced
+        case basic
+        case disabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DcgmMetricLevel] {
+            return [
+                .advanced,
+                .basic,
+                .disabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .advanced: return "ADVANCED"
+            case .basic: return "BASIC"
+            case .disabled: return "DISABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The configuration for NVIDIA GPU metrics, which SageMaker collects with NVIDIA Data Center GPU Manager (DCGM).
+    public struct DcgmMetrics: Swift.Sendable {
+        /// The level of NVIDIA GPU metrics to collect. Valid values:
+        ///
+        /// * DISABLED: Don't collect NVIDIA GPU metrics.
+        ///
+        /// * BASIC: Collect the basic set of NVIDIA GPU metrics.
+        ///
+        /// * ADVANCED: Collect the basic set and additional NVIDIA GPU metrics.
+        /// This member is required.
+        public var metricLevel: SageMakerClientTypes.DcgmMetricLevel?
+
+        public init(
+            metricLevel: SageMakerClientTypes.DcgmMetricLevel? = nil
+        ) {
+            self.metricLevel = metricLevel
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    public enum HostMetricLevel: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case advanced
+        case basic
+        case disabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [HostMetricLevel] {
+            return [
+                .advanced,
+                .basic,
+                .disabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .advanced: return "ADVANCED"
+            case .basic: return "BASIC"
+            case .disabled: return "DISABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The configuration for host metrics, such as CPU, memory, and disk I/O.
+    public struct HostMetrics: Swift.Sendable {
+        /// The level of host metrics to collect. Valid values:
+        ///
+        /// * DISABLED: Don't collect host metrics.
+        ///
+        /// * BASIC: Collect CPU, memory, and disk I/O metrics.
+        ///
+        /// * ADVANCED: Collect the basic set and additional host metrics.
+        /// This member is required.
+        public var metricLevel: SageMakerClientTypes.HostMetricLevel?
+
+        public init(
+            metricLevel: SageMakerClientTypes.HostMetricLevel? = nil
+        ) {
+            self.metricLevel = metricLevel
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    public enum NcclMetricLevel: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [NcclMetricLevel] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The configuration for NVIDIA Collective Communications Library (NCCL) metrics, such as the duration and bus bandwidth of NCCL operations. For NCCL metrics, the training container must have NCCL 2.28 or later and glibc 2.34 or later. The training code must not set NCCL_PROFILER_PLUGIN. SageMaker can't check these requirements before the training job starts. If the container doesn't meet them, the training job runs without NCCL metrics. SageMaker rejects the configuration if the job's Environment sets any of the following variables, because only one NCCL profiler plugin can be active per process:
+    ///
+    /// * NCCL_PROFILER_PLUGIN
+    ///
+    /// * NCCL_INSPECTOR_ENABLE
+    ///
+    /// * NCCL_INSPECTOR_PROM_DUMP
+    ///
+    /// * NCCL_INSPECTOR_DUMP_THREAD_INTERVAL_MICROSECONDS
+    ///
+    /// * NCCL_INSPECTOR_DUMP_DIR
+    public struct NcclMetrics: Swift.Sendable {
+        /// Whether to collect NCCL metrics. Valid values:
+        ///
+        /// * DISABLED: Don't collect NCCL metrics.
+        ///
+        /// * ENABLED: Collect NCCL metrics.
+        /// This member is required.
+        public var metricLevel: SageMakerClientTypes.NcclMetricLevel?
+
+        public init(
+            metricLevel: SageMakerClientTypes.NcclMetricLevel? = nil
+        ) {
+            self.metricLevel = metricLevel
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    public enum NetworkMetricLevel: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [NetworkMetricLevel] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The configuration for Elastic Fabric Adapter (EFA) network metrics.
+    public struct NetworkMetrics: Swift.Sendable {
+        /// Whether to collect EFA network metrics. Valid values:
+        ///
+        /// * DISABLED: Don't collect EFA network metrics.
+        ///
+        /// * ENABLED: Collect EFA network metrics.
+        /// This member is required.
+        public var metricLevel: SageMakerClientTypes.NetworkMetricLevel?
+
+        public init(
+            metricLevel: SageMakerClientTypes.NetworkMetricLevel? = nil
+        ) {
+            self.metricLevel = metricLevel
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The configuration for detailed metrics that SageMaker collects from the instances of a training job and publishes to Amazon CloudWatch in your account. Use these metrics to find slow or failing GPUs, communication bottlenecks, and network problems in distributed training. Each metric group is optional, and SageMaker collects only the metric groups that you specify. Higher metric levels publish more metrics. These are OpenTelemetry metrics, not classic CloudWatch metrics. They have no namespace or dimensions, and you query them with PromQL. To publish the metrics, the training job's execution role must have the cloudwatch:PutMetricData permission, the same permission that the training job's standard metrics use. If CloudWatch rejects the metrics, for example because the role lacks this permission, SageMaker drops the metrics, and the training job continues. For the Regions where detailed metrics are available, see [Supported AWS Regions](https://docs.aws.amazon.com/sagemaker/latest/dg/training-detailed-observability.html#training-detailed-observability-regions). Detailed metrics aren't supported for serverless training jobs, Amazon Nova training jobs, or training jobs that use a built-in algorithm or an AWS Marketplace algorithm. They also aren't supported for training jobs that another job or platform creates, such as hyperparameter tuning jobs. If a training job uses more than one instance type, at least one of them must meet a metric group's instance type requirement. Only the instances that meet it collect that metric group. For more information, see [Amazon SageMaker AI detailed observability for training jobs](https://docs.aws.amazon.com/sagemaker/latest/dg/training-detailed-observability.html).
+    public struct DetailedObservabilityConfig: Swift.Sendable {
+        /// The configuration for NVIDIA GPU metrics, which SageMaker collects with NVIDIA Data Center GPU Manager (DCGM). The training job must use an instance type with NVIDIA GPUs.
+        public var dcgmMetrics: SageMakerClientTypes.DcgmMetrics?
+        /// The configuration for host metrics, such as CPU, memory, and disk I/O. Available on any instance type.
+        public var hostMetrics: SageMakerClientTypes.HostMetrics?
+        /// The configuration for NVIDIA Collective Communications Library (NCCL) metrics. The training job must use an instance type with NVIDIA GPUs.
+        public var ncclMetrics: SageMakerClientTypes.NcclMetrics?
+        /// The configuration for Elastic Fabric Adapter (EFA) network metrics. The training job must use an instance type that supports EFA.
+        public var networkMetrics: SageMakerClientTypes.NetworkMetrics?
+
+        public init(
+            dcgmMetrics: SageMakerClientTypes.DcgmMetrics? = nil,
+            hostMetrics: SageMakerClientTypes.HostMetrics? = nil,
+            ncclMetrics: SageMakerClientTypes.NcclMetrics? = nil,
+            networkMetrics: SageMakerClientTypes.NetworkMetrics? = nil
+        ) {
+            self.dcgmMetrics = dcgmMetrics
+            self.hostMetrics = hostMetrics
+            self.ncclMetrics = ncclMetrics
+            self.networkMetrics = networkMetrics
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
     /// Configuration information for the infrastructure health check of a training job. A SageMaker-provided health check tests the health of instance hardware and cluster network connectivity.
     public struct InfraCheckConfig: Swift.Sendable {
         /// Enables an infrastructure health check.
@@ -34802,6 +35045,8 @@ public struct CreateTrainingJobInput: Swift.Sendable {
     public var debugHookConfig: SageMakerClientTypes.DebugHookConfig?
     /// Configuration information for Amazon SageMaker Debugger rules for debugging output tensors.
     public var debugRuleConfigurations: [SageMakerClientTypes.DebugRuleConfiguration]?
+    /// The configuration for detailed metrics that SageMaker collects from the instances of the training job and publishes to Amazon CloudWatch as OpenTelemetry metrics. SageMaker collects only the metric groups that you specify.
+    public var detailedObservabilityConfig: SageMakerClientTypes.DetailedObservabilityConfig?
     /// To encrypt all communications between ML compute instances in distributed training, choose True. Encryption provides greater security for distributed training, but training might take longer. How long it takes depends on the amount of communication between compute instances, especially if you use a deep learning algorithm in distributed training. For more information, see [Protect Communications Between ML Compute Instances in a Distributed Training Job](https://docs.aws.amazon.com/sagemaker/latest/dg/train-encrypt.html).
     public var enableInterContainerTrafficEncryption: Swift.Bool?
     /// To train models using managed spot training, choose True. Managed spot training provides a fully managed and scalable infrastructure for training machine learning models. this option is useful when training jobs can be interrupted and when there is flexibility when the training job is run. The complete and intermediate results of jobs are stored in an Amazon S3 bucket, and can be used as a starting point to train models incrementally. Amazon SageMaker provides metrics and logs in CloudWatch. They can be used to see when managed spot training jobs are running, interrupted, resumed, or completed.
@@ -34865,6 +35110,7 @@ public struct CreateTrainingJobInput: Swift.Sendable {
         checkpointConfig: SageMakerClientTypes.CheckpointConfig? = nil,
         debugHookConfig: SageMakerClientTypes.DebugHookConfig? = nil,
         debugRuleConfigurations: [SageMakerClientTypes.DebugRuleConfiguration]? = nil,
+        detailedObservabilityConfig: SageMakerClientTypes.DetailedObservabilityConfig? = nil,
         enableInterContainerTrafficEncryption: Swift.Bool? = nil,
         enableManagedSpotTraining: Swift.Bool? = nil,
         enableNetworkIsolation: Swift.Bool? = nil,
@@ -34894,6 +35140,7 @@ public struct CreateTrainingJobInput: Swift.Sendable {
         self.checkpointConfig = checkpointConfig
         self.debugHookConfig = debugHookConfig
         self.debugRuleConfigurations = debugRuleConfigurations
+        self.detailedObservabilityConfig = detailedObservabilityConfig
         self.enableInterContainerTrafficEncryption = enableInterContainerTrafficEncryption
         self.enableManagedSpotTraining = enableManagedSpotTraining
         self.enableNetworkIsolation = enableNetworkIsolation
@@ -46468,7 +46715,7 @@ extension SageMakerClientTypes {
         public var repositoryConfig: SageMakerClientTypes.RepositoryConfig?
         /// The HTTPS clone URL of the project's source code repository.
         public var repositoryUrl: Swift.String?
-        /// Why creating the project failed. Set only when creation fails.
+        /// The reason that the project failed to be created. SageMaker returns this only when project creation fails.
         public var statusMessage: Swift.String?
 
         public init(
@@ -47581,6 +47828,8 @@ public struct DescribeTrainingJobOutput: Swift.Sendable {
     public var debugRuleConfigurations: [SageMakerClientTypes.DebugRuleConfiguration]?
     /// Evaluation status of Amazon SageMaker Debugger rules for debugging on a training job.
     public var debugRuleEvaluationStatuses: [SageMakerClientTypes.DebugRuleEvaluationStatus]?
+    /// The detailed metrics configuration of the training job.
+    public var detailedObservabilityConfig: SageMakerClientTypes.DetailedObservabilityConfig?
     /// To encrypt all communications between ML compute instances in distributed training, choose True. Encryption provides greater security for distributed training, but training might take longer. How long it takes depends on the amount of communication between compute instances, especially if you use a deep learning algorithms in distributed training.
     public var enableInterContainerTrafficEncryption: Swift.Bool?
     /// A Boolean indicating whether managed spot training is enabled (True) or not (False).
@@ -47744,6 +47993,7 @@ public struct DescribeTrainingJobOutput: Swift.Sendable {
         debugHookConfig: SageMakerClientTypes.DebugHookConfig? = nil,
         debugRuleConfigurations: [SageMakerClientTypes.DebugRuleConfiguration]? = nil,
         debugRuleEvaluationStatuses: [SageMakerClientTypes.DebugRuleEvaluationStatus]? = nil,
+        detailedObservabilityConfig: SageMakerClientTypes.DetailedObservabilityConfig? = nil,
         enableInterContainerTrafficEncryption: Swift.Bool? = nil,
         enableManagedSpotTraining: Swift.Bool? = nil,
         enableNetworkIsolation: Swift.Bool? = nil,
@@ -47795,6 +48045,7 @@ public struct DescribeTrainingJobOutput: Swift.Sendable {
         self.debugHookConfig = debugHookConfig
         self.debugRuleConfigurations = debugRuleConfigurations
         self.debugRuleEvaluationStatuses = debugRuleEvaluationStatuses
+        self.detailedObservabilityConfig = detailedObservabilityConfig
         self.enableInterContainerTrafficEncryption = enableInterContainerTrafficEncryption
         self.enableManagedSpotTraining = enableManagedSpotTraining
         self.enableNetworkIsolation = enableNetworkIsolation
@@ -53826,11 +54077,11 @@ extension SageMakerClientTypes {
 
     /// A leaderboard in a ListLeaderboards response.
     public struct LeaderboardSummary: Swift.Sendable {
-        /// The ARN of the leaderboard.
+        /// The Amazon Resource Name (ARN) of the leaderboard.
         public var arn: Swift.String?
-        /// When the leaderboard was created.
+        /// The time when the leaderboard was created.
         public var creationTime: Foundation.Date?
-        /// When the leaderboard was last modified.
+        /// The time when the leaderboard was last modified.
         public var lastModifiedTime: Foundation.Date?
         /// The name of the leaderboard.
         public var name: Swift.String?
