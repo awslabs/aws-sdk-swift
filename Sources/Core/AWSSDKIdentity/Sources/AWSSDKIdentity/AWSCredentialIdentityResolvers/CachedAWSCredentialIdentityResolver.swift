@@ -11,12 +11,17 @@ import struct Smithy.Attributes
 import protocol SmithyIdentity.AWSCredentialIdentityResolver
 
 ///  A credential identity resolver that caches the credentials sourced from the provided resolver.
-public actor CachedAWSCredentialIdentityResolver: AWSCredentialIdentityResolver {
+public actor CachedAWSCredentialIdentityResolver: AWSCredentialIdentityResolver, IdentityInvalidator {
     private let underlyingResolver: any AWSCredentialIdentityResolver
     private let refreshTime: TimeInterval
     private var lastFetched: Date?
     private var cachedCredentials: AWSCredentialIdentity?
     private let now: @Sendable () async -> Date
+    /// lifecycleCache is set when the source is an SDK resolver the refresh lifecycle covers. It then drives
+    /// caching, proactive refresh, backoff, and invalidation - the same behavior as an unwrapped SDK
+    /// resolver - and `refreshTime` is unused. For a customer's own resolver it stays nil and the
+    /// `refreshTime` caching below applies, exactly as it does today.
+    private let lifecycleCache: CredentialsCache?
 
     /// Credentials resolved through this resolver will be cached within it until their expiration time.
     /// When the cached credentials expire, new credentials will be fetched when next queried.
@@ -45,9 +50,15 @@ public actor CachedAWSCredentialIdentityResolver: AWSCredentialIdentityResolver 
         self.underlyingResolver = source
         self.refreshTime = refreshTime
         self.now = now
+        self.lifecycleCache = source is RefreshLifecycleEligible ? CredentialsCache(source: source) : nil
     }
 
     public func getIdentity(identityProperties: Attributes?) async throws -> AWSCredentialIdentity {
+        // An eligible SDK source gets the full refresh lifecycle; refreshTime no longer decides timing.
+        if let lifecycleCache {
+            return try await lifecycleCache.getIdentity(identityProperties: identityProperties)
+        }
+
         if let cached = cachedCredentials, !(await shouldRefreshCredentials()) {
             return cached
         }
@@ -56,6 +67,12 @@ public actor CachedAWSCredentialIdentityResolver: AWSCredentialIdentityResolver 
         lastFetched = await now()
         cachedCredentials = creds
         return creds
+    }
+
+    /// invalidate forwards to the lifecycle cache when the source is an eligible SDK resolver; for a
+    /// customer's own source there is no lifecycle cache and invalidation is a no-op, as on main.
+    func invalidate(_ identity: AWSCredentialIdentity) async {
+        await lifecycleCache?.invalidate(identity)
     }
 
     private func shouldRefreshCredentials() async -> Bool {
