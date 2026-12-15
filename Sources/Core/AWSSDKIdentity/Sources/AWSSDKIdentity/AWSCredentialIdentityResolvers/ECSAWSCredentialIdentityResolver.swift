@@ -5,8 +5,6 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 
-import struct AwsCommonRuntimeKit.HostResolverArguments
-import class ClientRuntime.SDKDefaultIO
 import Foundation
 import struct Smithy.Attributes
 import protocol SmithyIdentity.AWSCredentialIdentityResolver
@@ -23,7 +21,7 @@ public struct ECSAWSCredentialIdentityResolver: AWSCredentialIdentityResolver {
         urlSession: URLSession? = nil,
         maxRetries: Int = 3
     ) {
-        self.init(urlSession: urlSession, maxRetries: maxRetries, resolveHost: Self.resolveHostWithCRT)
+        self.init(urlSession: urlSession, maxRetries: maxRetries, resolveHost: Self.resolveHostWithGetaddrinfo)
     }
 
     /// - Parameter resolveHost: Resolves a host name to its IP addresses. Injectable for testing.
@@ -37,63 +35,30 @@ public struct ECSAWSCredentialIdentityResolver: AWSCredentialIdentityResolver {
         self.resolveHost = resolveHost
     }
 
-    private static func resolveHostWithCRT(_ host: String) async throws -> [String] {
-        try await SDKDefaultIO.shared.hostResolver
-            .resolveAddress(args: HostResolverArguments(hostName: host))
-            .map(\.address)
-    }
-
     public func getIdentity(identityProperties: Attributes?) async throws -> AWSCredentialIdentity {
         // 1. Get URI configured via environment variables.
         let (resolvedURL, authToken) = try resolveURLAndOptionalAuthToken()
 
-        // 2. Validate resolved URL before proceeding, and get the URLs to connect to.
-        let targets = try await validateResolvedURL(resolvedURL)
+        // 2. Validate resolved URL before proceeding.
+        try await validateResolvedURL(resolvedURL)
 
-        // 3. Create a URLRequest per target; add Host and Authorization headers if applicable.
-        let requests = targets.map { target in
-            var request = URLRequest(url: target.url)
-            if let hostHeader = target.hostHeader {
-                request.setValue(hostHeader, forHTTPHeaderField: "Host")
-            }
-            if let authToken {
-                request.addValue(authToken, forHTTPHeaderField: "Authorization")
-            }
-            return request
+        // 3. Create URLRequest; add Authorization header if applicable.
+        var request = URLRequest(url: resolvedURL)
+        if let authToken {
+            request.addValue(authToken, forHTTPHeaderField: "Authorization")
         }
 
         // 4. Send the URLRequest; retry 3 times max.
         var backoff: TimeInterval = 0.1
         for _ in 0..<maxRetries {
             do {
-                return try await fetchCredentials(requests: requests)
+                return try await fetchCredentials(request: request)
             } catch {
                 try? await Task.sleep(nanoseconds: UInt64(backoff * 1_000_000_000))
                 backoff *= 2
             }
         }
-        return try await fetchCredentials(requests: requests)
-    }
-
-    /// Tries each request in order and returns the first credentials retrieved.
-    private func fetchCredentials(requests: [URLRequest]) async throws -> AWSCredentialIdentity {
-        var lastError: Error?
-        for request in requests {
-            do {
-                return try await fetchCredentials(request: request)
-            } catch {
-                lastError = error
-            }
-        }
-        throw lastError ?? AWSCredentialIdentityResolverError.failedToResolveAWSCredentials(
-            "ECSAWSCredentialIdentityResolver: No URL to retrieve credentials from."
-        )
-    }
-
-    /// A URL to retrieve credentials from, and the `Host` header to send if it differs from the URL's host.
-    private struct ConnectionTarget {
-        let url: URL
-        let hostHeader: String?
+        return try await fetchCredentials(request: request)
     }
 
     private func resolveURLAndOptionalAuthToken() throws -> (URL, String?) {
@@ -156,11 +121,7 @@ public struct ECSAWSCredentialIdentityResolver: AWSCredentialIdentityResolver {
         }
     }
 
-    /// Validates `resolvedURL` and returns the URLs to connect to, in order.
-    ///
-    /// For a host name over HTTP, the URLs connect to the validated IP addresses directly, so the connection can't
-    /// reach an address other than the ones checked here. Otherwise the only URL is `resolvedURL` itself.
-    private func validateResolvedURL(_ resolvedURL: URL) async throws -> [ConnectionTarget] {
+    private func validateResolvedURL(_ resolvedURL: URL) async throws {
         guard let host = resolvedURL.host, !host.isEmpty else {
             throw AWSCredentialIdentityResolverError.failedToResolveAWSCredentials(
                 "ECSAWSCredentialIdentityResolver: "
@@ -170,7 +131,7 @@ public struct ECSAWSCredentialIdentityResolver: AWSCredentialIdentityResolver {
 
         // Any host is allowed over HTTPS. URL schemes are case-insensitive (RFC 3986).
         let scheme = resolvedURL.scheme?.lowercased()
-        if scheme == "https" { return [ConnectionTarget(url: resolvedURL, hostHeader: nil)] }
+        if scheme == "https" { return }
         guard scheme == "http" else {
             throw AWSCredentialIdentityResolverError.failedToResolveAWSCredentials(
                 "ECSAWSCredentialIdentityResolver: "
@@ -189,7 +150,7 @@ public struct ECSAWSCredentialIdentityResolver: AWSCredentialIdentityResolver {
                     + "or be the EKS container host 169.254.170.23 or fd00:ec2::23."
                 )
             }
-            return [ConnectionTarget(url: resolvedURL, hostHeader: nil)]
+            return
         }
 
         // Reject legacy numeric IPv4 forms such as `127.1`, `0177.0.0.1`, `0x7f.0.0.1` or `2130706433`.
@@ -204,8 +165,12 @@ public struct ECSAWSCredentialIdentityResolver: AWSCredentialIdentityResolver {
         }
 
         // Otherwise host is a host name (e.g. `localhost`); every IP address it resolves to must be allowed.
-        // The request then connects to those addresses, not to the host name: if URLSession resolved the name
-        // again, DNS answers that change between the two lookups could send the request to a disallowed host.
+        // The default resolver is `getaddrinfo`, which returns all of them (the CRT host resolver returns at most
+        // one IPv6 and one IPv4 address per call, so it can't be used for this check).
+        //
+        // This check is advisory, as in the other AWS SDKs: URLSession resolves the name again when it connects, so
+        // DNS answers that change between the two lookups could send the request to a different address. Use an
+        // IP address or HTTPS where that matters.
         let resolvedAddresses: [String]
         do {
             resolvedAddresses = try await resolveHost(host)
@@ -217,9 +182,8 @@ public struct ECSAWSCredentialIdentityResolver: AWSCredentialIdentityResolver {
                 + "Failed to resolve the host in resolved URL to an IP address: \(error)"
             )
         }
-        let resolvedIPAddresses = resolvedAddresses.map(Self.ipAddressBytes)
-        let allResolvedAddressesAllowed = resolvedIPAddresses.allSatisfy { ipAddress in
-            ipAddress.map(isAllowedIPAddress) ?? false
+        let allResolvedAddressesAllowed = resolvedAddresses.allSatisfy { address in
+            Self.ipAddressBytes(address).map(isAllowedIPAddress) ?? false
         }
         guard !resolvedAddresses.isEmpty, allResolvedAddressesAllowed else {
             throw AWSCredentialIdentityResolverError.failedToResolveAWSCredentials(
@@ -229,19 +193,6 @@ public struct ECSAWSCredentialIdentityResolver: AWSCredentialIdentityResolver {
                 + "or to the ECS container host 169.254.170.2, "
                 + "or to the EKS container host 169.254.170.23 or fd00:ec2::23."
             )
-        }
-
-        // Send the original host name (and port, if any) in the Host header.
-        let hostHeader = resolvedURL.port.map { "\(host):\($0)" } ?? host
-        var seen = Set<[UInt8]>()
-        return try resolvedIPAddresses.compactMap { $0 }.filter { seen.insert($0).inserted }.map { ipAddress in
-            guard let url = Self.url(resolvedURL, withIPAddress: ipAddress) else {
-                throw AWSCredentialIdentityResolverError.failedToResolveAWSCredentials(
-                    "ECSAWSCredentialIdentityResolver: "
-                    + "Could not create URL from resolved IP address."
-                )
-            }
-            return ConnectionTarget(url: url, hostHeader: hostHeader)
         }
     }
 
@@ -289,23 +240,49 @@ public struct ECSAWSCredentialIdentityResolver: AWSCredentialIdentityResolver {
 
 extension ECSAWSCredentialIdentityResolver {
 
-    /// Returns `url` with its host replaced by the IP address literal for `ipAddress`.
-    private static func url(_ url: URL, withIPAddress ipAddress: [UInt8]) -> URL? {
-        guard let address = ipAddressString(ipAddress),
-              var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
-        components.percentEncodedHost = ipAddress.count == 16 ? "[\(address)]" : address
-        return components.url
+    /// Resolves `host` to all of its IP addresses with `getaddrinfo`, which blocks, so it runs off the
+    /// cooperative thread pool.
+    private static func resolveHostWithGetaddrinfo(_ host: String) async throws -> [String] {
+        try await withCheckedThrowingContinuation { continuation in
+            DispatchQueue.global().async {
+                continuation.resume(with: Result { try getaddrinfoAddresses(host) })
+            }
+        }
     }
 
-    /// Formats 4 or 16 address bytes as an IPv4 or IPv6 address literal (without brackets).
-    private static func ipAddressString(_ ipAddress: [UInt8]) -> String? {
-        let family = ipAddress.count == 4 ? AF_INET : AF_INET6
-        var buffer = [CChar](repeating: 0, count: Int(INET6_ADDRSTRLEN))
-        let result = ipAddress.withUnsafeBytes { bytes in
-            inet_ntop(family, bytes.baseAddress, &buffer, socklen_t(buffer.count))
+    /// Returns the numeric form of every address `getaddrinfo` returns for `host`, in order.
+    ///
+    /// An address that can't be formatted is returned as an empty string, so it fails validation.
+    private static func getaddrinfoAddresses(_ host: String) throws -> [String] {
+        var hints = addrinfo()
+        hints.ai_family = AF_UNSPEC
+        #if canImport(Glibc) || canImport(Musl)
+        hints.ai_socktype = Int32(SOCK_STREAM.rawValue)
+        #else
+        hints.ai_socktype = SOCK_STREAM
+        #endif
+        var result: UnsafeMutablePointer<addrinfo>?
+        let status = getaddrinfo(host, nil, &hints, &result)
+        guard status == 0 else {
+            throw AWSCredentialIdentityResolverError.failedToResolveAWSCredentials(
+                "ECSAWSCredentialIdentityResolver: getaddrinfo failed: \(String(cString: gai_strerror(status)))"
+            )
         }
-        guard result != nil else { return nil }
-        return String(bytes: buffer.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, encoding: .utf8)
+        defer { freeaddrinfo(result) }
+        var addresses: [String] = []
+        var next = result
+        while let info = next {
+            var buffer = [CChar](repeating: 0, count: Int(NI_MAXHOST))
+            let formatted = getnameinfo(
+                info.pointee.ai_addr, info.pointee.ai_addrlen, &buffer, socklen_t(buffer.count), nil, 0, NI_NUMERICHOST
+            ) == 0
+            let address = formatted
+                ? String(bytes: buffer.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, encoding: .utf8)
+                : nil
+            addresses.append(address ?? "")
+            next = info.pointee.ai_next
+        }
+        return addresses
     }
 
     private func isAllowedIPAddress(_ ipAddress: [UInt8]) -> Bool {
