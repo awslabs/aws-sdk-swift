@@ -25,7 +25,7 @@ class RegistryConfigIntegration : SwiftIntegration {
                   "registries" : {
                     "aws-sdk-swift" : {
                       "supportsAvailability" : false,
-                      "url" : "https://sdk.amazonaws.com/swift/registry/"
+                      "url" : "https://d1b0xmm48lrxf5.cloudfront.net/"
                     }
                   },
                   "security": {
