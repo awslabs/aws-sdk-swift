@@ -1074,6 +1074,34 @@ extension MarketplaceAgreementClientTypes {
 
 extension MarketplaceAgreementClientTypes {
 
+    /// Defines the total pre-tax amount that the acceptor commits to spend over the duration of the agreement. Charges under the other accepted terms count toward the commitment. If those charges' total is less than the commitment by the end of the agreement, the acceptor is billed for the difference.
+    public struct CommitmentTerm: Swift.Sendable {
+        /// The currency of the committed pre-tax amount.
+        public var currencyCode: Swift.String?
+        /// The unique identifier for the term.
+        public var id: Swift.String?
+        /// The total amount committed for the duration of the agreement, before tax, in the currency given by currencyCode.
+        public var totalAmount: Swift.String?
+        /// Type of the term.
+        /// This member is required.
+        public var type: Swift.String?
+
+        public init(
+            currencyCode: Swift.String? = nil,
+            id: Swift.String? = nil,
+            totalAmount: Swift.String? = nil,
+            type: Swift.String? = nil
+        ) {
+            self.currencyCode = currencyCode
+            self.id = id
+            self.totalAmount = totalAmount
+            self.type = type
+        }
+    }
+}
+
+extension MarketplaceAgreementClientTypes {
+
     /// Defines the dimensions that the acceptor has purchased from the overall set of dimensions presented in the rate card.
     public struct Dimension: Swift.Sendable {
         /// The name of key value of the dimension.
@@ -1245,6 +1273,134 @@ extension MarketplaceAgreementClientTypes {
             self.currencyCode = currencyCode
             self.id = id
             self.rateCards = rateCards
+            self.type = type
+        }
+    }
+}
+
+extension MarketplaceAgreementClientTypes {
+
+    /// A product that a discount rule applies to.
+    public struct DiscountProduct: Swift.Sendable {
+        /// The unique identifier of the product.
+        public var id: Swift.String?
+
+        public init(
+            id: Swift.String? = nil
+        ) {
+            self.id = id
+        }
+    }
+}
+
+extension MarketplaceAgreementClientTypes {
+
+    /// The scope of a discount rule.
+    public struct DiscountAppliesTo: Swift.Sendable {
+        /// The products that the discount rule applies to.
+        public var products: [MarketplaceAgreementClientTypes.DiscountProduct]?
+
+        public init(
+            products: [MarketplaceAgreementClientTypes.DiscountProduct]? = nil
+        ) {
+            self.products = products
+        }
+    }
+}
+
+extension MarketplaceAgreementClientTypes {
+
+    /// The discount for one dimension.
+    public struct DimensionDiscount: Swift.Sendable {
+        /// The key of the dimension that the discount applies to.
+        public var dimensionKey: Swift.String?
+        /// The discount percentage, from 0 to 100 with up to two decimal places (for example, 30.00).
+        public var discountPercentage: Swift.String?
+
+        public init(
+            dimensionKey: Swift.String? = nil,
+            discountPercentage: Swift.String? = nil
+        ) {
+            self.dimensionKey = dimensionKey
+            self.discountPercentage = discountPercentage
+        }
+    }
+}
+
+extension MarketplaceAgreementClientTypes {
+
+    public enum PriceProtection: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PriceProtection] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "Disabled"
+            case .enabled: return "Enabled"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MarketplaceAgreementClientTypes {
+
+    /// A discount rule that applies per-dimension discounts to a set of products.
+    public struct DiscountRule: Swift.Sendable {
+        /// The products that the discount rule applies to.
+        /// This member is required.
+        public var appliesTo: MarketplaceAgreementClientTypes.DiscountAppliesTo?
+        /// The discount percentage for each dimension that the rule covers.
+        /// This member is required.
+        public var dimensionDiscounts: [MarketplaceAgreementClientTypes.DimensionDiscount]?
+        /// Whether price protection applies to the rule. Price protection covers whole products rather than only the discounted dimensions. When Enabled, the base-offer price at acceptance becomes the maximum price for every dimension that the base offer prices at acceptance, including dimensions that no rule discounts. A later price increase doesn't apply to those dimensions, and a later price decrease does.
+        /// This member is required.
+        public var priceProtection: MarketplaceAgreementClientTypes.PriceProtection?
+
+        public init(
+            appliesTo: MarketplaceAgreementClientTypes.DiscountAppliesTo? = nil,
+            dimensionDiscounts: [MarketplaceAgreementClientTypes.DimensionDiscount]? = nil,
+            priceProtection: MarketplaceAgreementClientTypes.PriceProtection? = nil
+        ) {
+            self.appliesTo = appliesTo
+            self.dimensionDiscounts = dimensionDiscounts
+            self.priceProtection = priceProtection
+        }
+    }
+}
+
+extension MarketplaceAgreementClientTypes {
+
+    /// The discounts of a PrincipalPurchaseAgreement. Each discount rule applies percentage discounts to dimensions of one or more products. The discount applies to the price of the offer that the buyer buys each product through (the base offer). If no rule covers a dimension, its price isn't discounted.
+    public struct DiscountPricingTerm: Swift.Sendable {
+        /// The discount rules of the term. If more than one rule covers the same product and dimension pair, the largest discount percentage among them applies.
+        public var discounts: [MarketplaceAgreementClientTypes.DiscountRule]?
+        /// The unique identifier for the term.
+        public var id: Swift.String?
+        /// Type of the term.
+        /// This member is required.
+        public var type: Swift.String?
+
+        public init(
+            discounts: [MarketplaceAgreementClientTypes.DiscountRule]? = nil,
+            id: Swift.String? = nil,
+            type: Swift.String? = nil
+        ) {
+            self.discounts = discounts
+            self.id = id
             self.type = type
         }
     }
@@ -1855,6 +2011,10 @@ extension MarketplaceAgreementClientTypes {
         case variablepaymentterm(MarketplaceAgreementClientTypes.VariablePaymentTerm)
         /// Defines the net payment due period for the agreement, specifying when payment is due after an invoice is issued.
         case netpaymentterm(MarketplaceAgreementClientTypes.NetPaymentTerm)
+        /// The percentage discounts that a PrincipalPurchaseAgreement applies to the buyer's base-offer prices for the covered products and dimensions.
+        case discountpricingterm(MarketplaceAgreementClientTypes.DiscountPricingTerm)
+        /// Defines the total pre-tax amount that the acceptor commits to spend over the duration of the agreement. Charges under the other accepted terms count toward the commitment. If those charges' total is less than the commitment by the end of the agreement, the acceptor is billed for the difference.
+        case commitmentterm(MarketplaceAgreementClientTypes.CommitmentTerm)
         case sdkUnknown(Swift.String)
     }
 }
@@ -2526,6 +2686,7 @@ extension MarketplaceAgreementClientTypes {
         case accountSuspended
         case agreementActive
         case agreementInactive
+        case deprovisioningInProgress
         case futureStartDate
         case incompatibleCurrency
         case invalidPaymentInstrument
@@ -2539,6 +2700,7 @@ extension MarketplaceAgreementClientTypes {
                 .accountSuspended,
                 .agreementActive,
                 .agreementInactive,
+                .deprovisioningInProgress,
                 .futureStartDate,
                 .incompatibleCurrency,
                 .invalidPaymentInstrument,
@@ -2558,6 +2720,7 @@ extension MarketplaceAgreementClientTypes {
             case .accountSuspended: return "ACCOUNT_SUSPENDED"
             case .agreementActive: return "AGREEMENT_ACTIVE"
             case .agreementInactive: return "AGREEMENT_INACTIVE"
+            case .deprovisioningInProgress: return "DEPROVISIONING_IN_PROGRESS"
             case .futureStartDate: return "FUTURE_START_DATE"
             case .incompatibleCurrency: return "INCOMPATIBLE_CURRENCY"
             case .invalidPaymentInstrument: return "INVALID_PAYMENT_INSTRUMENT"
@@ -2781,20 +2944,24 @@ extension MarketplaceAgreementClientTypes {
 
     /// A summary of the proposal received from the proposer.
     public struct ProposalSummary: Swift.Sendable {
-        /// The unique identifier of the offer in AWS Marketplace.
+        /// The unique identifier of the offer in AWS Marketplace. This field is present only for a PurchaseAgreement.
         public var offerId: Swift.String?
-        /// A unique identifier for the offer set containing this offer. All agreements created from offers in this set include this identifier as context.
+        /// A unique identifier for the offer set containing this offer. All agreements created from offers in this set include this identifier as context. This field is present only for a PurchaseAgreement.
         public var offerSetId: Swift.String?
-        /// The list of resources involved in the agreement.
+        /// The unique identifier of the principal offer that the agreement comes from. This field is present only for a PrincipalPurchaseAgreement.
+        public var principalOfferId: Swift.String?
+        /// The list of resources involved in the agreement. The list is empty for a PrincipalPurchaseAgreement, which covers no resources.
         public var resources: [MarketplaceAgreementClientTypes.Resource]?
 
         public init(
             offerId: Swift.String? = nil,
             offerSetId: Swift.String? = nil,
+            principalOfferId: Swift.String? = nil,
             resources: [MarketplaceAgreementClientTypes.Resource]? = nil
         ) {
             self.offerId = offerId
             self.offerSetId = offerSetId
+            self.principalOfferId = principalOfferId
             self.resources = resources
         }
     }
@@ -2861,6 +3028,10 @@ extension MarketplaceAgreementClientTypes {
         case variablepaymentterm(MarketplaceAgreementClientTypes.VariablePaymentTerm)
         /// Defines the net payment due period for the agreement, specifying when payment is due after an invoice is issued.
         case netpaymentterm(MarketplaceAgreementClientTypes.NetPaymentTerm)
+        /// The percentage discounts that a PrincipalPurchaseAgreement applies to the buyer's base-offer prices for the covered products and dimensions.
+        case discountpricingterm(MarketplaceAgreementClientTypes.DiscountPricingTerm)
+        /// Defines the total pre-tax amount that the acceptor commits to spend over the duration of the agreement. Charges under the other accepted terms count toward the commitment. If those charges' total is less than the commitment by the end of the agreement, the acceptor is billed for the difference.
+        case commitmentterm(MarketplaceAgreementClientTypes.CommitmentTerm)
         case sdkUnknown(Swift.String)
     }
 }
@@ -4158,7 +4329,7 @@ extension MarketplaceAgreementClientTypes {
 
     /// Estimated cost of the agreement.
     public struct EstimatedCharges: Swift.Sendable {
-        /// The total known amount customer has to pay across the lifecycle of the agreement. This is the total contract value if accepted terms contain ConfigurableUpfrontPricingTerm or FixedUpfrontPricingTerm. In the case of pure contract pricing, this will be the total value of the contract. In the case of contracts with consumption pricing, this will only include the committed value and not include any overages that occur. If the accepted terms contain PaymentScheduleTerm, it will be the total payment schedule amount. This occurs when flexible payment schedule is used, and is the sum of all invoice charges in the payment schedule. In case a customer has amended an agreement, by purchasing more units of any dimension, this will include both the original cost as well as the added cost incurred due to addition of new units. This is 0 if the accepted terms contain UsageBasedPricingTerm without ConfigurableUpfrontPricingTerm or RecurringPaymentTerm. This occurs for usage-based pricing (such as SaaS metered or AMI/container hourly or monthly), because the exact usage is not known upfront.
+        /// The total known pre-tax amount the customer has to pay across the lifecycle of the agreement. This is the sum of the upfront and scheduled charges across the agreement's revisions, such as those under ConfigurableUpfrontPricingTerm, FixedUpfrontPricingTerm, and PaymentScheduleTerm. If the accepted terms contain VariablePaymentTerm, this sum also includes that term's maxTotalChargeAmount, which is the maximum possible charge via payment requests, not an actual scheduled or upfront charge. If the accepted terms contain CommitmentTerm, the agreement value is the greater of that sum and the commitment's totalAmount. The agreement value doesn't include charges under UsageBasedPricingTerm or RecurringPaymentTerm, because their value isn't specified upfront.
         public var agreementValue: Swift.String?
         /// Defines the currency code for the charge.
         public var currencyCode: Swift.String?
@@ -4195,7 +4366,7 @@ public struct DescribeAgreementOutput: Swift.Sendable {
     public var acceptor: MarketplaceAgreementClientTypes.Acceptor?
     /// The unique identifier of the agreement.
     public var agreementId: Swift.String?
-    /// The type of agreement. Values are PurchaseAgreement or VendorInsightsAgreement.
+    /// The type of agreement. Values are PurchaseAgreement or PrincipalPurchaseAgreement.
     public var agreementType: Swift.String?
     /// The date and time when the agreement ends. The field is null for pay-as-you-go agreements, which don’t have end dates.
     public var endTime: Foundation.Date?
@@ -5679,9 +5850,9 @@ public struct SearchAgreementsInput: Swift.Sendable {
     public var catalog: Swift.String?
     /// The filter name and value pair used to return a specific list of results. The following filters are supported:
     ///
-    /// * ResourceIdentifier – The unique identifier of the resource.
+    /// * ResourceIdentifier – The unique identifier of the resource. This filter is supported for a PurchaseAgreement, not for a PrincipalPurchaseAgreement.
     ///
-    /// * ResourceType – Type of the resource, which is the product (AmiProduct, ContainerProduct, SaaSProduct, ProfessionalServicesProduct, or MachineLearningProduct).
+    /// * ResourceType – Type of the resource, which is the product (AmiProduct, ContainerProduct, SaaSProduct, ProfessionalServicesProduct, or MachineLearningProduct). This filter is supported for a PurchaseAgreement, not for a PrincipalPurchaseAgreement.
     ///
     /// * PartyType – The party type of the caller. Use Proposer or Acceptor.
     ///
@@ -5703,7 +5874,7 @@ public struct SearchAgreementsInput: Swift.Sendable {
     ///
     /// * AfterLastUpdateTime – A date used to filter agreements with a date after the lastUpdateTime of an agreement.
     ///
-    /// * AgreementType – The type of agreement. Supported value includes PurchaseAgreement.
+    /// * AgreementType – The type of agreement. Supported values include PurchaseAgreement and PrincipalPurchaseAgreement.
     ///
     /// * OfferSetId – A unique identifier for the offer set containing this offer. All agreements created from offers in this set include this identifier as context.
     ///
@@ -5718,7 +5889,7 @@ public struct SearchAgreementsInput: Swift.Sendable {
     /// * IncludesContactOfType – The type of contact information on file for the agreement. Supported value includes ACCEPTOR.
     ///
     ///
-    /// A proposer can use any combination of the preceding filters along with AgreementType, which is required. The following filter combinations are supported when the PartyType is Acceptor:
+    /// The PartyType filter is required. If you omit AgreementType, the search returns PurchaseAgreement agreements. When the PartyType is Proposer, you can use any combination of the preceding filters that the requested agreement type supports. The following filter combinations are supported when the PartyType is Acceptor and the AgreementType is PurchaseAgreement:
     ///
     /// * AgreementType
     ///
@@ -5755,6 +5926,17 @@ public struct SearchAgreementsInput: Swift.Sendable {
     /// * AgreementType + OfferSetId + Status
     ///
     /// * AgreementType + OfferSetId + Status + EndTime
+    ///
+    ///
+    /// The following filter combinations are supported when the PartyType is Acceptor and the AgreementType is PrincipalPurchaseAgreement:
+    ///
+    /// * AgreementType
+    ///
+    /// * AgreementType + Status
+    ///
+    /// * AgreementType + EndTime
+    ///
+    /// * AgreementType + Status + EndTime
     ///
     ///
     /// To filter by EndTime, you can use BeforeEndTime, AfterEndTime, or both.

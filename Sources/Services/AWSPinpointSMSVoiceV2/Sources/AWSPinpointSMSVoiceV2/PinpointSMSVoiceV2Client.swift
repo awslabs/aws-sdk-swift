@@ -638,7 +638,7 @@ extension PinpointSMSVoiceV2Client {
 extension PinpointSMSVoiceV2Client {
     /// Performs the `AssociateOriginationIdentity` operation on the `PinpointSMSVoiceV2` service.
     ///
-    /// Associates the specified origination identity with a pool. If the origination identity is a phone number and is already associated with another pool, an error is returned. A sender ID can be associated with multiple pools. If the origination identity configuration doesn't match the pool's configuration, an error is returned.
+    /// Associates the specified origination identity with a pool. If the origination identity is a phone number or an Amazon Web Services RCS Agent and is already associated with another pool, an error is returned. A sender ID can be associated with multiple pools. If the origination identity configuration doesn't match the pool's configuration, an error is returned.
     ///
     /// - Parameter input: [no documentation found] (Type: `AssociateOriginationIdentityInput`)
     ///
@@ -1212,7 +1212,7 @@ extension PinpointSMSVoiceV2Client {
 
     /// Performs the `CreatePool` operation on the `PinpointSMSVoiceV2` service.
     ///
-    /// Creates a new pool and associates the specified origination identity to the pool. A pool can include one or more phone numbers and SenderIds that are associated with your Amazon Web Services account. The new pool inherits its configuration from the specified origination identity. This includes keywords, message type, opt-out list, two-way configuration, and self-managed opt-out configuration. Deletion protection isn't inherited from the origination identity and defaults to false. If the origination identity is a phone number and is already associated with another pool, an error is returned. A sender ID can be associated with multiple pools.
+    /// Creates a new pool and associates the specified origination identity to the pool. A pool can include one or more phone numbers and SenderIds that are associated with your Amazon Web Services account. The new pool inherits its configuration from the specified origination identity. This includes keywords, message type, opt-out list, two-way configuration, and self-managed opt-out configuration. Deletion protection isn't inherited from the origination identity and defaults to false. A phone number or an Amazon Web Services RCS Agent can belong to only one pool. If the origination identity you specify already belongs to another pool, this operation returns an error. A sender ID can belong to multiple pools.
     ///
     /// - Parameter input: [no documentation found] (Type: `CreatePoolInput`)
     ///

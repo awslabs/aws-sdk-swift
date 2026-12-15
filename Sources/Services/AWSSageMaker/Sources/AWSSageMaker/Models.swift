@@ -32711,6 +32711,22 @@ public struct CreateOptimizationJobOutput: Swift.Sendable {
 
 extension SageMakerClientTypes {
 
+    /// Specifies the Amazon EventBridge event bus that a SageMaker Partner AI App publishes alert events to.
+    public struct PartnerAppEventBridgeConfiguration: Swift.Sendable {
+        /// The name of an event bus in the same Amazon Web Services account and Region as the SageMaker Partner AI App. Specify the name, not the ARN. SageMaker doesn't check that the event bus exists, so create the event bus and allow the app's execution role to call events:PutEvents on it before you specify it.
+        /// This member is required.
+        public var eventBusName: Swift.String?
+
+        public init(
+            eventBusName: Swift.String? = nil
+        ) {
+            self.eventBusName = eventBusName
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
     /// Defines the mapping between an in-app role and the Amazon Web Services IAM Identity Center group patterns that should be assigned to that role within the SageMaker Partner AI App.
     public struct RoleGroupAssignment: Swift.Sendable {
         /// A list of Amazon Web Services IAM Identity Center group patterns that should be assigned to the specified role. Group patterns support wildcard matching using *.
@@ -32740,6 +32756,8 @@ extension SageMakerClientTypes {
         public var arguments: [Swift.String: Swift.String]?
         /// A list of Amazon Web Services IAM Identity Center group patterns that can access the SageMaker Partner AI App. Group names support wildcard matching using *. An empty list indicates the app will not use Identity Center group features. All groups specified in RoleGroupAssignments must match patterns in this list.
         public var assignedGroupPatterns: [Swift.String]?
+        /// The Amazon EventBridge event bus that the SageMaker Partner AI App publishes alert events to. Supported only for Comet apps. If you don't specify this parameter, the app publishes to the default event bus in your account.
+        public var eventBridgeConfiguration: SageMakerClientTypes.PartnerAppEventBridgeConfiguration?
         /// A map of in-app roles to Amazon Web Services IAM Identity Center group patterns. Groups assigned to specific roles receive those permissions, while groups in AssignedGroupPatterns but not in this map receive default in-app role depending on app type. Group patterns support wildcard matching using *. Currently supported by Fiddler version 1.3 and later with roles: ORG_MEMBER (default) and ORG_ADMIN.
         public var roleGroupAssignments: [SageMakerClientTypes.RoleGroupAssignment]?
 
@@ -32747,11 +32765,13 @@ extension SageMakerClientTypes {
             adminUsers: [Swift.String]? = nil,
             arguments: [Swift.String: Swift.String]? = nil,
             assignedGroupPatterns: [Swift.String]? = nil,
+            eventBridgeConfiguration: SageMakerClientTypes.PartnerAppEventBridgeConfiguration? = nil,
             roleGroupAssignments: [SageMakerClientTypes.RoleGroupAssignment]? = nil
         ) {
             self.adminUsers = adminUsers
             self.arguments = arguments
             self.assignedGroupPatterns = assignedGroupPatterns
+            self.eventBridgeConfiguration = eventBridgeConfiguration
             self.roleGroupAssignments = roleGroupAssignments
         }
     }

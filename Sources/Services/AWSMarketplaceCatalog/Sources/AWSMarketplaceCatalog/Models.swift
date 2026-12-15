@@ -3519,6 +3519,349 @@ extension MarketplaceCatalogClientTypes {
 
 extension MarketplaceCatalogClientTypes {
 
+    public enum PrincipalOfferAcceptanceStrategyString: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case autoacceptance
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PrincipalOfferAcceptanceStrategyString] {
+            return [
+                .autoacceptance
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .autoacceptance: return "AutoAcceptance"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Allows filtering on the AcceptanceStrategy of a principal offer.
+    public struct PrincipalOfferAcceptanceStrategyFilter: Swift.Sendable {
+        /// Allows filtering on the AcceptanceStrategy of a principal offer with list input.
+        public var valueList: [MarketplaceCatalogClientTypes.PrincipalOfferAcceptanceStrategyString]?
+
+        public init(
+            valueList: [MarketplaceCatalogClientTypes.PrincipalOfferAcceptanceStrategyString]? = nil
+        ) {
+            self.valueList = valueList
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Allows filtering on the AvailabilityEndDate of a principal offer with date range as input.
+    public struct PrincipalOfferAvailabilityEndDateFilterDateRange: Swift.Sendable {
+        /// Allows filtering on the AvailabilityEndDate of a principal offer after a date.
+        public var afterValue: Swift.String?
+        /// Allows filtering on the AvailabilityEndDate of a principal offer before a date.
+        public var beforeValue: Swift.String?
+
+        public init(
+            afterValue: Swift.String? = nil,
+            beforeValue: Swift.String? = nil
+        ) {
+            self.afterValue = afterValue
+            self.beforeValue = beforeValue
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Allows filtering on the AvailabilityEndDate of a principal offer.
+    public struct PrincipalOfferAvailabilityEndDateFilter: Swift.Sendable {
+        /// Allows filtering on the AvailabilityEndDate of a principal offer with date range as input.
+        public var dateRange: MarketplaceCatalogClientTypes.PrincipalOfferAvailabilityEndDateFilterDateRange?
+
+        public init(
+            dateRange: MarketplaceCatalogClientTypes.PrincipalOfferAvailabilityEndDateFilterDateRange? = nil
+        ) {
+            self.dateRange = dateRange
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Allows filtering on the BuyerAccounts of a principal offer.
+    public struct PrincipalOfferBuyerAccountsFilter: Swift.Sendable {
+        /// Allows filtering on the BuyerAccounts of a principal offer with wild card input.
+        public var wildCardValue: Swift.String?
+
+        public init(
+            wildCardValue: Swift.String? = nil
+        ) {
+            self.wildCardValue = wildCardValue
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Allows filtering on the entity id of a principal offer.
+    public struct PrincipalOfferEntityIdFilter: Swift.Sendable {
+        /// Allows filtering on entity id of a principal offer with list input.
+        public var valueList: [Swift.String]?
+
+        public init(
+            valueList: [Swift.String]? = nil
+        ) {
+            self.valueList = valueList
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Allows filtering on the LastModifiedDate of a principal offer with date range as input.
+    public struct PrincipalOfferLastModifiedDateFilterDateRange: Swift.Sendable {
+        /// Allows filtering on the LastModifiedDate of a principal offer after a date.
+        public var afterValue: Swift.String?
+        /// Allows filtering on the LastModifiedDate of a principal offer before a date.
+        public var beforeValue: Swift.String?
+
+        public init(
+            afterValue: Swift.String? = nil,
+            beforeValue: Swift.String? = nil
+        ) {
+            self.afterValue = afterValue
+            self.beforeValue = beforeValue
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Allows filtering on the LastModifiedDate of a principal offer.
+    public struct PrincipalOfferLastModifiedDateFilter: Swift.Sendable {
+        /// Allows filtering on the LastModifiedDate of a principal offer with date range as input.
+        public var dateRange: MarketplaceCatalogClientTypes.PrincipalOfferLastModifiedDateFilterDateRange?
+
+        public init(
+            dateRange: MarketplaceCatalogClientTypes.PrincipalOfferLastModifiedDateFilterDateRange? = nil
+        ) {
+            self.dateRange = dateRange
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Allows filtering on the Name of a principal offer.
+    public struct PrincipalOfferNameFilter: Swift.Sendable {
+        /// Allows filtering on the Name of a principal offer with list input.
+        public var valueList: [Swift.String]?
+        /// Allows filtering on the Name of a principal offer with wild card input.
+        public var wildCardValue: Swift.String?
+
+        public init(
+            valueList: [Swift.String]? = nil,
+            wildCardValue: Swift.String? = nil
+        ) {
+            self.valueList = valueList
+            self.wildCardValue = wildCardValue
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Allows filtering on the ReleaseDate of a principal offer with date range as input.
+    public struct PrincipalOfferReleaseDateFilterDateRange: Swift.Sendable {
+        /// Allows filtering on the ReleaseDate of principal offers after a date.
+        public var afterValue: Swift.String?
+        /// Allows filtering on the ReleaseDate of principal offers before a date.
+        public var beforeValue: Swift.String?
+
+        public init(
+            afterValue: Swift.String? = nil,
+            beforeValue: Swift.String? = nil
+        ) {
+            self.afterValue = afterValue
+            self.beforeValue = beforeValue
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Allows filtering on the ReleaseDate of a principal offer.
+    public struct PrincipalOfferReleaseDateFilter: Swift.Sendable {
+        /// Allows filtering on the ReleaseDate of a principal offer with date range as input.
+        public var dateRange: MarketplaceCatalogClientTypes.PrincipalOfferReleaseDateFilterDateRange?
+
+        public init(
+            dateRange: MarketplaceCatalogClientTypes.PrincipalOfferReleaseDateFilterDateRange? = nil
+        ) {
+            self.dateRange = dateRange
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    public enum PrincipalOfferStateString: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case draft
+        case released
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PrincipalOfferStateString] {
+            return [
+                .draft,
+                .released
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .draft: return "Draft"
+            case .released: return "Released"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Allows filtering on the State of a principal offer.
+    public struct PrincipalOfferStateFilter: Swift.Sendable {
+        /// Allows filtering on the State of a principal offer with list input.
+        public var valueList: [MarketplaceCatalogClientTypes.PrincipalOfferStateString]?
+
+        public init(
+            valueList: [MarketplaceCatalogClientTypes.PrincipalOfferStateString]? = nil
+        ) {
+            self.valueList = valueList
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Allows filtering on the TargetAgreementId of a principal offer.
+    public struct PrincipalOfferTargetAgreementIdFilter: Swift.Sendable {
+        /// Allows filtering on the TargetAgreementId of a principal offer with list input.
+        public var valueList: [Swift.String]?
+
+        public init(
+            valueList: [Swift.String]? = nil
+        ) {
+            self.valueList = valueList
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    public enum PrincipalOfferTargetAgreementIntentString: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case amend
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PrincipalOfferTargetAgreementIntentString] {
+            return [
+                .amend
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .amend: return "Amend"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Allows filtering on the TargetAgreementIntent of a principal offer.
+    public struct PrincipalOfferTargetAgreementIntentFilter: Swift.Sendable {
+        /// Allows filtering on the TargetAgreementIntent of a principal offer with list input.
+        public var valueList: [MarketplaceCatalogClientTypes.PrincipalOfferTargetAgreementIntentString]?
+
+        public init(
+            valueList: [MarketplaceCatalogClientTypes.PrincipalOfferTargetAgreementIntentString]? = nil
+        ) {
+            self.valueList = valueList
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Object containing all the filter fields for principal offers entity. Client can add only one wildcard filter and a maximum of 8 filters in a single ListEntities request.
+    public struct PrincipalOfferFilters: Swift.Sendable {
+        /// Allows filtering on the AcceptanceStrategy of a principal offer.
+        public var acceptanceStrategy: MarketplaceCatalogClientTypes.PrincipalOfferAcceptanceStrategyFilter?
+        /// Allows filtering on the AvailabilityEndDate of a principal offer.
+        public var availabilityEndDate: MarketplaceCatalogClientTypes.PrincipalOfferAvailabilityEndDateFilter?
+        /// Allows filtering on the BuyerAccounts of a principal offer.
+        public var buyerAccounts: MarketplaceCatalogClientTypes.PrincipalOfferBuyerAccountsFilter?
+        /// Allows filtering on EntityId of a principal offer.
+        public var entityId: MarketplaceCatalogClientTypes.PrincipalOfferEntityIdFilter?
+        /// Allows filtering on the LastModifiedDate of a principal offer.
+        public var lastModifiedDate: MarketplaceCatalogClientTypes.PrincipalOfferLastModifiedDateFilter?
+        /// Allows filtering on the Name of a principal offer.
+        public var name: MarketplaceCatalogClientTypes.PrincipalOfferNameFilter?
+        /// Allows filtering on the ReleaseDate of a principal offer.
+        public var releaseDate: MarketplaceCatalogClientTypes.PrincipalOfferReleaseDateFilter?
+        /// Allows filtering on the State of a principal offer.
+        public var state: MarketplaceCatalogClientTypes.PrincipalOfferStateFilter?
+        /// Allows filtering on the TargetAgreementId of a principal offer.
+        public var targetAgreementId: MarketplaceCatalogClientTypes.PrincipalOfferTargetAgreementIdFilter?
+        /// Allows filtering on the TargetAgreementIntent of a principal offer.
+        public var targetAgreementIntent: MarketplaceCatalogClientTypes.PrincipalOfferTargetAgreementIntentFilter?
+
+        public init(
+            acceptanceStrategy: MarketplaceCatalogClientTypes.PrincipalOfferAcceptanceStrategyFilter? = nil,
+            availabilityEndDate: MarketplaceCatalogClientTypes.PrincipalOfferAvailabilityEndDateFilter? = nil,
+            buyerAccounts: MarketplaceCatalogClientTypes.PrincipalOfferBuyerAccountsFilter? = nil,
+            entityId: MarketplaceCatalogClientTypes.PrincipalOfferEntityIdFilter? = nil,
+            lastModifiedDate: MarketplaceCatalogClientTypes.PrincipalOfferLastModifiedDateFilter? = nil,
+            name: MarketplaceCatalogClientTypes.PrincipalOfferNameFilter? = nil,
+            releaseDate: MarketplaceCatalogClientTypes.PrincipalOfferReleaseDateFilter? = nil,
+            state: MarketplaceCatalogClientTypes.PrincipalOfferStateFilter? = nil,
+            targetAgreementId: MarketplaceCatalogClientTypes.PrincipalOfferTargetAgreementIdFilter? = nil,
+            targetAgreementIntent: MarketplaceCatalogClientTypes.PrincipalOfferTargetAgreementIntentFilter? = nil
+        ) {
+            self.acceptanceStrategy = acceptanceStrategy
+            self.availabilityEndDate = availabilityEndDate
+            self.buyerAccounts = buyerAccounts
+            self.entityId = entityId
+            self.lastModifiedDate = lastModifiedDate
+            self.name = name
+            self.releaseDate = releaseDate
+            self.state = state
+            self.targetAgreementId = targetAgreementId
+            self.targetAgreementIntent = targetAgreementIntent
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
     /// Allows filtering on AvailabilityEndDate of a ResaleAuthorization with date range as input.
     public struct ResaleAuthorizationAvailabilityEndDateFilterDateRange: Swift.Sendable {
         /// Allows filtering on AvailabilityEndDate of a ResaleAuthorization after a date.
@@ -4390,6 +4733,8 @@ extension MarketplaceCatalogClientTypes {
         case amiproductfilters(MarketplaceCatalogClientTypes.AmiProductFilters)
         /// A filter for offers.
         case offerfilters(MarketplaceCatalogClientTypes.OfferFilters)
+        /// A filter for principal offers.
+        case principalofferfilters(MarketplaceCatalogClientTypes.PrincipalOfferFilters)
         /// A filter for container products.
         case containerproductfilters(MarketplaceCatalogClientTypes.ContainerProductFilters)
         /// A filter for Resale Authorizations.
@@ -4775,6 +5120,78 @@ extension MarketplaceCatalogClientTypes {
 
 extension MarketplaceCatalogClientTypes {
 
+    public enum PrincipalOfferSortBy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case acceptancestrategy
+        case availabilityenddate
+        case buyeraccounts
+        case entityid
+        case lastmodifieddate
+        case name
+        case releasedate
+        case state
+        case targetagreementid
+        case targetagreementintent
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PrincipalOfferSortBy] {
+            return [
+                .acceptancestrategy,
+                .availabilityenddate,
+                .buyeraccounts,
+                .entityid,
+                .lastmodifieddate,
+                .name,
+                .releasedate,
+                .state,
+                .targetagreementid,
+                .targetagreementintent
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .acceptancestrategy: return "AcceptanceStrategy"
+            case .availabilityenddate: return "AvailabilityEndDate"
+            case .buyeraccounts: return "BuyerAccounts"
+            case .entityid: return "EntityId"
+            case .lastmodifieddate: return "LastModifiedDate"
+            case .name: return "Name"
+            case .releasedate: return "ReleaseDate"
+            case .state: return "State"
+            case .targetagreementid: return "TargetAgreementId"
+            case .targetagreementintent: return "TargetAgreementIntent"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Allows to sort principal offers.
+    public struct PrincipalOfferSort: Swift.Sendable {
+        /// Allows to sort principal offers.
+        public var sortBy: MarketplaceCatalogClientTypes.PrincipalOfferSortBy?
+        /// Allows to sort principal offers.
+        public var sortOrder: MarketplaceCatalogClientTypes.SortOrder?
+
+        public init(
+            sortBy: MarketplaceCatalogClientTypes.PrincipalOfferSortBy? = nil,
+            sortOrder: MarketplaceCatalogClientTypes.SortOrder? = nil
+        ) {
+            self.sortBy = sortBy
+            self.sortOrder = sortOrder
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
     public enum ResaleAuthorizationSortBy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case availabilityenddate
         case createddate
@@ -4992,6 +5409,8 @@ extension MarketplaceCatalogClientTypes {
         case amiproductsort(MarketplaceCatalogClientTypes.AmiProductSort)
         /// A sort for offers.
         case offersort(MarketplaceCatalogClientTypes.OfferSort)
+        /// A sort for principal offers.
+        case principaloffersort(MarketplaceCatalogClientTypes.PrincipalOfferSort)
         /// A sort for container products.
         case containerproductsort(MarketplaceCatalogClientTypes.ContainerProductSort)
         /// A sort for Resale Authorizations.
@@ -5258,6 +5677,49 @@ extension MarketplaceCatalogClientTypes {
 
 extension MarketplaceCatalogClientTypes {
 
+    /// Summarized information about a principal offer.
+    public struct PrincipalOfferSummary: Swift.Sendable {
+        /// The acceptance strategy of the principal offer.
+        public var acceptanceStrategy: MarketplaceCatalogClientTypes.PrincipalOfferAcceptanceStrategyString?
+        /// The availability end date of the principal offer.
+        public var availabilityEndDate: Swift.String?
+        /// The buyer accounts in the principal offer.
+        public var buyerAccounts: [Swift.String]?
+        /// The name of the principal offer.
+        public var name: Swift.String?
+        /// The release date of the principal offer.
+        public var releaseDate: Swift.String?
+        /// The status of the principal offer.
+        public var state: MarketplaceCatalogClientTypes.PrincipalOfferStateString?
+        /// The target agreement ID of the principal offer.
+        public var targetAgreementId: Swift.String?
+        /// The target agreement intent of the principal offer.
+        public var targetAgreementIntent: MarketplaceCatalogClientTypes.PrincipalOfferTargetAgreementIntentString?
+
+        public init(
+            acceptanceStrategy: MarketplaceCatalogClientTypes.PrincipalOfferAcceptanceStrategyString? = nil,
+            availabilityEndDate: Swift.String? = nil,
+            buyerAccounts: [Swift.String]? = nil,
+            name: Swift.String? = nil,
+            releaseDate: Swift.String? = nil,
+            state: MarketplaceCatalogClientTypes.PrincipalOfferStateString? = nil,
+            targetAgreementId: Swift.String? = nil,
+            targetAgreementIntent: MarketplaceCatalogClientTypes.PrincipalOfferTargetAgreementIntentString? = nil
+        ) {
+            self.acceptanceStrategy = acceptanceStrategy
+            self.availabilityEndDate = availabilityEndDate
+            self.buyerAccounts = buyerAccounts
+            self.name = name
+            self.releaseDate = releaseDate
+            self.state = state
+            self.targetAgreementId = targetAgreementId
+            self.targetAgreementIntent = targetAgreementIntent
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
     /// Summarized information about a Resale Authorization.
     public struct ResaleAuthorizationSummary: Swift.Sendable {
         /// The availability end date of the ResaleAuthorization.
@@ -5411,6 +5873,8 @@ extension MarketplaceCatalogClientTypes {
         public var offerSetSummary: MarketplaceCatalogClientTypes.OfferSetSummary?
         /// An object that contains summary information about the offer.
         public var offerSummary: MarketplaceCatalogClientTypes.OfferSummary?
+        /// An object that contains summary information about the principal offer.
+        public var principalOfferSummary: MarketplaceCatalogClientTypes.PrincipalOfferSummary?
         /// An object that contains summary information about the Resale Authorization.
         public var resaleAuthorizationSummary: MarketplaceCatalogClientTypes.ResaleAuthorizationSummary?
         /// An object that contains summary information about the SaaS product.
@@ -5433,6 +5897,7 @@ extension MarketplaceCatalogClientTypes {
             name: Swift.String? = nil,
             offerSetSummary: MarketplaceCatalogClientTypes.OfferSetSummary? = nil,
             offerSummary: MarketplaceCatalogClientTypes.OfferSummary? = nil,
+            principalOfferSummary: MarketplaceCatalogClientTypes.PrincipalOfferSummary? = nil,
             resaleAuthorizationSummary: MarketplaceCatalogClientTypes.ResaleAuthorizationSummary? = nil,
             saaSProductSummary: MarketplaceCatalogClientTypes.SaaSProductSummary? = nil,
             subsidiaryAuthorizationSummary: MarketplaceCatalogClientTypes.SubsidiaryAuthorizationSummary? = nil,
@@ -5450,6 +5915,7 @@ extension MarketplaceCatalogClientTypes {
             self.name = name
             self.offerSetSummary = offerSetSummary
             self.offerSummary = offerSummary
+            self.principalOfferSummary = principalOfferSummary
             self.resaleAuthorizationSummary = resaleAuthorizationSummary
             self.saaSProductSummary = saaSProductSummary
             self.subsidiaryAuthorizationSummary = subsidiaryAuthorizationSummary

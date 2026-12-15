@@ -2195,6 +2195,144 @@ extension DevOpsAgentClientTypes {
     }
 }
 
+extension DevOpsAgentClientTypes {
+
+    public enum NotificationDeliveryStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [NotificationDeliveryStatus] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension DevOpsAgentClientTypes {
+
+    public enum NotificationFilterTriageOutcome: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case linked
+        case skipped
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [NotificationFilterTriageOutcome] {
+            return [
+                .linked,
+                .skipped
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .linked: return "LINKED"
+            case .skipped: return "SKIPPED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension DevOpsAgentClientTypes {
+
+    public enum NotificationFilterPriority: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case critical
+        case high
+        case low
+        case medium
+        case minimal
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [NotificationFilterPriority] {
+            return [
+                .critical,
+                .high,
+                .low,
+                .medium,
+                .minimal
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .critical: return "CRITICAL"
+            case .high: return "HIGH"
+            case .low: return "LOW"
+            case .medium: return "MEDIUM"
+            case .minimal: return "MINIMAL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension DevOpsAgentClientTypes {
+
+    /// Criteria that choose which investigations post to an integration, by priority, source integration and triage outcome. A field that you omit doesn't filter.
+    public struct NotificationFilter: Swift.Sendable {
+        /// The triage outcomes whose notices AWS DevOps Agent leaves out. LINKED leaves out notices that triage linked an incident to another investigation, and SKIPPED leaves out notices that triage skipped one. A left-out outcome also leaves out the later notice when the incident is unlinked, unskipped or canceled.
+        public var excludedTriageOutcomes: [DevOpsAgentClientTypes.NotificationFilterTriageOutcome]?
+        /// The investigation priorities that post to the integration. AWS DevOps Agent doesn't post updates about an investigation whose priority isn't in this list.
+        public var priorities: [DevOpsAgentClientTypes.NotificationFilterPriority]?
+        /// The IDs of the associations, in the same agent space, whose investigations post to the integration. An investigation's source is the integration that started it. An investigation without a source always matches. Valid only on Slack and Microsoft Teams associations.
+        public var sourceAssociationIds: [Swift.String]?
+
+        public init(
+            excludedTriageOutcomes: [DevOpsAgentClientTypes.NotificationFilterTriageOutcome]? = nil,
+            priorities: [DevOpsAgentClientTypes.NotificationFilterPriority]? = nil,
+            sourceAssociationIds: [Swift.String]? = nil
+        ) {
+            self.excludedTriageOutcomes = excludedTriageOutcomes
+            self.priorities = priorities
+            self.sourceAssociationIds = sourceAssociationIds
+        }
+    }
+}
+
+extension DevOpsAgentClientTypes {
+
+    /// Controls the notifications that AWS DevOps Agent posts to an integration: whether it posts, and which investigations it posts. An association without a notification policy receives every notification.
+    public struct NotificationPolicy: Swift.Sendable {
+        /// Whether AWS DevOps Agent posts notifications to the integration. DISABLED stops investigation updates, mitigation updates, custom agent notifications and triage notices. If you omit this field, notifications are on.
+        public var delivery: DevOpsAgentClientTypes.NotificationDeliveryStatus?
+        /// Chooses which investigations post to the integration. A post goes to the integration only when it matches every field that you set. If you omit this field, every investigation posts. The filter doesn't apply to custom agent notifications.
+        public var filter: DevOpsAgentClientTypes.NotificationFilter?
+
+        public init(
+            delivery: DevOpsAgentClientTypes.NotificationDeliveryStatus? = nil,
+            filter: DevOpsAgentClientTypes.NotificationFilter? = nil
+        ) {
+            self.delivery = delivery
+            self.filter = filter
+        }
+    }
+}
+
 /// Input for creating a new service association within an AgentSpace.
 public struct AssociateServiceInput: Swift.Sendable {
     /// The unique identifier of the AgentSpace
@@ -2205,6 +2343,8 @@ public struct AssociateServiceInput: Swift.Sendable {
     /// The configuration that directs how AgentSpace interacts with the given service.
     /// This member is required.
     public var configuration: DevOpsAgentClientTypes.ServiceConfiguration?
+    /// The notification policy to set on the new association. If you omit it, the association receives every notification.
+    public var notificationPolicy: DevOpsAgentClientTypes.NotificationPolicy?
     /// The unique identifier of the service.
     /// This member is required.
     public var serviceId: Swift.String?
@@ -2213,11 +2353,13 @@ public struct AssociateServiceInput: Swift.Sendable {
         agentSpaceId: Swift.String? = nil,
         capabilities: [Swift.String: DevOpsAgentClientTypes.CapabilityConfiguration]? = nil,
         configuration: DevOpsAgentClientTypes.ServiceConfiguration? = nil,
+        notificationPolicy: DevOpsAgentClientTypes.NotificationPolicy? = nil,
         serviceId: Swift.String? = nil
     ) {
         self.agentSpaceId = agentSpaceId
         self.capabilities = capabilities
         self.configuration = configuration
+        self.notificationPolicy = notificationPolicy
         self.serviceId = serviceId
     }
 }
@@ -2240,6 +2382,8 @@ extension DevOpsAgentClientTypes {
         /// The timestamp when the resource was created.
         /// This member is required.
         public var createdAt: Foundation.Date?
+        /// The notification policy stored on the association, if it has one.
+        public var notificationPolicy: DevOpsAgentClientTypes.NotificationPolicy?
         /// The identifier for associated service
         /// This member is required.
         public var serviceId: Swift.String?
@@ -2255,6 +2399,7 @@ extension DevOpsAgentClientTypes {
             capabilities: [Swift.String: DevOpsAgentClientTypes.CapabilityConfiguration]? = nil,
             configuration: DevOpsAgentClientTypes.ServiceConfiguration? = nil,
             createdAt: Foundation.Date? = nil,
+            notificationPolicy: DevOpsAgentClientTypes.NotificationPolicy? = nil,
             serviceId: Swift.String? = nil,
             status: DevOpsAgentClientTypes.ValidationStatus? = nil,
             updatedAt: Foundation.Date? = nil
@@ -2264,6 +2409,7 @@ extension DevOpsAgentClientTypes {
             self.capabilities = capabilities
             self.configuration = configuration
             self.createdAt = createdAt
+            self.notificationPolicy = notificationPolicy
             self.serviceId = serviceId
             self.status = status
             self.updatedAt = updatedAt
@@ -2530,17 +2676,21 @@ public struct UpdateAssociationInput: Swift.Sendable {
     /// The configuration that directs how AgentSpace interacts with the given service. The entire configuration is replaced on update.
     /// This member is required.
     public var configuration: DevOpsAgentClientTypes.ServiceConfiguration?
+    /// The notification policy to set on the association. It replaces the stored policy: a policy without delivery turns notifications on, and one without filter removes the filter. If you omit this field, the stored policy doesn't change.
+    public var notificationPolicy: DevOpsAgentClientTypes.NotificationPolicy?
 
     public init(
         agentSpaceId: Swift.String? = nil,
         associationId: Swift.String? = nil,
         capabilities: [Swift.String: DevOpsAgentClientTypes.CapabilityConfiguration]? = nil,
-        configuration: DevOpsAgentClientTypes.ServiceConfiguration? = nil
+        configuration: DevOpsAgentClientTypes.ServiceConfiguration? = nil,
+        notificationPolicy: DevOpsAgentClientTypes.NotificationPolicy? = nil
     ) {
         self.agentSpaceId = agentSpaceId
         self.associationId = associationId
         self.capabilities = capabilities
         self.configuration = configuration
+        self.notificationPolicy = notificationPolicy
     }
 }
 
@@ -9919,6 +10069,7 @@ extension AssociateServiceInput {
         guard let value else { return }
         try writer["capabilities"].writeMap(value.capabilities, valueWritingClosure: DevOpsAgentClientTypes.CapabilityConfiguration.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["configuration"].write(value.configuration, with: DevOpsAgentClientTypes.ServiceConfiguration.write(value:to:))
+        try writer["notificationPolicy"].write(value.notificationPolicy, with: DevOpsAgentClientTypes.NotificationPolicy.write(value:to:))
         try writer["serviceId"].write(value.serviceId)
     }
 }
@@ -10159,6 +10310,7 @@ extension UpdateAssociationInput {
         guard let value else { return }
         try writer["capabilities"].writeMap(value.capabilities, valueWritingClosure: DevOpsAgentClientTypes.CapabilityConfiguration.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["configuration"].write(value.configuration, with: DevOpsAgentClientTypes.ServiceConfiguration.write(value:to:))
+        try writer["notificationPolicy"].write(value.notificationPolicy, with: DevOpsAgentClientTypes.NotificationPolicy.write(value:to:))
     }
 }
 
@@ -12745,6 +12897,7 @@ extension DevOpsAgentClientTypes.Association {
         value.serviceId = try reader["serviceId"].readIfPresent() ?? ""
         value.configuration = try reader["configuration"].readIfPresent(with: DevOpsAgentClientTypes.ServiceConfiguration.read(from:))
         value.capabilities = try reader["capabilities"].readMapIfPresent(valueReadingClosure: DevOpsAgentClientTypes.CapabilityConfiguration.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.notificationPolicy = try reader["notificationPolicy"].readIfPresent(with: DevOpsAgentClientTypes.NotificationPolicy.read(from:))
         return value
     }
 }
@@ -13572,6 +13725,42 @@ extension DevOpsAgentClientTypes.NewRelicServiceDetails {
     static func write(value: DevOpsAgentClientTypes.NewRelicServiceDetails?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["authorizationConfig"].write(value.authorizationConfig, with: DevOpsAgentClientTypes.NewRelicServiceAuthorizationConfig.write(value:to:))
+    }
+}
+
+extension DevOpsAgentClientTypes.NotificationFilter {
+
+    static func write(value: DevOpsAgentClientTypes.NotificationFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["excludedTriageOutcomes"].writeList(value.excludedTriageOutcomes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<DevOpsAgentClientTypes.NotificationFilterTriageOutcome>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["priorities"].writeList(value.priorities, memberWritingClosure: SmithyReadWrite.WritingClosureBox<DevOpsAgentClientTypes.NotificationFilterPriority>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["sourceAssociationIds"].writeList(value.sourceAssociationIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DevOpsAgentClientTypes.NotificationFilter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DevOpsAgentClientTypes.NotificationFilter()
+        value.priorities = try reader["priorities"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<DevOpsAgentClientTypes.NotificationFilterPriority>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.sourceAssociationIds = try reader["sourceAssociationIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.excludedTriageOutcomes = try reader["excludedTriageOutcomes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<DevOpsAgentClientTypes.NotificationFilterTriageOutcome>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension DevOpsAgentClientTypes.NotificationPolicy {
+
+    static func write(value: DevOpsAgentClientTypes.NotificationPolicy?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["delivery"].write(value.delivery)
+        try writer["filter"].write(value.filter, with: DevOpsAgentClientTypes.NotificationFilter.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DevOpsAgentClientTypes.NotificationPolicy {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DevOpsAgentClientTypes.NotificationPolicy()
+        value.delivery = try reader["delivery"].readIfPresent()
+        value.filter = try reader["filter"].readIfPresent(with: DevOpsAgentClientTypes.NotificationFilter.read(from:))
+        return value
     }
 }
 

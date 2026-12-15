@@ -653,6 +653,154 @@ extension MarketplaceDiscoveryClient {
 }
 
 extension MarketplaceDiscoveryClient {
+    /// Performs the `BatchGetOffer` operation on the `MarketplaceDiscovery` service.
+    ///
+    /// Retrieves multiple offers in one call. The operation returns partial results: the offers that were found are in offers, and failures for individual offer IDs are in errors. An empty errors list means that every requested offer was returned.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `BatchGetOfferInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `BatchGetOfferOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : You don't have sufficient access to perform this operation. For the permissions that each operation requires, see [Access control for the AWS Marketplace Discovery API](https://docs.aws.amazon.com/marketplace/latest/developerguide/discovery-api-access-control.html) in the AWS Marketplace Developer Guide.
+    /// - `InternalServerException` : Unexpected error during processing of the request.
+    /// - `ThrottlingException` : The request was denied due to request throttling. Reduce the frequency of your requests and retry.
+    /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check the reason field for the constraint that failed.
+    public func batchGetOffer(input: BatchGetOfferInput) async throws -> BatchGetOfferOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "batchGetOffer")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "aws-marketplace")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withSigV4aSigningRegionSet(value: config.sigV4aSigningRegionSet)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<BatchGetOfferInput, BatchGetOfferOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<BatchGetOfferInput, BatchGetOfferOutput>(BatchGetOfferInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<BatchGetOfferInput, BatchGetOfferOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<BatchGetOfferInput, BatchGetOfferOutput>(contentType: "application/json"))
+        builder.serialize(ClientRuntime.BodyMiddleware<BatchGetOfferInput, BatchGetOfferOutput, SmithyJSON.Writer>(rootNodeInfo: "", inputWritingClosure: BatchGetOfferInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<BatchGetOfferInput, BatchGetOfferOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<BatchGetOfferOutput>(BatchGetOfferOutput.httpOutput(from:), BatchGetOfferOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<BatchGetOfferInput, BatchGetOfferOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<BatchGetOfferOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Marketplace Discovery", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<BatchGetOfferOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<BatchGetOfferOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<BatchGetOfferInput, BatchGetOfferOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<BatchGetOfferInput, BatchGetOfferOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<BatchGetOfferInput, BatchGetOfferOutput>(resolver: config.awsCredentialIdentityResolver))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Discovery"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<BatchGetOfferInput, BatchGetOfferOutput>(serviceID: serviceName, version: MarketplaceDiscoveryClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "MarketplaceDiscovery")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "BatchGetOffer")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `BatchGetProduct` operation on the `MarketplaceDiscovery` service.
+    ///
+    /// Retrieves multiple products in one call. The operation returns partial results: the products that were found are in products, and failures for individual product IDs are in errors. An empty errors list means that every requested product was returned.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `BatchGetProductInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `BatchGetProductOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : You don't have sufficient access to perform this operation. For the permissions that each operation requires, see [Access control for the AWS Marketplace Discovery API](https://docs.aws.amazon.com/marketplace/latest/developerguide/discovery-api-access-control.html) in the AWS Marketplace Developer Guide.
+    /// - `InternalServerException` : Unexpected error during processing of the request.
+    /// - `ThrottlingException` : The request was denied due to request throttling. Reduce the frequency of your requests and retry.
+    /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check the reason field for the constraint that failed.
+    public func batchGetProduct(input: BatchGetProductInput) async throws -> BatchGetProductOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "batchGetProduct")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "aws-marketplace")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withSigV4aSigningRegionSet(value: config.sigV4aSigningRegionSet)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<BatchGetProductInput, BatchGetProductOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<BatchGetProductInput, BatchGetProductOutput>(BatchGetProductInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<BatchGetProductInput, BatchGetProductOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<BatchGetProductInput, BatchGetProductOutput>(contentType: "application/json"))
+        builder.serialize(ClientRuntime.BodyMiddleware<BatchGetProductInput, BatchGetProductOutput, SmithyJSON.Writer>(rootNodeInfo: "", inputWritingClosure: BatchGetProductInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<BatchGetProductInput, BatchGetProductOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<BatchGetProductOutput>(BatchGetProductOutput.httpOutput(from:), BatchGetProductOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<BatchGetProductInput, BatchGetProductOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<BatchGetProductOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Marketplace Discovery", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<BatchGetProductOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<BatchGetProductOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<BatchGetProductInput, BatchGetProductOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<BatchGetProductInput, BatchGetProductOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<BatchGetProductInput, BatchGetProductOutput>(resolver: config.awsCredentialIdentityResolver))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Discovery"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<BatchGetProductInput, BatchGetProductOutput>(serviceID: serviceName, version: MarketplaceDiscoveryClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "MarketplaceDiscovery")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "BatchGetProduct")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `GetListing` operation on the `MarketplaceDiscovery` service.
     ///
     /// Provides details about a listing, such as descriptions, badges, categories, pricing model summaries, reviews, and associated products and offers.
@@ -953,6 +1101,156 @@ extension MarketplaceDiscoveryClient {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `GetPrincipalOffer` operation on the `MarketplaceDiscovery` service.
+    ///
+    /// Provides details about a principal offer, such as the seller of record, availability dates, and badges.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `GetPrincipalOfferInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `GetPrincipalOfferOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : You don't have sufficient access to perform this operation. For the permissions that each operation requires, see [Access control for the AWS Marketplace Discovery API](https://docs.aws.amazon.com/marketplace/latest/developerguide/discovery-api-access-control.html) in the AWS Marketplace Developer Guide.
+    /// - `InternalServerException` : Unexpected error during processing of the request.
+    /// - `ResourceNotFoundException` : The specified resource doesn't exist. Verify that the identifier is correct.
+    /// - `ThrottlingException` : The request was denied due to request throttling. Reduce the frequency of your requests and retry.
+    /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check the reason field for the constraint that failed.
+    public func getPrincipalOffer(input: GetPrincipalOfferInput) async throws -> GetPrincipalOfferOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "getPrincipalOffer")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "aws-marketplace")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withSigV4aSigningRegionSet(value: config.sigV4aSigningRegionSet)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<GetPrincipalOfferInput, GetPrincipalOfferOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<GetPrincipalOfferInput, GetPrincipalOfferOutput>(GetPrincipalOfferInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetPrincipalOfferInput, GetPrincipalOfferOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetPrincipalOfferInput, GetPrincipalOfferOutput>(contentType: "application/json"))
+        builder.serialize(ClientRuntime.BodyMiddleware<GetPrincipalOfferInput, GetPrincipalOfferOutput, SmithyJSON.Writer>(rootNodeInfo: "", inputWritingClosure: GetPrincipalOfferInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetPrincipalOfferInput, GetPrincipalOfferOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<GetPrincipalOfferOutput>(GetPrincipalOfferOutput.httpOutput(from:), GetPrincipalOfferOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetPrincipalOfferInput, GetPrincipalOfferOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<GetPrincipalOfferOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Marketplace Discovery", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetPrincipalOfferOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetPrincipalOfferOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetPrincipalOfferInput, GetPrincipalOfferOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetPrincipalOfferInput, GetPrincipalOfferOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetPrincipalOfferInput, GetPrincipalOfferOutput>(resolver: config.awsCredentialIdentityResolver))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Discovery"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetPrincipalOfferInput, GetPrincipalOfferOutput>(serviceID: serviceName, version: MarketplaceDiscoveryClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "MarketplaceDiscovery")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetPrincipalOffer")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `GetPrincipalOfferTerms` operation on the `MarketplaceDiscovery` service.
+    ///
+    /// Retrieves the terms attached to a principal offer, such as discount pricing terms, validity terms, and legal terms. The operation returns results in pages. Use nextToken to retrieve the next page.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `GetPrincipalOfferTermsInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `GetPrincipalOfferTermsOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : You don't have sufficient access to perform this operation. For the permissions that each operation requires, see [Access control for the AWS Marketplace Discovery API](https://docs.aws.amazon.com/marketplace/latest/developerguide/discovery-api-access-control.html) in the AWS Marketplace Developer Guide.
+    /// - `InternalServerException` : Unexpected error during processing of the request.
+    /// - `ResourceNotFoundException` : The specified resource doesn't exist. Verify that the identifier is correct.
+    /// - `ThrottlingException` : The request was denied due to request throttling. Reduce the frequency of your requests and retry.
+    /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check the reason field for the constraint that failed.
+    public func getPrincipalOfferTerms(input: GetPrincipalOfferTermsInput) async throws -> GetPrincipalOfferTermsOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "getPrincipalOfferTerms")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "aws-marketplace")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withSigV4aSigningRegionSet(value: config.sigV4aSigningRegionSet)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<GetPrincipalOfferTermsInput, GetPrincipalOfferTermsOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<GetPrincipalOfferTermsInput, GetPrincipalOfferTermsOutput>(GetPrincipalOfferTermsInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetPrincipalOfferTermsInput, GetPrincipalOfferTermsOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetPrincipalOfferTermsInput, GetPrincipalOfferTermsOutput>(contentType: "application/json"))
+        builder.serialize(ClientRuntime.BodyMiddleware<GetPrincipalOfferTermsInput, GetPrincipalOfferTermsOutput, SmithyJSON.Writer>(rootNodeInfo: "", inputWritingClosure: GetPrincipalOfferTermsInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetPrincipalOfferTermsInput, GetPrincipalOfferTermsOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<GetPrincipalOfferTermsOutput>(GetPrincipalOfferTermsOutput.httpOutput(from:), GetPrincipalOfferTermsOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetPrincipalOfferTermsInput, GetPrincipalOfferTermsOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<GetPrincipalOfferTermsOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Marketplace Discovery", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetPrincipalOfferTermsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetPrincipalOfferTermsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetPrincipalOfferTermsInput, GetPrincipalOfferTermsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetPrincipalOfferTermsInput, GetPrincipalOfferTermsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetPrincipalOfferTermsInput, GetPrincipalOfferTermsOutput>(resolver: config.awsCredentialIdentityResolver))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Discovery"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetPrincipalOfferTermsInput, GetPrincipalOfferTermsOutput>(serviceID: serviceName, version: MarketplaceDiscoveryClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "MarketplaceDiscovery")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetPrincipalOfferTerms")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `GetProduct` operation on the `MarketplaceDiscovery` service.
     ///
     /// Provides details about a product, such as descriptions, highlights, categories, fulfillment option summaries, promotional media, and seller engagement options.
@@ -1180,7 +1478,7 @@ extension MarketplaceDiscoveryClient {
 
     /// Performs the `ListPurchaseOptions` operation on the `MarketplaceDiscovery` service.
     ///
-    /// Retrieves the purchase options (offers and offer sets) available to you. You can filter results by product, seller, purchase option type, visibility scope, and availability status. The operation returns results in pages. Use nextToken to retrieve the next page. You must include at least one of the following filters in the request: a PRODUCT_ID filter to specify the product for which to retrieve purchase options, or a VISIBILITY_SCOPE filter to retrieve purchase options by visibility.
+    /// Retrieves the purchase options (offers, offer sets, and principal offers) available to you. You can filter results by product, seller, purchase option type, visibility scope, and availability status. The operation returns results in pages. Use nextToken to retrieve the next page. You must include at least one of the following filters in the request: a PRODUCT_ID filter to specify the product for which to retrieve purchase options, or a VISIBILITY_SCOPE filter to retrieve purchase options by visibility.
     ///
     /// - Parameter input: [no documentation found] (Type: `ListPurchaseOptionsInput`)
     ///

@@ -233,6 +233,10 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 
 [AWSBudgets](/sdk-for-swift/latest/api/awsbudgets/documentation/awsbudgets)
 
+[AWSCODA](/sdk-for-swift/latest/api/awscoda/documentation/awscoda)
+
+[AWSCODAAccess](/sdk-for-swift/latest/api/awscodaaccess/documentation/awscodaaccess)
+
 [AWSChatbot](/sdk-for-swift/latest/api/awschatbot/documentation/awschatbot)
 
 [AWSChime](/sdk-for-swift/latest/api/awschime/documentation/awschime)
