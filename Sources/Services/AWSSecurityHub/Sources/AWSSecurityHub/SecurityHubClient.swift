@@ -2336,7 +2336,7 @@ extension SecurityHubClient {
 
     /// Performs the `CreateConnectorV2` operation on the `SecurityHub` service.
     ///
-    /// Grants permission to create a connectorV2 based on input parameters.
+    /// Grants permission to create a connectorV2 based on input parameters. To create an Azure connector, the Security Hub Essentials plan must be enabled for your account. Otherwise, this operation returns an AccessDeniedException.
     ///
     /// - Parameter input: [no documentation found] (Type: `CreateConnectorV2Input`)
     ///
@@ -5159,6 +5159,7 @@ extension SecurityHubClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : You don't have permission to perform the action specified in the request.
+    /// - `ConflictException` : The request causes conflict with the current state of the service resource.
     /// - `InternalServerException` : The request has failed due to an internal failure of the service.
     /// - `ThrottlingException` : The limit on the number of requests per second was exceeded.
     /// - `ValidationException` : The request has failed validation because it's missing required fields or has invalid inputs.
@@ -5226,7 +5227,7 @@ extension SecurityHubClient {
 
     /// Performs the `GenerateRecommendedPolicyV2` operation on the `SecurityHub` service.
     ///
-    /// Begins the recommended policy generation to remediate a Security Hub finding. GenerateRecommendedPolicyV2 only supports findings for unused permissions.
+    /// Begins the recommended policy generation to remediate a Security Hub finding. GenerateRecommendedPolicyV2 only supports findings for unused permissions. If the Security Hub Essentials plan isn't enabled for your account, or for the account that owns the finding, this operation returns an AccessDeniedException.
     ///
     /// - Parameter input: [no documentation found] (Type: `GenerateRecommendedPolicyV2Input`)
     ///
@@ -6861,7 +6862,7 @@ extension SecurityHubClient {
 
     /// Performs the `GetRecommendedPolicyV2` operation on the `SecurityHub` service.
     ///
-    /// Retrieves the recommended policy to remediate a Security Hub finding. GetRecommendedPolicyV2 only supports findings for unused permissions.
+    /// Retrieves the recommended policy to remediate a Security Hub finding. GetRecommendedPolicyV2 only supports findings for unused permissions. If the Security Hub Essentials plan isn't enabled for your account, or for the account that owns the finding, this operation returns an AccessDeniedException.
     ///
     /// - Parameter input: [no documentation found] (Type: `GetRecommendedPolicyV2Input`)
     ///
@@ -6939,7 +6940,7 @@ extension SecurityHubClient {
 
     /// Performs the `GetRemediationsV2` operation on the `SecurityHub` service.
     ///
-    /// Retrieves remediation targets for the account, or for all member accounts if the caller is the delegated administrator. Results are sorted by priority, highest first, and are paginated. Use TargetUid or MetadataUid to scope the request to a single target or finding.
+    /// Retrieves remediation targets for the account, or for all member accounts if the caller is the delegated administrator. Results are sorted by priority, highest first, and are paginated. Use TargetUid or MetadataUid to scope the request to a single target or finding. If the Security Hub Essentials plan isn't enabled for your account, this operation returns an AccessDeniedException. It also returns an AccessDeniedException if you specify a TargetUid that belongs to an account without the Essentials plan. If you're the delegated administrator, the results don't include member accounts that don't have the Essentials plan enabled.
     ///
     /// - Parameter input: [no documentation found] (Type: `GetRemediationsV2Input`)
     ///
@@ -7017,7 +7018,7 @@ extension SecurityHubClient {
 
     /// Performs the `GetResourcesStatisticsV2` operation on the `SecurityHub` service.
     ///
-    /// Retrieves statistical information about Amazon Web Services resources and their associated security findings. You can use the Scopes parameter to define the data boundary for the query. Currently, Scopes supports AwsOrganizations, which lets you aggregate resources from your entire organization or from specific organizational units. Only the delegated administrator account can use Scopes. If you set GroupByField to ResourceSubCategory, ResourceInfo.AIDetails.HostResourceType, or ResourceInfo.AIDetails.CanonicalId, you must include a ResourceCategory string filter with comparison set to EQUALS and value AI/ML in the corresponding ResourceGroupByRule.
+    /// Retrieves statistical information about Amazon Web Services resources and their associated security findings. You can use the Scopes parameter to define the data boundary for the query. Currently, Scopes supports AwsOrganizations, which lets you aggregate resources from your entire organization or from specific organizational units. Only the delegated administrator account can use Scopes. If you set GroupByField to ResourceSubCategory, ResourceInfo.AIDetails.HostResourceType, or ResourceInfo.AIDetails.CanonicalId, you must include a ResourceCategory string filter with comparison set to EQUALS and value AI/ML in the corresponding ResourceGroupByRule. If the Security Hub Essentials plan isn't enabled for your account, this operation returns an AccessDeniedException.
     ///
     /// - Parameter input: [no documentation found] (Type: `GetResourcesStatisticsV2Input`)
     ///
@@ -7098,7 +7099,7 @@ extension SecurityHubClient {
 
     /// Performs the `GetResourcesTrendsV2` operation on the `SecurityHub` service.
     ///
-    /// Returns resource trend data based on the specified criteria. This operation helps you analyze patterns and changes in resource compliance over time.
+    /// Returns resource trend data based on the specified criteria. This operation helps you analyze patterns and changes in resource compliance over time. If the Security Hub Essentials plan isn't enabled for your account, this operation returns an AccessDeniedException.
     ///
     /// - Parameter input: [no documentation found] (Type: `GetResourcesTrendsV2Input`)
     ///
@@ -7175,7 +7176,7 @@ extension SecurityHubClient {
 
     /// Performs the `GetResourcesV2` operation on the `SecurityHub` service.
     ///
-    /// Returns a list of resources. You can use the Scopes parameter to define the data boundary for the query. Currently, Scopes supports AwsOrganizations, which lets you retrieve resources from your entire organization or from specific organizational units. Only the delegated administrator account can use Scopes. You can use the Filters parameter to refine results based on resource attributes. You can use Scopes and Filters independently or together. When both are provided, Scopes narrows the data set first, and then Filters refines results within that scoped data set. For AI/ML resources, the response includes the ResourceSubCategory field. For self-hosted AI resources and their host resources, the response also includes ResourceInfo with AI-specific details. Self-hosted AI resources use a ResourceType with the SelfHosted::AI:: prefix, such as SelfHosted::AI::Model, SelfHosted::AI::Agent, SelfHosted::AI::InferenceEndpoint, and SelfHosted::AI::ExternalEndpoint. If you filter by ResourceSubCategory, you must also include a ResourceCategory string filter with comparison set to EQUALS and value AI/ML in the same request.
+    /// Returns a list of resources. You can use the Scopes parameter to define the data boundary for the query. Currently, Scopes supports AwsOrganizations, which lets you retrieve resources from your entire organization or from specific organizational units. Only the delegated administrator account can use Scopes. You can use the Filters parameter to refine results based on resource attributes. You can use Scopes and Filters independently or together. When both are provided, Scopes narrows the data set first, and then Filters refines results within that scoped data set. For AI/ML resources, the response includes the ResourceSubCategory field. For self-hosted AI resources and their host resources, the response also includes ResourceInfo with AI-specific details. Self-hosted AI resources use a ResourceType with the SelfHosted::AI:: prefix, such as SelfHosted::AI::Model, SelfHosted::AI::Agent, SelfHosted::AI::InferenceEndpoint, and SelfHosted::AI::ExternalEndpoint. If you filter by ResourceSubCategory, you must also include a ResourceCategory string filter with comparison set to EQUALS and value AI/ML in the same request. If the Security Hub Essentials plan isn't enabled for your account, this operation returns an AccessDeniedException.
     ///
     /// - Parameter input: [no documentation found] (Type: `GetResourcesV2Input`)
     ///
@@ -7333,7 +7334,7 @@ extension SecurityHubClient {
 
     /// Performs the `GetSoftwareResourcesV2` operation on the `SecurityHub` service.
     ///
-    /// Returns a list of resources that contain a specific software package. You identify the package with PackageName and PackageType. To narrow the results to one version of the package, include PackageVersion. You can use the Scopes parameter to define the data boundary for the query. Currently, Scopes supports AwsOrganizations. With AwsOrganizations, you can retrieve resources from your entire organization or from specific organizational units. Only the delegated administrator account can use Scopes. You can use the Filters parameter to further refine results based on resource attributes, such as ResourceType or Region. This operation returns paginated results. To retrieve additional results, use the NextToken value from the previous response.
+    /// Returns a list of resources that contain a specific software package. You identify the package with PackageName and PackageType. To narrow the results to one version of the package, include PackageVersion. You can use the Scopes parameter to define the data boundary for the query. Currently, Scopes supports AwsOrganizations. With AwsOrganizations, you can retrieve resources from your entire organization or from specific organizational units. Only the delegated administrator account can use Scopes. You can use the Filters parameter to further refine results based on resource attributes, such as ResourceType or Region. This operation returns paginated results. To retrieve additional results, use the NextToken value from the previous response. If the Security Hub Essentials plan isn't enabled for your account, this operation returns an AccessDeniedException.
     ///
     /// - Parameter input: [no documentation found] (Type: `GetSoftwareResourcesV2Input`)
     ///
@@ -7414,7 +7415,7 @@ extension SecurityHubClient {
 
     /// Performs the `GetSoftwareStatisticsV2` operation on the `SecurityHub` service.
     ///
-    /// Retrieves aggregated counts of software packages installed on your resources, grouped by a field that you specify. For example, you can return the most common package types or the accounts with the most installed packages. Each count is the number of package-to-resource pairs that match the grouping value. A package installed on three resources contributes three to the count. You can use the Scopes parameter to define the data boundary for the query. Currently, Scopes supports AwsOrganizations. With AwsOrganizations, you can aggregate software from your entire organization or from specific organizational units. Only the delegated administrator account can use Scopes. This operation doesn't paginate. Use MaxStatisticResults to control how many grouping values are returned.
+    /// Retrieves aggregated counts of software packages installed on your resources, grouped by a field that you specify. For example, you can return the most common package types or the accounts with the most installed packages. Each count is the number of package-to-resource pairs that match the grouping value. A package installed on three resources contributes three to the count. You can use the Scopes parameter to define the data boundary for the query. Currently, Scopes supports AwsOrganizations. With AwsOrganizations, you can aggregate software from your entire organization or from specific organizational units. Only the delegated administrator account can use Scopes. This operation doesn't paginate. Use MaxStatisticResults to control how many grouping values are returned. If the Security Hub Essentials plan isn't enabled for your account, this operation returns an AccessDeniedException.
     ///
     /// - Parameter input: [no documentation found] (Type: `GetSoftwareStatisticsV2Input`)
     ///
@@ -7495,7 +7496,7 @@ extension SecurityHubClient {
 
     /// Performs the `GetSoftwareV2` operation on the `SecurityHub` service.
     ///
-    /// Returns a list of software packages installed on your resources. Each result identifies a package by name, version, and type, and includes the number of resources that contain that package. You can use the Scopes parameter to define the data boundary for the query. Currently, Scopes supports AwsOrganizations. With AwsOrganizations, you can retrieve software from your entire organization or from specific organizational units. Only the delegated administrator account can use Scopes. You can use the Filters parameter to refine results based on package and resource attributes. You can use Scopes and Filters independently or together. When both are provided, Scopes narrows the data set first, and then Filters refines results within that scoped data set. To list the resources that contain a specific package, use GetSoftwareResourcesV2. To get counts of software grouped by a field, use GetSoftwareStatisticsV2. This operation returns paginated results. To retrieve additional results, use the NextToken value from the previous response.
+    /// Returns a list of software packages installed on your resources. Each result identifies a package by name, version, and type, and includes the number of resources that contain that package. You can use the Scopes parameter to define the data boundary for the query. Currently, Scopes supports AwsOrganizations. With AwsOrganizations, you can retrieve software from your entire organization or from specific organizational units. Only the delegated administrator account can use Scopes. You can use the Filters parameter to refine results based on package and resource attributes. You can use Scopes and Filters independently or together. When both are provided, Scopes narrows the data set first, and then Filters refines results within that scoped data set. To list the resources that contain a specific package, use GetSoftwareResourcesV2. To get counts of software grouped by a field, use GetSoftwareStatisticsV2. This operation returns paginated results. To retrieve additional results, use the NextToken value from the previous response. If the Security Hub Essentials plan isn't enabled for your account, this operation returns an AccessDeniedException.
     ///
     /// - Parameter input: [no documentation found] (Type: `GetSoftwareV2Input`)
     ///
@@ -8349,7 +8350,7 @@ extension SecurityHubClient {
 
     /// Performs the `ListExposuresByRemediationV2` operation on the `SecurityHub` service.
     ///
-    /// Retrieves the exposure findings tied to a specific remediation target. Results are sorted by previous severity, highest first, and are paginated.
+    /// Retrieves the exposure findings tied to a specific remediation target. Results are sorted by previous severity, highest first, and are paginated. If the Security Hub Essentials plan isn't enabled for your account, or for the account that owns the remediation target, this operation returns an AccessDeniedException.
     ///
     /// - Parameter input: [no documentation found] (Type: `ListExposuresByRemediationV2Input`)
     ///
@@ -9902,7 +9903,7 @@ extension SecurityHubClient {
 
     /// Performs the `UpdateConnectorV2` operation on the `SecurityHub` service.
     ///
-    /// Grants permission to update a connectorV2 based on its id and input parameters.
+    /// Grants permission to update a connectorV2 based on its id and input parameters. To update an Azure connector, the Security Hub Essentials plan must be enabled for your account. Otherwise, this operation returns an AccessDeniedException.
     ///
     /// - Parameter input: [no documentation found] (Type: `UpdateConnectorV2Input`)
     ///
@@ -10441,6 +10442,85 @@ extension SecurityHubClient {
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "SecurityHub")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "UpdateSecurityHubConfiguration")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `UpdateSecurityHubV2` operation on the `SecurityHub` service.
+    ///
+    /// Changes the Security Hub plan for your account in the current Amazon Web Services Region. To change the plan, you must first enable Security Hub by calling EnableSecurityHubV2. The operation is idempotent: if the account already uses the plan that you specify, no change is made. If another request changes the plan at the same time, the request fails with a ConflictException, and you can retry it. After a successful request, DescribeSecurityHubV2 can take a short time to return the new plan. If an organization policy sets a plan for your account in the current Amazon Web Services Region, you must specify that same plan. To use a different plan, update the organization policy. Some opt-in features, such as NETWORK_SCANNING, are available only with the SECURITYHUB_ESSENTIALS plan. When you change the plan to SECURITYHUB, Security Hub disables these features first, which requires permission to call the DisableSecurityHubFeatureV2 operation; if a feature can't be disabled, for example because an organization policy manages it, the request fails with a ConflictException and the plan doesn't change.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `UpdateSecurityHubV2Input`)
+    ///
+    /// - Returns: [no documentation found] (Type: `UpdateSecurityHubV2Output`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : You don't have permission to perform the action specified in the request.
+    /// - `ConflictException` : The request causes conflict with the current state of the service resource.
+    /// - `InternalServerException` : The request has failed due to an internal failure of the service.
+    /// - `ResourceNotFoundException` : The request was rejected because we can't find the specified resource.
+    /// - `ThrottlingException` : The limit on the number of requests per second was exceeded.
+    /// - `ValidationException` : The request has failed validation because it's missing required fields or has invalid inputs.
+    public func updateSecurityHubV2(input: UpdateSecurityHubV2Input) async throws -> UpdateSecurityHubV2Output {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = SecurityHubClient.updateSecurityHubV2Operation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .patch)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "updateSecurityHubV2")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "securityhub")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyRestJSON1.HTTPClientProtocol()
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateSecurityHubV2Input, UpdateSecurityHubV2Output>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateSecurityHubV2Input, UpdateSecurityHubV2Output>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateSecurityHubV2Input, UpdateSecurityHubV2Output>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<UpdateSecurityHubV2Output>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SecurityHub", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<UpdateSecurityHubV2Output, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateSecurityHubV2Output>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateSecurityHubV2Input, UpdateSecurityHubV2Output>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateSecurityHubV2Input, UpdateSecurityHubV2Output>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateSecurityHubV2Input, UpdateSecurityHubV2Output>(resolver: config.awsCredentialIdentityResolver))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SecurityHub"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateSecurityHubV2Input, UpdateSecurityHubV2Output>(serviceID: serviceName, version: SecurityHubClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "SecurityHub")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "UpdateSecurityHubV2")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,

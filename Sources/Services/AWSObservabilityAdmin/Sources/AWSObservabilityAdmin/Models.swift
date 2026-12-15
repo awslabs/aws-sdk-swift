@@ -2475,6 +2475,8 @@ extension ObservabilityAdminClientTypes {
     /// * ALERT_LOGS – Amazon Web Services Network Firewall alert logs.
     ///
     /// * TLS_LOGS – Amazon Web Services Network Firewall TLS logs.
+    ///
+    /// * AWS_CONFIG_CONFIGURATION_ITEM_LOGS – Amazon Web Services Config configuration item logs from customer-managed configuration recorders.
     public enum LogType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case access
         case albAccess
@@ -2482,6 +2484,7 @@ extension ObservabilityAdminClientTypes {
         case albHealthCheck
         case alert
         case application
+        case awsConfigConfigurationItem
         case connection
         case flow
         case s3ServerAccess
@@ -2498,6 +2501,7 @@ extension ObservabilityAdminClientTypes {
                 .albHealthCheck,
                 .alert,
                 .application,
+                .awsConfigConfigurationItem,
                 .connection,
                 .flow,
                 .s3ServerAccess,
@@ -2520,6 +2524,7 @@ extension ObservabilityAdminClientTypes {
             case .albHealthCheck: return "ALB_HEALTH_CHECK_LOGS"
             case .alert: return "ALERT_LOGS"
             case .application: return "APPLICATION_LOGS"
+            case .awsConfigConfigurationItem: return "AWS_CONFIG_CONFIGURATION_ITEM_LOGS"
             case .connection: return "CONNECTION_LOGS"
             case .flow: return "FLOW_LOGS"
             case .s3ServerAccess: return "S3_SERVER_ACCESS_LOGS"
@@ -2534,7 +2539,7 @@ extension ObservabilityAdminClientTypes {
 
 extension ObservabilityAdminClientTypes {
 
-    /// The configuration parameters for log delivery, including logType settings. Applies to resource types that support configurable log delivery, such as Amazon Bedrock Knowledge Bases, Amazon Bedrock AgentCore payment managers, Amazon Web Services Network Firewall firewalls, and Elastic Load Balancing Application Load Balancers.
+    /// The configuration parameters for log delivery, including logType settings. Applies to resource types that support configurable log delivery, such as Amazon Bedrock Knowledge Bases, Amazon Bedrock AgentCore payment managers, Amazon Web Services Network Firewall firewalls, Amazon Web Services Config configuration recorders, and Elastic Load Balancing Application Load Balancers.
     public struct LogDeliveryParameters: Swift.Sendable {
         /// The types of logs to collect from the resource.
         public var logTypes: [ObservabilityAdminClientTypes.LogType]?
@@ -2893,7 +2898,7 @@ extension ObservabilityAdminClientTypes {
         public var elbLoadBalancerLoggingParameters: ObservabilityAdminClientTypes.ELBLoadBalancerLoggingParameters?
         /// The Amazon Resource Name (ARN) of the customer-managed Amazon Web Services KMS key used to encrypt the log groups created during telemetry rule remediation.
         public var kmsKeyArn: Swift.String?
-        /// The configuration parameters for log delivery when the resource type supports configurable log types, such as Amazon Bedrock Knowledge Bases, Amazon Bedrock AgentCore payment managers, Amazon Web Services Network Firewall firewalls, or Elastic Load Balancing Application Load Balancers.
+        /// The configuration parameters for log delivery when the resource type supports configurable log types, such as Amazon Bedrock Knowledge Bases, Amazon Bedrock AgentCore payment managers, Amazon Web Services Network Firewall firewalls, Amazon Web Services Config configuration recorders, or Elastic Load Balancing Application Load Balancers.
         public var logDeliveryParameters: ObservabilityAdminClientTypes.LogDeliveryParameters?
         /// Configuration parameters specific to MSK monitoring when MSK is the resource type.
         public var mskMonitoringParameters: ObservabilityAdminClientTypes.MskMonitoringParameters?
@@ -2944,6 +2949,7 @@ extension ObservabilityAdminClientTypes {
         case awsCloudfrontDistribution
         case awsCloudtrail
         case awsCloudwatchOmni
+        case awsConfigConfigurationRecorder
         case awsEc2Instance
         case awsEc2Vpc
         case awsEksCluster
@@ -2973,6 +2979,7 @@ extension ObservabilityAdminClientTypes {
                 .awsCloudfrontDistribution,
                 .awsCloudtrail,
                 .awsCloudwatchOmni,
+                .awsConfigConfigurationRecorder,
                 .awsEc2Instance,
                 .awsEc2Vpc,
                 .awsEksCluster,
@@ -3008,6 +3015,7 @@ extension ObservabilityAdminClientTypes {
             case .awsCloudfrontDistribution: return "AWS::CloudFront::Distribution"
             case .awsCloudtrail: return "AWS::CloudTrail"
             case .awsCloudwatchOmni: return "AWS::CloudWatchOmni"
+            case .awsConfigConfigurationRecorder: return "AWS::Config::ConfigurationRecorder"
             case .awsEc2Instance: return "AWS::EC2::Instance"
             case .awsEc2Vpc: return "AWS::EC2::VPC"
             case .awsEksCluster: return "AWS::EKS::Cluster"
@@ -3120,7 +3128,7 @@ extension ObservabilityAdminClientTypes {
         public var destinationConfiguration: ObservabilityAdminClientTypes.TelemetryDestinationConfiguration?
         /// An optional list of Amazon Web Services Regions where this telemetry rule should be replicated. When specified, the rule is created in the home region and automatically replicated to all listed regions. Mutually exclusive with AllRegions.
         public var regions: [Swift.String]?
-        /// The type of Amazon Web Services resource to configure telemetry for (for example, AWS::EC2::VPC, AWS::EKS::Cluster, AWS::ElasticLoadBalancingV2::LoadBalancer, AWS::Bedrock::KnowledgeBase, AWS::BedrockAgentCore::PaymentManager, AWS::XRay::TransactionSearchConfig, AWS::CloudWatchOmni, or AWS::NetworkFirewall::Firewall).
+        /// The type of Amazon Web Services resource to configure telemetry for (for example, AWS::EC2::VPC, AWS::EKS::Cluster, AWS::ElasticLoadBalancingV2::LoadBalancer, AWS::Bedrock::KnowledgeBase, AWS::BedrockAgentCore::PaymentManager, AWS::XRay::TransactionSearchConfig, AWS::CloudWatchOmni, AWS::NetworkFirewall::Firewall, or AWS::Config::ConfigurationRecorder).
         public var resourceType: ObservabilityAdminClientTypes.ResourceType?
         /// The organizational scope to which the rule applies, specified using accounts or organizational units.
         public var scope: Swift.String?

@@ -3467,15 +3467,23 @@ extension GlueClientTypes {
         public var count: [Swift.Int]?
         /// The data type of the column for the distribution.
         public var dataType: Swift.String?
+        /// The number of rows with a null value in the column. Null values are not included in any bin.
+        public var nullCount: Swift.Int?
+        /// The number of rows in values that are not included in the bins because they are less frequent than the values returned. Applies only to value distributions.
+        public var tailCount: Swift.Int?
 
         public init(
             binEdges: [Swift.String]? = nil,
             count: [Swift.Int]? = nil,
-            dataType: Swift.String? = nil
+            dataType: Swift.String? = nil,
+            nullCount: Swift.Int? = nil,
+            tailCount: Swift.Int? = nil
         ) {
             self.binEdges = binEdges
             self.count = count
             self.dataType = dataType
+            self.nullCount = nullCount
+            self.tailCount = tailCount
         }
     }
 }

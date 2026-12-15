@@ -299,6 +299,406 @@ extension MarketplaceDiscoveryClientTypes {
 
 extension MarketplaceDiscoveryClientTypes {
 
+    /// A payment protocol that an agentic commerce fulfillment option accepts. X402 The x402 protocol.
+    public enum ApiPaymentProtocol: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case x402
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ApiPaymentProtocol] {
+            return [
+                .x402
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .x402: return "X402"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// Describes a JSON Web Key Set (JWKS) that the seller hosts to publish the public key for its signed payment quotes.
+    public struct ApiJwksKeySource: Swift.Sendable {
+        /// The HTTPS URL of the seller's JSON Web Key Set.
+        /// This member is required.
+        public var jwksUri: Swift.String?
+
+        public init(
+            jwksUri: Swift.String? = nil
+        ) {
+            self.jwksUri = jwksUri
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// Describes an AWS KMS key in the seller's AWS account that signs the seller's payment quotes.
+    public struct ApiKmsKeySource: Swift.Sendable {
+        /// The ARN of the AWS KMS alias that identifies the seller's signing key.
+        /// This member is required.
+        public var aliasArn: Swift.String?
+        /// The ARN of the IAM role in the seller's AWS account.
+        /// This member is required.
+        public var roleArn: Swift.String?
+
+        public init(
+            aliasArn: Swift.String? = nil,
+            roleArn: Swift.String? = nil
+        ) {
+            self.aliasArn = aliasArn
+            self.roleArn = roleArn
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// Identifies the seller's public key that verifies the seller's signed payment quotes.
+    public enum ApiPublicKeySource: Swift.Sendable {
+        /// The public key is published in a JSON Web Key Set (JWKS) that the seller hosts.
+        case jwkskeysource(MarketplaceDiscoveryClientTypes.ApiJwksKeySource)
+        /// The key pair is held in AWS Key Management Service (AWS KMS) in the seller's AWS account.
+        case kmskeysource(MarketplaceDiscoveryClientTypes.ApiKmsKeySource)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// Describes how your agent interacts with the endpoints of this fulfillment option.
+    public struct ApiAgenticCommerceConfiguration: Swift.Sendable {
+        /// The payment protocols that the endpoints of this fulfillment option accept.
+        /// This member is required.
+        public var paymentProtocols: [MarketplaceDiscoveryClientTypes.ApiPaymentProtocol]?
+        /// The public key that verifies the seller's signed payment quotes.
+        /// This member is required.
+        public var publicKeySource: MarketplaceDiscoveryClientTypes.ApiPublicKeySource?
+
+        public init(
+            paymentProtocols: [MarketplaceDiscoveryClientTypes.ApiPaymentProtocol]? = nil,
+            publicKeySource: MarketplaceDiscoveryClientTypes.ApiPublicKeySource? = nil
+        ) {
+            self.paymentProtocols = paymentProtocols
+            self.publicKeySource = publicKeySource
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// Describes how you register with the seller to access the endpoints of an API fulfillment option.
+    public struct ApiRegistrationWithSellerConfiguration: Swift.Sendable {
+        /// The URL of the seller's software registration landing page.
+        /// This member is required.
+        public var fulfillmentUrl: Swift.String?
+
+        public init(
+            fulfillmentUrl: Swift.String? = nil
+        ) {
+            self.fulfillmentUrl = fulfillmentUrl
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// Describes one way that you can access the endpoints of an API fulfillment option: by registering with the seller, or by paying per request.
+    public enum ApiAccessConfiguration: Swift.Sendable {
+        /// You register with the seller and call the endpoints with credentials that the seller issues.
+        case registrationwithseller(MarketplaceDiscoveryClientTypes.ApiRegistrationWithSellerConfiguration)
+        /// Your agent pays for each request through a supported payment protocol. You don't register with the seller or use credentials that the seller issues.
+        case agenticcommerce(MarketplaceDiscoveryClientTypes.ApiAgenticCommerceConfiguration)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// The type of authorization supported by an API endpoint. API_KEY API key-based authorization. OAUTH2 OAuth 2.0-based authorization. PAYMENT_TOKEN Payment token-based authorization for transactions that AI agents initiate.
+    public enum ApiAuthorizationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case apiKey
+        case oauth2
+        case paymentToken
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ApiAuthorizationType] {
+            return [
+                .apiKey,
+                .oauth2,
+                .paymentToken
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .apiKey: return "API_KEY"
+            case .oauth2: return "OAUTH2"
+            case .paymentToken: return "PAYMENT_TOKEN"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// Contains the type of behavior for an endpoint URL, indicating whether the URL is a static literal value or contains dynamic placeholder variables. DYNAMIC The endpoint URL contains RFC 6570 placeholders that the service resolves at fulfillment time. STATIC The endpoint URL is a literal URL used directly.
+    public enum ApiEndpointType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case `dynamic`
+        case `static`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ApiEndpointType] {
+            return [
+                .dynamic,
+                .static
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .dynamic: return "DYNAMIC"
+            case .static: return "STATIC"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// A parameter that defines a placeholder variable in a dynamic endpoint URL.
+    public struct ApiEndpointUrlParameter: Swift.Sendable {
+        /// The default value for the parameter if you do not provide one.
+        public var defaultValue: Swift.String?
+        /// A human-readable description of the parameter.
+        public var description: Swift.String?
+        /// The name of the parameter. Must match a placeholder in the endpoint URL.
+        /// This member is required.
+        public var name: Swift.String?
+
+        public init(
+            defaultValue: Swift.String? = nil,
+            description: Swift.String? = nil,
+            name: Swift.String? = nil
+        ) {
+            self.defaultValue = defaultValue
+            self.description = description
+            self.name = name
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// The type of integration protocol. A2A Agent-to-Agent protocol. MCP Model Context Protocol.
+    public enum ApiIntegrationProtocolType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case a2a
+        case mcp
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ApiIntegrationProtocolType] {
+            return [
+                .a2a,
+                .mcp
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .a2a: return "A2A"
+            case .mcp: return "MCP"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// An integration protocol supported by an endpoint.
+    public struct ApiIntegrationProtocol: Swift.Sendable {
+        /// The protocol type.
+        /// This member is required.
+        public var integrationProtocolType: MarketplaceDiscoveryClientTypes.ApiIntegrationProtocolType?
+        /// The instructions for using this protocol with the endpoint.
+        /// This member is required.
+        public var usageInstructions: Swift.String?
+
+        public init(
+            integrationProtocolType: MarketplaceDiscoveryClientTypes.ApiIntegrationProtocolType? = nil,
+            usageInstructions: Swift.String? = nil
+        ) {
+            self.integrationProtocolType = integrationProtocolType
+            self.usageInstructions = usageInstructions
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// The type of endpoint schema. OPEN_API An OpenAPI specification. SMITHY_AST A Smithy AST specification.
+    public enum ApiEndpointSchemaType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case openApi
+        case smithyAst
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ApiEndpointSchemaType] {
+            return [
+                .openApi,
+                .smithyAst
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .openApi: return "OPEN_API"
+            case .smithyAst: return "SMITHY_AST"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// Contains information about a schema, such as its type and URL, that describes the shape of data exchanged with an endpoint.
+    public struct ApiEndpointSchema: Swift.Sendable {
+        /// The schema type.
+        /// This member is required.
+        public var endpointSchemaType: MarketplaceDiscoveryClientTypes.ApiEndpointSchemaType?
+        /// The URL of the schema.
+        /// This member is required.
+        public var schemaUrl: Swift.String?
+
+        public init(
+            endpointSchemaType: MarketplaceDiscoveryClientTypes.ApiEndpointSchemaType? = nil,
+            schemaUrl: Swift.String? = nil
+        ) {
+            self.endpointSchemaType = endpointSchemaType
+            self.schemaUrl = schemaUrl
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// Contains information about an endpoint through which you access an API fulfillment option, including its URL, authorization types, integration protocols, and schemas.
+    public struct ApiEndpoint: Swift.Sendable {
+        /// The authorization types supported by this endpoint.
+        public var authorizationTypes: [MarketplaceDiscoveryClientTypes.ApiAuthorizationType]?
+        /// A description of this endpoint.
+        public var description: Swift.String?
+        /// The behavior of this endpoint, which determines whether the URL is static or contains placeholder variables.
+        public var endpointType: MarketplaceDiscoveryClientTypes.ApiEndpointType?
+        /// The URL of this endpoint. It can include Request for Comments (RFC) 6570 Level 1 placeholders when endpointType is DYNAMIC.
+        public var endpointUrl: Swift.String?
+        /// The parameters that define placeholder variables in a dynamic endpoint URL. Required when endpointType is DYNAMIC.
+        public var endpointUrlParameters: [MarketplaceDiscoveryClientTypes.ApiEndpointUrlParameter]?
+        /// A seller-provided, free-form description of the estimated cost of a request to this endpoint.
+        public var estimatedCostDescription: Swift.String?
+        /// The integration protocols supported by this endpoint.
+        public var integrationProtocols: [MarketplaceDiscoveryClientTypes.ApiIntegrationProtocol]?
+        /// The name of this endpoint.
+        public var name: Swift.String?
+        /// The schemas describing this endpoint.
+        public var schemas: [MarketplaceDiscoveryClientTypes.ApiEndpointSchema]?
+
+        public init(
+            authorizationTypes: [MarketplaceDiscoveryClientTypes.ApiAuthorizationType]? = nil,
+            description: Swift.String? = nil,
+            endpointType: MarketplaceDiscoveryClientTypes.ApiEndpointType? = nil,
+            endpointUrl: Swift.String? = nil,
+            endpointUrlParameters: [MarketplaceDiscoveryClientTypes.ApiEndpointUrlParameter]? = nil,
+            estimatedCostDescription: Swift.String? = nil,
+            integrationProtocols: [MarketplaceDiscoveryClientTypes.ApiIntegrationProtocol]? = nil,
+            name: Swift.String? = nil,
+            schemas: [MarketplaceDiscoveryClientTypes.ApiEndpointSchema]? = nil
+        ) {
+            self.authorizationTypes = authorizationTypes
+            self.description = description
+            self.endpointType = endpointType
+            self.endpointUrl = endpointUrl
+            self.endpointUrlParameters = endpointUrlParameters
+            self.estimatedCostDescription = estimatedCostDescription
+            self.integrationProtocols = integrationProtocols
+            self.name = name
+            self.schemas = schemas
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// The type of an API fulfillment option. AGENT An API-based agent. GUARDRAIL An API-based guardrail. KNOWLEDGE_BASE An API-based knowledge base. MCP_SERVER An API-based Model Context Protocol (MCP) server. OTHER An API type that is not one of the defined values.
+    public enum ApiType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case agent
+        case guardrail
+        case knowledgeBase
+        case mcpServer
+        case other
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ApiType] {
+            return [
+                .agent,
+                .guardrail,
+                .knowledgeBase,
+                .mcpServer,
+                .other
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .agent: return "AGENT"
+            case .guardrail: return "GUARDRAIL"
+            case .knowledgeBase: return "KNOWLEDGE_BASE"
+            case .mcpServer: return "MCP_SERVER"
+            case .other: return "OTHER"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
     /// Describes an AWS service supported by a fulfillment option.
     public struct AwsSupportedService: Swift.Sendable {
         /// A description of the supported service.
@@ -325,11 +725,51 @@ extension MarketplaceDiscoveryClientTypes {
 
 extension MarketplaceDiscoveryClientTypes {
 
+    /// Specifies whether an API fulfillment option supports Quick Launch. DISABLED The Quick Launch experience is disabled. ENABLED The Quick Launch experience is enabled.
+    public enum ApiQuickLaunchStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ApiQuickLaunchStatus] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
     /// Describes an API-based fulfillment option, where you access the product through an API integration.
     public struct ApiFulfillmentOption: Swift.Sendable {
+        /// The ways that you can access this fulfillment option.
+        /// This member is required.
+        public var accessModels: [MarketplaceDiscoveryClientTypes.ApiAccessConfiguration]?
+        /// The type of API, such as an agent, an MCP server, or a knowledge base.
+        public var apiType: MarketplaceDiscoveryClientTypes.ApiType?
+        /// The date and time when the fulfillment option became available.
+        public var availableFromTime: Foundation.Date?
         /// The AWS services supported by this API integration.
         /// This member is required.
         public var awsSupportedServices: [MarketplaceDiscoveryClientTypes.AwsSupportedService]?
+        /// The endpoints for this API fulfillment option.
+        /// This member is required.
+        public var endpoints: [MarketplaceDiscoveryClientTypes.ApiEndpoint]?
         /// A human-readable name for the fulfillment option type.
         /// This member is required.
         public var fulfillmentOptionDisplayName: Swift.String?
@@ -339,61 +779,122 @@ extension MarketplaceDiscoveryClientTypes {
         /// The category of the fulfillment option.
         /// This member is required.
         public var fulfillmentOptionType: MarketplaceDiscoveryClientTypes.FulfillmentOptionType?
+        /// Specifies whether the fulfillment option supports Quick Launch.
+        public var quickLaunch: MarketplaceDiscoveryClientTypes.ApiQuickLaunchStatus?
         /// Instructions on how to integrate with and use this API.
         public var usageInstructions: Swift.String?
 
         public init(
+            accessModels: [MarketplaceDiscoveryClientTypes.ApiAccessConfiguration]? = [],
+            apiType: MarketplaceDiscoveryClientTypes.ApiType? = nil,
+            availableFromTime: Foundation.Date? = nil,
             awsSupportedServices: [MarketplaceDiscoveryClientTypes.AwsSupportedService]? = nil,
+            endpoints: [MarketplaceDiscoveryClientTypes.ApiEndpoint]? = [],
             fulfillmentOptionDisplayName: Swift.String? = nil,
             fulfillmentOptionId: Swift.String? = nil,
             fulfillmentOptionType: MarketplaceDiscoveryClientTypes.FulfillmentOptionType? = nil,
+            quickLaunch: MarketplaceDiscoveryClientTypes.ApiQuickLaunchStatus? = nil,
             usageInstructions: Swift.String? = nil
         ) {
+            self.accessModels = accessModels
+            self.apiType = apiType
+            self.availableFromTime = availableFromTime
             self.awsSupportedServices = awsSupportedServices
+            self.endpoints = endpoints
             self.fulfillmentOptionDisplayName = fulfillmentOptionDisplayName
             self.fulfillmentOptionId = fulfillmentOptionId
             self.fulfillmentOptionType = fulfillmentOptionType
+            self.quickLaunch = quickLaunch
             self.usageInstructions = usageInstructions
         }
     }
 }
 
-/// The specified resource doesn't exist. Verify that the identifier is correct.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+extension MarketplaceDiscoveryClientTypes {
 
-    public struct Properties: Swift.Sendable {
-        public internal(set) var message: Swift.String? = nil
-    }
+    /// A request to retrieve one offer. It takes the same fields as the GetOffer input.
+    public struct BatchGetOfferRequestEntry: Swift.Sendable {
+        /// The preferred locale for response content, as a Best Current Practice 47 (BCP 47) language tag or a comma-separated priority list of language tags. See Locale for supported values, constraints, fallback behavior, and the default locale. If you omit this field, the service returns content in the default locale.
+        public var locale: Swift.String?
+        /// The unique identifier of the offer to retrieve.
+        /// This member is required.
+        public var offerId: Swift.String?
 
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ResourceNotFoundException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public var message: Swift.String?
-    public var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    ) {
-        self.properties.message = message
+        public init(
+            locale: Swift.String? = nil,
+            offerId: Swift.String? = nil
+        ) {
+            self.locale = locale
+            self.offerId = offerId
+        }
     }
 }
 
-public struct GetListingInput: Swift.Sendable {
-    /// The unique identifier of the listing to retrieve.
+public struct BatchGetOfferInput: Swift.Sendable {
+    /// The offers to retrieve. Each entry contains an offer ID and its own locale. Offer IDs must be unique within a request.
     /// This member is required.
-    public var listingId: Swift.String?
-    /// The preferred locale for response content, as a Best Current Practice 47 (BCP 47) language tag or a comma-separated priority list of language tags. See Locale for supported values, constraints, fallback behavior, and the default locale. If you omit this field, the service returns content in the default locale.
-    public var locale: Swift.String?
+    public var requests: [MarketplaceDiscoveryClientTypes.BatchGetOfferRequestEntry]?
 
     public init(
-        listingId: Swift.String? = nil,
-        locale: Swift.String? = nil
+        requests: [MarketplaceDiscoveryClientTypes.BatchGetOfferRequestEntry]? = nil
     ) {
-        self.listingId = listingId
-        self.locale = locale
+        self.requests = requests
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// The category of a failure for one ID in a batch operation. RESOURCE_NOT_FOUND The requested resource was not found. Don't retry the request for this ID. INTERNAL_SERVICE_ERROR An internal error occurred for this ID while the rest of the request succeeded. You can retry the request for this ID.
+    public enum BatchGetErrorCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case internalServiceError
+        case resourceNotFound
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [BatchGetErrorCode] {
+            return [
+                .internalServiceError,
+                .resourceNotFound
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .internalServiceError: return "INTERNAL_SERVICE_ERROR"
+            case .resourceNotFound: return "RESOURCE_NOT_FOUND"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// A failure for one ID requested in a batch operation. Match each error to its request entry by identifier, not by position in the list.
+    public struct BatchGetError: Swift.Sendable {
+        /// The category of the failure.
+        /// This member is required.
+        public var code: MarketplaceDiscoveryClientTypes.BatchGetErrorCode?
+        /// The ID from the request entry that failed.
+        /// This member is required.
+        public var identifier: Swift.String?
+        /// A human-readable description of the failure.
+        /// This member is required.
+        public var message: Swift.String?
+
+        public init(
+            code: MarketplaceDiscoveryClientTypes.BatchGetErrorCode? = nil,
+            identifier: Swift.String? = nil,
+            message: Swift.String? = nil
+        ) {
+            self.code = code
+            self.identifier = identifier
+            self.message = message
+        }
     }
 }
 
@@ -420,24 +921,20 @@ extension MarketplaceDiscoveryClientTypes {
 
 extension MarketplaceDiscoveryClientTypes {
 
-    /// Summary information about an offer, including the offer identifier, name, and seller of record.
-    public struct OfferInformation: Swift.Sendable {
-        /// The unique identifier of the offer.
+    /// Summary information about an offer set, including the identifier and seller of record.
+    public struct OfferSetInformation: Swift.Sendable {
+        /// The unique identifier of the offer set.
         /// This member is required.
-        public var offerId: Swift.String?
-        /// The display name of the offer.
-        public var offerName: Swift.String?
-        /// The entity responsible for selling the product under this offer.
+        public var offerSetId: Swift.String?
+        /// The entity responsible for selling the products under this offer set.
         /// This member is required.
         public var sellerOfRecord: MarketplaceDiscoveryClientTypes.SellerInformation?
 
         public init(
-            offerId: Swift.String? = nil,
-            offerName: Swift.String? = nil,
+            offerSetId: Swift.String? = nil,
             sellerOfRecord: MarketplaceDiscoveryClientTypes.SellerInformation? = nil
         ) {
-            self.offerId = offerId
-            self.offerName = offerName
+            self.offerSetId = offerSetId
             self.sellerOfRecord = sellerOfRecord
         }
     }
@@ -471,18 +968,19 @@ extension MarketplaceDiscoveryClientTypes {
 
 extension MarketplaceDiscoveryClientTypes {
 
-    /// A product and offer associated with a listing.
-    public struct ListingAssociatedEntity: Swift.Sendable {
-        /// Information about the default offer associated with the listing.
-        public var offer: MarketplaceDiscoveryClientTypes.OfferInformation?
-        /// Information about the product associated with the listing.
+    /// A product and optional offer set associated with an offer.
+    public struct OfferAssociatedEntity: Swift.Sendable {
+        /// Information about the offer set, if the offer is part of a bundled offer set.
+        public var offerSet: MarketplaceDiscoveryClientTypes.OfferSetInformation?
+        /// Information about the product associated with the offer.
+        /// This member is required.
         public var product: MarketplaceDiscoveryClientTypes.ProductInformation?
 
         public init(
-            offer: MarketplaceDiscoveryClientTypes.OfferInformation? = nil,
+            offerSet: MarketplaceDiscoveryClientTypes.OfferSetInformation? = nil,
             product: MarketplaceDiscoveryClientTypes.ProductInformation? = nil
         ) {
-            self.offer = offer
+            self.offerSet = offerSet
             self.product = product
         }
     }
@@ -490,22 +988,22 @@ extension MarketplaceDiscoveryClientTypes {
 
 extension MarketplaceDiscoveryClientTypes {
 
-    /// The type of a listing badge. This field has one of the following values: AWS_FREE_TIER The listing is eligible for the AWS Free Tier. DEPLOYED_ON_AWS The products in the listing are deployed on AWS infrastructure. FREE_TRIAL The listing offers a free trial. MULTI_PRODUCT The listing is a multi-product solution. QUICK_LAUNCH The listing supports Quick Launch, an AWS Marketplace deployment option that reduces the time, resources, and steps required to configure, deploy, and launch the software.
-    public enum ListingBadgeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case awsFreeTier
-        case deployedOnAws
-        case freeTrial
-        case multiProduct
-        case quickLaunch
+    /// The type of a purchase option badge. This field has one of the following values: AMENDMENT The purchase option amends an existing agreement. AUTO_RENEW The purchase option includes auto-renewal terms that the seller configured. FUTURE_DATED The purchase option is future-dated. PRIVATE_PRICING The purchase option has private pricing. REPLACEMENT_OFFER The purchase option replaces an existing agreement.
+    public enum PurchaseOptionBadgeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case amendment
+        case autoRenew
+        case futureDated
+        case privatePricing
+        case replacementOffer
         case sdkUnknown(Swift.String)
 
-        public static var allCases: [ListingBadgeType] {
+        public static var allCases: [PurchaseOptionBadgeType] {
             return [
-                .awsFreeTier,
-                .deployedOnAws,
-                .freeTrial,
-                .multiProduct,
-                .quickLaunch
+                .amendment,
+                .autoRenew,
+                .futureDated,
+                .privatePricing,
+                .replacementOffer
             ]
         }
 
@@ -516,11 +1014,11 @@ extension MarketplaceDiscoveryClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
-            case .awsFreeTier: return "AWS_FREE_TIER"
-            case .deployedOnAws: return "DEPLOYED_ON_AWS"
-            case .freeTrial: return "FREE_TRIAL"
-            case .multiProduct: return "MULTI_PRODUCT"
-            case .quickLaunch: return "QUICK_LAUNCH"
+            case .amendment: return "AMENDMENT"
+            case .autoRenew: return "AUTO_RENEW"
+            case .futureDated: return "FUTURE_DATED"
+            case .privatePricing: return "PRIVATE_PRICING"
+            case .replacementOffer: return "REPLACEMENT_OFFER"
             case let .sdkUnknown(s): return s
             }
         }
@@ -529,63 +1027,21 @@ extension MarketplaceDiscoveryClientTypes {
 
 extension MarketplaceDiscoveryClientTypes {
 
-    /// A badge indicating a special attribute of a listing, such as free tier eligibility or Quick Launch support.
-    public struct ListingBadge: Swift.Sendable {
-        /// The machine-readable type of the badge. See ListingBadgeType for the values.
+    /// A badge indicating a special attribute of a purchase option, such as private pricing or future-dated.
+    public struct PurchaseOptionBadge: Swift.Sendable {
+        /// The machine-readable type of the badge. See PurchaseOptionBadgeType for the values.
         /// This member is required.
-        public var badgeType: MarketplaceDiscoveryClientTypes.ListingBadgeType?
+        public var badgeType: MarketplaceDiscoveryClientTypes.PurchaseOptionBadgeType?
         /// The human-readable name of the badge.
         /// This member is required.
         public var displayName: Swift.String?
 
         public init(
-            badgeType: MarketplaceDiscoveryClientTypes.ListingBadgeType? = nil,
+            badgeType: MarketplaceDiscoveryClientTypes.PurchaseOptionBadgeType? = nil,
             displayName: Swift.String? = nil
         ) {
             self.badgeType = badgeType
             self.displayName = displayName
-        }
-    }
-}
-
-extension MarketplaceDiscoveryClientTypes {
-
-    /// A category that classifies a listing or product into a logical group.
-    public struct Category: Swift.Sendable {
-        /// The machine-readable identifier of the category.
-        /// This member is required.
-        public var categoryId: Swift.String?
-        /// The human-readable name of the category.
-        /// This member is required.
-        public var displayName: Swift.String?
-
-        public init(
-            categoryId: Swift.String? = nil,
-            displayName: Swift.String? = nil
-        ) {
-            self.categoryId = categoryId
-            self.displayName = displayName
-        }
-    }
-}
-
-extension MarketplaceDiscoveryClientTypes {
-
-    /// A summary of a fulfillment option available for deploying or accessing a listing or product.
-    public struct FulfillmentOptionSummary: Swift.Sendable {
-        /// The human-readable name of the fulfillment option type.
-        /// This member is required.
-        public var displayName: Swift.String?
-        /// The machine-readable type of the fulfillment option, such as SAAS or AMAZON_MACHINE_IMAGE.
-        /// This member is required.
-        public var fulfillmentOptionType: MarketplaceDiscoveryClientTypes.FulfillmentOptionType?
-
-        public init(
-            displayName: Swift.String? = nil,
-            fulfillmentOptionType: MarketplaceDiscoveryClientTypes.FulfillmentOptionType? = nil
-        ) {
-            self.displayName = displayName
-            self.fulfillmentOptionType = fulfillmentOptionType
         }
     }
 }
@@ -649,25 +1105,20 @@ extension MarketplaceDiscoveryClientTypes {
 
 extension MarketplaceDiscoveryClientTypes {
 
-    public enum PricingUnitType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case bandwidth
-        case data
-        case hosts
-        case requests
-        case tiers
-        case units
-        case users
+    /// The format of a resource value. This field has one of the following values: EMAIL An email address. LINK A URL. OTHER Text in another format. PHONE_NUMBER A phone number.
+    public enum ResourceContentType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case email
+        case link
+        case other
+        case phoneNumber
         case sdkUnknown(Swift.String)
 
-        public static var allCases: [PricingUnitType] {
+        public static var allCases: [ResourceContentType] {
             return [
-                .bandwidth,
-                .data,
-                .hosts,
-                .requests,
-                .tiers,
-                .units,
-                .users
+                .email,
+                .link,
+                .other,
+                .phoneNumber
             ]
         }
 
@@ -678,13 +1129,10 @@ extension MarketplaceDiscoveryClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
-            case .bandwidth: return "BANDWIDTH"
-            case .data: return "DATA"
-            case .hosts: return "HOSTS"
-            case .requests: return "REQUESTS"
-            case .tiers: return "TIERS"
-            case .units: return "UNITS"
-            case .users: return "USERS"
+            case .email: return "EMAIL"
+            case .link: return "LINK"
+            case .other: return "OTHER"
+            case .phoneNumber: return "PHONE_NUMBER"
             case let .sdkUnknown(s): return s
             }
         }
@@ -693,21 +1141,260 @@ extension MarketplaceDiscoveryClientTypes {
 
 extension MarketplaceDiscoveryClientTypes {
 
-    /// A pricing unit that defines the billing dimension for a listing, such as users, hosts, bandwidth, or data.
-    public struct PricingUnit: Swift.Sendable {
-        /// The human-readable name of the pricing unit.
+    /// The type of a seller compliance document. This field has one of the following values: IN_FORM_41 A Form 41 tax filing. IN_NO_PERMANENT_ESTABLISHMENT_DECLARATION A No Permanent Establishment declaration. IN_TAX_RESIDENCY_CERTIFICATE A tax residency certificate.
+    public enum SellerComplianceDocumentType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case inForm41
+        case inNoPermanentEstablishmentDeclaration
+        case inTaxResidencyCertificate
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SellerComplianceDocumentType] {
+            return [
+                .inForm41,
+                .inNoPermanentEstablishmentDeclaration,
+                .inTaxResidencyCertificate
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .inForm41: return "IN_FORM_41"
+            case .inNoPermanentEstablishmentDeclaration: return "IN_NO_PERMANENT_ESTABLISHMENT_DECLARATION"
+            case .inTaxResidencyCertificate: return "IN_TAX_RESIDENCY_CERTIFICATE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// A tax or regulatory compliance document that the seller provides.
+    public struct SellerComplianceDocument: Swift.Sendable {
+        /// The format of the document value.
+        /// This member is required.
+        public var contentType: MarketplaceDiscoveryClientTypes.ResourceContentType?
+        /// The document name.
+        public var displayName: Swift.String?
+        /// The type of compliance document.
+        /// This member is required.
+        public var documentType: MarketplaceDiscoveryClientTypes.SellerComplianceDocumentType?
+        /// The document value.
+        /// This member is required.
+        public var value: Swift.String?
+
+        public init(
+            contentType: MarketplaceDiscoveryClientTypes.ResourceContentType? = nil,
+            displayName: Swift.String? = nil,
+            documentType: MarketplaceDiscoveryClientTypes.SellerComplianceDocumentType? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.contentType = contentType
+            self.displayName = displayName
+            self.documentType = documentType
+            self.value = value
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// Information about an offer. It has the same fields as the GetOffer output.
+    public struct GetOfferResult: Swift.Sendable {
+        /// An encoded string that you pass when you accept the terms and create an agreement.
+        /// This member is required.
+        public var agreementProposalId: Swift.String?
+        /// The identifier of the existing agreement that this offer would amend.
+        public var amendmentAgreementId: Swift.String?
+        /// The products and offer sets associated with this offer.
+        /// This member is required.
+        public var associatedEntities: [MarketplaceDiscoveryClientTypes.OfferAssociatedEntity]?
+        /// The date and time when the offer became available to you.
+        public var availableFromTime: Foundation.Date?
+        /// Badges indicating special attributes of the offer, such as private pricing, future-dated, or replacement offer.
+        /// This member is required.
+        public var badges: [MarketplaceDiscoveryClientTypes.PurchaseOptionBadge]?
+        /// The name of the catalog that the offer belongs to.
+        /// This member is required.
+        public var catalog: Swift.String?
+        /// The date and time until which you can procure the offer. This value is null for offers that never expire.
+        public var expirationTime: Foundation.Date?
+        /// The locale of the returned content. This value indicates whether the response contains content in the requested locale or fell back to the default locale. See Locale for details.
+        public var locale: Swift.String?
+        /// The unique identifier of the offer.
+        /// This member is required.
+        public var offerId: Swift.String?
+        /// The display name of the offer. The seller provides this free-form text.
+        public var offerName: Swift.String?
+        /// The pricing model that determines how you are charged, such as usage-based, contract, Bring Your Own License (BYOL), or free.
+        /// This member is required.
+        public var pricingModel: MarketplaceDiscoveryClientTypes.PricingModel?
+        /// The identifier of the existing agreement that this offer would replace.
+        public var replacementAgreementId: Swift.String?
+        /// Compliance documents provided by the seller.
+        public var sellerComplianceDocuments: [Swift.String: [MarketplaceDiscoveryClientTypes.SellerComplianceDocument]]?
+        /// The entity responsible for selling the product under this offer.
+        /// This member is required.
+        public var sellerOfRecord: MarketplaceDiscoveryClientTypes.SellerInformation?
+
+        public init(
+            agreementProposalId: Swift.String? = nil,
+            amendmentAgreementId: Swift.String? = nil,
+            associatedEntities: [MarketplaceDiscoveryClientTypes.OfferAssociatedEntity]? = nil,
+            availableFromTime: Foundation.Date? = nil,
+            badges: [MarketplaceDiscoveryClientTypes.PurchaseOptionBadge]? = nil,
+            catalog: Swift.String? = nil,
+            expirationTime: Foundation.Date? = nil,
+            locale: Swift.String? = nil,
+            offerId: Swift.String? = nil,
+            offerName: Swift.String? = nil,
+            pricingModel: MarketplaceDiscoveryClientTypes.PricingModel? = nil,
+            replacementAgreementId: Swift.String? = nil,
+            sellerComplianceDocuments: [Swift.String: [MarketplaceDiscoveryClientTypes.SellerComplianceDocument]]? = nil,
+            sellerOfRecord: MarketplaceDiscoveryClientTypes.SellerInformation? = nil
+        ) {
+            self.agreementProposalId = agreementProposalId
+            self.amendmentAgreementId = amendmentAgreementId
+            self.associatedEntities = associatedEntities
+            self.availableFromTime = availableFromTime
+            self.badges = badges
+            self.catalog = catalog
+            self.expirationTime = expirationTime
+            self.locale = locale
+            self.offerId = offerId
+            self.offerName = offerName
+            self.pricingModel = pricingModel
+            self.replacementAgreementId = replacementAgreementId
+            self.sellerComplianceDocuments = sellerComplianceDocuments
+            self.sellerOfRecord = sellerOfRecord
+        }
+    }
+}
+
+public struct BatchGetOfferOutput: Swift.Sendable {
+    /// Failures for individual offer IDs. The list is empty when every requested offer was returned. Each requested offer ID appears either in offers or in errors, never both.
+    /// This member is required.
+    public var errors: [MarketplaceDiscoveryClientTypes.BatchGetError]?
+    /// The offers that were found. Each item matches the GetOffer output for that offer and includes its own locale.
+    /// This member is required.
+    public var offers: [MarketplaceDiscoveryClientTypes.GetOfferResult]?
+
+    public init(
+        errors: [MarketplaceDiscoveryClientTypes.BatchGetError]? = nil,
+        offers: [MarketplaceDiscoveryClientTypes.GetOfferResult]? = nil
+    ) {
+        self.errors = errors
+        self.offers = offers
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// A request to retrieve one product. It takes the same fields as the GetProduct input.
+    public struct BatchGetProductRequestEntry: Swift.Sendable {
+        /// The preferred locale for response content, as a Best Current Practice 47 (BCP 47) language tag or a comma-separated priority list of language tags. See Locale for supported values, constraints, fallback behavior, and the default locale. If you omit this field, the service returns content in the default locale.
+        public var locale: Swift.String?
+        /// The unique identifier of the product to retrieve.
+        /// This member is required.
+        public var productId: Swift.String?
+
+        public init(
+            locale: Swift.String? = nil,
+            productId: Swift.String? = nil
+        ) {
+            self.locale = locale
+            self.productId = productId
+        }
+    }
+}
+
+public struct BatchGetProductInput: Swift.Sendable {
+    /// The products to retrieve. Each entry contains a product ID and its own locale. Product IDs must be unique within a request.
+    /// This member is required.
+    public var requests: [MarketplaceDiscoveryClientTypes.BatchGetProductRequestEntry]?
+
+    public init(
+        requests: [MarketplaceDiscoveryClientTypes.BatchGetProductRequestEntry]? = nil
+    ) {
+        self.requests = requests
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// A category that classifies a listing or product into a logical group.
+    public struct Category: Swift.Sendable {
+        /// The machine-readable identifier of the category.
+        /// This member is required.
+        public var categoryId: Swift.String?
+        /// The human-readable name of the category.
         /// This member is required.
         public var displayName: Swift.String?
-        /// The machine-readable type of the pricing unit.
+
+        public init(
+            categoryId: Swift.String? = nil,
+            displayName: Swift.String? = nil
+        ) {
+            self.categoryId = categoryId
+            self.displayName = displayName
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    public enum DeployedOnAwsStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case deployed
+        case notApplicable
+        case notDeployed
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DeployedOnAwsStatus] {
+            return [
+                .deployed,
+                .notApplicable,
+                .notDeployed
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .deployed: return "DEPLOYED"
+            case .notApplicable: return "NOT_APPLICABLE"
+            case .notDeployed: return "NOT_DEPLOYED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// A summary of a fulfillment option available for deploying or accessing a listing or product.
+    public struct FulfillmentOptionSummary: Swift.Sendable {
+        /// The human-readable name of the fulfillment option type.
         /// This member is required.
-        public var pricingUnitType: MarketplaceDiscoveryClientTypes.PricingUnitType?
+        public var displayName: Swift.String?
+        /// The machine-readable type of the fulfillment option, such as SAAS or AMAZON_MACHINE_IMAGE.
+        /// This member is required.
+        public var fulfillmentOptionType: MarketplaceDiscoveryClientTypes.FulfillmentOptionType?
 
         public init(
             displayName: Swift.String? = nil,
-            pricingUnitType: MarketplaceDiscoveryClientTypes.PricingUnitType? = nil
+            fulfillmentOptionType: MarketplaceDiscoveryClientTypes.FulfillmentOptionType? = nil
         ) {
             self.displayName = displayName
-            self.pricingUnitType = pricingUnitType
+            self.fulfillmentOptionType = fulfillmentOptionType
         }
     }
 }
@@ -832,42 +1519,6 @@ extension MarketplaceDiscoveryClientTypes {
 
 extension MarketplaceDiscoveryClientTypes {
 
-    /// The format of a resource value. This field has one of the following values: EMAIL An email address. LINK A URL. OTHER Text in another format. PHONE_NUMBER A phone number.
-    public enum ResourceContentType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case email
-        case link
-        case other
-        case phoneNumber
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [ResourceContentType] {
-            return [
-                .email,
-                .link,
-                .other,
-                .phoneNumber
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .email: return "EMAIL"
-            case .link: return "LINK"
-            case .other: return "OTHER"
-            case .phoneNumber: return "PHONE_NUMBER"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-extension MarketplaceDiscoveryClientTypes {
-
     /// The category of a resource. This field has one of the following values: MANUFACTURER_INSTRUCTIONS Usage instructions from the seller. MANUFACTURER_SUPPORT Support information from the seller.
     public enum ResourceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case manufacturerInstructions
@@ -922,95 +1573,6 @@ extension MarketplaceDiscoveryClientTypes {
             self.displayName = displayName
             self.resourceType = resourceType
             self.value = value
-        }
-    }
-}
-
-extension MarketplaceDiscoveryClientTypes {
-
-    public enum ReviewSourceId: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case awsMarketplace
-        case g2
-        case peerspot
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [ReviewSourceId] {
-            return [
-                .awsMarketplace,
-                .g2,
-                .peerspot
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .awsMarketplace: return "AWS_MARKETPLACE"
-            case .g2: return "G2"
-            case .peerspot: return "PEERSPOT"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-extension MarketplaceDiscoveryClientTypes {
-
-    /// A review summary from a specific source, including the average rating and total review count.
-    public struct ReviewSourceSummary: Swift.Sendable {
-        /// The average rating across all reviews from this source.
-        /// This member is required.
-        public var averageRating: Swift.String?
-        /// The machine-readable identifier of the review source. This field has one of the following values: AWS_MARKETPLACE The reviews come from AWS Marketplace. G2 The reviews come from G2. PEERSPOT The reviews come from PeerSpot.
-        /// This member is required.
-        public var sourceId: MarketplaceDiscoveryClientTypes.ReviewSourceId?
-        /// The name of the review source. This field has one of the following values:
-        ///
-        /// * AWS Marketplace
-        ///
-        /// * G2
-        ///
-        /// * PeerSpot
-        /// This member is required.
-        public var sourceName: Swift.String?
-        /// The URL where you can read the reviews at their source.
-        public var sourceUrl: Swift.String?
-        /// The total number of reviews available from this source.
-        /// This member is required.
-        public var totalReviews: Swift.Int?
-
-        public init(
-            averageRating: Swift.String? = nil,
-            sourceId: MarketplaceDiscoveryClientTypes.ReviewSourceId? = nil,
-            sourceName: Swift.String? = nil,
-            sourceUrl: Swift.String? = nil,
-            totalReviews: Swift.Int? = nil
-        ) {
-            self.averageRating = averageRating
-            self.sourceId = sourceId
-            self.sourceName = sourceName
-            self.sourceUrl = sourceUrl
-            self.totalReviews = totalReviews
-        }
-    }
-}
-
-extension MarketplaceDiscoveryClientTypes {
-
-    /// A summary of customer reviews available for a listing, aggregated by review source.
-    public struct ReviewSummary: Swift.Sendable {
-        /// Review summaries from different sources, such as AWS Marketplace, G2, and PeerSpot.
-        /// This member is required.
-        public var reviewSourceSummaries: [MarketplaceDiscoveryClientTypes.ReviewSourceSummary]?
-
-        public init(
-            reviewSourceSummaries: [MarketplaceDiscoveryClientTypes.ReviewSourceSummary]? = nil
-        ) {
-            self.reviewSourceSummaries = reviewSourceSummaries
         }
     }
 }
@@ -1101,6 +1663,415 @@ extension MarketplaceDiscoveryClientTypes {
             self.contentType = contentType
             self.engagementType = engagementType
             self.value = value
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// Information about a product. It has the same fields as the GetProduct output.
+    public struct GetProductResult: Swift.Sendable {
+        /// The name of the catalog that the product belongs to.
+        /// This member is required.
+        public var catalog: Swift.String?
+        /// The categories that classify this product into logical groups.
+        /// This member is required.
+        public var categories: [MarketplaceDiscoveryClientTypes.Category]?
+        /// Specifies whether the product is deployed on AWS infrastructure.
+        /// This member is required.
+        public var deployedOnAws: MarketplaceDiscoveryClientTypes.DeployedOnAwsStatus?
+        /// A summary of fulfillment options available for deploying or accessing the product, such as Amazon Machine Image (AMI), Software as a Service (SaaS), or Container.
+        /// This member is required.
+        public var fulfillmentOptionSummaries: [MarketplaceDiscoveryClientTypes.FulfillmentOptionSummary]?
+        /// A list of key features that the product offers to customers.
+        /// This member is required.
+        public var highlights: [Swift.String]?
+        /// The default listing identifier associated with the product.
+        /// This member is required.
+        public var listingId: Swift.String?
+        /// The locale of the returned content. This value indicates whether the response contains content in the requested locale or fell back to the default locale. See Locale for details.
+        public var locale: Swift.String?
+        /// The URL of the logo thumbnail image for the product.
+        /// This member is required.
+        public var logoThumbnailUrl: Swift.String?
+        /// A detailed description of what the product does, in paragraph format.
+        /// This member is required.
+        public var longDescription: Swift.String?
+        /// The entity who manufactured the product.
+        /// This member is required.
+        public var manufacturer: MarketplaceDiscoveryClientTypes.SellerInformation?
+        /// The unique identifier of the product.
+        /// This member is required.
+        public var productId: Swift.String?
+        /// The human-readable display name of the product.
+        /// This member is required.
+        public var productName: Swift.String?
+        /// Embedded promotional media provided by the creator of the product, such as images and videos.
+        /// This member is required.
+        public var promotionalMedia: [MarketplaceDiscoveryClientTypes.PromotionalMedia]?
+        /// Indicators describing purchase characteristics of this product, such as whether you can subscribe to it or use it without a subscription. The list is empty when no special purchase conditions apply.
+        /// This member is required.
+        public var purchaseIndicators: [MarketplaceDiscoveryClientTypes.PurchaseIndicator]?
+        /// Resources that provide further information about using the product or requesting support, such as documentation links, support contacts, and usage instructions.
+        /// This member is required.
+        public var resources: [MarketplaceDiscoveryClientTypes.Resource]?
+        /// The engagement options available to you, such as buying now, requesting a private offer, or requesting a demo.
+        /// This member is required.
+        public var sellerEngagements: [MarketplaceDiscoveryClientTypes.SellerEngagement]?
+        /// A 1–3 sentence summary describing the key aspects of the product.
+        /// This member is required.
+        public var shortDescription: Swift.String?
+
+        public init(
+            catalog: Swift.String? = nil,
+            categories: [MarketplaceDiscoveryClientTypes.Category]? = nil,
+            deployedOnAws: MarketplaceDiscoveryClientTypes.DeployedOnAwsStatus? = nil,
+            fulfillmentOptionSummaries: [MarketplaceDiscoveryClientTypes.FulfillmentOptionSummary]? = nil,
+            highlights: [Swift.String]? = nil,
+            listingId: Swift.String? = nil,
+            locale: Swift.String? = nil,
+            logoThumbnailUrl: Swift.String? = nil,
+            longDescription: Swift.String? = nil,
+            manufacturer: MarketplaceDiscoveryClientTypes.SellerInformation? = nil,
+            productId: Swift.String? = nil,
+            productName: Swift.String? = nil,
+            promotionalMedia: [MarketplaceDiscoveryClientTypes.PromotionalMedia]? = nil,
+            purchaseIndicators: [MarketplaceDiscoveryClientTypes.PurchaseIndicator]? = [],
+            resources: [MarketplaceDiscoveryClientTypes.Resource]? = nil,
+            sellerEngagements: [MarketplaceDiscoveryClientTypes.SellerEngagement]? = nil,
+            shortDescription: Swift.String? = nil
+        ) {
+            self.catalog = catalog
+            self.categories = categories
+            self.deployedOnAws = deployedOnAws
+            self.fulfillmentOptionSummaries = fulfillmentOptionSummaries
+            self.highlights = highlights
+            self.listingId = listingId
+            self.locale = locale
+            self.logoThumbnailUrl = logoThumbnailUrl
+            self.longDescription = longDescription
+            self.manufacturer = manufacturer
+            self.productId = productId
+            self.productName = productName
+            self.promotionalMedia = promotionalMedia
+            self.purchaseIndicators = purchaseIndicators
+            self.resources = resources
+            self.sellerEngagements = sellerEngagements
+            self.shortDescription = shortDescription
+        }
+    }
+}
+
+public struct BatchGetProductOutput: Swift.Sendable {
+    /// Failures for individual product IDs. The list is empty when every requested product was returned. Each requested product ID appears either in products or in errors, never both.
+    /// This member is required.
+    public var errors: [MarketplaceDiscoveryClientTypes.BatchGetError]?
+    /// The products that were found. Each item matches the GetProduct output for that product and includes its own locale.
+    /// This member is required.
+    public var products: [MarketplaceDiscoveryClientTypes.GetProductResult]?
+
+    public init(
+        errors: [MarketplaceDiscoveryClientTypes.BatchGetError]? = nil,
+        products: [MarketplaceDiscoveryClientTypes.GetProductResult]? = nil
+    ) {
+        self.errors = errors
+        self.products = products
+    }
+}
+
+/// The specified resource doesn't exist. Verify that the identifier is correct.
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ResourceNotFoundException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+public struct GetListingInput: Swift.Sendable {
+    /// The unique identifier of the listing to retrieve.
+    /// This member is required.
+    public var listingId: Swift.String?
+    /// The preferred locale for response content, as a Best Current Practice 47 (BCP 47) language tag or a comma-separated priority list of language tags. See Locale for supported values, constraints, fallback behavior, and the default locale. If you omit this field, the service returns content in the default locale.
+    public var locale: Swift.String?
+
+    public init(
+        listingId: Swift.String? = nil,
+        locale: Swift.String? = nil
+    ) {
+        self.listingId = listingId
+        self.locale = locale
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// Summary information about an offer, including the offer identifier, name, and seller of record.
+    public struct OfferInformation: Swift.Sendable {
+        /// The unique identifier of the offer.
+        /// This member is required.
+        public var offerId: Swift.String?
+        /// The display name of the offer.
+        public var offerName: Swift.String?
+        /// The entity responsible for selling the product under this offer.
+        /// This member is required.
+        public var sellerOfRecord: MarketplaceDiscoveryClientTypes.SellerInformation?
+
+        public init(
+            offerId: Swift.String? = nil,
+            offerName: Swift.String? = nil,
+            sellerOfRecord: MarketplaceDiscoveryClientTypes.SellerInformation? = nil
+        ) {
+            self.offerId = offerId
+            self.offerName = offerName
+            self.sellerOfRecord = sellerOfRecord
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// A product and offer associated with a listing.
+    public struct ListingAssociatedEntity: Swift.Sendable {
+        /// Information about the default offer associated with the listing.
+        public var offer: MarketplaceDiscoveryClientTypes.OfferInformation?
+        /// Information about the product associated with the listing.
+        public var product: MarketplaceDiscoveryClientTypes.ProductInformation?
+
+        public init(
+            offer: MarketplaceDiscoveryClientTypes.OfferInformation? = nil,
+            product: MarketplaceDiscoveryClientTypes.ProductInformation? = nil
+        ) {
+            self.offer = offer
+            self.product = product
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// The type of a listing badge. This field has one of the following values: AWS_FREE_TIER The listing is eligible for the AWS Free Tier. DEPLOYED_ON_AWS The products in the listing are deployed on AWS infrastructure. FREE_TRIAL The listing offers a free trial. MULTI_PRODUCT The listing is a multi-product solution. QUICK_LAUNCH The listing supports Quick Launch, an AWS Marketplace deployment option that reduces the time, resources, and steps required to configure, deploy, and launch the software.
+    public enum ListingBadgeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case awsFreeTier
+        case deployedOnAws
+        case freeTrial
+        case multiProduct
+        case quickLaunch
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ListingBadgeType] {
+            return [
+                .awsFreeTier,
+                .deployedOnAws,
+                .freeTrial,
+                .multiProduct,
+                .quickLaunch
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .awsFreeTier: return "AWS_FREE_TIER"
+            case .deployedOnAws: return "DEPLOYED_ON_AWS"
+            case .freeTrial: return "FREE_TRIAL"
+            case .multiProduct: return "MULTI_PRODUCT"
+            case .quickLaunch: return "QUICK_LAUNCH"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// A badge indicating a special attribute of a listing, such as free tier eligibility or Quick Launch support.
+    public struct ListingBadge: Swift.Sendable {
+        /// The machine-readable type of the badge. See ListingBadgeType for the values.
+        /// This member is required.
+        public var badgeType: MarketplaceDiscoveryClientTypes.ListingBadgeType?
+        /// The human-readable name of the badge.
+        /// This member is required.
+        public var displayName: Swift.String?
+
+        public init(
+            badgeType: MarketplaceDiscoveryClientTypes.ListingBadgeType? = nil,
+            displayName: Swift.String? = nil
+        ) {
+            self.badgeType = badgeType
+            self.displayName = displayName
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    public enum PricingUnitType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case bandwidth
+        case data
+        case hosts
+        case requests
+        case tiers
+        case units
+        case users
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PricingUnitType] {
+            return [
+                .bandwidth,
+                .data,
+                .hosts,
+                .requests,
+                .tiers,
+                .units,
+                .users
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .bandwidth: return "BANDWIDTH"
+            case .data: return "DATA"
+            case .hosts: return "HOSTS"
+            case .requests: return "REQUESTS"
+            case .tiers: return "TIERS"
+            case .units: return "UNITS"
+            case .users: return "USERS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// A pricing unit that defines the billing dimension for a listing, such as users, hosts, bandwidth, or data.
+    public struct PricingUnit: Swift.Sendable {
+        /// The human-readable name of the pricing unit.
+        /// This member is required.
+        public var displayName: Swift.String?
+        /// The machine-readable type of the pricing unit.
+        /// This member is required.
+        public var pricingUnitType: MarketplaceDiscoveryClientTypes.PricingUnitType?
+
+        public init(
+            displayName: Swift.String? = nil,
+            pricingUnitType: MarketplaceDiscoveryClientTypes.PricingUnitType? = nil
+        ) {
+            self.displayName = displayName
+            self.pricingUnitType = pricingUnitType
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    public enum ReviewSourceId: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case awsMarketplace
+        case g2
+        case peerspot
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ReviewSourceId] {
+            return [
+                .awsMarketplace,
+                .g2,
+                .peerspot
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .awsMarketplace: return "AWS_MARKETPLACE"
+            case .g2: return "G2"
+            case .peerspot: return "PEERSPOT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// A review summary from a specific source, including the average rating and total review count.
+    public struct ReviewSourceSummary: Swift.Sendable {
+        /// The average rating across all reviews from this source.
+        /// This member is required.
+        public var averageRating: Swift.String?
+        /// The machine-readable identifier of the review source. This field has one of the following values: AWS_MARKETPLACE The reviews come from AWS Marketplace. G2 The reviews come from G2. PEERSPOT The reviews come from PeerSpot.
+        /// This member is required.
+        public var sourceId: MarketplaceDiscoveryClientTypes.ReviewSourceId?
+        /// The name of the review source. This field has one of the following values:
+        ///
+        /// * AWS Marketplace
+        ///
+        /// * G2
+        ///
+        /// * PeerSpot
+        /// This member is required.
+        public var sourceName: Swift.String?
+        /// The URL where you can read the reviews at their source.
+        public var sourceUrl: Swift.String?
+        /// The total number of reviews available from this source.
+        /// This member is required.
+        public var totalReviews: Swift.Int?
+
+        public init(
+            averageRating: Swift.String? = nil,
+            sourceId: MarketplaceDiscoveryClientTypes.ReviewSourceId? = nil,
+            sourceName: Swift.String? = nil,
+            sourceUrl: Swift.String? = nil,
+            totalReviews: Swift.Int? = nil
+        ) {
+            self.averageRating = averageRating
+            self.sourceId = sourceId
+            self.sourceName = sourceName
+            self.sourceUrl = sourceUrl
+            self.totalReviews = totalReviews
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// A summary of customer reviews available for a listing, aggregated by review source.
+    public struct ReviewSummary: Swift.Sendable {
+        /// Review summaries from different sources, such as AWS Marketplace, G2, and PeerSpot.
+        /// This member is required.
+        public var reviewSourceSummaries: [MarketplaceDiscoveryClientTypes.ReviewSourceSummary]?
+
+        public init(
+            reviewSourceSummaries: [MarketplaceDiscoveryClientTypes.ReviewSourceSummary]? = nil
+        ) {
+            self.reviewSourceSummaries = reviewSourceSummaries
         }
     }
 }
@@ -1274,170 +2245,6 @@ public struct GetOfferInput: Swift.Sendable {
     ) {
         self.locale = locale
         self.offerId = offerId
-    }
-}
-
-extension MarketplaceDiscoveryClientTypes {
-
-    /// Summary information about an offer set, including the identifier and seller of record.
-    public struct OfferSetInformation: Swift.Sendable {
-        /// The unique identifier of the offer set.
-        /// This member is required.
-        public var offerSetId: Swift.String?
-        /// The entity responsible for selling the products under this offer set.
-        /// This member is required.
-        public var sellerOfRecord: MarketplaceDiscoveryClientTypes.SellerInformation?
-
-        public init(
-            offerSetId: Swift.String? = nil,
-            sellerOfRecord: MarketplaceDiscoveryClientTypes.SellerInformation? = nil
-        ) {
-            self.offerSetId = offerSetId
-            self.sellerOfRecord = sellerOfRecord
-        }
-    }
-}
-
-extension MarketplaceDiscoveryClientTypes {
-
-    /// A product and optional offer set associated with an offer.
-    public struct OfferAssociatedEntity: Swift.Sendable {
-        /// Information about the offer set, if the offer is part of a bundled offer set.
-        public var offerSet: MarketplaceDiscoveryClientTypes.OfferSetInformation?
-        /// Information about the product associated with the offer.
-        /// This member is required.
-        public var product: MarketplaceDiscoveryClientTypes.ProductInformation?
-
-        public init(
-            offerSet: MarketplaceDiscoveryClientTypes.OfferSetInformation? = nil,
-            product: MarketplaceDiscoveryClientTypes.ProductInformation? = nil
-        ) {
-            self.offerSet = offerSet
-            self.product = product
-        }
-    }
-}
-
-extension MarketplaceDiscoveryClientTypes {
-
-    /// The type of a purchase option badge. This field has one of the following values: AMENDMENT The purchase option amends an existing agreement. AUTO_RENEW The purchase option includes auto-renewal terms that the seller configured. FUTURE_DATED The purchase option is future-dated. PRIVATE_PRICING The purchase option has private pricing. REPLACEMENT_OFFER The purchase option replaces an existing agreement.
-    public enum PurchaseOptionBadgeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case amendment
-        case autoRenew
-        case futureDated
-        case privatePricing
-        case replacementOffer
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [PurchaseOptionBadgeType] {
-            return [
-                .amendment,
-                .autoRenew,
-                .futureDated,
-                .privatePricing,
-                .replacementOffer
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .amendment: return "AMENDMENT"
-            case .autoRenew: return "AUTO_RENEW"
-            case .futureDated: return "FUTURE_DATED"
-            case .privatePricing: return "PRIVATE_PRICING"
-            case .replacementOffer: return "REPLACEMENT_OFFER"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-extension MarketplaceDiscoveryClientTypes {
-
-    /// A badge indicating a special attribute of a purchase option, such as private pricing or future-dated.
-    public struct PurchaseOptionBadge: Swift.Sendable {
-        /// The machine-readable type of the badge. See PurchaseOptionBadgeType for the values.
-        /// This member is required.
-        public var badgeType: MarketplaceDiscoveryClientTypes.PurchaseOptionBadgeType?
-        /// The human-readable name of the badge.
-        /// This member is required.
-        public var displayName: Swift.String?
-
-        public init(
-            badgeType: MarketplaceDiscoveryClientTypes.PurchaseOptionBadgeType? = nil,
-            displayName: Swift.String? = nil
-        ) {
-            self.badgeType = badgeType
-            self.displayName = displayName
-        }
-    }
-}
-
-extension MarketplaceDiscoveryClientTypes {
-
-    /// The type of a seller compliance document. This field has one of the following values: IN_FORM_41 A Form 41 tax filing. IN_NO_PERMANENT_ESTABLISHMENT_DECLARATION A No Permanent Establishment declaration. IN_TAX_RESIDENCY_CERTIFICATE A tax residency certificate.
-    public enum SellerComplianceDocumentType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case inForm41
-        case inNoPermanentEstablishmentDeclaration
-        case inTaxResidencyCertificate
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [SellerComplianceDocumentType] {
-            return [
-                .inForm41,
-                .inNoPermanentEstablishmentDeclaration,
-                .inTaxResidencyCertificate
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .inForm41: return "IN_FORM_41"
-            case .inNoPermanentEstablishmentDeclaration: return "IN_NO_PERMANENT_ESTABLISHMENT_DECLARATION"
-            case .inTaxResidencyCertificate: return "IN_TAX_RESIDENCY_CERTIFICATE"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-extension MarketplaceDiscoveryClientTypes {
-
-    /// A tax or regulatory compliance document that the seller provides.
-    public struct SellerComplianceDocument: Swift.Sendable {
-        /// The format of the document value.
-        /// This member is required.
-        public var contentType: MarketplaceDiscoveryClientTypes.ResourceContentType?
-        /// The document name.
-        public var displayName: Swift.String?
-        /// The type of compliance document.
-        /// This member is required.
-        public var documentType: MarketplaceDiscoveryClientTypes.SellerComplianceDocumentType?
-        /// The document value.
-        /// This member is required.
-        public var value: Swift.String?
-
-        public init(
-            contentType: MarketplaceDiscoveryClientTypes.ResourceContentType? = nil,
-            displayName: Swift.String? = nil,
-            documentType: MarketplaceDiscoveryClientTypes.SellerComplianceDocumentType? = nil,
-            value: Swift.String? = nil
-        ) {
-            self.contentType = contentType
-            self.displayName = displayName
-            self.documentType = documentType
-            self.value = value
-        }
     }
 }
 
@@ -1628,7 +2435,9 @@ extension MarketplaceDiscoveryClientTypes {
 
     public enum TermType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case byolPricingTerm
+        case commitmentTerm
         case configurableUpfrontPricingTerm
+        case discountPricingTerm
         case fixedUpfrontPricingTerm
         case freeTrialPricingTerm
         case legalTerm
@@ -1645,7 +2454,9 @@ extension MarketplaceDiscoveryClientTypes {
         public static var allCases: [TermType] {
             return [
                 .byolPricingTerm,
+                .commitmentTerm,
                 .configurableUpfrontPricingTerm,
+                .discountPricingTerm,
                 .fixedUpfrontPricingTerm,
                 .freeTrialPricingTerm,
                 .legalTerm,
@@ -1668,7 +2479,9 @@ extension MarketplaceDiscoveryClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .byolPricingTerm: return "ByolPricingTerm"
+            case .commitmentTerm: return "CommitmentTerm"
             case .configurableUpfrontPricingTerm: return "ConfigurableUpfrontPricingTerm"
+            case .discountPricingTerm: return "DiscountPricingTerm"
             case .fixedUpfrontPricingTerm: return "FixedUpfrontPricingTerm"
             case .freeTrialPricingTerm: return "FreeTrialPricingTerm"
             case .legalTerm: return "LegalTerm"
@@ -1702,6 +2515,37 @@ extension MarketplaceDiscoveryClientTypes {
             type: MarketplaceDiscoveryClientTypes.TermType? = nil
         ) {
             self.id = id
+            self.type = type
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// Describes a commitment term that provides the total pre-tax amount that the buyer commits to spend over the duration of the agreement.
+    public struct CommitmentTerm: Swift.Sendable {
+        /// Defines the currency for the prices in this term.
+        /// This member is required.
+        public var currencyCode: Swift.String?
+        /// The unique identifier of the term.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The total amount committed for the duration of the agreement, before tax, in the currency given by currencyCode.
+        /// This member is required.
+        public var totalAmount: Swift.String?
+        /// The category of the term.
+        /// This member is required.
+        public var type: MarketplaceDiscoveryClientTypes.TermType?
+
+        public init(
+            currencyCode: Swift.String? = nil,
+            id: Swift.String? = nil,
+            totalAmount: Swift.String? = nil,
+            type: MarketplaceDiscoveryClientTypes.TermType? = nil
+        ) {
+            self.currencyCode = currencyCode
+            self.id = id
+            self.totalAmount = totalAmount
             self.type = type
         }
     }
@@ -2672,6 +3516,8 @@ extension MarketplaceDiscoveryClientTypes {
         case variablepaymentterm(MarketplaceDiscoveryClientTypes.VariablePaymentTerm)
         /// A net payment term.
         case netpaymentterm(MarketplaceDiscoveryClientTypes.NetPaymentTerm)
+        /// Describes a commitment term that provides the total pre-tax amount that the buyer commits to spend over the duration of the agreement.
+        case commitmentterm(MarketplaceDiscoveryClientTypes.CommitmentTerm)
         case sdkUnknown(Swift.String)
     }
 }
@@ -2696,6 +3542,337 @@ public struct GetOfferTermsOutput: Swift.Sendable {
     }
 }
 
+public struct GetPrincipalOfferInput: Swift.Sendable {
+    /// A Best Current Practice 47 (BCP 47) language tag or comma-separated priority list of language tags that specifies the preferred locale for response content. The field accepts a maximum of two language tags. The service resolves a locale string to the nearest supported locale. A locale string can contain the following tags:
+    ///
+    /// * Preferred locale (first tag) – The locale you want the service to return content in.
+    ///
+    /// * Fallback locale (optional, second tag) – The service default locale (en-US or en). The service returns content in this locale when translated content for the preferred locale is unavailable.
+    ///
+    ///
+    /// The field is optional. If you omit this field or set it to null, the service returns content in the default locale (en-US). The service supports the following locales: en-US English (service default, also resolves from en) fr French es Spanish ko Korean ja Japanese The fallback behavior is as follows:
+    ///
+    /// * If translated content for the preferred locale is unavailable, the service returns content in the default locale.
+    ///
+    /// * If the preferred locale is not supported and you provide no fallback, the service returns a ValidationException.
+    ///
+    /// * If you provide an unsupported locale with the default locale as fallback (for example, xx, en-US), the service returns content in the default locale.
+    ///
+    ///
+    /// The locale field in Get API responses indicates the locale of the returned content. You can use this field to determine whether the response contains content in the requested locale or the default locale. The following examples show how the field works: fr Request French content. If unavailable, falls back to en-US. fr, en-US Request French content with explicit fallback to English. en-US Request content in the default locale.
+    public var locale: Swift.String?
+    /// The unique identifier of the principal offer to retrieve.
+    /// This member is required.
+    public var principalOfferId: Swift.String?
+
+    public init(
+        locale: Swift.String? = nil,
+        principalOfferId: Swift.String? = nil
+    ) {
+        self.locale = locale
+        self.principalOfferId = principalOfferId
+    }
+}
+
+public struct GetPrincipalOfferOutput: Swift.Sendable {
+    /// An encoded string that you pass when you accept the terms and create an agreement.
+    /// This member is required.
+    public var agreementProposalId: Swift.String?
+    /// The date and time when the principal offer became available to you.
+    public var availableFromTime: Foundation.Date?
+    /// Badges indicating special attributes of the principal offer, such as private pricing.
+    /// This member is required.
+    public var badges: [MarketplaceDiscoveryClientTypes.PurchaseOptionBadge]?
+    /// The name of the catalog that the principal offer belongs to.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// The date and time until which you can accept the principal offer. This value is null for principal offers that never expire.
+    public var expirationTime: Foundation.Date?
+    /// A Best Current Practice 47 (BCP 47) language tag or comma-separated priority list of language tags that specifies the preferred locale for response content. The field accepts a maximum of two language tags. The service resolves a locale string to the nearest supported locale. A locale string can contain the following tags:
+    ///
+    /// * Preferred locale (first tag) – The locale you want the service to return content in.
+    ///
+    /// * Fallback locale (optional, second tag) – The service default locale (en-US or en). The service returns content in this locale when translated content for the preferred locale is unavailable.
+    ///
+    ///
+    /// The field is optional. If you omit this field or set it to null, the service returns content in the default locale (en-US). The service supports the following locales: en-US English (service default, also resolves from en) fr French es Spanish ko Korean ja Japanese The fallback behavior is as follows:
+    ///
+    /// * If translated content for the preferred locale is unavailable, the service returns content in the default locale.
+    ///
+    /// * If the preferred locale is not supported and you provide no fallback, the service returns a ValidationException.
+    ///
+    /// * If you provide an unsupported locale with the default locale as fallback (for example, xx, en-US), the service returns content in the default locale.
+    ///
+    ///
+    /// The locale field in Get API responses indicates the locale of the returned content. You can use this field to determine whether the response contains content in the requested locale or the default locale. The following examples show how the field works: fr Request French content. If unavailable, falls back to en-US. fr, en-US Request French content with explicit fallback to English. en-US Request content in the default locale.
+    public var locale: Swift.String?
+    /// The unique identifier of the principal offer.
+    /// This member is required.
+    public var principalOfferId: Swift.String?
+    /// The display name of the principal offer. The seller provides this free-form text.
+    public var principalOfferName: Swift.String?
+    /// The entity responsible for selling this principal offer.
+    /// This member is required.
+    public var sellerOfRecord: MarketplaceDiscoveryClientTypes.SellerInformation?
+
+    public init(
+        agreementProposalId: Swift.String? = nil,
+        availableFromTime: Foundation.Date? = nil,
+        badges: [MarketplaceDiscoveryClientTypes.PurchaseOptionBadge]? = nil,
+        catalog: Swift.String? = nil,
+        expirationTime: Foundation.Date? = nil,
+        locale: Swift.String? = nil,
+        principalOfferId: Swift.String? = nil,
+        principalOfferName: Swift.String? = nil,
+        sellerOfRecord: MarketplaceDiscoveryClientTypes.SellerInformation? = nil
+    ) {
+        self.agreementProposalId = agreementProposalId
+        self.availableFromTime = availableFromTime
+        self.badges = badges
+        self.catalog = catalog
+        self.expirationTime = expirationTime
+        self.locale = locale
+        self.principalOfferId = principalOfferId
+        self.principalOfferName = principalOfferName
+        self.sellerOfRecord = sellerOfRecord
+    }
+}
+
+public struct GetPrincipalOfferTermsInput: Swift.Sendable {
+    /// A Best Current Practice 47 (BCP 47) language tag or comma-separated priority list of language tags that specifies the preferred locale for response content. The field accepts a maximum of two language tags. The service resolves a locale string to the nearest supported locale. A locale string can contain the following tags:
+    ///
+    /// * Preferred locale (first tag) – The locale you want the service to return content in.
+    ///
+    /// * Fallback locale (optional, second tag) – The service default locale (en-US or en). The service returns content in this locale when translated content for the preferred locale is unavailable.
+    ///
+    ///
+    /// The field is optional. If you omit this field or set it to null, the service returns content in the default locale (en-US). The service supports the following locales: en-US English (service default, also resolves from en) fr French es Spanish ko Korean ja Japanese The fallback behavior is as follows:
+    ///
+    /// * If translated content for the preferred locale is unavailable, the service returns content in the default locale.
+    ///
+    /// * If the preferred locale is not supported and you provide no fallback, the service returns a ValidationException.
+    ///
+    /// * If you provide an unsupported locale with the default locale as fallback (for example, xx, en-US), the service returns content in the default locale.
+    ///
+    ///
+    /// The locale field in Get API responses indicates the locale of the returned content. You can use this field to determine whether the response contains content in the requested locale or the default locale. The following examples show how the field works: fr Request French content. If unavailable, falls back to en-US. fr, en-US Request French content with explicit fallback to English. en-US Request content in the default locale.
+    public var locale: Swift.String?
+    /// The maximum number of terms to return in each call. If you omit this field, the default is 10. Use nextToken to retrieve the next page.
+    public var maxResults: Swift.Int?
+    /// If the service returns nextToken, more results are available. The value of nextToken is a unique pagination token for each page. Make the call again with the returned token to retrieve the next page. Keep all other arguments unchanged. Each pagination token expires after 24 hours. An expired pagination token returns a ValidationException.
+    public var nextToken: Swift.String?
+    /// The unique identifier of the principal offer whose terms to retrieve.
+    /// This member is required.
+    public var principalOfferId: Swift.String?
+
+    public init(
+        locale: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        principalOfferId: Swift.String? = nil
+    ) {
+        self.locale = locale
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.principalOfferId = principalOfferId
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// A product that a discount rule applies to.
+    public struct DiscountProduct: Swift.Sendable {
+        /// The unique identifier of the product.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The display name of the product.
+        /// This member is required.
+        public var productName: Swift.String?
+
+        public init(
+            id: Swift.String? = nil,
+            productName: Swift.String? = nil
+        ) {
+            self.id = id
+            self.productName = productName
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// The scope of a discount rule.
+    public struct DiscountAppliesTo: Swift.Sendable {
+        /// The products that the discount rule applies to.
+        /// This member is required.
+        public var products: [MarketplaceDiscoveryClientTypes.DiscountProduct]?
+
+        public init(
+            products: [MarketplaceDiscoveryClientTypes.DiscountProduct]? = nil
+        ) {
+            self.products = products
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// The discount for one dimension.
+    public struct DimensionDiscount: Swift.Sendable {
+        /// The key of the dimension that the discount applies to.
+        /// This member is required.
+        public var dimensionKey: Swift.String?
+        /// The discount percentage, from 0.00 to 100.00, with up to two decimal places.
+        /// This member is required.
+        public var discountPercentage: Swift.String?
+        /// The human-readable name of the dimension.
+        /// This member is required.
+        public var displayName: Swift.String?
+
+        public init(
+            dimensionKey: Swift.String? = nil,
+            discountPercentage: Swift.String? = nil,
+            displayName: Swift.String? = nil
+        ) {
+            self.dimensionKey = dimensionKey
+            self.discountPercentage = discountPercentage
+            self.displayName = displayName
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// Indicates whether price protection is enabled for a discount rule. Enabled Price protection is enabled. Disabled Price protection is disabled.
+    public enum PriceProtection: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PriceProtection] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "Disabled"
+            case .enabled: return "Enabled"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// A discount rule that applies per-dimension discounts to a set of products.
+    public struct DiscountRule: Swift.Sendable {
+        /// The products that the discount rule applies to.
+        /// This member is required.
+        public var appliesTo: MarketplaceDiscoveryClientTypes.DiscountAppliesTo?
+        /// The discount percentage for each dimension that the rule covers.
+        /// This member is required.
+        public var dimensionDiscounts: [MarketplaceDiscoveryClientTypes.DimensionDiscount]?
+        /// Indicates whether price protection is enabled for this discount rule.
+        /// This member is required.
+        public var priceProtection: MarketplaceDiscoveryClientTypes.PriceProtection?
+
+        public init(
+            appliesTo: MarketplaceDiscoveryClientTypes.DiscountAppliesTo? = nil,
+            dimensionDiscounts: [MarketplaceDiscoveryClientTypes.DimensionDiscount]? = nil,
+            priceProtection: MarketplaceDiscoveryClientTypes.PriceProtection? = nil
+        ) {
+            self.appliesTo = appliesTo
+            self.dimensionDiscounts = dimensionDiscounts
+            self.priceProtection = priceProtection
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// Defines a discount pricing term.
+    public struct DiscountPricingTerm: Swift.Sendable {
+        /// The discount rules for this term.
+        /// This member is required.
+        public var discounts: [MarketplaceDiscoveryClientTypes.DiscountRule]?
+        /// The unique identifier of the term.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The category of the term.
+        /// This member is required.
+        public var type: MarketplaceDiscoveryClientTypes.TermType?
+
+        public init(
+            discounts: [MarketplaceDiscoveryClientTypes.DiscountRule]? = nil,
+            id: Swift.String? = nil,
+            type: MarketplaceDiscoveryClientTypes.TermType? = nil
+        ) {
+            self.discounts = discounts
+            self.id = id
+            self.type = type
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// A term attached to a principal offer. Each element contains exactly one term type, such as a discount pricing term, validity term, or legal term.
+    public enum PrincipalOfferTerm: Swift.Sendable {
+        /// A discount pricing term defining per-product, per-dimension discount percentages.
+        case discountpricingterm(MarketplaceDiscoveryClientTypes.DiscountPricingTerm)
+        /// A validity term specifying the duration or date range of the agreement.
+        case validityterm(MarketplaceDiscoveryClientTypes.ValidityTerm)
+        /// A legal term containing documents proposed to you.
+        case legalterm(MarketplaceDiscoveryClientTypes.LegalTerm)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+public struct GetPrincipalOfferTermsOutput: Swift.Sendable {
+    /// A Best Current Practice 47 (BCP 47) language tag or comma-separated priority list of language tags that specifies the preferred locale for response content. The field accepts a maximum of two language tags. The service resolves a locale string to the nearest supported locale. A locale string can contain the following tags:
+    ///
+    /// * Preferred locale (first tag) – The locale you want the service to return content in.
+    ///
+    /// * Fallback locale (optional, second tag) – The service default locale (en-US or en). The service returns content in this locale when translated content for the preferred locale is unavailable.
+    ///
+    ///
+    /// The field is optional. If you omit this field or set it to null, the service returns content in the default locale (en-US). The service supports the following locales: en-US English (service default, also resolves from en) fr French es Spanish ko Korean ja Japanese The fallback behavior is as follows:
+    ///
+    /// * If translated content for the preferred locale is unavailable, the service returns content in the default locale.
+    ///
+    /// * If the preferred locale is not supported and you provide no fallback, the service returns a ValidationException.
+    ///
+    /// * If you provide an unsupported locale with the default locale as fallback (for example, xx, en-US), the service returns content in the default locale.
+    ///
+    ///
+    /// The locale field in Get API responses indicates the locale of the returned content. You can use this field to determine whether the response contains content in the requested locale or the default locale. The following examples show how the field works: fr Request French content. If unavailable, falls back to en-US. fr, en-US Request French content with explicit fallback to English. en-US Request content in the default locale.
+    public var locale: Swift.String?
+    /// If the service returns nextToken, more results are available. The value of nextToken is a unique pagination token for each page. Make the call again with the returned token to retrieve the next page. Keep all other arguments unchanged. Each pagination token expires after 24 hours. An expired pagination token returns a ValidationException.
+    public var nextToken: Swift.String?
+    /// The terms attached to the principal offer. Each element contains exactly one term type.
+    /// This member is required.
+    public var terms: [MarketplaceDiscoveryClientTypes.PrincipalOfferTerm]?
+
+    public init(
+        locale: Swift.String? = nil,
+        nextToken: Swift.String? = nil,
+        terms: [MarketplaceDiscoveryClientTypes.PrincipalOfferTerm]? = nil
+    ) {
+        self.locale = locale
+        self.nextToken = nextToken
+        self.terms = terms
+    }
+}
+
 public struct GetProductInput: Swift.Sendable {
     /// The preferred locale for response content, as a Best Current Practice 47 (BCP 47) language tag or a comma-separated priority list of language tags. See Locale for supported values, constraints, fallback behavior, and the default locale. If you omit this field, the service returns content in the default locale.
     public var locale: Swift.String?
@@ -2709,38 +3886,6 @@ public struct GetProductInput: Swift.Sendable {
     ) {
         self.locale = locale
         self.productId = productId
-    }
-}
-
-extension MarketplaceDiscoveryClientTypes {
-
-    public enum DeployedOnAwsStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case deployed
-        case notApplicable
-        case notDeployed
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [DeployedOnAwsStatus] {
-            return [
-                .deployed,
-                .notApplicable,
-                .notDeployed
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .deployed: return "DEPLOYED"
-            case .notApplicable: return "NOT_APPLICABLE"
-            case .notDeployed: return "NOT_DEPLOYED"
-            case let .sdkUnknown(s): return s
-            }
-        }
     }
 }
 
@@ -4455,10 +5600,10 @@ extension MarketplaceDiscoveryClientTypes {
 
     /// A filter used to narrow purchase option results by product, seller, type, visibility, or availability.
     public struct PurchaseOptionFilter: Swift.Sendable {
-        /// The type of filter to apply. This field has one of the following values: AVAILABILITY_STATUS Filters by whether the purchase option is available or expired. PRODUCT_ID Filters by product. PURCHASE_OPTION_TYPE Filters by offer or offer set. SELLER_OF_RECORD_PROFILE_ID Filters by seller. VISIBILITY_SCOPE Filters by visibility. See filterValues for the values that each type accepts.
+        /// The type of filter to apply. This field has one of the following values: AVAILABILITY_STATUS Filters by whether the purchase option is available or expired. PRODUCT_ID Filters by product. PURCHASE_OPTION_TYPE Filters by offer, offer set, or principal offer. SELLER_OF_RECORD_PROFILE_ID Filters by seller. VISIBILITY_SCOPE Filters by visibility. See filterValues for the values that each type accepts.
         /// This member is required.
         public var filterType: MarketplaceDiscoveryClientTypes.PurchaseOptionFilterType?
-        /// The values to filter by. Supported values depend on filterType: AVAILABILITY_STATUS One or more availability statuses to filter by: AVAILABLE or EXPIRED. PRODUCT_ID One or more product identifiers to filter by. PURCHASE_OPTION_TYPE One or more purchase option types to filter by: OFFER or OFFERSET. SELLER_OF_RECORD_PROFILE_ID One or more seller profile identifiers to filter by. VISIBILITY_SCOPE The visibility scope to filter by: PRIVATE. To retrieve private offers and offer sets visible to you, use VISIBILITY_SCOPE with PRIVATE. Within one filter, a result matches if it has any of the values.
+        /// The values to filter by. Supported values depend on filterType: AVAILABILITY_STATUS One or more availability statuses to filter by: AVAILABLE or EXPIRED. PRODUCT_ID One or more product identifiers to filter by. PURCHASE_OPTION_TYPE One or more purchase option types to filter by: OFFER, OFFERSET, or PRINCIPAL_OFFER. SELLER_OF_RECORD_PROFILE_ID One or more seller profile identifiers to filter by. VISIBILITY_SCOPE The visibility scope to filter by: PRIVATE. To retrieve private offers and offer sets visible to you, use VISIBILITY_SCOPE with PRIVATE. Within one filter, a result matches if it has any of the values.
         /// This member is required.
         public var filterValues: [Swift.String]?
 
@@ -4525,12 +5670,14 @@ extension MarketplaceDiscoveryClientTypes {
     public enum PurchaseOptionType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case offer
         case offerset
+        case principalOffer
         case sdkUnknown(Swift.String)
 
         public static var allCases: [PurchaseOptionType] {
             return [
                 .offer,
-                .offerset
+                .offerset,
+                .principalOffer
             ]
         }
 
@@ -4543,6 +5690,7 @@ extension MarketplaceDiscoveryClientTypes {
             switch self {
             case .offer: return "OFFER"
             case .offerset: return "OFFERSET"
+            case .principalOffer: return "PRINCIPAL_OFFER"
             case let .sdkUnknown(s): return s
             }
         }
@@ -4551,9 +5699,9 @@ extension MarketplaceDiscoveryClientTypes {
 
 extension MarketplaceDiscoveryClientTypes {
 
-    /// Summary information about a purchase option (offer or offer set) available to you, including the seller, badges, and associated products.
+    /// Summary information about a purchase option (offer, offer set, or principal offer) available to you, including the seller and badges.
     public struct PurchaseOptionSummary: Swift.Sendable {
-        /// The products, offers, and offer sets associated with this purchase option.
+        /// The products, offers, and offer sets associated with this purchase option. For PRINCIPAL_OFFER purchase options, this list is empty.
         /// This member is required.
         public var associatedEntities: [MarketplaceDiscoveryClientTypes.PurchaseOptionAssociatedEntity]?
         /// The date and time when the purchase option became available to you.
@@ -4570,7 +5718,7 @@ extension MarketplaceDiscoveryClientTypes {
         public var purchaseOptionId: Swift.String?
         /// The display name of the purchase option.
         public var purchaseOptionName: Swift.String?
-        /// The type of purchase option. This field has one of the following values: OFFER An offer for a single product. OFFERSET An offer set that bundles offers for several products.
+        /// The type of purchase option. This field has one of the following values: OFFER An offer for a single product. OFFERSET An offer set that bundles offers for several products. PRINCIPAL_OFFER An offer whose terms apply across multiple products.
         /// This member is required.
         public var purchaseOptionType: MarketplaceDiscoveryClientTypes.PurchaseOptionType?
         /// The entity responsible for selling the product under this purchase option.
@@ -4604,7 +5752,7 @@ extension MarketplaceDiscoveryClientTypes {
 public struct ListPurchaseOptionsOutput: Swift.Sendable {
     /// If the service returns nextToken, more results are available. The value of nextToken is a unique pagination token for each page. Make the call again with the returned token to retrieve the next page. Keep all other arguments unchanged. Each pagination token expires after 24 hours. An expired pagination token returns a ValidationException.
     public var nextToken: Swift.String?
-    /// The purchase options available to you. Each option is either an offer for a single product or an offer set spanning multiple products.
+    /// The purchase options available to you. Each option is an offer for a single product, an offer set spanning multiple products, or a principal offer whose terms apply across multiple products.
     public var purchaseOptions: [MarketplaceDiscoveryClientTypes.PurchaseOptionSummary]?
 
     public init(
@@ -4625,6 +5773,7 @@ extension MarketplaceDiscoveryClientTypes {
         case deployedOnAws
         case fulfillmentOptionType
         case numberOfProducts
+        case paymentProtocol
         case pricingModel
         case pricingUnit
         case publisher
@@ -4642,6 +5791,7 @@ extension MarketplaceDiscoveryClientTypes {
                 .deployedOnAws,
                 .fulfillmentOptionType,
                 .numberOfProducts,
+                .paymentProtocol,
                 .pricingModel,
                 .pricingUnit,
                 .publisher,
@@ -4665,6 +5815,7 @@ extension MarketplaceDiscoveryClientTypes {
             case .deployedOnAws: return "DEPLOYED_ON_AWS"
             case .fulfillmentOptionType: return "FULFILLMENT_OPTION_TYPE"
             case .numberOfProducts: return "NUMBER_OF_PRODUCTS"
+            case .paymentProtocol: return "PAYMENT_PROTOCOL"
             case .pricingModel: return "PRICING_MODEL"
             case .pricingUnit: return "PRICING_UNIT"
             case .publisher: return "PUBLISHER"
@@ -4688,6 +5839,7 @@ extension MarketplaceDiscoveryClientTypes {
         case maxAverageCustomerRating
         case minAverageCustomerRating
         case numberOfProducts
+        case paymentProtocol
         case pricingModel
         case pricingUnit
         case productId
@@ -4707,6 +5859,7 @@ extension MarketplaceDiscoveryClientTypes {
                 .maxAverageCustomerRating,
                 .minAverageCustomerRating,
                 .numberOfProducts,
+                .paymentProtocol,
                 .pricingModel,
                 .pricingUnit,
                 .productId,
@@ -4732,6 +5885,7 @@ extension MarketplaceDiscoveryClientTypes {
             case .maxAverageCustomerRating: return "MAX_AVERAGE_CUSTOMER_RATING"
             case .minAverageCustomerRating: return "MIN_AVERAGE_CUSTOMER_RATING"
             case .numberOfProducts: return "NUMBER_OF_PRODUCTS"
+            case .paymentProtocol: return "PAYMENT_PROTOCOL"
             case .pricingModel: return "PRICING_MODEL"
             case .pricingUnit: return "PRICING_UNIT"
             case .productId: return "PRODUCT_ID"
@@ -4753,7 +5907,7 @@ extension MarketplaceDiscoveryClientTypes {
         /// The type of filter to apply. See filterValues for the supported types and their values.
         /// This member is required.
         public var filterType: MarketplaceDiscoveryClientTypes.SearchFilterType?
-        /// The values to filter by. Term filters accept multiple values, and a result matches if it has any of them. Range filters accept a single value. For filter types that have a facet type of the same name, use SearchFacets to retrieve the available values. The supported values for each filterType are as follows: CATEGORY One or more category identifiers. Matches listings in those categories. CERTIFICATES One or more certification identifiers, such as ISO_27001 or SOC2_TYPE_2. Matches listings that hold those certifications. DEPLOYED_ON_AWS The single value DEPLOYED_ON_AWS. Matches listings whose products are deployed on AWS infrastructure. FULFILLMENT_OPTION_TYPE One or more fulfillment option types, such as SAAS, AMAZON_MACHINE_IMAGE, or CONTAINER. Matches listings that you can deploy or access in those ways. MAX_AVERAGE_CUSTOMER_RATING A single rating between 0.0 and 5.0. Matches listings whose average customer rating is at or below that value. MIN_AVERAGE_CUSTOMER_RATING A single rating between 0.0 and 5.0. Matches listings whose average customer rating is at or above that value. NUMBER_OF_PRODUCTS SINGLE_PRODUCT or MULTI_PRODUCT. Matches single-product listings or multi-product solutions. PRICING_MODEL One or more of BYOL, CONTRACT, FREE, and USAGE. Matches listings with offers that use those pricing models. PRICING_UNIT One or more pricing units, such as USERS, HOSTS, or REQUESTS. Matches listings that bill by those units. PRODUCT_ID One or more product identifiers. Matches listings that contain those products. PUBLISHER One or more publisher identifiers. Matches listings from those sellers. SELLER_ENGAGEMENT One or more SellerEngagementType values, such as BUY_NOW or REQUEST_FOR_DEMO. Matches listings that offer those ways to engage with the seller. SPECIALIZATION One or more specialization identifiers. Matches listings that earned those specializations. SPECIALIZATION_CATEGORY One or more specialization category identifiers. Matches listings that earned a category under a specialization. TRUST_CENTER The single value HAS_TRUST_CENTER. Matches listings that have a trust center.
+        /// The values to filter by. Term filters accept multiple values, and a result matches if it has any of them. Range filters accept a single value. For filter types that have a facet type of the same name, use SearchFacets to retrieve the available values. The supported values for each filterType are as follows: CATEGORY One or more category identifiers. Matches listings in those categories. CERTIFICATES One or more certification identifiers, such as ISO_27001 or SOC2_TYPE_2. Matches listings that hold those certifications. DEPLOYED_ON_AWS The single value DEPLOYED_ON_AWS. Matches listings whose products are deployed on AWS infrastructure. FULFILLMENT_OPTION_TYPE One or more fulfillment option types, such as SAAS, AMAZON_MACHINE_IMAGE, or CONTAINER. Matches listings that you can deploy or access in those ways. MAX_AVERAGE_CUSTOMER_RATING A single rating between 0.0 and 5.0. Matches listings whose average customer rating is at or below that value. MIN_AVERAGE_CUSTOMER_RATING A single rating between 0.0 and 5.0. Matches listings whose average customer rating is at or above that value. NUMBER_OF_PRODUCTS SINGLE_PRODUCT or MULTI_PRODUCT. Matches single-product listings or multi-product solutions. PAYMENT_PROTOCOL One or more PaymentProtocolType values, such as X402. Matches listings that support those payment protocols. PRICING_MODEL One or more of BYOL, CONTRACT, FREE, and USAGE. Matches listings with offers that use those pricing models. PRICING_UNIT One or more pricing units, such as USERS, HOSTS, or REQUESTS. Matches listings that bill by those units. PRODUCT_ID One or more product identifiers. Matches listings that contain those products. PUBLISHER One or more publisher identifiers. Matches listings from those sellers. SELLER_ENGAGEMENT One or more SellerEngagementType values, such as BUY_NOW or REQUEST_FOR_DEMO. Matches listings that offer those ways to engage with the seller. SPECIALIZATION One or more specialization identifiers. Matches listings that earned those specializations. SPECIALIZATION_CATEGORY One or more specialization category identifiers. Matches listings that earned a category under a specialization. TRUST_CENTER The single value HAS_TRUST_CENTER. Matches listings that have a trust center.
         /// This member is required.
         public var filterValues: [Swift.String]?
 
@@ -4768,7 +5922,7 @@ extension MarketplaceDiscoveryClientTypes {
 }
 
 public struct SearchFacetsInput: Swift.Sendable {
-    /// The facet types to retrieve. If you omit this field or leave it empty, the service returns all available facets. The values for each facet type are as follows: AVERAGE_CUSTOMER_RATING Average customer ratings. To filter by rating, use MIN_AVERAGE_CUSTOMER_RATING and MAX_AVERAGE_CUSTOMER_RATING. CATEGORY Category identifiers. CERTIFICATES Certification identifiers, such as ISO_27001 or SOC2_TYPE_2. DEPLOYED_ON_AWS The single value DEPLOYED_ON_AWS, for listings whose products are deployed on AWS infrastructure. FULFILLMENT_OPTION_TYPE Fulfillment option types, such as SAAS, AMAZON_MACHINE_IMAGE, or CONTAINER. NUMBER_OF_PRODUCTS SINGLE_PRODUCT for single-product listings and MULTI_PRODUCT for multi-product solutions. PRICING_MODEL Pricing models, such as BYOL or USAGE. PRICING_UNIT Pricing units, such as USERS, HOSTS, or REQUESTS. PUBLISHER Publisher identifiers. SELLER_ENGAGEMENT SellerEngagementType values, such as BUY_NOW or REQUEST_FOR_DEMO. SPECIALIZATION Specialization identifiers. SPECIALIZATION_CATEGORY Specialization category identifiers. TRUST_CENTER The single value HAS_TRUST_CENTER, for listings that have a trust center.
+    /// The facet types to retrieve. If you omit this field or leave it empty, the service returns all available facets. The values for each facet type are as follows: AVERAGE_CUSTOMER_RATING Average customer ratings. To filter by rating, use MIN_AVERAGE_CUSTOMER_RATING and MAX_AVERAGE_CUSTOMER_RATING. CATEGORY Category identifiers. CERTIFICATES Certification identifiers, such as ISO_27001 or SOC2_TYPE_2. DEPLOYED_ON_AWS The single value DEPLOYED_ON_AWS, for listings whose products are deployed on AWS infrastructure. FULFILLMENT_OPTION_TYPE Fulfillment option types, such as SAAS, AMAZON_MACHINE_IMAGE, or CONTAINER. NUMBER_OF_PRODUCTS SINGLE_PRODUCT for single-product listings and MULTI_PRODUCT for multi-product solutions. PAYMENT_PROTOCOL PaymentProtocolType values, such as X402. PRICING_MODEL Pricing models, such as BYOL or USAGE. PRICING_UNIT Pricing units, such as USERS, HOSTS, or REQUESTS. PUBLISHER Publisher identifiers. SELLER_ENGAGEMENT SellerEngagementType values, such as BUY_NOW or REQUEST_FOR_DEMO. SPECIALIZATION Specialization identifiers. SPECIALIZATION_CATEGORY Specialization category identifiers. TRUST_CENTER The single value HAS_TRUST_CENTER, for listings that have a trust center.
     public var facetTypes: [MarketplaceDiscoveryClientTypes.SearchFacetType]?
     /// Filters to apply before retrieving facets. A result must match every filter. Within one filter, a result matches if it has any of the values.
     public var filters: [MarketplaceDiscoveryClientTypes.SearchFilter]?
@@ -4971,6 +6125,54 @@ extension MarketplaceDiscoveryClientTypes {
 
 extension MarketplaceDiscoveryClientTypes {
 
+    /// The type of payment protocol. X402 The x402 payment protocol.
+    public enum PaymentProtocolType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case x402
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PaymentProtocolType] {
+            return [
+                .x402
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .x402: return "X402"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
+    /// A payment protocol that a listing supports.
+    public struct PaymentProtocol: Swift.Sendable {
+        /// The human-readable name of the payment protocol.
+        /// This member is required.
+        public var displayName: Swift.String?
+        /// The machine-readable value of the payment protocol.
+        /// This member is required.
+        public var paymentProtocolType: MarketplaceDiscoveryClientTypes.PaymentProtocolType?
+
+        public init(
+            displayName: Swift.String? = nil,
+            paymentProtocolType: MarketplaceDiscoveryClientTypes.PaymentProtocolType? = nil
+        ) {
+            self.displayName = displayName
+            self.paymentProtocolType = paymentProtocolType
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes {
+
     /// Summary information for a certification associated with a listing.
     public struct TrustCenterCertificationSummary: Swift.Sendable {
         /// The certification type. The set of values is open and can include provider-defined certifications.
@@ -5134,6 +6336,8 @@ extension MarketplaceDiscoveryClientTypes {
         /// The URL of the logo thumbnail image for the listing.
         /// This member is required.
         public var logoThumbnailUrl: Swift.String?
+        /// The payment protocols that the listing supports.
+        public var paymentProtocols: [MarketplaceDiscoveryClientTypes.PaymentProtocol]?
         /// The pricing models for offers associated with this listing.
         /// This member is required.
         public var pricingModels: [MarketplaceDiscoveryClientTypes.PricingModel]?
@@ -5166,6 +6370,7 @@ extension MarketplaceDiscoveryClientTypes {
             listingId: Swift.String? = nil,
             listingName: Swift.String? = nil,
             logoThumbnailUrl: Swift.String? = nil,
+            paymentProtocols: [MarketplaceDiscoveryClientTypes.PaymentProtocol]? = nil,
             pricingModels: [MarketplaceDiscoveryClientTypes.PricingModel]? = nil,
             pricingUnits: [MarketplaceDiscoveryClientTypes.PricingUnit]? = nil,
             publisher: MarketplaceDiscoveryClientTypes.SellerInformation? = nil,
@@ -5184,6 +6389,7 @@ extension MarketplaceDiscoveryClientTypes {
             self.listingId = listingId
             self.listingName = listingName
             self.logoThumbnailUrl = logoThumbnailUrl
+            self.paymentProtocols = paymentProtocols
             self.pricingModels = pricingModels
             self.pricingUnits = pricingUnits
             self.publisher = publisher
@@ -5299,6 +6505,20 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     }
 }
 
+extension BatchGetOfferInput {
+
+    static func urlPathProvider(_ value: BatchGetOfferInput) -> Swift.String? {
+        return "/2026-02-05/batchGetOffer"
+    }
+}
+
+extension BatchGetProductInput {
+
+    static func urlPathProvider(_ value: BatchGetProductInput) -> Swift.String? {
+        return "/2026-02-05/batchGetProduct"
+    }
+}
+
 extension GetListingInput {
 
     static func urlPathProvider(_ value: GetListingInput) -> Swift.String? {
@@ -5324,6 +6544,20 @@ extension GetOfferTermsInput {
 
     static func urlPathProvider(_ value: GetOfferTermsInput) -> Swift.String? {
         return "/2026-02-05/getOfferTerms"
+    }
+}
+
+extension GetPrincipalOfferInput {
+
+    static func urlPathProvider(_ value: GetPrincipalOfferInput) -> Swift.String? {
+        return "/2026-02-05/getPrincipalOffer"
+    }
+}
+
+extension GetPrincipalOfferTermsInput {
+
+    static func urlPathProvider(_ value: GetPrincipalOfferTermsInput) -> Swift.String? {
+        return "/2026-02-05/getPrincipalOfferTerms"
     }
 }
 
@@ -5369,6 +6603,22 @@ extension SearchListingsInput {
     }
 }
 
+extension BatchGetOfferInput {
+
+    static func write(value: BatchGetOfferInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["requests"].writeList(value.requests, memberWritingClosure: MarketplaceDiscoveryClientTypes.BatchGetOfferRequestEntry.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension BatchGetProductInput {
+
+    static func write(value: BatchGetProductInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["requests"].writeList(value.requests, memberWritingClosure: MarketplaceDiscoveryClientTypes.BatchGetProductRequestEntry.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
 extension GetListingInput {
 
     static func write(value: GetListingInput?, to writer: SmithyJSON.Writer) throws {
@@ -5404,6 +6654,26 @@ extension GetOfferTermsInput {
         try writer["maxResults"].write(value.maxResults)
         try writer["nextToken"].write(value.nextToken)
         try writer["offerId"].write(value.offerId)
+    }
+}
+
+extension GetPrincipalOfferInput {
+
+    static func write(value: GetPrincipalOfferInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["locale"].write(value.locale)
+        try writer["principalOfferId"].write(value.principalOfferId)
+    }
+}
+
+extension GetPrincipalOfferTermsInput {
+
+    static func write(value: GetPrincipalOfferTermsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["locale"].write(value.locale)
+        try writer["maxResults"].write(value.maxResults)
+        try writer["nextToken"].write(value.nextToken)
+        try writer["principalOfferId"].write(value.principalOfferId)
     }
 }
 
@@ -5473,6 +6743,32 @@ extension SearchListingsInput {
         try writer["searchText"].write(value.searchText)
         try writer["sortBy"].write(value.sortBy)
         try writer["sortOrder"].write(value.sortOrder)
+    }
+}
+
+extension BatchGetOfferOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> BatchGetOfferOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = BatchGetOfferOutput()
+        value.errors = try reader["errors"].readListIfPresent(memberReadingClosure: MarketplaceDiscoveryClientTypes.BatchGetError.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.offers = try reader["offers"].readListIfPresent(memberReadingClosure: MarketplaceDiscoveryClientTypes.GetOfferResult.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension BatchGetProductOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> BatchGetProductOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = BatchGetProductOutput()
+        value.errors = try reader["errors"].readListIfPresent(memberReadingClosure: MarketplaceDiscoveryClientTypes.BatchGetError.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.products = try reader["products"].readListIfPresent(memberReadingClosure: MarketplaceDiscoveryClientTypes.GetProductResult.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
     }
 }
 
@@ -5565,6 +6861,40 @@ extension GetOfferTermsOutput {
         value.locale = try reader["locale"].readIfPresent()
         value.nextToken = try reader["nextToken"].readIfPresent()
         value.offerTerms = try reader["offerTerms"].readListIfPresent(memberReadingClosure: MarketplaceDiscoveryClientTypes.OfferTerm.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension GetPrincipalOfferOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetPrincipalOfferOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetPrincipalOfferOutput()
+        value.agreementProposalId = try reader["agreementProposalId"].readIfPresent() ?? ""
+        value.availableFromTime = try reader["availableFromTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.badges = try reader["badges"].readListIfPresent(memberReadingClosure: MarketplaceDiscoveryClientTypes.PurchaseOptionBadge.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.catalog = try reader["catalog"].readIfPresent() ?? ""
+        value.expirationTime = try reader["expirationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.locale = try reader["locale"].readIfPresent()
+        value.principalOfferId = try reader["principalOfferId"].readIfPresent() ?? ""
+        value.principalOfferName = try reader["principalOfferName"].readIfPresent()
+        value.sellerOfRecord = try reader["sellerOfRecord"].readIfPresent(with: MarketplaceDiscoveryClientTypes.SellerInformation.read(from:))
+        return value
+    }
+}
+
+extension GetPrincipalOfferTermsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetPrincipalOfferTermsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetPrincipalOfferTermsOutput()
+        value.locale = try reader["locale"].readIfPresent()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.terms = try reader["terms"].readListIfPresent(memberReadingClosure: MarketplaceDiscoveryClientTypes.PrincipalOfferTerm.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
     }
 }
@@ -5676,6 +7006,34 @@ func httpServiceError(baseError: ClientRuntime.RestJSONError) throws -> Swift.Er
     }
 }
 
+enum BatchGetOfferOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum BatchGetProductOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum GetListingOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -5722,6 +7080,36 @@ enum GetOfferSetOutputError {
 }
 
 enum GetOfferTermsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetPrincipalOfferOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetPrincipalOfferTermsOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
@@ -5960,6 +7348,74 @@ extension MarketplaceDiscoveryClientTypes.AmazonMachineImageSecurityGroup {
     }
 }
 
+extension MarketplaceDiscoveryClientTypes.ApiAccessConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceDiscoveryClientTypes.ApiAccessConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "registrationWithSeller":
+                return .registrationwithseller(try reader["registrationWithSeller"].read(with: MarketplaceDiscoveryClientTypes.ApiRegistrationWithSellerConfiguration.read(from:)))
+            case "agenticCommerce":
+                return .agenticcommerce(try reader["agenticCommerce"].read(with: MarketplaceDiscoveryClientTypes.ApiAgenticCommerceConfiguration.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes.ApiAgenticCommerceConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceDiscoveryClientTypes.ApiAgenticCommerceConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceDiscoveryClientTypes.ApiAgenticCommerceConfiguration()
+        value.paymentProtocols = try reader["paymentProtocols"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<MarketplaceDiscoveryClientTypes.ApiPaymentProtocol>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.publicKeySource = try reader["publicKeySource"].readIfPresent(with: MarketplaceDiscoveryClientTypes.ApiPublicKeySource.read(from:))
+        return value
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes.ApiEndpoint {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceDiscoveryClientTypes.ApiEndpoint {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceDiscoveryClientTypes.ApiEndpoint()
+        value.name = try reader["name"].readIfPresent()
+        value.endpointType = try reader["endpointType"].readIfPresent()
+        value.endpointUrl = try reader["endpointUrl"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.authorizationTypes = try reader["authorizationTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<MarketplaceDiscoveryClientTypes.ApiAuthorizationType>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.integrationProtocols = try reader["integrationProtocols"].readListIfPresent(memberReadingClosure: MarketplaceDiscoveryClientTypes.ApiIntegrationProtocol.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.schemas = try reader["schemas"].readListIfPresent(memberReadingClosure: MarketplaceDiscoveryClientTypes.ApiEndpointSchema.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.endpointUrlParameters = try reader["endpointUrlParameters"].readListIfPresent(memberReadingClosure: MarketplaceDiscoveryClientTypes.ApiEndpointUrlParameter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.estimatedCostDescription = try reader["estimatedCostDescription"].readIfPresent()
+        return value
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes.ApiEndpointSchema {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceDiscoveryClientTypes.ApiEndpointSchema {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceDiscoveryClientTypes.ApiEndpointSchema()
+        value.endpointSchemaType = try reader["endpointSchemaType"].readIfPresent() ?? .sdkUnknown("")
+        value.schemaUrl = try reader["schemaUrl"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes.ApiEndpointUrlParameter {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceDiscoveryClientTypes.ApiEndpointUrlParameter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceDiscoveryClientTypes.ApiEndpointUrlParameter()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.description = try reader["description"].readIfPresent()
+        value.defaultValue = try reader["defaultValue"].readIfPresent()
+        return value
+    }
+}
+
 extension MarketplaceDiscoveryClientTypes.ApiFulfillmentOption {
 
     static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceDiscoveryClientTypes.ApiFulfillmentOption {
@@ -5970,6 +7426,69 @@ extension MarketplaceDiscoveryClientTypes.ApiFulfillmentOption {
         value.fulfillmentOptionDisplayName = try reader["fulfillmentOptionDisplayName"].readIfPresent() ?? ""
         value.usageInstructions = try reader["usageInstructions"].readIfPresent()
         value.awsSupportedServices = try reader["awsSupportedServices"].readListIfPresent(memberReadingClosure: MarketplaceDiscoveryClientTypes.AwsSupportedService.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.availableFromTime = try reader["availableFromTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.apiType = try reader["apiType"].readIfPresent()
+        value.quickLaunch = try reader["quickLaunch"].readIfPresent()
+        value.endpoints = try reader["endpoints"].readListIfPresent(memberReadingClosure: MarketplaceDiscoveryClientTypes.ApiEndpoint.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.accessModels = try reader["accessModels"].readListIfPresent(memberReadingClosure: MarketplaceDiscoveryClientTypes.ApiAccessConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes.ApiIntegrationProtocol {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceDiscoveryClientTypes.ApiIntegrationProtocol {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceDiscoveryClientTypes.ApiIntegrationProtocol()
+        value.integrationProtocolType = try reader["integrationProtocolType"].readIfPresent() ?? .sdkUnknown("")
+        value.usageInstructions = try reader["usageInstructions"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes.ApiJwksKeySource {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceDiscoveryClientTypes.ApiJwksKeySource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceDiscoveryClientTypes.ApiJwksKeySource()
+        value.jwksUri = try reader["jwksUri"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes.ApiKmsKeySource {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceDiscoveryClientTypes.ApiKmsKeySource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceDiscoveryClientTypes.ApiKmsKeySource()
+        value.aliasArn = try reader["aliasArn"].readIfPresent() ?? ""
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes.ApiPublicKeySource {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceDiscoveryClientTypes.ApiPublicKeySource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "jwksKeySource":
+                return .jwkskeysource(try reader["jwksKeySource"].read(with: MarketplaceDiscoveryClientTypes.ApiJwksKeySource.read(from:)))
+            case "kmsKeySource":
+                return .kmskeysource(try reader["kmsKeySource"].read(with: MarketplaceDiscoveryClientTypes.ApiKmsKeySource.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes.ApiRegistrationWithSellerConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceDiscoveryClientTypes.ApiRegistrationWithSellerConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceDiscoveryClientTypes.ApiRegistrationWithSellerConfiguration()
+        value.fulfillmentUrl = try reader["fulfillmentUrl"].readIfPresent() ?? ""
         return value
     }
 }
@@ -5997,6 +7516,36 @@ extension MarketplaceDiscoveryClientTypes.AwsVpcSseConnectFulfillmentOption {
         value.usageInstructions = try reader["usageInstructions"].readIfPresent()
         value.fulfillmentUrl = try reader["fulfillmentUrl"].readIfPresent()
         return value
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes.BatchGetError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceDiscoveryClientTypes.BatchGetError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceDiscoveryClientTypes.BatchGetError()
+        value.identifier = try reader["identifier"].readIfPresent() ?? ""
+        value.code = try reader["code"].readIfPresent() ?? .sdkUnknown("")
+        value.message = try reader["message"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes.BatchGetOfferRequestEntry {
+
+    static func write(value: MarketplaceDiscoveryClientTypes.BatchGetOfferRequestEntry?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["locale"].write(value.locale)
+        try writer["offerId"].write(value.offerId)
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes.BatchGetProductRequestEntry {
+
+    static func write(value: MarketplaceDiscoveryClientTypes.BatchGetProductRequestEntry?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["locale"].write(value.locale)
+        try writer["productId"].write(value.productId)
     }
 }
 
@@ -6080,6 +7629,19 @@ extension MarketplaceDiscoveryClientTypes.CloudFormationFulfillmentOption {
         value.deploymentTemplateUrl = try reader["deploymentTemplateUrl"].readIfPresent()
         value.shortDescription = try reader["shortDescription"].readIfPresent()
         value.longDescription = try reader["longDescription"].readIfPresent()
+        return value
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes.CommitmentTerm {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceDiscoveryClientTypes.CommitmentTerm {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceDiscoveryClientTypes.CommitmentTerm()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        value.currencyCode = try reader["currencyCode"].readIfPresent() ?? ""
+        value.totalAmount = try reader["totalAmount"].readIfPresent() ?? ""
         return value
     }
 }
@@ -6189,6 +7751,18 @@ extension MarketplaceDiscoveryClientTypes.DataExchangeFulfillmentOption {
     }
 }
 
+extension MarketplaceDiscoveryClientTypes.DimensionDiscount {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceDiscoveryClientTypes.DimensionDiscount {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceDiscoveryClientTypes.DimensionDiscount()
+        value.dimensionKey = try reader["dimensionKey"].readIfPresent() ?? ""
+        value.displayName = try reader["displayName"].readIfPresent() ?? ""
+        value.discountPercentage = try reader["discountPercentage"].readIfPresent() ?? ""
+        return value
+    }
+}
+
 extension MarketplaceDiscoveryClientTypes.DimensionLabel {
 
     static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceDiscoveryClientTypes.DimensionLabel {
@@ -6197,6 +7771,51 @@ extension MarketplaceDiscoveryClientTypes.DimensionLabel {
         value.labelType = try reader["labelType"].readIfPresent() ?? .sdkUnknown("")
         value.labelValue = try reader["labelValue"].readIfPresent() ?? ""
         value.displayName = try reader["displayName"].readIfPresent()
+        return value
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes.DiscountAppliesTo {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceDiscoveryClientTypes.DiscountAppliesTo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceDiscoveryClientTypes.DiscountAppliesTo()
+        value.products = try reader["products"].readListIfPresent(memberReadingClosure: MarketplaceDiscoveryClientTypes.DiscountProduct.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes.DiscountPricingTerm {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceDiscoveryClientTypes.DiscountPricingTerm {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceDiscoveryClientTypes.DiscountPricingTerm()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        value.discounts = try reader["discounts"].readListIfPresent(memberReadingClosure: MarketplaceDiscoveryClientTypes.DiscountRule.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes.DiscountProduct {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceDiscoveryClientTypes.DiscountProduct {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceDiscoveryClientTypes.DiscountProduct()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.productName = try reader["productName"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes.DiscountRule {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceDiscoveryClientTypes.DiscountRule {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceDiscoveryClientTypes.DiscountRule()
+        value.appliesTo = try reader["appliesTo"].readIfPresent(with: MarketplaceDiscoveryClientTypes.DiscountAppliesTo.read(from:))
+        value.dimensionDiscounts = try reader["dimensionDiscounts"].readListIfPresent(memberReadingClosure: MarketplaceDiscoveryClientTypes.DimensionDiscount.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.priceProtection = try reader["priceProtection"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
@@ -6378,6 +7997,55 @@ extension MarketplaceDiscoveryClientTypes.FulfillmentOptionSummary {
     }
 }
 
+extension MarketplaceDiscoveryClientTypes.GetOfferResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceDiscoveryClientTypes.GetOfferResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceDiscoveryClientTypes.GetOfferResult()
+        value.locale = try reader["locale"].readIfPresent()
+        value.offerId = try reader["offerId"].readIfPresent() ?? ""
+        value.catalog = try reader["catalog"].readIfPresent() ?? ""
+        value.offerName = try reader["offerName"].readIfPresent()
+        value.expirationTime = try reader["expirationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.availableFromTime = try reader["availableFromTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.sellerOfRecord = try reader["sellerOfRecord"].readIfPresent(with: MarketplaceDiscoveryClientTypes.SellerInformation.read(from:))
+        value.associatedEntities = try reader["associatedEntities"].readListIfPresent(memberReadingClosure: MarketplaceDiscoveryClientTypes.OfferAssociatedEntity.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.agreementProposalId = try reader["agreementProposalId"].readIfPresent() ?? ""
+        value.replacementAgreementId = try reader["replacementAgreementId"].readIfPresent()
+        value.amendmentAgreementId = try reader["amendmentAgreementId"].readIfPresent()
+        value.pricingModel = try reader["pricingModel"].readIfPresent(with: MarketplaceDiscoveryClientTypes.PricingModel.read(from:))
+        value.badges = try reader["badges"].readListIfPresent(memberReadingClosure: MarketplaceDiscoveryClientTypes.PurchaseOptionBadge.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.sellerComplianceDocuments = try reader["sellerComplianceDocuments"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: MarketplaceDiscoveryClientTypes.SellerComplianceDocument.read(from:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes.GetProductResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceDiscoveryClientTypes.GetProductResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceDiscoveryClientTypes.GetProductResult()
+        value.locale = try reader["locale"].readIfPresent()
+        value.productId = try reader["productId"].readIfPresent() ?? ""
+        value.catalog = try reader["catalog"].readIfPresent() ?? ""
+        value.productName = try reader["productName"].readIfPresent() ?? ""
+        value.manufacturer = try reader["manufacturer"].readIfPresent(with: MarketplaceDiscoveryClientTypes.SellerInformation.read(from:))
+        value.deployedOnAws = try reader["deployedOnAws"].readIfPresent() ?? .sdkUnknown("")
+        value.shortDescription = try reader["shortDescription"].readIfPresent() ?? ""
+        value.longDescription = try reader["longDescription"].readIfPresent() ?? ""
+        value.logoThumbnailUrl = try reader["logoThumbnailUrl"].readIfPresent() ?? ""
+        value.fulfillmentOptionSummaries = try reader["fulfillmentOptionSummaries"].readListIfPresent(memberReadingClosure: MarketplaceDiscoveryClientTypes.FulfillmentOptionSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.categories = try reader["categories"].readListIfPresent(memberReadingClosure: MarketplaceDiscoveryClientTypes.Category.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.highlights = try reader["highlights"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.promotionalMedia = try reader["promotionalMedia"].readListIfPresent(memberReadingClosure: MarketplaceDiscoveryClientTypes.PromotionalMedia.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.resources = try reader["resources"].readListIfPresent(memberReadingClosure: MarketplaceDiscoveryClientTypes.Resource.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.sellerEngagements = try reader["sellerEngagements"].readListIfPresent(memberReadingClosure: MarketplaceDiscoveryClientTypes.SellerEngagement.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.listingId = try reader["listingId"].readIfPresent() ?? ""
+        value.purchaseIndicators = try reader["purchaseIndicators"].readListIfPresent(memberReadingClosure: MarketplaceDiscoveryClientTypes.PurchaseIndicator.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
 extension MarketplaceDiscoveryClientTypes.GrantItem {
 
     static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceDiscoveryClientTypes.GrantItem {
@@ -6519,6 +8187,7 @@ extension MarketplaceDiscoveryClientTypes.ListingSummary {
         value.caseStudiesSummary = try reader["caseStudiesSummary"].readIfPresent(with: MarketplaceDiscoveryClientTypes.CaseStudiesSummary.read(from:))
         value.useCaseSummary = try reader["useCaseSummary"].readIfPresent(with: MarketplaceDiscoveryClientTypes.UseCaseSummary.read(from:))
         value.sellerEngagements = try reader["sellerEngagements"].readListIfPresent(memberReadingClosure: MarketplaceDiscoveryClientTypes.SellerEngagement.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.paymentProtocols = try reader["paymentProtocols"].readListIfPresent(memberReadingClosure: MarketplaceDiscoveryClientTypes.PaymentProtocol.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -6622,9 +8291,22 @@ extension MarketplaceDiscoveryClientTypes.OfferTerm {
                 return .variablepaymentterm(try reader["variablePaymentTerm"].read(with: MarketplaceDiscoveryClientTypes.VariablePaymentTerm.read(from:)))
             case "netPaymentTerm":
                 return .netpaymentterm(try reader["netPaymentTerm"].read(with: MarketplaceDiscoveryClientTypes.NetPaymentTerm.read(from:)))
+            case "commitmentTerm":
+                return .commitmentterm(try reader["commitmentTerm"].read(with: MarketplaceDiscoveryClientTypes.CommitmentTerm.read(from:)))
             default:
                 return .sdkUnknown(name ?? "")
         }
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes.PaymentProtocol {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceDiscoveryClientTypes.PaymentProtocol {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceDiscoveryClientTypes.PaymentProtocol()
+        value.paymentProtocolType = try reader["paymentProtocolType"].readIfPresent() ?? .sdkUnknown("")
+        value.displayName = try reader["displayName"].readIfPresent() ?? ""
+        return value
     }
 }
 
@@ -6710,6 +8392,24 @@ extension MarketplaceDiscoveryClientTypes.PricingUnit {
         value.pricingUnitType = try reader["pricingUnitType"].readIfPresent() ?? .sdkUnknown("")
         value.displayName = try reader["displayName"].readIfPresent() ?? ""
         return value
+    }
+}
+
+extension MarketplaceDiscoveryClientTypes.PrincipalOfferTerm {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceDiscoveryClientTypes.PrincipalOfferTerm {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "discountPricingTerm":
+                return .discountpricingterm(try reader["discountPricingTerm"].read(with: MarketplaceDiscoveryClientTypes.DiscountPricingTerm.read(from:)))
+            case "validityTerm":
+                return .validityterm(try reader["validityTerm"].read(with: MarketplaceDiscoveryClientTypes.ValidityTerm.read(from:)))
+            case "legalTerm":
+                return .legalterm(try reader["legalTerm"].read(with: MarketplaceDiscoveryClientTypes.LegalTerm.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
     }
 }
 

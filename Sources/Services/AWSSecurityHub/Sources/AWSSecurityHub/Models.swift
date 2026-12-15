@@ -26774,21 +26774,66 @@ extension SecurityHubClientTypes {
     }
 }
 
+extension SecurityHubClientTypes {
+
+    /// The Security Hub plan for an account in an Amazon Web Services Region. Valid values are the following:
+    ///
+    /// * SECURITYHUB - The standard Security Hub plan.
+    ///
+    /// * SECURITYHUB_ESSENTIALS - The Security Hub Essentials plan, which includes opt-in capabilities you can use, such as network scanning (NETWORK_SCANNING), that aren't available with the SECURITYHUB plan.
+    public enum SecurityHubPlan: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case securityhub
+        case securityhubEssentials
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SecurityHubPlan] {
+            return [
+                .securityhub,
+                .securityhubEssentials
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .securityhub: return "SECURITYHUB"
+            case .securityhubEssentials: return "SECURITYHUB_ESSENTIALS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
 public struct DescribeSecurityHubV2Output: Swift.Sendable {
     /// A map of opt-in features and their current status and metadata for the account in the current Region.
     public var features: [Swift.String: SecurityHubClientTypes.FeatureDetail]?
     /// The ARN of the service resource.
     public var hubV2Arn: Swift.String?
+    /// The Security Hub plan for the account in the current Amazon Web Services Region. Valid values are the following:
+    ///
+    /// * SECURITYHUB - The standard Security Hub plan.
+    ///
+    /// * SECURITYHUB_ESSENTIALS - The Security Hub Essentials plan, which includes opt-in capabilities you can use, such as network scanning (NETWORK_SCANNING), that aren't available with the SECURITYHUB plan.
+    ///
+    ///
+    /// After a call to UpdateSecurityHubV2, this value can take a short time to show the new plan.
+    public var securityHubPlan: SecurityHubClientTypes.SecurityHubPlan?
     /// The date and time when the service was enabled in the account.
     public var subscribedAt: Swift.String?
 
     public init(
         features: [Swift.String: SecurityHubClientTypes.FeatureDetail]? = nil,
         hubV2Arn: Swift.String? = nil,
+        securityHubPlan: SecurityHubClientTypes.SecurityHubPlan? = nil,
         subscribedAt: Swift.String? = nil
     ) {
         self.features = features
         self.hubV2Arn = hubV2Arn
+        self.securityHubPlan = securityHubPlan
         self.subscribedAt = subscribedAt
     }
 }
@@ -27260,12 +27305,23 @@ public struct EnableSecurityHubFeatureV2Output: Swift.Sendable {
 }
 
 public struct EnableSecurityHubV2Input: Swift.Sendable {
+    /// The Security Hub plan to enable for the account in the current Amazon Web Services Region. Valid values are the following:
+    ///
+    /// * SECURITYHUB - The standard Security Hub plan.
+    ///
+    /// * SECURITYHUB_ESSENTIALS - The Security Hub Essentials plan, which includes opt-in capabilities you can use, such as network scanning (NETWORK_SCANNING), that aren't available with the SECURITYHUB plan.
+    ///
+    ///
+    /// If you omit this parameter, the default is SECURITYHUB_ESSENTIALS. If Security Hub is already enabled with a different plan, the request fails with a ConflictException. To change the plan of an enabled account, use UpdateSecurityHubV2. If an organization policy sets a plan for the account in the current Amazon Web Services Region, the plan that you specify must match it.
+    public var securityHubPlan: SecurityHubClientTypes.SecurityHubPlan?
     /// The tags to add to the hub V2 resource when you enable Security Hub.
     public var tags: [Swift.String: Swift.String]?
 
     public init(
+        securityHubPlan: SecurityHubClientTypes.SecurityHubPlan? = nil,
         tags: [Swift.String: Swift.String]? = nil
     ) {
+        self.securityHubPlan = securityHubPlan
         self.tags = tags
     }
 }
@@ -32734,6 +32790,33 @@ public struct UpdateSecurityHubConfigurationInput: Swift.Sendable {
 public struct UpdateSecurityHubConfigurationOutput: Swift.Sendable {
 
     public init() { }
+}
+
+public struct UpdateSecurityHubV2Input: Swift.Sendable {
+    /// The Security Hub plan to use for the account in the current Amazon Web Services Region. Valid values are the following:
+    ///
+    /// * SECURITYHUB - The standard Security Hub plan.
+    ///
+    /// * SECURITYHUB_ESSENTIALS - The Security Hub Essentials plan, which includes opt-in capabilities you can use, such as network scanning (NETWORK_SCANNING), that aren't available with the SECURITYHUB plan.
+    /// This member is required.
+    public var securityHubPlan: SecurityHubClientTypes.SecurityHubPlan?
+
+    public init(
+        securityHubPlan: SecurityHubClientTypes.SecurityHubPlan? = nil
+    ) {
+        self.securityHubPlan = securityHubPlan
+    }
+}
+
+public struct UpdateSecurityHubV2Output: Swift.Sendable {
+    /// The ARN of the service resource.
+    public var hubV2Arn: Swift.String?
+
+    public init(
+        hubV2Arn: Swift.String? = nil
+    ) {
+        self.hubV2Arn = hubV2Arn
+    }
 }
 
 public struct UpdateStandardsControlInput: Swift.Sendable {

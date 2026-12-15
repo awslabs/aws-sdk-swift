@@ -1224,7 +1224,10 @@ extension AppStreamClient {
     /// __Possible Exceptions:__
     /// - `IncompatibleImageException` : The image can't be updated because it's not compatible for updates.
     /// - `InvalidAccountStatusException` : The resource cannot be created because your AWS account is suspended. For assistance, contact AWS Support.
+    /// - `InvalidParameterCombinationException` : Indicates an incorrect combination of parameters, or a missing parameter.
     /// - `LimitExceededException` : The requested limit exceeds the permitted limit for an account.
+    /// - `OperationNotPermittedException` : The attempted operation is not permitted.
+    /// - `RequestLimitExceededException` : WorkSpaces Applications can't process the request right now because this operation is being throttled. Try again later.
     /// - `ResourceAlreadyExistsException` : The specified resource already exists.
     /// - `ResourceNotAvailableException` : The specified resource exists and is not in use, but isn't available.
     /// - `ResourceNotFoundException` : The specified resource was not found.
@@ -1394,7 +1397,7 @@ extension AppStreamClient {
     /// - `InvalidRoleException` : The specified role is invalid.
     /// - `LimitExceededException` : The requested limit exceeds the permitted limit for an account.
     /// - `OperationNotPermittedException` : The attempted operation is not permitted.
-    /// - `RequestLimitExceededException` : WorkSpaces Applications can’t process the request right now because the Describe calls from your AWS account are being throttled by Amazon EC2. Try again later.
+    /// - `RequestLimitExceededException` : WorkSpaces Applications can't process the request right now because this operation is being throttled. Try again later.
     /// - `ResourceAlreadyExistsException` : The specified resource already exists.
     /// - `ResourceNotAvailableException` : The specified resource exists and is not in use, but isn't available.
     /// - `ResourceNotFoundException` : The specified resource was not found.
@@ -1640,6 +1643,7 @@ extension AppStreamClient {
     ///
     /// __Possible Exceptions:__
     /// - `InvalidAccountStatusException` : The resource cannot be created because your AWS account is suspended. For assistance, contact AWS Support.
+    /// - `InvalidParameterCombinationException` : Indicates an incorrect combination of parameters, or a missing parameter.
     /// - `InvalidRoleException` : The specified role is invalid.
     /// - `LimitExceededException` : The requested limit exceeds the permitted limit for an account.
     /// - `OperationNotPermittedException` : The attempted operation is not permitted.
@@ -1807,9 +1811,11 @@ extension AppStreamClient {
     /// __Possible Exceptions:__
     /// - `ConcurrentModificationException` : An API error occurred. Wait a few minutes and try again.
     /// - `InvalidAccountStatusException` : The resource cannot be created because your AWS account is suspended. For assistance, contact AWS Support.
+    /// - `InvalidParameterCombinationException` : Indicates an incorrect combination of parameters, or a missing parameter.
     /// - `InvalidRoleException` : The specified role is invalid.
     /// - `LimitExceededException` : The requested limit exceeds the permitted limit for an account.
     /// - `OperationNotPermittedException` : The attempted operation is not permitted.
+    /// - `RequestLimitExceededException` : WorkSpaces Applications can't process the request right now because this operation is being throttled. Try again later.
     /// - `ResourceNotAvailableException` : The specified resource exists and is not in use, but isn't available.
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func createExportImageTask(input: CreateExportImageTaskInput) async throws -> CreateExportImageTaskOutput {
@@ -1897,7 +1903,7 @@ extension AppStreamClient {
     /// - `InvalidRoleException` : The specified role is invalid.
     /// - `LimitExceededException` : The requested limit exceeds the permitted limit for an account.
     /// - `OperationNotPermittedException` : The attempted operation is not permitted.
-    /// - `RequestLimitExceededException` : WorkSpaces Applications can’t process the request right now because the Describe calls from your AWS account are being throttled by Amazon EC2. Try again later.
+    /// - `RequestLimitExceededException` : WorkSpaces Applications can't process the request right now because this operation is being throttled. Try again later.
     /// - `ResourceAlreadyExistsException` : The specified resource already exists.
     /// - `ResourceNotAvailableException` : The specified resource exists and is not in use, but isn't available.
     /// - `ResourceNotFoundException` : The specified resource was not found.
@@ -1986,7 +1992,7 @@ extension AppStreamClient {
     /// - `InvalidRoleException` : The specified role is invalid.
     /// - `LimitExceededException` : The requested limit exceeds the permitted limit for an account.
     /// - `OperationNotPermittedException` : The attempted operation is not permitted.
-    /// - `RequestLimitExceededException` : WorkSpaces Applications can’t process the request right now because the Describe calls from your AWS account are being throttled by Amazon EC2. Try again later.
+    /// - `RequestLimitExceededException` : WorkSpaces Applications can't process the request right now because this operation is being throttled. Try again later.
     /// - `ResourceAlreadyExistsException` : The specified resource already exists.
     /// - `ResourceNotAvailableException` : The specified resource exists and is not in use, but isn't available.
     /// - `ResourceNotFoundException` : The specified resource was not found.
@@ -2069,6 +2075,7 @@ extension AppStreamClient {
     ///
     /// __Possible Exceptions:__
     /// - `OperationNotPermittedException` : The attempted operation is not permitted.
+    /// - `ResourceNotAvailableException` : The specified resource exists and is not in use, but isn't available.
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func createImageBuilderStreamingURL(input: CreateImageBuilderStreamingURLInput) async throws -> CreateImageBuilderStreamingURLOutput {
         var config = config
@@ -2155,7 +2162,9 @@ extension AppStreamClient {
     /// - `InvalidRoleException` : The specified role is invalid.
     /// - `LimitExceededException` : The requested limit exceeds the permitted limit for an account.
     /// - `OperationNotPermittedException` : The attempted operation is not permitted.
+    /// - `RequestLimitExceededException` : WorkSpaces Applications can't process the request right now because this operation is being throttled. Try again later.
     /// - `ResourceAlreadyExistsException` : The specified resource already exists.
+    /// - `ResourceNotAvailableException` : The specified resource exists and is not in use, but isn't available.
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func createImportedImage(input: CreateImportedImageInput) async throws -> CreateImportedImageOutput {
         var config = config
@@ -2490,9 +2499,12 @@ extension AppStreamClient {
     /// - `ConcurrentModificationException` : An API error occurred. Wait a few minutes and try again.
     /// - `IncompatibleImageException` : The image can't be updated because it's not compatible for updates.
     /// - `InvalidAccountStatusException` : The resource cannot be created because your AWS account is suspended. For assistance, contact AWS Support.
+    /// - `InvalidParameterCombinationException` : Indicates an incorrect combination of parameters, or a missing parameter.
     /// - `LimitExceededException` : The requested limit exceeds the permitted limit for an account.
     /// - `OperationNotPermittedException` : The attempted operation is not permitted.
+    /// - `RequestLimitExceededException` : WorkSpaces Applications can't process the request right now because this operation is being throttled. Try again later.
     /// - `ResourceAlreadyExistsException` : The specified resource already exists.
+    /// - `ResourceNotAvailableException` : The specified resource exists and is not in use, but isn't available.
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func createUpdatedImage(input: CreateUpdatedImageInput) async throws -> CreateUpdatedImageOutput {
         var config = config
@@ -6501,7 +6513,7 @@ extension AppStreamClient {
     /// - `InvalidAccountStatusException` : The resource cannot be created because your AWS account is suspended. For assistance, contact AWS Support.
     /// - `LimitExceededException` : The requested limit exceeds the permitted limit for an account.
     /// - `OperationNotPermittedException` : The attempted operation is not permitted.
-    /// - `RequestLimitExceededException` : WorkSpaces Applications can’t process the request right now because the Describe calls from your AWS account are being throttled by Amazon EC2. Try again later.
+    /// - `RequestLimitExceededException` : WorkSpaces Applications can't process the request right now because this operation is being throttled. Try again later.
     /// - `ResourceNotAvailableException` : The specified resource exists and is not in use, but isn't available.
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func startAppBlockBuilder(input: StartAppBlockBuilderInput) async throws -> StartAppBlockBuilderOutput {
@@ -6587,7 +6599,7 @@ extension AppStreamClient {
     /// - `InvalidRoleException` : The specified role is invalid.
     /// - `LimitExceededException` : The requested limit exceeds the permitted limit for an account.
     /// - `OperationNotPermittedException` : The attempted operation is not permitted.
-    /// - `RequestLimitExceededException` : WorkSpaces Applications can’t process the request right now because the Describe calls from your AWS account are being throttled by Amazon EC2. Try again later.
+    /// - `RequestLimitExceededException` : WorkSpaces Applications can't process the request right now because this operation is being throttled. Try again later.
     /// - `ResourceNotAvailableException` : The specified resource exists and is not in use, but isn't available.
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func startFleet(input: StartFleetInput) async throws -> StartFleetOutput {
@@ -6671,6 +6683,9 @@ extension AppStreamClient {
     /// - `ConcurrentModificationException` : An API error occurred. Wait a few minutes and try again.
     /// - `IncompatibleImageException` : The image can't be updated because it's not compatible for updates.
     /// - `InvalidAccountStatusException` : The resource cannot be created because your AWS account is suspended. For assistance, contact AWS Support.
+    /// - `LimitExceededException` : The requested limit exceeds the permitted limit for an account.
+    /// - `OperationNotPermittedException` : The attempted operation is not permitted.
+    /// - `RequestLimitExceededException` : WorkSpaces Applications can't process the request right now because this operation is being throttled. Try again later.
     /// - `ResourceNotAvailableException` : The specified resource exists and is not in use, but isn't available.
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func startImageBuilder(input: StartImageBuilderInput) async throws -> StartImageBuilderOutput {
@@ -7240,7 +7255,7 @@ extension AppStreamClient {
     /// - `InvalidRoleException` : The specified role is invalid.
     /// - `LimitExceededException` : The requested limit exceeds the permitted limit for an account.
     /// - `OperationNotPermittedException` : The attempted operation is not permitted.
-    /// - `RequestLimitExceededException` : WorkSpaces Applications can’t process the request right now because the Describe calls from your AWS account are being throttled by Amazon EC2. Try again later.
+    /// - `RequestLimitExceededException` : WorkSpaces Applications can't process the request right now because this operation is being throttled. Try again later.
     /// - `ResourceInUseException` : The specified resource is in use.
     /// - `ResourceNotAvailableException` : The specified resource exists and is not in use, but isn't available.
     /// - `ResourceNotFoundException` : The specified resource was not found.
@@ -7405,6 +7420,7 @@ extension AppStreamClient {
     /// __Possible Exceptions:__
     /// - `ConcurrentModificationException` : An API error occurred. Wait a few minutes and try again.
     /// - `IncompatibleImageException` : The image can't be updated because it's not compatible for updates.
+    /// - `InvalidParameterCombinationException` : Indicates an incorrect combination of parameters, or a missing parameter.
     /// - `InvalidRoleException` : The specified role is invalid.
     /// - `OperationNotPermittedException` : The attempted operation is not permitted.
     /// - `ResourceInUseException` : The specified resource is in use.
@@ -7562,7 +7578,7 @@ extension AppStreamClient {
     ///
     /// Updates the specified fleet. If the fleet is in the STOPPED state, you can update any attribute except the fleet name. If the fleet is in the RUNNING state, you can update the following based on the fleet type:
     ///
-    /// * Always-On and On-Demand fleet types You can update the DisplayName, ComputeCapacity, ImageARN, ImageName, IdleDisconnectTimeoutInSeconds, and DisconnectTimeoutInSeconds attributes.
+    /// * Always-On and On-Demand fleet types You can update the DisplayName, ComputeCapacity, ImageARN, ImageName, IdleDisconnectTimeoutInSeconds, and RootVolumeConfig, and DisconnectTimeoutInSeconds attributes.
     ///
     /// * Elastic fleet type You can update the DisplayName, IdleDisconnectTimeoutInSeconds, DisconnectTimeoutInSeconds, MaxConcurrentSessions, SessionScriptS3Location and UsbDeviceFilterStrings attributes.
     ///
@@ -7583,7 +7599,7 @@ extension AppStreamClient {
     /// - `InvalidRoleException` : The specified role is invalid.
     /// - `LimitExceededException` : The requested limit exceeds the permitted limit for an account.
     /// - `OperationNotPermittedException` : The attempted operation is not permitted.
-    /// - `RequestLimitExceededException` : WorkSpaces Applications can’t process the request right now because the Describe calls from your AWS account are being throttled by Amazon EC2. Try again later.
+    /// - `RequestLimitExceededException` : WorkSpaces Applications can't process the request right now because this operation is being throttled. Try again later.
     /// - `ResourceInUseException` : The specified resource is in use.
     /// - `ResourceNotAvailableException` : The specified resource exists and is not in use, but isn't available.
     /// - `ResourceNotFoundException` : The specified resource was not found.
@@ -7670,7 +7686,7 @@ extension AppStreamClient {
     /// - `InvalidAccountStatusException` : The resource cannot be created because your AWS account is suspended. For assistance, contact AWS Support.
     /// - `InvalidParameterCombinationException` : Indicates an incorrect combination of parameters, or a missing parameter.
     /// - `OperationNotPermittedException` : The attempted operation is not permitted.
-    /// - `RequestLimitExceededException` : WorkSpaces Applications can’t process the request right now because the Describe calls from your AWS account are being throttled by Amazon EC2. Try again later.
+    /// - `RequestLimitExceededException` : WorkSpaces Applications can't process the request right now because this operation is being throttled. Try again later.
     /// - `ResourceNotFoundException` : The specified resource was not found.
     public func updateImageBuilder(input: UpdateImageBuilderInput) async throws -> UpdateImageBuilderOutput {
         var config = config

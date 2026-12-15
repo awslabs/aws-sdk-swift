@@ -15107,14 +15107,18 @@ extension ConnectClientTypes {
     public struct CaseEntry: Swift.Sendable {
         /// Unique identifier of the case in UUID format.
         public var caseId: Swift.String?
+        /// The unique identifier of the case. Use this field to reference the case; it is stable and unique.
+        public var caseReferenceId: Swift.String?
         /// A friendly number for the case. Reference numbers are not guaranteed to be unique.
         public var caseReferenceNumber: Swift.String?
 
         public init(
             caseId: Swift.String? = nil,
+            caseReferenceId: Swift.String? = nil,
             caseReferenceNumber: Swift.String? = nil
         ) {
             self.caseId = caseId
+            self.caseReferenceId = caseReferenceId
             self.caseReferenceNumber = caseReferenceNumber
         }
     }
@@ -24122,6 +24126,47 @@ public struct GetTrafficDistributionInput: Swift.Sendable {
 
 extension ConnectClientTypes {
 
+    /// Specifies whether an Amazon Web Services Region receives traffic for all channels, including queued callbacks.
+    public struct ChannelsDistribution: Swift.Sendable {
+        /// Specifies whether the Region is enabled. At least one Region must be enabled. The result depends on how many Regions you enable:
+        ///
+        /// * If you enable only one Region, that Region receives all telephony and agent traffic, and agent sign-in uses only that Region. That Region also handles customer first callbacks that haven't been dialed yet, and new ones.
+        ///
+        /// * If you enable both Regions, telephony and agent traffic are split evenly, and agent sign-in uses both Regions. Queued callbacks don't shift. Each one stays in the Region that's handling it.
+        /// This member is required.
+        public var enabled: Swift.Bool
+        /// The Amazon Web Services Region that this channels distribution applies to.
+        /// This member is required.
+        public var region: Swift.String?
+
+        public init(
+            enabled: Swift.Bool = false,
+            region: Swift.String? = nil
+        ) {
+            self.enabled = enabled
+            self.region = region
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// The distribution of all channels, including queued callbacks, across the Amazon Web Services Regions of the default traffic distribution group. Each Region is marked enabled or disabled. The ChannelsConfig distribution is available only on a default TrafficDistributionGroup.
+    public struct ChannelsConfig: Swift.Sendable {
+        /// The two Amazon Web Services Regions of the traffic distribution group and whether each one is enabled. The list must include each Region exactly once, and at least one Region must be enabled.
+        /// This member is required.
+        public var distributions: [ConnectClientTypes.ChannelsDistribution]?
+
+        public init(
+            distributions: [ConnectClientTypes.ChannelsDistribution]? = nil
+        ) {
+            self.distributions = distributions
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
     /// The distribution of sign in traffic between the instance and its replica(s).
     public struct SignInDistribution: Swift.Sendable {
         /// Whether sign in distribution is enabled.
@@ -24178,6 +24223,8 @@ public struct GetTrafficDistributionOutput: Swift.Sendable {
     public var agentConfig: ConnectClientTypes.AgentConfig?
     /// The Amazon Resource Name (ARN) of the traffic distribution group.
     public var arn: Swift.String?
+    /// The Amazon Web Services Regions that are enabled for all channels, including queued callbacks.
+    public var channelsConfig: ConnectClientTypes.ChannelsConfig?
     /// The identifier of the traffic distribution group. This can be the ID or the ARN if the API is being called in the Region where the traffic distribution group was created. The ARN must be provided if the call is from the replicated Region.
     public var id: Swift.String?
     /// The timestamp of the most recent failover for the traffic distribution group. This value is updated each time UpdateTrafficDistribution is called to change the traffic distribution.
@@ -24190,6 +24237,7 @@ public struct GetTrafficDistributionOutput: Swift.Sendable {
     public init(
         agentConfig: ConnectClientTypes.AgentConfig? = nil,
         arn: Swift.String? = nil,
+        channelsConfig: ConnectClientTypes.ChannelsConfig? = nil,
         id: Swift.String? = nil,
         lastFailoverTime: Foundation.Date? = nil,
         signInConfig: ConnectClientTypes.SignInConfig? = nil,
@@ -24197,6 +24245,7 @@ public struct GetTrafficDistributionOutput: Swift.Sendable {
     ) {
         self.agentConfig = agentConfig
         self.arn = arn
+        self.channelsConfig = channelsConfig
         self.id = id
         self.lastFailoverTime = lastFailoverTime
         self.signInConfig = signInConfig
@@ -38913,6 +38962,8 @@ public struct UpdateTestCaseOutput: Swift.Sendable {
 public struct UpdateTrafficDistributionInput: Swift.Sendable {
     /// The distribution of agents between the instance and its replica(s).
     public var agentConfig: ConnectClientTypes.AgentConfig?
+    /// Specifies the distribution of every channel, including queued callbacks, in one request. If you also include TelephonyConfig, AgentConfig, or SignInConfig, Amazon Connect uses that distribution for its channel and applies ChannelsConfig to the remaining channels. Use ChannelsConfig to shift customer first callbacks between Regions. It doesn't affect agent first callbacks. You can use it only on a default TrafficDistributionGroup. If you call UpdateTrafficDistribution with ChannelsConfig on a non-default TrafficDistributionGroup, you get an InvalidRequestException.
+    public var channelsConfig: ConnectClientTypes.ChannelsConfig?
     /// The identifier of the traffic distribution group. This can be the ID or the ARN if the API is being called in the Region where the traffic distribution group was created. The ARN must be provided if the call is from the replicated Region.
     /// This member is required.
     public var id: Swift.String?
@@ -38923,11 +38974,13 @@ public struct UpdateTrafficDistributionInput: Swift.Sendable {
 
     public init(
         agentConfig: ConnectClientTypes.AgentConfig? = nil,
+        channelsConfig: ConnectClientTypes.ChannelsConfig? = nil,
         id: Swift.String? = nil,
         signInConfig: ConnectClientTypes.SignInConfig? = nil,
         telephonyConfig: ConnectClientTypes.TelephonyConfig? = nil
     ) {
         self.agentConfig = agentConfig
+        self.channelsConfig = channelsConfig
         self.id = id
         self.signInConfig = signInConfig
         self.telephonyConfig = telephonyConfig
