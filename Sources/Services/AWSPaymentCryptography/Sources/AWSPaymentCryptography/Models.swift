@@ -427,6 +427,7 @@ extension PaymentCryptographyClientTypes {
 extension PaymentCryptographyClientTypes {
 
     public enum KeyUsage: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case tr3111ZkaMasterKey
         case tr31B0BaseDerivationKey
         case tr31C0CardVerificationKey
         case tr31D0SymmetricDataEncryptionKey
@@ -455,6 +456,7 @@ extension PaymentCryptographyClientTypes {
 
         public static var allCases: [KeyUsage] {
             return [
+                .tr3111ZkaMasterKey,
                 .tr31B0BaseDerivationKey,
                 .tr31C0CardVerificationKey,
                 .tr31D0SymmetricDataEncryptionKey,
@@ -489,6 +491,7 @@ extension PaymentCryptographyClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .tr3111ZkaMasterKey: return "TR31_11_ZKA_MASTER_KEY"
             case .tr31B0BaseDerivationKey: return "TR31_B0_BASE_DERIVATION_KEY"
             case .tr31C0CardVerificationKey: return "TR31_C0_CARD_VERIFICATION_KEY"
             case .tr31D0SymmetricDataEncryptionKey: return "TR31_D0_SYMMETRIC_DATA_ENCRYPTION_KEY"

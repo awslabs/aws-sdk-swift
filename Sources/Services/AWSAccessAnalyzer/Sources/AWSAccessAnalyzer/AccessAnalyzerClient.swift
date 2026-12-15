@@ -29,6 +29,7 @@ import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -50,6 +51,7 @@ import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
 import struct ClientRuntime.IdempotencyTokenMiddleware
@@ -213,6 +215,7 @@ extension AccessAnalyzerClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: AccessAnalyzerClient.clientName)
         }
 
@@ -270,6 +273,7 @@ extension AccessAnalyzerClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: AccessAnalyzerClient.clientName)
         }
 
@@ -451,6 +455,7 @@ extension AccessAnalyzerClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: AccessAnalyzerClient.clientName)
         }
 
@@ -508,6 +513,7 @@ extension AccessAnalyzerClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: AccessAnalyzerClient.clientName)
         }
 
@@ -688,6 +694,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ApplyArchiveRuleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ApplyArchiveRuleInput, ApplyArchiveRuleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ApplyArchiveRuleInput, ApplyArchiveRuleOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ApplyArchiveRuleInput, ApplyArchiveRuleOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ApplyArchiveRuleInput, ApplyArchiveRuleOutput>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))
@@ -763,6 +770,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CancelPolicyGenerationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CancelPolicyGenerationInput, CancelPolicyGenerationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CancelPolicyGenerationInput, CancelPolicyGenerationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CancelPolicyGenerationInput, CancelPolicyGenerationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CancelPolicyGenerationInput, CancelPolicyGenerationOutput>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))
@@ -841,6 +849,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CheckAccessNotGrantedOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CheckAccessNotGrantedInput, CheckAccessNotGrantedOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CheckAccessNotGrantedInput, CheckAccessNotGrantedOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CheckAccessNotGrantedInput, CheckAccessNotGrantedOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CheckAccessNotGrantedInput, CheckAccessNotGrantedOutput>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))
@@ -919,6 +928,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CheckNoNewAccessOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CheckNoNewAccessInput, CheckNoNewAccessOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CheckNoNewAccessInput, CheckNoNewAccessOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CheckNoNewAccessInput, CheckNoNewAccessOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CheckNoNewAccessInput, CheckNoNewAccessOutput>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))
@@ -997,6 +1007,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CheckNoPublicAccessOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CheckNoPublicAccessInput, CheckNoPublicAccessOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CheckNoPublicAccessInput, CheckNoPublicAccessOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CheckNoPublicAccessInput, CheckNoPublicAccessOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CheckNoPublicAccessInput, CheckNoPublicAccessOutput>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))
@@ -1077,6 +1088,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateAccessPreviewOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateAccessPreviewInput, CreateAccessPreviewOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateAccessPreviewInput, CreateAccessPreviewOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateAccessPreviewInput, CreateAccessPreviewOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateAccessPreviewInput, CreateAccessPreviewOutput>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))
@@ -1156,6 +1168,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateAnalyzerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateAnalyzerInput, CreateAnalyzerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateAnalyzerInput, CreateAnalyzerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateAnalyzerInput, CreateAnalyzerOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateAnalyzerInput, CreateAnalyzerOutput>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))
@@ -1236,6 +1249,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateArchiveRuleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateArchiveRuleInput, CreateArchiveRuleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateArchiveRuleInput, CreateArchiveRuleOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateArchiveRuleInput, CreateArchiveRuleOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateArchiveRuleInput, CreateArchiveRuleOutput>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))
@@ -1315,6 +1329,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateServiceLinkedAnalyzerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateServiceLinkedAnalyzerInput, CreateServiceLinkedAnalyzerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateServiceLinkedAnalyzerInput, CreateServiceLinkedAnalyzerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateServiceLinkedAnalyzerInput, CreateServiceLinkedAnalyzerOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateServiceLinkedAnalyzerInput, CreateServiceLinkedAnalyzerOutput>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))
@@ -1392,6 +1407,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteAnalyzerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteAnalyzerInput, DeleteAnalyzerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteAnalyzerInput, DeleteAnalyzerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteAnalyzerInput, DeleteAnalyzerOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteAnalyzerInput, DeleteAnalyzerOutput>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))
@@ -1469,6 +1485,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteArchiveRuleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteArchiveRuleInput, DeleteArchiveRuleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteArchiveRuleInput, DeleteArchiveRuleOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteArchiveRuleInput, DeleteArchiveRuleOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteArchiveRuleInput, DeleteArchiveRuleOutput>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))
@@ -1547,6 +1564,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteServiceLinkedAnalyzerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteServiceLinkedAnalyzerInput, DeleteServiceLinkedAnalyzerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteServiceLinkedAnalyzerInput, DeleteServiceLinkedAnalyzerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteServiceLinkedAnalyzerInput, DeleteServiceLinkedAnalyzerOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteServiceLinkedAnalyzerInput, DeleteServiceLinkedAnalyzerOutput>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))
@@ -1622,6 +1640,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GenerateFindingRecommendationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GenerateFindingRecommendationInput, GenerateFindingRecommendationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GenerateFindingRecommendationInput, GenerateFindingRecommendationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GenerateFindingRecommendationInput, GenerateFindingRecommendationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GenerateFindingRecommendationInput, GenerateFindingRecommendationOutput>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))
@@ -1698,6 +1717,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAccessPreviewOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAccessPreviewInput, GetAccessPreviewOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAccessPreviewInput, GetAccessPreviewOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetAccessPreviewInput, GetAccessPreviewOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAccessPreviewInput, GetAccessPreviewOutput>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))
@@ -1774,6 +1794,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAnalyzedResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAnalyzedResourceInput, GetAnalyzedResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAnalyzedResourceInput, GetAnalyzedResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetAnalyzedResourceInput, GetAnalyzedResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAnalyzedResourceInput, GetAnalyzedResourceOutput>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))
@@ -1850,6 +1871,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAnalyzerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAnalyzerInput, GetAnalyzerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAnalyzerInput, GetAnalyzerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetAnalyzerInput, GetAnalyzerOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAnalyzerInput, GetAnalyzerOutput>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))
@@ -1926,6 +1948,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetArchiveRuleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetArchiveRuleInput, GetArchiveRuleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetArchiveRuleInput, GetArchiveRuleOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetArchiveRuleInput, GetArchiveRuleOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetArchiveRuleInput, GetArchiveRuleOutput>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))
@@ -2002,6 +2025,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetFindingOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetFindingInput, GetFindingOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetFindingInput, GetFindingOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetFindingInput, GetFindingOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetFindingInput, GetFindingOutput>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))
@@ -2078,6 +2102,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetFindingRecommendationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetFindingRecommendationInput, GetFindingRecommendationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetFindingRecommendationInput, GetFindingRecommendationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetFindingRecommendationInput, GetFindingRecommendationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetFindingRecommendationInput, GetFindingRecommendationOutput>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))
@@ -2154,6 +2179,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetFindingV2Output>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetFindingV2Input, GetFindingV2Output>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetFindingV2Input, GetFindingV2Output>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetFindingV2Input, GetFindingV2Output>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetFindingV2Input, GetFindingV2Output>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))
@@ -2231,6 +2257,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetFindingsStatisticsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetFindingsStatisticsInput, GetFindingsStatisticsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetFindingsStatisticsInput, GetFindingsStatisticsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetFindingsStatisticsInput, GetFindingsStatisticsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetFindingsStatisticsInput, GetFindingsStatisticsOutput>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))
@@ -2306,6 +2333,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetGeneratedPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetGeneratedPolicyInput, GetGeneratedPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetGeneratedPolicyInput, GetGeneratedPolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetGeneratedPolicyInput, GetGeneratedPolicyOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetGeneratedPolicyInput, GetGeneratedPolicyOutput>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))
@@ -2384,6 +2412,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAccessPreviewFindingsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAccessPreviewFindingsInput, ListAccessPreviewFindingsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAccessPreviewFindingsInput, ListAccessPreviewFindingsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAccessPreviewFindingsInput, ListAccessPreviewFindingsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAccessPreviewFindingsInput, ListAccessPreviewFindingsOutput>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))
@@ -2460,6 +2489,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAccessPreviewsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAccessPreviewsInput, ListAccessPreviewsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAccessPreviewsInput, ListAccessPreviewsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAccessPreviewsInput, ListAccessPreviewsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAccessPreviewsInput, ListAccessPreviewsOutput>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))
@@ -2537,6 +2567,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAnalyzedResourcesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAnalyzedResourcesInput, ListAnalyzedResourcesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAnalyzedResourcesInput, ListAnalyzedResourcesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAnalyzedResourcesInput, ListAnalyzedResourcesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAnalyzedResourcesInput, ListAnalyzedResourcesOutput>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))
@@ -2612,6 +2643,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAnalyzersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAnalyzersInput, ListAnalyzersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAnalyzersInput, ListAnalyzersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAnalyzersInput, ListAnalyzersOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAnalyzersInput, ListAnalyzersOutput>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))
@@ -2687,6 +2719,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListArchiveRulesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListArchiveRulesInput, ListArchiveRulesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListArchiveRulesInput, ListArchiveRulesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListArchiveRulesInput, ListArchiveRulesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListArchiveRulesInput, ListArchiveRulesOutput>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))
@@ -2764,6 +2797,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListFindingsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListFindingsInput, ListFindingsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListFindingsInput, ListFindingsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListFindingsInput, ListFindingsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListFindingsInput, ListFindingsOutput>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))
@@ -2841,6 +2875,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListFindingsV2Output>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListFindingsV2Input, ListFindingsV2Output>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListFindingsV2Input, ListFindingsV2Output>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListFindingsV2Input, ListFindingsV2Output>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListFindingsV2Input, ListFindingsV2Output>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))
@@ -2916,6 +2951,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListPolicyGenerationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListPolicyGenerationsInput, ListPolicyGenerationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListPolicyGenerationsInput, ListPolicyGenerationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListPolicyGenerationsInput, ListPolicyGenerationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListPolicyGenerationsInput, ListPolicyGenerationsOutput>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))
@@ -2992,6 +3028,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTagsForResourceInput, ListTagsForResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))
@@ -3071,6 +3108,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartPolicyGenerationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartPolicyGenerationInput, StartPolicyGenerationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartPolicyGenerationInput, StartPolicyGenerationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartPolicyGenerationInput, StartPolicyGenerationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartPolicyGenerationInput, StartPolicyGenerationOutput>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))
@@ -3148,6 +3186,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartResourceScanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartResourceScanInput, StartResourceScanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartResourceScanInput, StartResourceScanOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartResourceScanInput, StartResourceScanOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartResourceScanInput, StartResourceScanOutput>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))
@@ -3225,6 +3264,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<TagResourceInput, TagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagResourceInput, TagResourceOutput>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))
@@ -3301,6 +3341,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UntagResourceInput, UntagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagResourceInput, UntagResourceOutput>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))
@@ -3379,6 +3420,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateAnalyzerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateAnalyzerInput, UpdateAnalyzerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateAnalyzerInput, UpdateAnalyzerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateAnalyzerInput, UpdateAnalyzerOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateAnalyzerInput, UpdateAnalyzerOutput>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))
@@ -3457,6 +3499,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateArchiveRuleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateArchiveRuleInput, UpdateArchiveRuleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateArchiveRuleInput, UpdateArchiveRuleOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateArchiveRuleInput, UpdateArchiveRuleOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateArchiveRuleInput, UpdateArchiveRuleOutput>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))
@@ -3535,6 +3578,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateFindingsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateFindingsInput, UpdateFindingsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateFindingsInput, UpdateFindingsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateFindingsInput, UpdateFindingsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateFindingsInput, UpdateFindingsOutput>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))
@@ -3611,6 +3655,7 @@ extension AccessAnalyzerClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ValidatePolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ValidatePolicyInput, ValidatePolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ValidatePolicyInput, ValidatePolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ValidatePolicyInput, ValidatePolicyOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "AccessAnalyzer"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ValidatePolicyInput, ValidatePolicyOutput>(serviceID: serviceName, version: AccessAnalyzerClient.version, config: config))

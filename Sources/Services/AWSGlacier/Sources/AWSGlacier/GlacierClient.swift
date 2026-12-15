@@ -29,6 +29,7 @@ import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
 import enum Smithy.ByteStream
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -51,6 +52,7 @@ import struct AWSClientRuntime.Sha256TreeHashMiddleware
 import struct AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
 import struct ClientRuntime.LoggerMiddleware
@@ -214,6 +216,7 @@ extension GlacierClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: GlacierClient.clientName)
         }
 
@@ -271,6 +274,7 @@ extension GlacierClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: GlacierClient.clientName)
         }
 
@@ -452,6 +456,7 @@ extension GlacierClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: GlacierClient.clientName)
         }
 
@@ -509,6 +514,7 @@ extension GlacierClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: GlacierClient.clientName)
         }
 
@@ -698,6 +704,7 @@ extension GlacierClient {
         builder.interceptors.add(AWSClientRuntime.Sha256TreeHashMiddleware<AbortMultipartUploadInput, AbortMultipartUploadOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AbortMultipartUploadInput, AbortMultipartUploadOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AbortMultipartUploadInput, AbortMultipartUploadOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AbortMultipartUploadInput, AbortMultipartUploadOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Glacier"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AbortMultipartUploadInput, AbortMultipartUploadOutput>(serviceID: serviceName, version: GlacierClient.version, config: config))
@@ -785,6 +792,7 @@ extension GlacierClient {
         builder.interceptors.add(AWSClientRuntime.Sha256TreeHashMiddleware<AbortVaultLockInput, AbortVaultLockOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AbortVaultLockInput, AbortVaultLockOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AbortVaultLockInput, AbortVaultLockOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AbortVaultLockInput, AbortVaultLockOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Glacier"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AbortVaultLockInput, AbortVaultLockOutput>(serviceID: serviceName, version: GlacierClient.version, config: config))
@@ -874,6 +882,7 @@ extension GlacierClient {
         builder.interceptors.add(AWSClientRuntime.Sha256TreeHashMiddleware<AddTagsToVaultInput, AddTagsToVaultOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AddTagsToVaultInput, AddTagsToVaultOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AddTagsToVaultInput, AddTagsToVaultOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AddTagsToVaultInput, AddTagsToVaultOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Glacier"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AddTagsToVaultInput, AddTagsToVaultOutput>(serviceID: serviceName, version: GlacierClient.version, config: config))
@@ -961,6 +970,7 @@ extension GlacierClient {
         builder.interceptors.add(AWSClientRuntime.Sha256TreeHashMiddleware<CompleteMultipartUploadInput, CompleteMultipartUploadOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CompleteMultipartUploadInput, CompleteMultipartUploadOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CompleteMultipartUploadInput, CompleteMultipartUploadOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CompleteMultipartUploadInput, CompleteMultipartUploadOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Glacier"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CompleteMultipartUploadInput, CompleteMultipartUploadOutput>(serviceID: serviceName, version: GlacierClient.version, config: config))
@@ -1048,6 +1058,7 @@ extension GlacierClient {
         builder.interceptors.add(AWSClientRuntime.Sha256TreeHashMiddleware<CompleteVaultLockInput, CompleteVaultLockOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CompleteVaultLockInput, CompleteVaultLockOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CompleteVaultLockInput, CompleteVaultLockOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CompleteVaultLockInput, CompleteVaultLockOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Glacier"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CompleteVaultLockInput, CompleteVaultLockOutput>(serviceID: serviceName, version: GlacierClient.version, config: config))
@@ -1142,6 +1153,7 @@ extension GlacierClient {
         builder.interceptors.add(AWSClientRuntime.Sha256TreeHashMiddleware<CreateVaultInput, CreateVaultOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateVaultInput, CreateVaultOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateVaultInput, CreateVaultOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateVaultInput, CreateVaultOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Glacier"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateVaultInput, CreateVaultOutput>(serviceID: serviceName, version: GlacierClient.version, config: config))
@@ -1236,6 +1248,7 @@ extension GlacierClient {
         builder.interceptors.add(AWSClientRuntime.Sha256TreeHashMiddleware<DeleteArchiveInput, DeleteArchiveOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteArchiveInput, DeleteArchiveOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteArchiveInput, DeleteArchiveOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteArchiveInput, DeleteArchiveOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Glacier"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteArchiveInput, DeleteArchiveOutput>(serviceID: serviceName, version: GlacierClient.version, config: config))
@@ -1323,6 +1336,7 @@ extension GlacierClient {
         builder.interceptors.add(AWSClientRuntime.Sha256TreeHashMiddleware<DeleteVaultInput, DeleteVaultOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteVaultInput, DeleteVaultOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteVaultInput, DeleteVaultOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteVaultInput, DeleteVaultOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Glacier"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteVaultInput, DeleteVaultOutput>(serviceID: serviceName, version: GlacierClient.version, config: config))
@@ -1410,6 +1424,7 @@ extension GlacierClient {
         builder.interceptors.add(AWSClientRuntime.Sha256TreeHashMiddleware<DeleteVaultAccessPolicyInput, DeleteVaultAccessPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteVaultAccessPolicyInput, DeleteVaultAccessPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteVaultAccessPolicyInput, DeleteVaultAccessPolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteVaultAccessPolicyInput, DeleteVaultAccessPolicyOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Glacier"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteVaultAccessPolicyInput, DeleteVaultAccessPolicyOutput>(serviceID: serviceName, version: GlacierClient.version, config: config))
@@ -1497,6 +1512,7 @@ extension GlacierClient {
         builder.interceptors.add(AWSClientRuntime.Sha256TreeHashMiddleware<DeleteVaultNotificationsInput, DeleteVaultNotificationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteVaultNotificationsInput, DeleteVaultNotificationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteVaultNotificationsInput, DeleteVaultNotificationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteVaultNotificationsInput, DeleteVaultNotificationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Glacier"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteVaultNotificationsInput, DeleteVaultNotificationsOutput>(serviceID: serviceName, version: GlacierClient.version, config: config))
@@ -1584,6 +1600,7 @@ extension GlacierClient {
         builder.interceptors.add(AWSClientRuntime.Sha256TreeHashMiddleware<DescribeJobInput, DescribeJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeJobInput, DescribeJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeJobInput, DescribeJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeJobInput, DescribeJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Glacier"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeJobInput, DescribeJobOutput>(serviceID: serviceName, version: GlacierClient.version, config: config))
@@ -1671,6 +1688,7 @@ extension GlacierClient {
         builder.interceptors.add(AWSClientRuntime.Sha256TreeHashMiddleware<DescribeVaultInput, DescribeVaultOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeVaultInput, DescribeVaultOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeVaultInput, DescribeVaultOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeVaultInput, DescribeVaultOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Glacier"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeVaultInput, DescribeVaultOutput>(serviceID: serviceName, version: GlacierClient.version, config: config))
@@ -1757,6 +1775,7 @@ extension GlacierClient {
         builder.interceptors.add(AWSClientRuntime.Sha256TreeHashMiddleware<GetDataRetrievalPolicyInput, GetDataRetrievalPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetDataRetrievalPolicyInput, GetDataRetrievalPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetDataRetrievalPolicyInput, GetDataRetrievalPolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetDataRetrievalPolicyInput, GetDataRetrievalPolicyOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Glacier"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetDataRetrievalPolicyInput, GetDataRetrievalPolicyOutput>(serviceID: serviceName, version: GlacierClient.version, config: config))
@@ -1844,6 +1863,7 @@ extension GlacierClient {
         builder.interceptors.add(AWSClientRuntime.Sha256TreeHashMiddleware<GetJobOutputInput, GetJobOutputOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetJobOutputInput, GetJobOutputOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetJobOutputInput, GetJobOutputOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout, isStreaming: true))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetJobOutputInput, GetJobOutputOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Glacier"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetJobOutputInput, GetJobOutputOutput>(serviceID: serviceName, version: GlacierClient.version, config: config))
@@ -1931,6 +1951,7 @@ extension GlacierClient {
         builder.interceptors.add(AWSClientRuntime.Sha256TreeHashMiddleware<GetVaultAccessPolicyInput, GetVaultAccessPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetVaultAccessPolicyInput, GetVaultAccessPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetVaultAccessPolicyInput, GetVaultAccessPolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetVaultAccessPolicyInput, GetVaultAccessPolicyOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Glacier"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetVaultAccessPolicyInput, GetVaultAccessPolicyOutput>(serviceID: serviceName, version: GlacierClient.version, config: config))
@@ -2029,6 +2050,7 @@ extension GlacierClient {
         builder.interceptors.add(AWSClientRuntime.Sha256TreeHashMiddleware<GetVaultLockInput, GetVaultLockOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetVaultLockInput, GetVaultLockOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetVaultLockInput, GetVaultLockOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetVaultLockInput, GetVaultLockOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Glacier"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetVaultLockInput, GetVaultLockOutput>(serviceID: serviceName, version: GlacierClient.version, config: config))
@@ -2116,6 +2138,7 @@ extension GlacierClient {
         builder.interceptors.add(AWSClientRuntime.Sha256TreeHashMiddleware<GetVaultNotificationsInput, GetVaultNotificationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetVaultNotificationsInput, GetVaultNotificationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetVaultNotificationsInput, GetVaultNotificationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetVaultNotificationsInput, GetVaultNotificationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Glacier"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetVaultNotificationsInput, GetVaultNotificationsOutput>(serviceID: serviceName, version: GlacierClient.version, config: config))
@@ -2206,6 +2229,7 @@ extension GlacierClient {
         builder.interceptors.add(AWSClientRuntime.Sha256TreeHashMiddleware<InitiateJobInput, InitiateJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<InitiateJobInput, InitiateJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<InitiateJobInput, InitiateJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<InitiateJobInput, InitiateJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Glacier"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<InitiateJobInput, InitiateJobOutput>(serviceID: serviceName, version: GlacierClient.version, config: config))
@@ -2293,6 +2317,7 @@ extension GlacierClient {
         builder.interceptors.add(AWSClientRuntime.Sha256TreeHashMiddleware<InitiateMultipartUploadInput, InitiateMultipartUploadOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<InitiateMultipartUploadInput, InitiateMultipartUploadOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<InitiateMultipartUploadInput, InitiateMultipartUploadOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<InitiateMultipartUploadInput, InitiateMultipartUploadOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Glacier"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<InitiateMultipartUploadInput, InitiateMultipartUploadOutput>(serviceID: serviceName, version: GlacierClient.version, config: config))
@@ -2390,6 +2415,7 @@ extension GlacierClient {
         builder.interceptors.add(AWSClientRuntime.Sha256TreeHashMiddleware<InitiateVaultLockInput, InitiateVaultLockOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<InitiateVaultLockInput, InitiateVaultLockOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<InitiateVaultLockInput, InitiateVaultLockOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<InitiateVaultLockInput, InitiateVaultLockOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Glacier"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<InitiateVaultLockInput, InitiateVaultLockOutput>(serviceID: serviceName, version: GlacierClient.version, config: config))
@@ -2477,6 +2503,7 @@ extension GlacierClient {
         builder.interceptors.add(AWSClientRuntime.Sha256TreeHashMiddleware<ListJobsInput, ListJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListJobsInput, ListJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListJobsInput, ListJobsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListJobsInput, ListJobsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Glacier"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListJobsInput, ListJobsOutput>(serviceID: serviceName, version: GlacierClient.version, config: config))
@@ -2564,6 +2591,7 @@ extension GlacierClient {
         builder.interceptors.add(AWSClientRuntime.Sha256TreeHashMiddleware<ListMultipartUploadsInput, ListMultipartUploadsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListMultipartUploadsInput, ListMultipartUploadsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListMultipartUploadsInput, ListMultipartUploadsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListMultipartUploadsInput, ListMultipartUploadsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Glacier"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListMultipartUploadsInput, ListMultipartUploadsOutput>(serviceID: serviceName, version: GlacierClient.version, config: config))
@@ -2651,6 +2679,7 @@ extension GlacierClient {
         builder.interceptors.add(AWSClientRuntime.Sha256TreeHashMiddleware<ListPartsInput, ListPartsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListPartsInput, ListPartsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListPartsInput, ListPartsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListPartsInput, ListPartsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Glacier"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListPartsInput, ListPartsOutput>(serviceID: serviceName, version: GlacierClient.version, config: config))
@@ -2737,6 +2766,7 @@ extension GlacierClient {
         builder.interceptors.add(AWSClientRuntime.Sha256TreeHashMiddleware<ListProvisionedCapacityInput, ListProvisionedCapacityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListProvisionedCapacityInput, ListProvisionedCapacityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListProvisionedCapacityInput, ListProvisionedCapacityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListProvisionedCapacityInput, ListProvisionedCapacityOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Glacier"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListProvisionedCapacityInput, ListProvisionedCapacityOutput>(serviceID: serviceName, version: GlacierClient.version, config: config))
@@ -2824,6 +2854,7 @@ extension GlacierClient {
         builder.interceptors.add(AWSClientRuntime.Sha256TreeHashMiddleware<ListTagsForVaultInput, ListTagsForVaultOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsForVaultInput, ListTagsForVaultOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForVaultInput, ListTagsForVaultOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTagsForVaultInput, ListTagsForVaultOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Glacier"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsForVaultInput, ListTagsForVaultOutput>(serviceID: serviceName, version: GlacierClient.version, config: config))
@@ -2911,6 +2942,7 @@ extension GlacierClient {
         builder.interceptors.add(AWSClientRuntime.Sha256TreeHashMiddleware<ListVaultsInput, ListVaultsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListVaultsInput, ListVaultsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListVaultsInput, ListVaultsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListVaultsInput, ListVaultsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Glacier"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListVaultsInput, ListVaultsOutput>(serviceID: serviceName, version: GlacierClient.version, config: config))
@@ -2998,6 +3030,7 @@ extension GlacierClient {
         builder.interceptors.add(AWSClientRuntime.Sha256TreeHashMiddleware<PurchaseProvisionedCapacityInput, PurchaseProvisionedCapacityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PurchaseProvisionedCapacityInput, PurchaseProvisionedCapacityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PurchaseProvisionedCapacityInput, PurchaseProvisionedCapacityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<PurchaseProvisionedCapacityInput, PurchaseProvisionedCapacityOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Glacier"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PurchaseProvisionedCapacityInput, PurchaseProvisionedCapacityOutput>(serviceID: serviceName, version: GlacierClient.version, config: config))
@@ -3086,6 +3119,7 @@ extension GlacierClient {
         builder.interceptors.add(AWSClientRuntime.Sha256TreeHashMiddleware<RemoveTagsFromVaultInput, RemoveTagsFromVaultOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<RemoveTagsFromVaultInput, RemoveTagsFromVaultOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RemoveTagsFromVaultInput, RemoveTagsFromVaultOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<RemoveTagsFromVaultInput, RemoveTagsFromVaultOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Glacier"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<RemoveTagsFromVaultInput, RemoveTagsFromVaultOutput>(serviceID: serviceName, version: GlacierClient.version, config: config))
@@ -3173,6 +3207,7 @@ extension GlacierClient {
         builder.interceptors.add(AWSClientRuntime.Sha256TreeHashMiddleware<SetDataRetrievalPolicyInput, SetDataRetrievalPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SetDataRetrievalPolicyInput, SetDataRetrievalPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SetDataRetrievalPolicyInput, SetDataRetrievalPolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SetDataRetrievalPolicyInput, SetDataRetrievalPolicyOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Glacier"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SetDataRetrievalPolicyInput, SetDataRetrievalPolicyOutput>(serviceID: serviceName, version: GlacierClient.version, config: config))
@@ -3261,6 +3296,7 @@ extension GlacierClient {
         builder.interceptors.add(AWSClientRuntime.Sha256TreeHashMiddleware<SetVaultAccessPolicyInput, SetVaultAccessPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SetVaultAccessPolicyInput, SetVaultAccessPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SetVaultAccessPolicyInput, SetVaultAccessPolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SetVaultAccessPolicyInput, SetVaultAccessPolicyOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Glacier"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SetVaultAccessPolicyInput, SetVaultAccessPolicyOutput>(serviceID: serviceName, version: GlacierClient.version, config: config))
@@ -3356,6 +3392,7 @@ extension GlacierClient {
         builder.interceptors.add(AWSClientRuntime.Sha256TreeHashMiddleware<SetVaultNotificationsInput, SetVaultNotificationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SetVaultNotificationsInput, SetVaultNotificationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SetVaultNotificationsInput, SetVaultNotificationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SetVaultNotificationsInput, SetVaultNotificationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Glacier"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SetVaultNotificationsInput, SetVaultNotificationsOutput>(serviceID: serviceName, version: GlacierClient.version, config: config))
@@ -3445,6 +3482,7 @@ extension GlacierClient {
         builder.interceptors.add(AWSClientRuntime.Sha256TreeHashMiddleware<UploadArchiveInput, UploadArchiveOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UploadArchiveInput, UploadArchiveOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UploadArchiveInput, UploadArchiveOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout, isStreaming: true))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UploadArchiveInput, UploadArchiveOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Glacier"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UploadArchiveInput, UploadArchiveOutput>(serviceID: serviceName, version: GlacierClient.version, config: config))
@@ -3543,6 +3581,7 @@ extension GlacierClient {
         builder.interceptors.add(AWSClientRuntime.Sha256TreeHashMiddleware<UploadMultipartPartInput, UploadMultipartPartOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UploadMultipartPartInput, UploadMultipartPartOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UploadMultipartPartInput, UploadMultipartPartOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout, isStreaming: true))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UploadMultipartPartInput, UploadMultipartPartOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Glacier"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UploadMultipartPartInput, UploadMultipartPartOutput>(serviceID: serviceName, version: GlacierClient.version, config: config))

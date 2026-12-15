@@ -31,6 +31,7 @@ import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -51,6 +52,7 @@ import protocol SmithyIdentity.BearerTokenIdentityResolver
 import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 @_spi(SmithyReadWrite) import struct ClientRuntime.BodyMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
@@ -219,6 +221,7 @@ extension AgentRegistryControlClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: AgentRegistryControlClient.clientName)
         }
 
@@ -276,6 +279,7 @@ extension AgentRegistryControlClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: AgentRegistryControlClient.clientName)
         }
 
@@ -457,6 +461,7 @@ extension AgentRegistryControlClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: AgentRegistryControlClient.clientName)
         }
 
@@ -514,6 +519,7 @@ extension AgentRegistryControlClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: AgentRegistryControlClient.clientName)
         }
 
@@ -701,6 +707,7 @@ extension AgentRegistryControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AssociatePublisherOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AssociatePublisherInput, AssociatePublisherOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AssociatePublisherInput, AssociatePublisherOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AssociatePublisherInput, AssociatePublisherOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Agent Registry Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AssociatePublisherInput, AssociatePublisherOutput>(serviceID: serviceName, version: AgentRegistryControlClient.version, config: config))
@@ -776,6 +783,7 @@ extension AgentRegistryControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreatePublisherOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreatePublisherInput, CreatePublisherOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreatePublisherInput, CreatePublisherOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreatePublisherInput, CreatePublisherOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Agent Registry Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreatePublisherInput, CreatePublisherOutput>(serviceID: serviceName, version: AgentRegistryControlClient.version, config: config))
@@ -851,6 +859,7 @@ extension AgentRegistryControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateRegistryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateRegistryInput, CreateRegistryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateRegistryInput, CreateRegistryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateRegistryInput, CreateRegistryOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Agent Registry Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateRegistryInput, CreateRegistryOutput>(serviceID: serviceName, version: AgentRegistryControlClient.version, config: config))
@@ -927,6 +936,7 @@ extension AgentRegistryControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateRegistryRecordOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateRegistryRecordInput, CreateRegistryRecordOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateRegistryRecordInput, CreateRegistryRecordOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateRegistryRecordInput, CreateRegistryRecordOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Agent Registry Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateRegistryRecordInput, CreateRegistryRecordOutput>(serviceID: serviceName, version: AgentRegistryControlClient.version, config: config))
@@ -998,6 +1008,7 @@ extension AgentRegistryControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeletePublisherOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeletePublisherInput, DeletePublisherOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeletePublisherInput, DeletePublisherOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeletePublisherInput, DeletePublisherOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Agent Registry Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeletePublisherInput, DeletePublisherOutput>(serviceID: serviceName, version: AgentRegistryControlClient.version, config: config))
@@ -1069,6 +1080,7 @@ extension AgentRegistryControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteRegistryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteRegistryInput, DeleteRegistryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteRegistryInput, DeleteRegistryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteRegistryInput, DeleteRegistryOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Agent Registry Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteRegistryInput, DeleteRegistryOutput>(serviceID: serviceName, version: AgentRegistryControlClient.version, config: config))
@@ -1140,6 +1152,7 @@ extension AgentRegistryControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteRegistryRecordOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteRegistryRecordInput, DeleteRegistryRecordOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteRegistryRecordInput, DeleteRegistryRecordOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteRegistryRecordInput, DeleteRegistryRecordOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Agent Registry Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteRegistryRecordInput, DeleteRegistryRecordOutput>(serviceID: serviceName, version: AgentRegistryControlClient.version, config: config))
@@ -1209,6 +1222,7 @@ extension AgentRegistryControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DisassociatePublisherOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DisassociatePublisherInput, DisassociatePublisherOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisassociatePublisherInput, DisassociatePublisherOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DisassociatePublisherInput, DisassociatePublisherOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Agent Registry Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DisassociatePublisherInput, DisassociatePublisherOutput>(serviceID: serviceName, version: AgentRegistryControlClient.version, config: config))
@@ -1279,6 +1293,7 @@ extension AgentRegistryControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetPublisherOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetPublisherInput, GetPublisherOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetPublisherInput, GetPublisherOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetPublisherInput, GetPublisherOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Agent Registry Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetPublisherInput, GetPublisherOutput>(serviceID: serviceName, version: AgentRegistryControlClient.version, config: config))
@@ -1349,6 +1364,7 @@ extension AgentRegistryControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetRegistryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetRegistryInput, GetRegistryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetRegistryInput, GetRegistryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetRegistryInput, GetRegistryOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Agent Registry Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetRegistryInput, GetRegistryOutput>(serviceID: serviceName, version: AgentRegistryControlClient.version, config: config))
@@ -1420,6 +1436,7 @@ extension AgentRegistryControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetRegistryRecordOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetRegistryRecordInput, GetRegistryRecordOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetRegistryRecordInput, GetRegistryRecordOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetRegistryRecordInput, GetRegistryRecordOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Agent Registry Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetRegistryRecordInput, GetRegistryRecordOutput>(serviceID: serviceName, version: AgentRegistryControlClient.version, config: config))
@@ -1490,6 +1507,7 @@ extension AgentRegistryControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListPublisherAssociationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListPublisherAssociationsInput, ListPublisherAssociationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListPublisherAssociationsInput, ListPublisherAssociationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListPublisherAssociationsInput, ListPublisherAssociationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Agent Registry Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListPublisherAssociationsInput, ListPublisherAssociationsOutput>(serviceID: serviceName, version: AgentRegistryControlClient.version, config: config))
@@ -1560,6 +1578,7 @@ extension AgentRegistryControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListPublishersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListPublishersInput, ListPublishersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListPublishersInput, ListPublishersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListPublishersInput, ListPublishersOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Agent Registry Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListPublishersInput, ListPublishersOutput>(serviceID: serviceName, version: AgentRegistryControlClient.version, config: config))
@@ -1632,6 +1651,7 @@ extension AgentRegistryControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListRegistriesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListRegistriesInput, ListRegistriesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListRegistriesInput, ListRegistriesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListRegistriesInput, ListRegistriesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Agent Registry Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListRegistriesInput, ListRegistriesOutput>(serviceID: serviceName, version: AgentRegistryControlClient.version, config: config))
@@ -1706,6 +1726,7 @@ extension AgentRegistryControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListRegistryRecordsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListRegistryRecordsInput, ListRegistryRecordsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListRegistryRecordsInput, ListRegistryRecordsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListRegistryRecordsInput, ListRegistryRecordsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Agent Registry Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListRegistryRecordsInput, ListRegistryRecordsOutput>(serviceID: serviceName, version: AgentRegistryControlClient.version, config: config))
@@ -1776,6 +1797,7 @@ extension AgentRegistryControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTagsForResourceInput, ListTagsForResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Agent Registry Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(serviceID: serviceName, version: AgentRegistryControlClient.version, config: config))
@@ -1850,6 +1872,7 @@ extension AgentRegistryControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<QuarantineRegisteredWorkloadOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<QuarantineRegisteredWorkloadInput, QuarantineRegisteredWorkloadOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<QuarantineRegisteredWorkloadInput, QuarantineRegisteredWorkloadOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<QuarantineRegisteredWorkloadInput, QuarantineRegisteredWorkloadOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Agent Registry Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<QuarantineRegisteredWorkloadInput, QuarantineRegisteredWorkloadOutput>(serviceID: serviceName, version: AgentRegistryControlClient.version, config: config))
@@ -1921,6 +1944,7 @@ extension AgentRegistryControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SubmitRegistryRecordForApprovalOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SubmitRegistryRecordForApprovalInput, SubmitRegistryRecordForApprovalOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SubmitRegistryRecordForApprovalInput, SubmitRegistryRecordForApprovalOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SubmitRegistryRecordForApprovalInput, SubmitRegistryRecordForApprovalOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Agent Registry Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SubmitRegistryRecordForApprovalInput, SubmitRegistryRecordForApprovalOutput>(serviceID: serviceName, version: AgentRegistryControlClient.version, config: config))
@@ -1995,6 +2019,7 @@ extension AgentRegistryControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<TagResourceInput, TagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Agent Registry Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagResourceInput, TagResourceOutput>(serviceID: serviceName, version: AgentRegistryControlClient.version, config: config))
@@ -2066,6 +2091,7 @@ extension AgentRegistryControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UnquarantineRegisteredWorkloadOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UnquarantineRegisteredWorkloadInput, UnquarantineRegisteredWorkloadOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UnquarantineRegisteredWorkloadInput, UnquarantineRegisteredWorkloadOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UnquarantineRegisteredWorkloadInput, UnquarantineRegisteredWorkloadOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Agent Registry Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UnquarantineRegisteredWorkloadInput, UnquarantineRegisteredWorkloadOutput>(serviceID: serviceName, version: AgentRegistryControlClient.version, config: config))
@@ -2137,6 +2163,7 @@ extension AgentRegistryControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UntagResourceInput, UntagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Agent Registry Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagResourceInput, UntagResourceOutput>(serviceID: serviceName, version: AgentRegistryControlClient.version, config: config))
@@ -2210,6 +2237,7 @@ extension AgentRegistryControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdatePublisherAssociationApprovalStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdatePublisherAssociationApprovalStatusInput, UpdatePublisherAssociationApprovalStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdatePublisherAssociationApprovalStatusInput, UpdatePublisherAssociationApprovalStatusOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdatePublisherAssociationApprovalStatusInput, UpdatePublisherAssociationApprovalStatusOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Agent Registry Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdatePublisherAssociationApprovalStatusInput, UpdatePublisherAssociationApprovalStatusOutput>(serviceID: serviceName, version: AgentRegistryControlClient.version, config: config))
@@ -2285,6 +2313,7 @@ extension AgentRegistryControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateRegistryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateRegistryInput, UpdateRegistryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateRegistryInput, UpdateRegistryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateRegistryInput, UpdateRegistryOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Agent Registry Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateRegistryInput, UpdateRegistryOutput>(serviceID: serviceName, version: AgentRegistryControlClient.version, config: config))
@@ -2359,6 +2388,7 @@ extension AgentRegistryControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateRegistryRecordOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateRegistryRecordInput, UpdateRegistryRecordOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateRegistryRecordInput, UpdateRegistryRecordOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateRegistryRecordInput, UpdateRegistryRecordOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Agent Registry Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateRegistryRecordInput, UpdateRegistryRecordOutput>(serviceID: serviceName, version: AgentRegistryControlClient.version, config: config))
@@ -2433,6 +2463,7 @@ extension AgentRegistryControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateRegistryRecordStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateRegistryRecordStatusInput, UpdateRegistryRecordStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateRegistryRecordStatusInput, UpdateRegistryRecordStatusOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateRegistryRecordStatusInput, UpdateRegistryRecordStatusOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Agent Registry Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateRegistryRecordStatusInput, UpdateRegistryRecordStatusOutput>(serviceID: serviceName, version: AgentRegistryControlClient.version, config: config))
@@ -2503,6 +2534,7 @@ extension AgentRegistryControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ValidatePublisherOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ValidatePublisherInput, ValidatePublisherOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ValidatePublisherInput, ValidatePublisherOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ValidatePublisherInput, ValidatePublisherOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Agent Registry Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ValidatePublisherInput, ValidatePublisherOutput>(serviceID: serviceName, version: AgentRegistryControlClient.version, config: config))

@@ -28,6 +28,7 @@ import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -49,6 +50,7 @@ import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
 import struct ClientRuntime.IdempotencyTokenMiddleware
@@ -212,6 +214,7 @@ extension IVSRealTimeClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: IVSRealTimeClient.clientName)
         }
 
@@ -269,6 +272,7 @@ extension IVSRealTimeClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: IVSRealTimeClient.clientName)
         }
 
@@ -450,6 +454,7 @@ extension IVSRealTimeClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: IVSRealTimeClient.clientName)
         }
 
@@ -507,6 +512,7 @@ extension IVSRealTimeClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: IVSRealTimeClient.clientName)
         }
 
@@ -688,6 +694,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateEncoderConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateEncoderConfigurationInput, CreateEncoderConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateEncoderConfigurationInput, CreateEncoderConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateEncoderConfigurationInput, CreateEncoderConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateEncoderConfigurationInput, CreateEncoderConfigurationOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -764,6 +771,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateIngestConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateIngestConfigurationInput, CreateIngestConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateIngestConfigurationInput, CreateIngestConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateIngestConfigurationInput, CreateIngestConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateIngestConfigurationInput, CreateIngestConfigurationOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -841,6 +849,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateParticipantTokenOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateParticipantTokenInput, CreateParticipantTokenOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateParticipantTokenInput, CreateParticipantTokenOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateParticipantTokenInput, CreateParticipantTokenOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateParticipantTokenInput, CreateParticipantTokenOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -917,6 +926,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateStageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateStageInput, CreateStageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateStageInput, CreateStageOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateStageInput, CreateStageOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateStageInput, CreateStageOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -996,6 +1006,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateStorageConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateStorageConfigurationInput, CreateStorageConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateStorageConfigurationInput, CreateStorageConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateStorageConfigurationInput, CreateStorageConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateStorageConfigurationInput, CreateStorageConfigurationOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -1074,6 +1085,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteEncoderConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteEncoderConfigurationInput, DeleteEncoderConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteEncoderConfigurationInput, DeleteEncoderConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteEncoderConfigurationInput, DeleteEncoderConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteEncoderConfigurationInput, DeleteEncoderConfigurationOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -1151,6 +1163,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteIngestConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteIngestConfigurationInput, DeleteIngestConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteIngestConfigurationInput, DeleteIngestConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteIngestConfigurationInput, DeleteIngestConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteIngestConfigurationInput, DeleteIngestConfigurationOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -1228,6 +1241,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeletePublicKeyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeletePublicKeyInput, DeletePublicKeyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeletePublicKeyInput, DeletePublicKeyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeletePublicKeyInput, DeletePublicKeyOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeletePublicKeyInput, DeletePublicKeyOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -1305,6 +1319,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteStageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteStageInput, DeleteStageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteStageInput, DeleteStageOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteStageInput, DeleteStageOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteStageInput, DeleteStageOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -1383,6 +1398,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteStorageConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteStorageConfigurationInput, DeleteStorageConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteStorageConfigurationInput, DeleteStorageConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteStorageConfigurationInput, DeleteStorageConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteStorageConfigurationInput, DeleteStorageConfigurationOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -1459,6 +1475,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DisconnectParticipantOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DisconnectParticipantInput, DisconnectParticipantOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisconnectParticipantInput, DisconnectParticipantOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DisconnectParticipantInput, DisconnectParticipantOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DisconnectParticipantInput, DisconnectParticipantOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -1537,6 +1554,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetCompositionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetCompositionInput, GetCompositionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCompositionInput, GetCompositionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetCompositionInput, GetCompositionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetCompositionInput, GetCompositionOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -1615,6 +1633,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetEncoderConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetEncoderConfigurationInput, GetEncoderConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetEncoderConfigurationInput, GetEncoderConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetEncoderConfigurationInput, GetEncoderConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetEncoderConfigurationInput, GetEncoderConfigurationOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -1690,6 +1709,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetIngestConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetIngestConfigurationInput, GetIngestConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetIngestConfigurationInput, GetIngestConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetIngestConfigurationInput, GetIngestConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetIngestConfigurationInput, GetIngestConfigurationOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -1765,6 +1785,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetParticipantOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetParticipantInput, GetParticipantOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetParticipantInput, GetParticipantOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetParticipantInput, GetParticipantOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetParticipantInput, GetParticipantOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -1840,6 +1861,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetPublicKeyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetPublicKeyInput, GetPublicKeyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetPublicKeyInput, GetPublicKeyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetPublicKeyInput, GetPublicKeyOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetPublicKeyInput, GetPublicKeyOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -1915,6 +1937,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetStageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetStageInput, GetStageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetStageInput, GetStageOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetStageInput, GetStageOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetStageInput, GetStageOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -1990,6 +2013,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetStageSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetStageSessionInput, GetStageSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetStageSessionInput, GetStageSessionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetStageSessionInput, GetStageSessionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetStageSessionInput, GetStageSessionOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -2068,6 +2092,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetStorageConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetStorageConfigurationInput, GetStorageConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetStorageConfigurationInput, GetStorageConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetStorageConfigurationInput, GetStorageConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetStorageConfigurationInput, GetStorageConfigurationOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -2145,6 +2170,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ImportPublicKeyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ImportPublicKeyInput, ImportPublicKeyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ImportPublicKeyInput, ImportPublicKeyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ImportPublicKeyInput, ImportPublicKeyOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ImportPublicKeyInput, ImportPublicKeyOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -2222,6 +2248,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListCompositionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListCompositionsInput, ListCompositionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListCompositionsInput, ListCompositionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListCompositionsInput, ListCompositionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListCompositionsInput, ListCompositionsOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -2299,6 +2326,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListEncoderConfigurationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListEncoderConfigurationsInput, ListEncoderConfigurationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListEncoderConfigurationsInput, ListEncoderConfigurationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListEncoderConfigurationsInput, ListEncoderConfigurationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListEncoderConfigurationsInput, ListEncoderConfigurationsOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -2373,6 +2401,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListIngestConfigurationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListIngestConfigurationsInput, ListIngestConfigurationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListIngestConfigurationsInput, ListIngestConfigurationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListIngestConfigurationsInput, ListIngestConfigurationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListIngestConfigurationsInput, ListIngestConfigurationsOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -2447,6 +2476,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListParticipantEventsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListParticipantEventsInput, ListParticipantEventsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListParticipantEventsInput, ListParticipantEventsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListParticipantEventsInput, ListParticipantEventsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListParticipantEventsInput, ListParticipantEventsOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -2521,6 +2551,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListParticipantReplicasOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListParticipantReplicasInput, ListParticipantReplicasOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListParticipantReplicasInput, ListParticipantReplicasOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListParticipantReplicasInput, ListParticipantReplicasOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListParticipantReplicasInput, ListParticipantReplicasOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -2595,6 +2626,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListParticipantsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListParticipantsInput, ListParticipantsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListParticipantsInput, ListParticipantsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListParticipantsInput, ListParticipantsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListParticipantsInput, ListParticipantsOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -2669,6 +2701,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListPublicKeysOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListPublicKeysInput, ListPublicKeysOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListPublicKeysInput, ListPublicKeysOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListPublicKeysInput, ListPublicKeysOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListPublicKeysInput, ListPublicKeysOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -2743,6 +2776,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListStageSessionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListStageSessionsInput, ListStageSessionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListStageSessionsInput, ListStageSessionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListStageSessionsInput, ListStageSessionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListStageSessionsInput, ListStageSessionsOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -2818,6 +2852,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListStagesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListStagesInput, ListStagesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListStagesInput, ListStagesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListStagesInput, ListStagesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListStagesInput, ListStagesOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -2895,6 +2930,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListStorageConfigurationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListStorageConfigurationsInput, ListStorageConfigurationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListStorageConfigurationsInput, ListStorageConfigurationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListStorageConfigurationsInput, ListStorageConfigurationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListStorageConfigurationsInput, ListStorageConfigurationsOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -2969,6 +3005,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTagsForResourceInput, ListTagsForResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -3044,6 +3081,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<RevokeConnectionTokenOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<RevokeConnectionTokenInput, RevokeConnectionTokenOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RevokeConnectionTokenInput, RevokeConnectionTokenOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<RevokeConnectionTokenInput, RevokeConnectionTokenOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<RevokeConnectionTokenInput, RevokeConnectionTokenOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -3134,6 +3172,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartCompositionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartCompositionInput, StartCompositionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartCompositionInput, StartCompositionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartCompositionInput, StartCompositionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartCompositionInput, StartCompositionOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -3213,6 +3252,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartParticipantReplicationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartParticipantReplicationInput, StartParticipantReplicationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartParticipantReplicationInput, StartParticipantReplicationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartParticipantReplicationInput, StartParticipantReplicationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartParticipantReplicationInput, StartParticipantReplicationOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -3291,6 +3331,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopCompositionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopCompositionInput, StopCompositionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopCompositionInput, StopCompositionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StopCompositionInput, StopCompositionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopCompositionInput, StopCompositionOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -3367,6 +3408,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopParticipantReplicationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopParticipantReplicationInput, StopParticipantReplicationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopParticipantReplicationInput, StopParticipantReplicationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StopParticipantReplicationInput, StopParticipantReplicationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopParticipantReplicationInput, StopParticipantReplicationOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -3442,6 +3484,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<TagResourceInput, TagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagResourceInput, TagResourceOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -3516,6 +3559,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UntagResourceInput, UntagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagResourceInput, UntagResourceOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -3593,6 +3637,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateIngestConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateIngestConfigurationInput, UpdateIngestConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateIngestConfigurationInput, UpdateIngestConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateIngestConfigurationInput, UpdateIngestConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateIngestConfigurationInput, UpdateIngestConfigurationOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))
@@ -3671,6 +3716,7 @@ extension IVSRealTimeClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateStageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateStageInput, UpdateStageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateStageInput, UpdateStageOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateStageInput, UpdateStageOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IVS RealTime"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateStageInput, UpdateStageOutput>(serviceID: serviceName, version: IVSRealTimeClient.version, config: config))

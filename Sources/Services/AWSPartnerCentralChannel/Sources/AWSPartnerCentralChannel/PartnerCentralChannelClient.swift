@@ -29,6 +29,7 @@ import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -51,6 +52,7 @@ import struct AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AAuthScheme
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
 import struct ClientRuntime.ContentTypeMiddleware
@@ -219,6 +221,7 @@ extension PartnerCentralChannelClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: PartnerCentralChannelClient.clientName)
         }
 
@@ -278,6 +281,7 @@ extension PartnerCentralChannelClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: PartnerCentralChannelClient.clientName)
         }
 
@@ -464,6 +468,7 @@ extension PartnerCentralChannelClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: PartnerCentralChannelClient.clientName)
         }
 
@@ -523,6 +528,7 @@ extension PartnerCentralChannelClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: PartnerCentralChannelClient.clientName)
         }
 
@@ -708,6 +714,7 @@ extension PartnerCentralChannelClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AcceptChannelHandshakeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AcceptChannelHandshakeInput, AcceptChannelHandshakeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AcceptChannelHandshakeInput, AcceptChannelHandshakeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AcceptChannelHandshakeInput, AcceptChannelHandshakeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Channel"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AcceptChannelHandshakeInput, AcceptChannelHandshakeOutput>(serviceID: serviceName, version: PartnerCentralChannelClient.version, config: config))
@@ -790,6 +797,7 @@ extension PartnerCentralChannelClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CancelChannelContractOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CancelChannelContractInput, CancelChannelContractOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CancelChannelContractInput, CancelChannelContractOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CancelChannelContractInput, CancelChannelContractOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Channel"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CancelChannelContractInput, CancelChannelContractOutput>(serviceID: serviceName, version: PartnerCentralChannelClient.version, config: config))
@@ -870,6 +878,7 @@ extension PartnerCentralChannelClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CancelChannelHandshakeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CancelChannelHandshakeInput, CancelChannelHandshakeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CancelChannelHandshakeInput, CancelChannelHandshakeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CancelChannelHandshakeInput, CancelChannelHandshakeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Channel"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CancelChannelHandshakeInput, CancelChannelHandshakeOutput>(serviceID: serviceName, version: PartnerCentralChannelClient.version, config: config))
@@ -953,6 +962,7 @@ extension PartnerCentralChannelClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateChannelContractOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateChannelContractInput, CreateChannelContractOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateChannelContractInput, CreateChannelContractOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateChannelContractInput, CreateChannelContractOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Channel"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateChannelContractInput, CreateChannelContractOutput>(serviceID: serviceName, version: PartnerCentralChannelClient.version, config: config))
@@ -1036,6 +1046,7 @@ extension PartnerCentralChannelClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateChannelHandshakeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateChannelHandshakeInput, CreateChannelHandshakeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateChannelHandshakeInput, CreateChannelHandshakeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateChannelHandshakeInput, CreateChannelHandshakeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Channel"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateChannelHandshakeInput, CreateChannelHandshakeOutput>(serviceID: serviceName, version: PartnerCentralChannelClient.version, config: config))
@@ -1119,6 +1130,7 @@ extension PartnerCentralChannelClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateProgramManagementAccountOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateProgramManagementAccountInput, CreateProgramManagementAccountOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateProgramManagementAccountInput, CreateProgramManagementAccountOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateProgramManagementAccountInput, CreateProgramManagementAccountOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Channel"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateProgramManagementAccountInput, CreateProgramManagementAccountOutput>(serviceID: serviceName, version: PartnerCentralChannelClient.version, config: config))
@@ -1202,6 +1214,7 @@ extension PartnerCentralChannelClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateRelationshipOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateRelationshipInput, CreateRelationshipOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateRelationshipInput, CreateRelationshipOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateRelationshipInput, CreateRelationshipOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Channel"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateRelationshipInput, CreateRelationshipOutput>(serviceID: serviceName, version: PartnerCentralChannelClient.version, config: config))
@@ -1284,6 +1297,7 @@ extension PartnerCentralChannelClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteProgramManagementAccountOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteProgramManagementAccountInput, DeleteProgramManagementAccountOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteProgramManagementAccountInput, DeleteProgramManagementAccountOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteProgramManagementAccountInput, DeleteProgramManagementAccountOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Channel"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteProgramManagementAccountInput, DeleteProgramManagementAccountOutput>(serviceID: serviceName, version: PartnerCentralChannelClient.version, config: config))
@@ -1366,6 +1380,7 @@ extension PartnerCentralChannelClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteRelationshipOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteRelationshipInput, DeleteRelationshipOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteRelationshipInput, DeleteRelationshipOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteRelationshipInput, DeleteRelationshipOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Channel"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteRelationshipInput, DeleteRelationshipOutput>(serviceID: serviceName, version: PartnerCentralChannelClient.version, config: config))
@@ -1446,6 +1461,7 @@ extension PartnerCentralChannelClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetChannelContractOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetChannelContractInput, GetChannelContractOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetChannelContractInput, GetChannelContractOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetChannelContractInput, GetChannelContractOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Channel"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetChannelContractInput, GetChannelContractOutput>(serviceID: serviceName, version: PartnerCentralChannelClient.version, config: config))
@@ -1526,6 +1542,7 @@ extension PartnerCentralChannelClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetRelationshipOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetRelationshipInput, GetRelationshipOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetRelationshipInput, GetRelationshipOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetRelationshipInput, GetRelationshipOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Channel"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetRelationshipInput, GetRelationshipOutput>(serviceID: serviceName, version: PartnerCentralChannelClient.version, config: config))
@@ -1606,6 +1623,7 @@ extension PartnerCentralChannelClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListChannelContractsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListChannelContractsInput, ListChannelContractsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListChannelContractsInput, ListChannelContractsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListChannelContractsInput, ListChannelContractsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Channel"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListChannelContractsInput, ListChannelContractsOutput>(serviceID: serviceName, version: PartnerCentralChannelClient.version, config: config))
@@ -1686,6 +1704,7 @@ extension PartnerCentralChannelClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListChannelHandshakesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListChannelHandshakesInput, ListChannelHandshakesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListChannelHandshakesInput, ListChannelHandshakesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListChannelHandshakesInput, ListChannelHandshakesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Channel"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListChannelHandshakesInput, ListChannelHandshakesOutput>(serviceID: serviceName, version: PartnerCentralChannelClient.version, config: config))
@@ -1766,6 +1785,7 @@ extension PartnerCentralChannelClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListProgramManagementAccountsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListProgramManagementAccountsInput, ListProgramManagementAccountsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListProgramManagementAccountsInput, ListProgramManagementAccountsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListProgramManagementAccountsInput, ListProgramManagementAccountsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Channel"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListProgramManagementAccountsInput, ListProgramManagementAccountsOutput>(serviceID: serviceName, version: PartnerCentralChannelClient.version, config: config))
@@ -1846,6 +1866,7 @@ extension PartnerCentralChannelClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListRelationshipsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListRelationshipsInput, ListRelationshipsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListRelationshipsInput, ListRelationshipsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListRelationshipsInput, ListRelationshipsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Channel"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListRelationshipsInput, ListRelationshipsOutput>(serviceID: serviceName, version: PartnerCentralChannelClient.version, config: config))
@@ -1926,6 +1947,7 @@ extension PartnerCentralChannelClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTagsForResourceInput, ListTagsForResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Channel"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(serviceID: serviceName, version: PartnerCentralChannelClient.version, config: config))
@@ -2006,6 +2028,7 @@ extension PartnerCentralChannelClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<RejectChannelHandshakeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<RejectChannelHandshakeInput, RejectChannelHandshakeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RejectChannelHandshakeInput, RejectChannelHandshakeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<RejectChannelHandshakeInput, RejectChannelHandshakeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Channel"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<RejectChannelHandshakeInput, RejectChannelHandshakeOutput>(serviceID: serviceName, version: PartnerCentralChannelClient.version, config: config))
@@ -2087,6 +2110,7 @@ extension PartnerCentralChannelClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<TagResourceInput, TagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Channel"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagResourceInput, TagResourceOutput>(serviceID: serviceName, version: PartnerCentralChannelClient.version, config: config))
@@ -2168,6 +2192,7 @@ extension PartnerCentralChannelClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UntagResourceInput, UntagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Channel"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagResourceInput, UntagResourceOutput>(serviceID: serviceName, version: PartnerCentralChannelClient.version, config: config))
@@ -2249,6 +2274,7 @@ extension PartnerCentralChannelClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateProgramManagementAccountOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateProgramManagementAccountInput, UpdateProgramManagementAccountOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateProgramManagementAccountInput, UpdateProgramManagementAccountOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateProgramManagementAccountInput, UpdateProgramManagementAccountOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Channel"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateProgramManagementAccountInput, UpdateProgramManagementAccountOutput>(serviceID: serviceName, version: PartnerCentralChannelClient.version, config: config))
@@ -2330,6 +2356,7 @@ extension PartnerCentralChannelClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateRelationshipOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateRelationshipInput, UpdateRelationshipOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateRelationshipInput, UpdateRelationshipOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateRelationshipInput, UpdateRelationshipOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Channel"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateRelationshipInput, UpdateRelationshipOutput>(serviceID: serviceName, version: PartnerCentralChannelClient.version, config: config))

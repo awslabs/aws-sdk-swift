@@ -31,6 +31,7 @@ import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -51,6 +52,7 @@ import protocol SmithyIdentity.BearerTokenIdentityResolver
 import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 @_spi(SmithyReadWrite) import struct ClientRuntime.BodyMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
@@ -219,6 +221,7 @@ extension LambdaCoreClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: LambdaCoreClient.clientName)
         }
 
@@ -276,6 +279,7 @@ extension LambdaCoreClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: LambdaCoreClient.clientName)
         }
 
@@ -457,6 +461,7 @@ extension LambdaCoreClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: LambdaCoreClient.clientName)
         }
 
@@ -514,6 +519,7 @@ extension LambdaCoreClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: LambdaCoreClient.clientName)
         }
 
@@ -690,6 +696,7 @@ extension LambdaCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateNetworkConnectorOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateNetworkConnectorInput, CreateNetworkConnectorOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateNetworkConnectorInput, CreateNetworkConnectorOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateNetworkConnectorInput, CreateNetworkConnectorOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Core"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateNetworkConnectorInput, CreateNetworkConnectorOutput>(serviceID: serviceName, version: LambdaCoreClient.version, config: config))
@@ -763,6 +770,7 @@ extension LambdaCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateRuntimeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateRuntimeInput, CreateRuntimeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateRuntimeInput, CreateRuntimeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateRuntimeInput, CreateRuntimeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Core"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateRuntimeInput, CreateRuntimeOutput>(serviceID: serviceName, version: LambdaCoreClient.version, config: config))
@@ -837,6 +845,7 @@ extension LambdaCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateRuntimeAliasOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateRuntimeAliasInput, CreateRuntimeAliasOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateRuntimeAliasInput, CreateRuntimeAliasOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateRuntimeAliasInput, CreateRuntimeAliasOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Core"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateRuntimeAliasInput, CreateRuntimeAliasOutput>(serviceID: serviceName, version: LambdaCoreClient.version, config: config))
@@ -911,6 +920,7 @@ extension LambdaCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateRuntimeVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateRuntimeVersionInput, CreateRuntimeVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateRuntimeVersionInput, CreateRuntimeVersionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateRuntimeVersionInput, CreateRuntimeVersionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Core"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateRuntimeVersionInput, CreateRuntimeVersionOutput>(serviceID: serviceName, version: LambdaCoreClient.version, config: config))
@@ -981,6 +991,7 @@ extension LambdaCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteNetworkConnectorOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteNetworkConnectorInput, DeleteNetworkConnectorOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteNetworkConnectorInput, DeleteNetworkConnectorOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteNetworkConnectorInput, DeleteNetworkConnectorOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Core"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteNetworkConnectorInput, DeleteNetworkConnectorOutput>(serviceID: serviceName, version: LambdaCoreClient.version, config: config))
@@ -1052,6 +1063,7 @@ extension LambdaCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteRuntimeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteRuntimeInput, DeleteRuntimeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteRuntimeInput, DeleteRuntimeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteRuntimeInput, DeleteRuntimeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Core"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteRuntimeInput, DeleteRuntimeOutput>(serviceID: serviceName, version: LambdaCoreClient.version, config: config))
@@ -1123,6 +1135,7 @@ extension LambdaCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteRuntimeAliasOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteRuntimeAliasInput, DeleteRuntimeAliasOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteRuntimeAliasInput, DeleteRuntimeAliasOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteRuntimeAliasInput, DeleteRuntimeAliasOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Core"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteRuntimeAliasInput, DeleteRuntimeAliasOutput>(serviceID: serviceName, version: LambdaCoreClient.version, config: config))
@@ -1194,6 +1207,7 @@ extension LambdaCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteRuntimeVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteRuntimeVersionInput, DeleteRuntimeVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteRuntimeVersionInput, DeleteRuntimeVersionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteRuntimeVersionInput, DeleteRuntimeVersionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Core"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteRuntimeVersionInput, DeleteRuntimeVersionOutput>(serviceID: serviceName, version: LambdaCoreClient.version, config: config))
@@ -1263,6 +1277,7 @@ extension LambdaCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetNetworkConnectorOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetNetworkConnectorInput, GetNetworkConnectorOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetNetworkConnectorInput, GetNetworkConnectorOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetNetworkConnectorInput, GetNetworkConnectorOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Core"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetNetworkConnectorInput, GetNetworkConnectorOutput>(serviceID: serviceName, version: LambdaCoreClient.version, config: config))
@@ -1332,6 +1347,7 @@ extension LambdaCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetRuntimeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetRuntimeInput, GetRuntimeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetRuntimeInput, GetRuntimeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetRuntimeInput, GetRuntimeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Core"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetRuntimeInput, GetRuntimeOutput>(serviceID: serviceName, version: LambdaCoreClient.version, config: config))
@@ -1401,6 +1417,7 @@ extension LambdaCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetRuntimeAliasOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetRuntimeAliasInput, GetRuntimeAliasOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetRuntimeAliasInput, GetRuntimeAliasOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetRuntimeAliasInput, GetRuntimeAliasOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Core"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetRuntimeAliasInput, GetRuntimeAliasOutput>(serviceID: serviceName, version: LambdaCoreClient.version, config: config))
@@ -1470,6 +1487,7 @@ extension LambdaCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetRuntimeVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetRuntimeVersionInput, GetRuntimeVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetRuntimeVersionInput, GetRuntimeVersionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetRuntimeVersionInput, GetRuntimeVersionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Core"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetRuntimeVersionInput, GetRuntimeVersionOutput>(serviceID: serviceName, version: LambdaCoreClient.version, config: config))
@@ -1540,6 +1558,7 @@ extension LambdaCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListNetworkConnectorVersionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListNetworkConnectorVersionsInput, ListNetworkConnectorVersionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListNetworkConnectorVersionsInput, ListNetworkConnectorVersionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListNetworkConnectorVersionsInput, ListNetworkConnectorVersionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Core"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListNetworkConnectorVersionsInput, ListNetworkConnectorVersionsOutput>(serviceID: serviceName, version: LambdaCoreClient.version, config: config))
@@ -1609,6 +1628,7 @@ extension LambdaCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListNetworkConnectorsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListNetworkConnectorsInput, ListNetworkConnectorsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListNetworkConnectorsInput, ListNetworkConnectorsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListNetworkConnectorsInput, ListNetworkConnectorsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Core"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListNetworkConnectorsInput, ListNetworkConnectorsOutput>(serviceID: serviceName, version: LambdaCoreClient.version, config: config))
@@ -1679,6 +1699,7 @@ extension LambdaCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListRuntimeAliasesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListRuntimeAliasesInput, ListRuntimeAliasesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListRuntimeAliasesInput, ListRuntimeAliasesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListRuntimeAliasesInput, ListRuntimeAliasesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Core"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListRuntimeAliasesInput, ListRuntimeAliasesOutput>(serviceID: serviceName, version: LambdaCoreClient.version, config: config))
@@ -1749,6 +1770,7 @@ extension LambdaCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListRuntimeVersionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListRuntimeVersionsInput, ListRuntimeVersionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListRuntimeVersionsInput, ListRuntimeVersionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListRuntimeVersionsInput, ListRuntimeVersionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Core"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListRuntimeVersionsInput, ListRuntimeVersionsOutput>(serviceID: serviceName, version: LambdaCoreClient.version, config: config))
@@ -1818,6 +1840,7 @@ extension LambdaCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListRuntimesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListRuntimesInput, ListRuntimesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListRuntimesInput, ListRuntimesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListRuntimesInput, ListRuntimesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Core"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListRuntimesInput, ListRuntimesOutput>(serviceID: serviceName, version: LambdaCoreClient.version, config: config))
@@ -1889,6 +1912,7 @@ extension LambdaCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<RestoreRuntimeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<RestoreRuntimeInput, RestoreRuntimeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RestoreRuntimeInput, RestoreRuntimeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<RestoreRuntimeInput, RestoreRuntimeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Core"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<RestoreRuntimeInput, RestoreRuntimeOutput>(serviceID: serviceName, version: LambdaCoreClient.version, config: config))
@@ -1964,6 +1988,7 @@ extension LambdaCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateNetworkConnectorOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateNetworkConnectorInput, UpdateNetworkConnectorOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateNetworkConnectorInput, UpdateNetworkConnectorOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateNetworkConnectorInput, UpdateNetworkConnectorOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Core"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateNetworkConnectorInput, UpdateNetworkConnectorOutput>(serviceID: serviceName, version: LambdaCoreClient.version, config: config))
@@ -2037,6 +2062,7 @@ extension LambdaCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateRuntimeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateRuntimeInput, UpdateRuntimeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateRuntimeInput, UpdateRuntimeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateRuntimeInput, UpdateRuntimeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Core"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateRuntimeInput, UpdateRuntimeOutput>(serviceID: serviceName, version: LambdaCoreClient.version, config: config))
@@ -2110,6 +2136,7 @@ extension LambdaCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateRuntimeAliasOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateRuntimeAliasInput, UpdateRuntimeAliasOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateRuntimeAliasInput, UpdateRuntimeAliasOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateRuntimeAliasInput, UpdateRuntimeAliasOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Core"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateRuntimeAliasInput, UpdateRuntimeAliasOutput>(serviceID: serviceName, version: LambdaCoreClient.version, config: config))
@@ -2183,6 +2210,7 @@ extension LambdaCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateRuntimeVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateRuntimeVersionInput, UpdateRuntimeVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateRuntimeVersionInput, UpdateRuntimeVersionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateRuntimeVersionInput, UpdateRuntimeVersionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Lambda Core"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateRuntimeVersionInput, UpdateRuntimeVersionOutput>(serviceID: serviceName, version: LambdaCoreClient.version, config: config))

@@ -2600,22 +2600,86 @@ extension ObservabilityAdminClientTypes {
 
 extension ObservabilityAdminClientTypes {
 
+    /// Specifies the resource types whose tags can be included in flow log records. Valid values are network-interface, instance, and auto-scaling-group.
+    public enum VPCFlowLogTagFieldResourceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case autoScalingGroup
+        case instance
+        case networkInterface
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [VPCFlowLogTagFieldResourceType] {
+            return [
+                .autoScalingGroup,
+                .instance,
+                .networkInterface
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .autoScalingGroup: return "auto-scaling-group"
+            case .instance: return "instance"
+            case .networkInterface: return "network-interface"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ObservabilityAdminClientTypes {
+
+    /// Specifies the tag keys to include in the flow log records for one resource type. The ResourceType field identifies the resource type, and the TagKeys field lists the tag keys whose values are included.
+    public struct VPCFlowLogTagFieldSpecification: Swift.Sendable {
+        /// Specify the resource type whose tags are included in the flow log records. Each resource type can appear only once. Valid values are the following:
+        ///
+        /// * network-interface - Used for ${interface-tag} and ${interface-tag-2}.
+        ///
+        /// * instance - Used for ${instance-tag} and ${instance-tag-2}.
+        ///
+        /// * auto-scaling-group - Used for ${asg-tag} and ${asg-tag-2}.
+        /// This member is required.
+        public var resourceType: ObservabilityAdminClientTypes.VPCFlowLogTagFieldResourceType?
+        /// Specify one or two tag keys whose values are included in the flow log records. The first key populates the first tag field of the resource type, for example ${instance-tag}. The second key populates the second tag field, for example ${instance-tag-2}. The number of keys must equal the number of tag fields for the resource type in LogFormat. You can use the second tag field only together with the first. Each key must be unique within the entry.
+        /// This member is required.
+        public var tagKeys: [Swift.String]?
+
+        public init(
+            resourceType: ObservabilityAdminClientTypes.VPCFlowLogTagFieldResourceType? = nil,
+            tagKeys: [Swift.String]? = nil
+        ) {
+            self.resourceType = resourceType
+            self.tagKeys = tagKeys
+        }
+    }
+}
+
+extension ObservabilityAdminClientTypes {
+
     /// Configuration parameters specific to VPC Flow Logs.
     public struct VPCFlowLogParameters: Swift.Sendable {
         /// The format in which VPC Flow Log entries should be logged.
         public var logFormat: Swift.String?
         /// The maximum interval in seconds between the capture of flow log records.
         public var maxAggregationInterval: Swift.Int?
+        /// The tag keys whose values are used to populate the Amazon EC2 tag fields in the flow log records. This parameter is required when LogFormat includes any of the following fields: ${interface-tag}, ${interface-tag-2}, ${instance-tag}, ${instance-tag-2}, ${asg-tag}, or ${asg-tag-2}. Specify one entry for each resource type whose tag fields are used in LogFormat. Don't specify entries for resource types whose tag fields aren't used.
+        public var tagFieldSpecifications: [ObservabilityAdminClientTypes.VPCFlowLogTagFieldSpecification]?
         /// The type of traffic to log (ACCEPT, REJECT, or ALL).
         public var trafficType: Swift.String?
 
         public init(
             logFormat: Swift.String? = nil,
             maxAggregationInterval: Swift.Int? = nil,
+            tagFieldSpecifications: [ObservabilityAdminClientTypes.VPCFlowLogTagFieldSpecification]? = nil,
             trafficType: Swift.String? = nil
         ) {
             self.logFormat = logFormat
             self.maxAggregationInterval = maxAggregationInterval
+            self.tagFieldSpecifications = tagFieldSpecifications
             self.trafficType = trafficType
         }
     }
@@ -9765,6 +9829,7 @@ extension ObservabilityAdminClientTypes.VPCFlowLogParameters {
         guard let value else { return }
         try writer["LogFormat"].write(value.logFormat)
         try writer["MaxAggregationInterval"].write(value.maxAggregationInterval)
+        try writer["TagFieldSpecifications"].writeList(value.tagFieldSpecifications, memberWritingClosure: ObservabilityAdminClientTypes.VPCFlowLogTagFieldSpecification.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["TrafficType"].write(value.trafficType)
     }
 
@@ -9774,6 +9839,24 @@ extension ObservabilityAdminClientTypes.VPCFlowLogParameters {
         value.logFormat = try reader["LogFormat"].readIfPresent()
         value.trafficType = try reader["TrafficType"].readIfPresent()
         value.maxAggregationInterval = try reader["MaxAggregationInterval"].readIfPresent()
+        value.tagFieldSpecifications = try reader["TagFieldSpecifications"].readListIfPresent(memberReadingClosure: ObservabilityAdminClientTypes.VPCFlowLogTagFieldSpecification.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ObservabilityAdminClientTypes.VPCFlowLogTagFieldSpecification {
+
+    static func write(value: ObservabilityAdminClientTypes.VPCFlowLogTagFieldSpecification?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ResourceType"].write(value.resourceType)
+        try writer["TagKeys"].writeList(value.tagKeys, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ObservabilityAdminClientTypes.VPCFlowLogTagFieldSpecification {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ObservabilityAdminClientTypes.VPCFlowLogTagFieldSpecification()
+        value.resourceType = try reader["ResourceType"].readIfPresent() ?? .sdkUnknown("")
+        value.tagKeys = try reader["TagKeys"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
     }
 }

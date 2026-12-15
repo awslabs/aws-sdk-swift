@@ -29,6 +29,7 @@ import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -50,6 +51,7 @@ import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
 import struct ClientRuntime.LoggerMiddleware
@@ -212,6 +214,7 @@ extension AccountClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: AccountClient.clientName)
         }
 
@@ -269,6 +272,7 @@ extension AccountClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: AccountClient.clientName)
         }
 
@@ -450,6 +454,7 @@ extension AccountClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: AccountClient.clientName)
         }
 
@@ -507,6 +512,7 @@ extension AccountClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: AccountClient.clientName)
         }
 
@@ -687,6 +693,7 @@ extension AccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AcceptPrimaryEmailUpdateOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AcceptPrimaryEmailUpdateInput, AcceptPrimaryEmailUpdateOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AcceptPrimaryEmailUpdateInput, AcceptPrimaryEmailUpdateOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AcceptPrimaryEmailUpdateInput, AcceptPrimaryEmailUpdateOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AcceptPrimaryEmailUpdateInput, AcceptPrimaryEmailUpdateOutput>(serviceID: serviceName, version: AccountClient.version, config: config))
@@ -764,6 +771,7 @@ extension AccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteAlternateContactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteAlternateContactInput, DeleteAlternateContactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteAlternateContactInput, DeleteAlternateContactOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteAlternateContactInput, DeleteAlternateContactOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteAlternateContactInput, DeleteAlternateContactOutput>(serviceID: serviceName, version: AccountClient.version, config: config))
@@ -841,6 +849,7 @@ extension AccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DisableRegionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DisableRegionInput, DisableRegionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisableRegionInput, DisableRegionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DisableRegionInput, DisableRegionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DisableRegionInput, DisableRegionOutput>(serviceID: serviceName, version: AccountClient.version, config: config))
@@ -918,6 +927,7 @@ extension AccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<EnableRegionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<EnableRegionInput, EnableRegionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<EnableRegionInput, EnableRegionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<EnableRegionInput, EnableRegionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<EnableRegionInput, EnableRegionOutput>(serviceID: serviceName, version: AccountClient.version, config: config))
@@ -994,6 +1004,7 @@ extension AccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAccountInformationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAccountInformationInput, GetAccountInformationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAccountInformationInput, GetAccountInformationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetAccountInformationInput, GetAccountInformationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAccountInformationInput, GetAccountInformationOutput>(serviceID: serviceName, version: AccountClient.version, config: config))
@@ -1071,6 +1082,7 @@ extension AccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAlternateContactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAlternateContactInput, GetAlternateContactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAlternateContactInput, GetAlternateContactOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetAlternateContactInput, GetAlternateContactOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAlternateContactInput, GetAlternateContactOutput>(serviceID: serviceName, version: AccountClient.version, config: config))
@@ -1148,6 +1160,7 @@ extension AccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetContactInformationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetContactInformationInput, GetContactInformationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetContactInformationInput, GetContactInformationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetContactInformationInput, GetContactInformationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetContactInformationInput, GetContactInformationOutput>(serviceID: serviceName, version: AccountClient.version, config: config))
@@ -1226,6 +1239,7 @@ extension AccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetGovCloudAccountInformationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetGovCloudAccountInformationInput, GetGovCloudAccountInformationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetGovCloudAccountInformationInput, GetGovCloudAccountInformationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetGovCloudAccountInformationInput, GetGovCloudAccountInformationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetGovCloudAccountInformationInput, GetGovCloudAccountInformationOutput>(serviceID: serviceName, version: AccountClient.version, config: config))
@@ -1303,6 +1317,7 @@ extension AccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetPrimaryEmailOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetPrimaryEmailInput, GetPrimaryEmailOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetPrimaryEmailInput, GetPrimaryEmailOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetPrimaryEmailInput, GetPrimaryEmailOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetPrimaryEmailInput, GetPrimaryEmailOutput>(serviceID: serviceName, version: AccountClient.version, config: config))
@@ -1380,6 +1395,7 @@ extension AccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetPrimaryEmailUpdateStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetPrimaryEmailUpdateStatusInput, GetPrimaryEmailUpdateStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetPrimaryEmailUpdateStatusInput, GetPrimaryEmailUpdateStatusOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetPrimaryEmailUpdateStatusInput, GetPrimaryEmailUpdateStatusOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetPrimaryEmailUpdateStatusInput, GetPrimaryEmailUpdateStatusOutput>(serviceID: serviceName, version: AccountClient.version, config: config))
@@ -1456,6 +1472,7 @@ extension AccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetRegionOptStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetRegionOptStatusInput, GetRegionOptStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetRegionOptStatusInput, GetRegionOptStatusOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetRegionOptStatusInput, GetRegionOptStatusOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetRegionOptStatusInput, GetRegionOptStatusOutput>(serviceID: serviceName, version: AccountClient.version, config: config))
@@ -1532,6 +1549,7 @@ extension AccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListRegionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListRegionsInput, ListRegionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListRegionsInput, ListRegionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListRegionsInput, ListRegionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListRegionsInput, ListRegionsOutput>(serviceID: serviceName, version: AccountClient.version, config: config))
@@ -1608,6 +1626,7 @@ extension AccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutAccountNameOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutAccountNameInput, PutAccountNameOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutAccountNameInput, PutAccountNameOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<PutAccountNameInput, PutAccountNameOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutAccountNameInput, PutAccountNameOutput>(serviceID: serviceName, version: AccountClient.version, config: config))
@@ -1684,6 +1703,7 @@ extension AccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutAlternateContactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutAlternateContactInput, PutAlternateContactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutAlternateContactInput, PutAlternateContactOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<PutAlternateContactInput, PutAlternateContactOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutAlternateContactInput, PutAlternateContactOutput>(serviceID: serviceName, version: AccountClient.version, config: config))
@@ -1760,6 +1780,7 @@ extension AccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutContactInformationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutContactInformationInput, PutContactInformationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutContactInformationInput, PutContactInformationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<PutContactInformationInput, PutContactInformationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutContactInformationInput, PutContactInformationOutput>(serviceID: serviceName, version: AccountClient.version, config: config))
@@ -1838,6 +1859,7 @@ extension AccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SendPhoneNumberVerificationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SendPhoneNumberVerificationInput, SendPhoneNumberVerificationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SendPhoneNumberVerificationInput, SendPhoneNumberVerificationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SendPhoneNumberVerificationInput, SendPhoneNumberVerificationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SendPhoneNumberVerificationInput, SendPhoneNumberVerificationOutput>(serviceID: serviceName, version: AccountClient.version, config: config))
@@ -1916,6 +1938,7 @@ extension AccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartPrimaryEmailUpdateOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartPrimaryEmailUpdateInput, StartPrimaryEmailUpdateOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartPrimaryEmailUpdateInput, StartPrimaryEmailUpdateOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartPrimaryEmailUpdateInput, StartPrimaryEmailUpdateOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartPrimaryEmailUpdateInput, StartPrimaryEmailUpdateOutput>(serviceID: serviceName, version: AccountClient.version, config: config))
@@ -1994,6 +2017,7 @@ extension AccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<VerifyPhoneNumberOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<VerifyPhoneNumberInput, VerifyPhoneNumberOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<VerifyPhoneNumberInput, VerifyPhoneNumberOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<VerifyPhoneNumberInput, VerifyPhoneNumberOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<VerifyPhoneNumberInput, VerifyPhoneNumberOutput>(serviceID: serviceName, version: AccountClient.version, config: config))

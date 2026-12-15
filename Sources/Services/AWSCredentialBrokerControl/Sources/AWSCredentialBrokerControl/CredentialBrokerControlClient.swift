@@ -31,6 +31,7 @@ import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -51,6 +52,7 @@ import protocol SmithyIdentity.BearerTokenIdentityResolver
 import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 @_spi(SmithyReadWrite) import struct ClientRuntime.BodyMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
@@ -217,6 +219,7 @@ extension CredentialBrokerControlClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: CredentialBrokerControlClient.clientName)
         }
 
@@ -274,6 +277,7 @@ extension CredentialBrokerControlClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: CredentialBrokerControlClient.clientName)
         }
 
@@ -455,6 +459,7 @@ extension CredentialBrokerControlClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: CredentialBrokerControlClient.clientName)
         }
 
@@ -512,6 +517,7 @@ extension CredentialBrokerControlClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: CredentialBrokerControlClient.clientName)
         }
 
@@ -690,6 +696,7 @@ extension CredentialBrokerControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateCredentialProviderOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateCredentialProviderInput, CreateCredentialProviderOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateCredentialProviderInput, CreateCredentialProviderOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateCredentialProviderInput, CreateCredentialProviderOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CredentialBroker Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateCredentialProviderInput, CreateCredentialProviderOutput>(serviceID: serviceName, version: CredentialBrokerControlClient.version, config: config))
@@ -765,6 +772,7 @@ extension CredentialBrokerControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateCredentialProviderPoolOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateCredentialProviderPoolInput, CreateCredentialProviderPoolOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateCredentialProviderPoolInput, CreateCredentialProviderPoolOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateCredentialProviderPoolInput, CreateCredentialProviderPoolOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CredentialBroker Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateCredentialProviderPoolInput, CreateCredentialProviderPoolOutput>(serviceID: serviceName, version: CredentialBrokerControlClient.version, config: config))
@@ -839,6 +847,7 @@ extension CredentialBrokerControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteCredentialProviderOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteCredentialProviderInput, DeleteCredentialProviderOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteCredentialProviderInput, DeleteCredentialProviderOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteCredentialProviderInput, DeleteCredentialProviderOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CredentialBroker Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteCredentialProviderInput, DeleteCredentialProviderOutput>(serviceID: serviceName, version: CredentialBrokerControlClient.version, config: config))
@@ -913,6 +922,7 @@ extension CredentialBrokerControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteCredentialProviderPoolOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteCredentialProviderPoolInput, DeleteCredentialProviderPoolOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteCredentialProviderPoolInput, DeleteCredentialProviderPoolOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteCredentialProviderPoolInput, DeleteCredentialProviderPoolOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CredentialBroker Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteCredentialProviderPoolInput, DeleteCredentialProviderPoolOutput>(serviceID: serviceName, version: CredentialBrokerControlClient.version, config: config))
@@ -986,6 +996,7 @@ extension CredentialBrokerControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetCredentialProviderOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetCredentialProviderInput, GetCredentialProviderOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCredentialProviderInput, GetCredentialProviderOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetCredentialProviderInput, GetCredentialProviderOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CredentialBroker Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetCredentialProviderInput, GetCredentialProviderOutput>(serviceID: serviceName, version: CredentialBrokerControlClient.version, config: config))
@@ -1059,6 +1070,7 @@ extension CredentialBrokerControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetCredentialProviderPoolOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetCredentialProviderPoolInput, GetCredentialProviderPoolOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCredentialProviderPoolInput, GetCredentialProviderPoolOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetCredentialProviderPoolInput, GetCredentialProviderPoolOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CredentialBroker Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetCredentialProviderPoolInput, GetCredentialProviderPoolOutput>(serviceID: serviceName, version: CredentialBrokerControlClient.version, config: config))
@@ -1131,6 +1143,7 @@ extension CredentialBrokerControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListCredentialProviderPoolsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListCredentialProviderPoolsInput, ListCredentialProviderPoolsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListCredentialProviderPoolsInput, ListCredentialProviderPoolsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListCredentialProviderPoolsInput, ListCredentialProviderPoolsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CredentialBroker Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListCredentialProviderPoolsInput, ListCredentialProviderPoolsOutput>(serviceID: serviceName, version: CredentialBrokerControlClient.version, config: config))
@@ -1204,6 +1217,7 @@ extension CredentialBrokerControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListCredentialProvidersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListCredentialProvidersInput, ListCredentialProvidersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListCredentialProvidersInput, ListCredentialProvidersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListCredentialProvidersInput, ListCredentialProvidersOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CredentialBroker Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListCredentialProvidersInput, ListCredentialProvidersOutput>(serviceID: serviceName, version: CredentialBrokerControlClient.version, config: config))
@@ -1277,6 +1291,7 @@ extension CredentialBrokerControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTagsForResourceInput, ListTagsForResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CredentialBroker Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(serviceID: serviceName, version: CredentialBrokerControlClient.version, config: config))
@@ -1350,6 +1365,7 @@ extension CredentialBrokerControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<TagResourceInput, TagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CredentialBroker Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagResourceInput, TagResourceOutput>(serviceID: serviceName, version: CredentialBrokerControlClient.version, config: config))
@@ -1423,6 +1439,7 @@ extension CredentialBrokerControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UntagResourceInput, UntagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CredentialBroker Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagResourceInput, UntagResourceOutput>(serviceID: serviceName, version: CredentialBrokerControlClient.version, config: config))
@@ -1497,6 +1514,7 @@ extension CredentialBrokerControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateCredentialProviderOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateCredentialProviderInput, UpdateCredentialProviderOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateCredentialProviderInput, UpdateCredentialProviderOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateCredentialProviderInput, UpdateCredentialProviderOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CredentialBroker Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateCredentialProviderInput, UpdateCredentialProviderOutput>(serviceID: serviceName, version: CredentialBrokerControlClient.version, config: config))
@@ -1572,6 +1590,7 @@ extension CredentialBrokerControlClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateCredentialProviderPoolOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateCredentialProviderPoolInput, UpdateCredentialProviderPoolOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateCredentialProviderPoolInput, UpdateCredentialProviderPoolOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateCredentialProviderPoolInput, UpdateCredentialProviderPoolOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CredentialBroker Control"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateCredentialProviderPoolInput, UpdateCredentialProviderPoolOutput>(serviceID: serviceName, version: CredentialBrokerControlClient.version, config: config))

@@ -1382,15 +1382,19 @@ public struct CreateReportInput: Swift.Sendable {
     /// ARN identifier.
     /// This member is required.
     public var serviceArn: Swift.String?
+    /// The identifier of the test run to generate the report for. Required when reportType is TESTING, and not supported for other report types.
+    public var testRunId: Swift.String?
 
     public init(
         clientToken: Swift.String? = nil,
         reportType: Resiliencehubv2ClientTypes.ReportType? = nil,
-        serviceArn: Swift.String? = nil
+        serviceArn: Swift.String? = nil,
+        testRunId: Swift.String? = nil
     ) {
         self.clientToken = clientToken
         self.reportType = reportType
         self.serviceArn = serviceArn
+        self.testRunId = testRunId
     }
 }
 
@@ -2901,6 +2905,8 @@ public struct CreateTestInput: Swift.Sendable {
     /// The ARN of the test template to configure.
     /// This member is required.
     public var testTemplateArn: Swift.String?
+    /// The version of a custom test template to create the test from. If you don't specify a version, the test uses the latest version. Member accounts can use only the latest version of a shared test template, and recommended test templates have only version 1.
+    public var testTemplateVersion: Swift.String?
 
     public init(
         loggingConfiguration: Resiliencehubv2ClientTypes.LoggingConfiguration? = nil,
@@ -2908,7 +2914,8 @@ public struct CreateTestInput: Swift.Sendable {
         roleName: Swift.String? = nil,
         serviceArn: Swift.String? = nil,
         stopConditions: [Resiliencehubv2ClientTypes.StopCondition]? = nil,
-        testTemplateArn: Swift.String? = nil
+        testTemplateArn: Swift.String? = nil,
+        testTemplateVersion: Swift.String? = nil
     ) {
         self.loggingConfiguration = loggingConfiguration
         self.parameters = parameters
@@ -2916,6 +2923,7 @@ public struct CreateTestInput: Swift.Sendable {
         self.serviceArn = serviceArn
         self.stopConditions = stopConditions
         self.testTemplateArn = testTemplateArn
+        self.testTemplateVersion = testTemplateVersion
     }
 }
 
@@ -2926,20 +2934,95 @@ extension Resiliencehubv2ClientTypes {
         /// The identifier of the fault action.
         /// This member is required.
         public var actionId: Swift.String?
+        /// The name of the action within the test template. Present for custom test templates only.
+        public var actionName: Swift.String?
         /// A description of the fault action.
         public var description: Swift.String?
+        /// The parameters of the FIS action. Present for custom test templates only.
+        public var parameters: [Swift.String: Swift.String]?
         /// The resource type that the action targets.
         /// This member is required.
         public var resourceType: Swift.String?
+        /// The names of the actions in the same test template that must finish before this action starts.
+        public var startAfter: [Swift.String]?
 
         public init(
             actionId: Swift.String? = nil,
+            actionName: Swift.String? = nil,
             description: Swift.String? = nil,
-            resourceType: Swift.String? = nil
+            parameters: [Swift.String: Swift.String]? = nil,
+            resourceType: Swift.String? = nil,
+            startAfter: [Swift.String]? = nil
         ) {
             self.actionId = actionId
+            self.actionName = actionName
             self.description = description
+            self.parameters = parameters
             self.resourceType = resourceType
+            self.startAfter = startAfter
+        }
+    }
+}
+
+extension Resiliencehubv2ClientTypes {
+
+    /// How AWS Resilience Hub evaluates the runs of a test. Same values as TestTemplateEvaluationCriteria.
+    public enum TestEvaluationCriteria: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case rto
+        case sustainedHealth
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TestEvaluationCriteria] {
+            return [
+                .rto,
+                .sustainedHealth
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .rto: return "RTO"
+            case .sustainedHealth: return "SUSTAINED_HEALTH"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Resiliencehubv2ClientTypes {
+
+    /// The scope of the disruption that a test simulates. Same values as TestTemplateTestBoundary.
+    public enum TestBoundary: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case availabilityZone
+        case multiRegion
+        case region
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TestBoundary] {
+            return [
+                .availabilityZone,
+                .multiRegion,
+                .region
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .availabilityZone: return "AVAILABILITY_ZONE"
+            case .multiRegion: return "MULTI_REGION"
+            case .region: return "REGION"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
@@ -2953,8 +3036,12 @@ extension Resiliencehubv2ClientTypes {
         /// The timestamp when the test was created.
         /// This member is required.
         public var creationTime: Foundation.Date?
+        /// How AWS Resilience Hub evaluates the runs of the test, from the template version that the test is pinned to. Present for tests created from custom test templates only.
+        public var evaluationCriteria: Resiliencehubv2ClientTypes.TestEvaluationCriteria?
         /// The logging configuration for the test.
         public var loggingConfiguration: Resiliencehubv2ClientTypes.LoggingConfiguration?
+        /// The maximum duration of a test run, in minutes, from the template version that the test is pinned to. Present for tests created from custom test templates only.
+        public var maxDurationInMinutes: Swift.Int?
         /// The name of the test.
         /// This member is required.
         public var name: Swift.String?
@@ -2970,12 +3057,16 @@ extension Resiliencehubv2ClientTypes {
         /// The number of successful runs of the test.
         /// This member is required.
         public var successfulTestRuns: Swift.Int?
+        /// The test boundary of the test template that the test was created from. Present for tests created from custom test templates only.
+        public var testBoundary: Resiliencehubv2ClientTypes.TestBoundary?
         /// The unique identifier of the test.
         /// This member is required.
         public var testId: Swift.String?
         /// The ARN of the test template the test was created from.
         /// This member is required.
         public var testTemplateArn: Swift.String?
+        /// The version of the test template that the test is pinned to. This value is 1 for recommended test templates.
+        public var testTemplateVersion: Swift.String?
         /// The total number of runs of the test.
         /// This member is required.
         public var totalTestRuns: Swift.Int?
@@ -2983,28 +3074,36 @@ extension Resiliencehubv2ClientTypes {
         public init(
             actions: [Resiliencehubv2ClientTypes.TestAction]? = nil,
             creationTime: Foundation.Date? = nil,
+            evaluationCriteria: Resiliencehubv2ClientTypes.TestEvaluationCriteria? = nil,
             loggingConfiguration: Resiliencehubv2ClientTypes.LoggingConfiguration? = nil,
+            maxDurationInMinutes: Swift.Int? = nil,
             name: Swift.String? = nil,
             parameters: [Swift.String: [Swift.String]]? = nil,
             roleName: Swift.String? = nil,
             serviceArn: Swift.String? = nil,
             stopConditions: [Resiliencehubv2ClientTypes.StopCondition]? = nil,
             successfulTestRuns: Swift.Int? = nil,
+            testBoundary: Resiliencehubv2ClientTypes.TestBoundary? = nil,
             testId: Swift.String? = nil,
             testTemplateArn: Swift.String? = nil,
+            testTemplateVersion: Swift.String? = nil,
             totalTestRuns: Swift.Int? = nil
         ) {
             self.actions = actions
             self.creationTime = creationTime
+            self.evaluationCriteria = evaluationCriteria
             self.loggingConfiguration = loggingConfiguration
+            self.maxDurationInMinutes = maxDurationInMinutes
             self.name = name
             self.parameters = parameters
             self.roleName = roleName
             self.serviceArn = serviceArn
             self.stopConditions = stopConditions
             self.successfulTestRuns = successfulTestRuns
+            self.testBoundary = testBoundary
             self.testId = testId
             self.testTemplateArn = testTemplateArn
+            self.testTemplateVersion = testTemplateVersion
             self.totalTestRuns = totalTestRuns
         }
     }
@@ -3019,6 +3118,361 @@ public struct CreateTestOutput: Swift.Sendable {
         test: Resiliencehubv2ClientTypes.Test? = nil
     ) {
         self.test = test
+    }
+}
+
+extension Resiliencehubv2ClientTypes {
+
+    /// Defines a fault action in a custom test template.
+    public struct TestTemplateActionInput: Swift.Sendable {
+        /// The identifier of the AWS Fault Injection Service (FIS) action to run, for example aws:ec2:stop-instances.
+        /// This member is required.
+        public var actionId: Swift.String?
+        /// A name for the action that is unique within the test template. The name can have up to 64 characters and can't contain whitespace. Other actions use this name in startAfter.
+        /// This member is required.
+        public var actionName: Swift.String?
+        /// The parameters of the FIS action, as key-value pairs.
+        public var parameters: [Swift.String: Swift.String]?
+        /// The names of the actions in the same test template that must finish before this action starts. You can specify up to 9 unique action names, and the actions can't form a loop. If you don't specify any, the action starts when the test run starts.
+        public var startAfter: [Swift.String]?
+
+        public init(
+            actionId: Swift.String? = nil,
+            actionName: Swift.String? = nil,
+            parameters: [Swift.String: Swift.String]? = nil,
+            startAfter: [Swift.String]? = nil
+        ) {
+            self.actionId = actionId
+            self.actionName = actionName
+            self.parameters = parameters
+            self.startAfter = startAfter
+        }
+    }
+}
+
+extension Resiliencehubv2ClientTypes {
+
+    /// How AWS Resilience Hub evaluates the runs of tests that you create from a test template. The value is one of the following:
+    ///
+    /// * RTO — the service must recover within its recovery time objective (RTO).
+    ///
+    /// * SUSTAINED_HEALTH — the service must stay healthy for the whole test run.
+    public enum TestTemplateEvaluationCriteria: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case rto
+        case sustainedHealth
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TestTemplateEvaluationCriteria] {
+            return [
+                .rto,
+                .sustainedHealth
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .rto: return "RTO"
+            case .sustainedHealth: return "SUSTAINED_HEALTH"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Resiliencehubv2ClientTypes {
+
+    /// The scope of the disruption that a test template simulates. The value is one of the following:
+    ///
+    /// * AVAILABILITY_ZONE — the actions affect a single Availability Zone. Every action must be able to target a single Availability Zone.
+    ///
+    /// * REGION — the actions affect a single AWS Region.
+    ///
+    /// * MULTI_REGION — the actions affect more than one AWS Region.
+    public enum TestTemplateTestBoundary: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case availabilityZone
+        case multiRegion
+        case region
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TestTemplateTestBoundary] {
+            return [
+                .availabilityZone,
+                .multiRegion,
+                .region
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .availabilityZone: return "AVAILABILITY_ZONE"
+            case .multiRegion: return "MULTI_REGION"
+            case .region: return "REGION"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct CreateTestTemplateInput: Swift.Sendable {
+    /// The fault actions that the test template runs. A template can have up to 10 actions, including wait actions.
+    /// This member is required.
+    public var actions: [Resiliencehubv2ClientTypes.TestTemplateActionInput]?
+    /// A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If this token matches a previous request, AWS Resilience Hub ignores the request, but doesn't return an error, and returns the test template that the first request created.
+    public var clientToken: Swift.String?
+    /// A description of the test template. You must provide a description, and it can't be blank.
+    /// This member is required.
+    public var description: Swift.String?
+    /// How AWS Resilience Hub evaluates the runs of tests that you create from this template.
+    /// This member is required.
+    public var evaluationCriteria: Resiliencehubv2ClientTypes.TestTemplateEvaluationCriteria?
+    /// The name of the test template. The name must meet the following requirements:
+    ///
+    /// * Contains 2-60 letters, numbers, hyphens, or underscores, and starts with a letter or number.
+    ///
+    /// * Doesn't start with aws, in any combination of uppercase and lowercase letters.
+    ///
+    /// * Is unique among the test templates in your account and Region.
+    ///
+    ///
+    /// You can't change the name after you create the template.
+    /// This member is required.
+    public var name: Swift.String?
+    /// Specifies whether you share the test template with your organization. To enable sharing, you must be the delegated administrator or the management account of your organization. The default is false.
+    public var sharingEnabled: Swift.Bool?
+    /// The tags to add to the test template.
+    public var tags: [Swift.String: Swift.String]?
+    /// The scope of the disruption that the test template simulates. You can't change the test boundary after you create the template.
+    /// This member is required.
+    public var testBoundary: Resiliencehubv2ClientTypes.TestTemplateTestBoundary?
+
+    public init(
+        actions: [Resiliencehubv2ClientTypes.TestTemplateActionInput]? = nil,
+        clientToken: Swift.String? = nil,
+        description: Swift.String? = nil,
+        evaluationCriteria: Resiliencehubv2ClientTypes.TestTemplateEvaluationCriteria? = nil,
+        name: Swift.String? = nil,
+        sharingEnabled: Swift.Bool? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        testBoundary: Resiliencehubv2ClientTypes.TestTemplateTestBoundary? = nil
+    ) {
+        self.actions = actions
+        self.clientToken = clientToken
+        self.description = description
+        self.evaluationCriteria = evaluationCriteria
+        self.name = name
+        self.sharingEnabled = sharingEnabled
+        self.tags = tags
+        self.testBoundary = testBoundary
+    }
+}
+
+extension Resiliencehubv2ClientTypes {
+
+    /// The data type of a test template parameter.
+    public enum ParameterType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case integer
+        case string
+        case stringList
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ParameterType] {
+            return [
+                .integer,
+                .string,
+                .stringList
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .integer: return "INTEGER"
+            case .string: return "STRING"
+            case .stringList: return "STRING_LIST"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Resiliencehubv2ClientTypes {
+
+    /// Describes a parameter accepted by a test template.
+    public struct TestTemplateParameter: Swift.Sendable {
+        /// The default value of the parameter.
+        public var defaultValue: Swift.String?
+        /// A description of the parameter.
+        public var description: Swift.String?
+        /// The maximum number of values the parameter accepts.
+        public var maxValues: Swift.Int?
+        /// The name of the parameter.
+        /// This member is required.
+        public var name: Swift.String?
+        /// Indicates whether the parameter is required.
+        /// This member is required.
+        public var `required`: Swift.Bool?
+        /// The data type of the parameter.
+        /// This member is required.
+        public var type: Resiliencehubv2ClientTypes.ParameterType?
+
+        public init(
+            defaultValue: Swift.String? = nil,
+            description: Swift.String? = nil,
+            maxValues: Swift.Int? = nil,
+            name: Swift.String? = nil,
+            `required`: Swift.Bool? = nil,
+            type: Resiliencehubv2ClientTypes.ParameterType? = nil
+        ) {
+            self.defaultValue = defaultValue
+            self.description = description
+            self.maxValues = maxValues
+            self.name = name
+            self.`required` = `required`
+            self.type = type
+        }
+    }
+}
+
+extension Resiliencehubv2ClientTypes {
+
+    /// A pre-configured, AWS recommended test that defines which resilience capability to validate, the fault actions it runs, and the parameters it accepts.
+    public struct TestTemplate: Swift.Sendable {
+        /// The fault actions the test template runs.
+        public var actions: [Resiliencehubv2ClientTypes.TestAction]?
+        /// The date and time that the test template was created.
+        public var createdAt: Foundation.Date?
+        /// A description of the test template.
+        public var description: Swift.String?
+        /// How AWS Resilience Hub evaluates the runs of tests that you create from this test template.
+        public var evaluationCriteria: Resiliencehubv2ClientTypes.TestTemplateEvaluationCriteria?
+        /// The maximum duration of a test run, in minutes, calculated from the longest chain of actions in the test template. Present for custom test templates only.
+        public var maxDurationInMinutes: Swift.Int?
+        /// The name of the test template.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The identifier of the organization that the test template is shared with. Present only while sharing is enabled.
+        public var organizationId: Swift.String?
+        /// The parameters the test template accepts.
+        public var parameters: [Resiliencehubv2ClientTypes.TestTemplateParameter]?
+        /// Specifies whether the owner shares the test template with their organization. Returned only to the account that owns the template.
+        public var sharingEnabled: Swift.Bool?
+        /// The tags on the test template. Recommended test templates don't have tags.
+        public var tags: [Swift.String: Swift.String]?
+        /// The scope of the disruption that the test template simulates.
+        public var testBoundary: Resiliencehubv2ClientTypes.TestTemplateTestBoundary?
+        /// The ARN of the test template.
+        /// This member is required.
+        public var testTemplateArn: Swift.String?
+        /// The date and time that the description or organization sharing of the test template was last updated.
+        public var updatedAt: Foundation.Date?
+        /// The version of the test template. Recommended test templates have a single version, 1.
+        public var version: Swift.String?
+        /// The date and time that this version was created. Absent for version 1. For version 1, see createdAt.
+        public var versionCreatedAt: Foundation.Date?
+        /// The description of the changes in this version. Absent when the version has no description.
+        public var versionDescription: Swift.String?
+
+        public init(
+            actions: [Resiliencehubv2ClientTypes.TestAction]? = nil,
+            createdAt: Foundation.Date? = nil,
+            description: Swift.String? = nil,
+            evaluationCriteria: Resiliencehubv2ClientTypes.TestTemplateEvaluationCriteria? = nil,
+            maxDurationInMinutes: Swift.Int? = nil,
+            name: Swift.String? = nil,
+            organizationId: Swift.String? = nil,
+            parameters: [Resiliencehubv2ClientTypes.TestTemplateParameter]? = nil,
+            sharingEnabled: Swift.Bool? = nil,
+            tags: [Swift.String: Swift.String]? = nil,
+            testBoundary: Resiliencehubv2ClientTypes.TestTemplateTestBoundary? = nil,
+            testTemplateArn: Swift.String? = nil,
+            updatedAt: Foundation.Date? = nil,
+            version: Swift.String? = nil,
+            versionCreatedAt: Foundation.Date? = nil,
+            versionDescription: Swift.String? = nil
+        ) {
+            self.actions = actions
+            self.createdAt = createdAt
+            self.description = description
+            self.evaluationCriteria = evaluationCriteria
+            self.maxDurationInMinutes = maxDurationInMinutes
+            self.name = name
+            self.organizationId = organizationId
+            self.parameters = parameters
+            self.sharingEnabled = sharingEnabled
+            self.tags = tags
+            self.testBoundary = testBoundary
+            self.testTemplateArn = testTemplateArn
+            self.updatedAt = updatedAt
+            self.version = version
+            self.versionCreatedAt = versionCreatedAt
+            self.versionDescription = versionDescription
+        }
+    }
+}
+
+public struct CreateTestTemplateOutput: Swift.Sendable {
+    /// The test template that was created.
+    /// This member is required.
+    public var testTemplate: Resiliencehubv2ClientTypes.TestTemplate?
+
+    public init(
+        testTemplate: Resiliencehubv2ClientTypes.TestTemplate? = nil
+    ) {
+        self.testTemplate = testTemplate
+    }
+}
+
+public struct CreateTestTemplateVersionInput: Swift.Sendable {
+    /// The fault actions for the new version. When specified, this list replaces all of the actions of the previous version.
+    public var actions: [Resiliencehubv2ClientTypes.TestTemplateActionInput]?
+    /// A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If this token matches a previous request, AWS Resilience Hub ignores the request, but doesn't return an error.
+    public var clientToken: Swift.String?
+    /// How AWS Resilience Hub evaluates the runs of tests that use this version.
+    public var evaluationCriteria: Resiliencehubv2ClientTypes.TestTemplateEvaluationCriteria?
+    /// The ARN of the test template to create a version of.
+    /// This member is required.
+    public var testTemplateArn: Swift.String?
+    /// A description of the changes in this version.
+    public var versionDescription: Swift.String?
+
+    public init(
+        actions: [Resiliencehubv2ClientTypes.TestTemplateActionInput]? = nil,
+        clientToken: Swift.String? = nil,
+        evaluationCriteria: Resiliencehubv2ClientTypes.TestTemplateEvaluationCriteria? = nil,
+        testTemplateArn: Swift.String? = nil,
+        versionDescription: Swift.String? = nil
+    ) {
+        self.actions = actions
+        self.clientToken = clientToken
+        self.evaluationCriteria = evaluationCriteria
+        self.testTemplateArn = testTemplateArn
+        self.versionDescription = versionDescription
+    }
+}
+
+public struct CreateTestTemplateVersionOutput: Swift.Sendable {
+    /// The test template at the new version.
+    /// This member is required.
+    public var testTemplate: Resiliencehubv2ClientTypes.TestTemplate?
+
+    public init(
+        testTemplate: Resiliencehubv2ClientTypes.TestTemplate? = nil
+    ) {
+        self.testTemplate = testTemplate
     }
 }
 
@@ -3401,6 +3855,30 @@ public struct DeleteTestSourcesInput: Swift.Sendable {
 public struct DeleteTestSourcesOutput: Swift.Sendable {
 
     public init() { }
+}
+
+public struct DeleteTestTemplateInput: Swift.Sendable {
+    /// The ARN of the test template to delete.
+    /// This member is required.
+    public var testTemplateArn: Swift.String?
+
+    public init(
+        testTemplateArn: Swift.String? = nil
+    ) {
+        self.testTemplateArn = testTemplateArn
+    }
+}
+
+public struct DeleteTestTemplateOutput: Swift.Sendable {
+    /// The ARN of the deleted test template.
+    /// This member is required.
+    public var testTemplateArn: Swift.String?
+
+    public init(
+        testTemplateArn: Swift.String? = nil
+    ) {
+        self.testTemplateArn = testTemplateArn
+    }
 }
 
 public struct DeleteUserJourneyInput: Swift.Sendable {
@@ -5086,6 +5564,8 @@ extension Resiliencehubv2ClientTypes {
         public var experiments: [Resiliencehubv2ClientTypes.ExperimentDetails]?
         /// The logging configuration snapshotted from the test when the run was started.
         public var loggingConfiguration: Resiliencehubv2ClientTypes.LoggingConfiguration?
+        /// The maximum duration of the test run, in minutes, when the run started. Present for test runs of tests created from custom test templates only.
+        public var maxDurationInMinutes: Swift.Int?
         /// The parameter values used for the test run.
         public var parameters: [Swift.String: [Swift.String]]?
         /// The permission model snapshotted from the service when the run was started.
@@ -5125,6 +5605,8 @@ extension Resiliencehubv2ClientTypes {
         /// The ARN of the test template snapshotted from the test when the run was started.
         /// This member is required.
         public var testTemplateArn: Swift.String?
+        /// The version of the test template that the test run used. This value is 1 for recommended test templates.
+        public var testTemplateVersion: Swift.String?
 
         public init(
             accountTargeting: Resiliencehubv2ClientTypes.AccountTargeting? = nil,
@@ -5135,6 +5617,7 @@ extension Resiliencehubv2ClientTypes {
             eventCount: Swift.Int? = nil,
             experiments: [Resiliencehubv2ClientTypes.ExperimentDetails]? = nil,
             loggingConfiguration: Resiliencehubv2ClientTypes.LoggingConfiguration? = nil,
+            maxDurationInMinutes: Swift.Int? = nil,
             parameters: [Swift.String: [Swift.String]]? = nil,
             permissionModel: Resiliencehubv2ClientTypes.PermissionModel? = nil,
             policy: Resiliencehubv2ClientTypes.TestRunPolicySnapshot? = nil,
@@ -5151,7 +5634,8 @@ extension Resiliencehubv2ClientTypes {
             stopConditions: [Resiliencehubv2ClientTypes.StopCondition]? = nil,
             testId: Swift.String? = nil,
             testRunId: Swift.String? = nil,
-            testTemplateArn: Swift.String? = nil
+            testTemplateArn: Swift.String? = nil,
+            testTemplateVersion: Swift.String? = nil
         ) {
             self.accountTargeting = accountTargeting
             self.devOpsAgentInvestigation = devOpsAgentInvestigation
@@ -5161,6 +5645,7 @@ extension Resiliencehubv2ClientTypes {
             self.eventCount = eventCount
             self.experiments = experiments
             self.loggingConfiguration = loggingConfiguration
+            self.maxDurationInMinutes = maxDurationInMinutes
             self.parameters = parameters
             self.permissionModel = permissionModel
             self.policy = policy
@@ -5178,6 +5663,7 @@ extension Resiliencehubv2ClientTypes {
             self.testId = testId
             self.testRunId = testRunId
             self.testTemplateArn = testTemplateArn
+            self.testTemplateVersion = testTemplateVersion
         }
     }
 }
@@ -5198,115 +5684,15 @@ public struct GetTestTemplateInput: Swift.Sendable {
     /// The ARN of the test template to retrieve.
     /// This member is required.
     public var testTemplateArn: Swift.String?
+    /// The version of the test template to retrieve. If you don't specify a version, the operation returns the latest version.
+    public var testTemplateVersion: Swift.String?
 
     public init(
-        testTemplateArn: Swift.String? = nil
+        testTemplateArn: Swift.String? = nil,
+        testTemplateVersion: Swift.String? = nil
     ) {
         self.testTemplateArn = testTemplateArn
-    }
-}
-
-extension Resiliencehubv2ClientTypes {
-
-    /// The data type of a test template parameter.
-    public enum ParameterType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case integer
-        case string
-        case stringList
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [ParameterType] {
-            return [
-                .integer,
-                .string,
-                .stringList
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .integer: return "INTEGER"
-            case .string: return "STRING"
-            case .stringList: return "STRING_LIST"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-extension Resiliencehubv2ClientTypes {
-
-    /// Describes a parameter accepted by a test template.
-    public struct TestTemplateParameter: Swift.Sendable {
-        /// The default value of the parameter.
-        public var defaultValue: Swift.String?
-        /// A description of the parameter.
-        public var description: Swift.String?
-        /// The maximum number of values the parameter accepts.
-        public var maxValues: Swift.Int?
-        /// The name of the parameter.
-        /// This member is required.
-        public var name: Swift.String?
-        /// Indicates whether the parameter is required.
-        /// This member is required.
-        public var `required`: Swift.Bool?
-        /// The data type of the parameter.
-        /// This member is required.
-        public var type: Resiliencehubv2ClientTypes.ParameterType?
-
-        public init(
-            defaultValue: Swift.String? = nil,
-            description: Swift.String? = nil,
-            maxValues: Swift.Int? = nil,
-            name: Swift.String? = nil,
-            `required`: Swift.Bool? = nil,
-            type: Resiliencehubv2ClientTypes.ParameterType? = nil
-        ) {
-            self.defaultValue = defaultValue
-            self.description = description
-            self.maxValues = maxValues
-            self.name = name
-            self.`required` = `required`
-            self.type = type
-        }
-    }
-}
-
-extension Resiliencehubv2ClientTypes {
-
-    /// A pre-configured, AWS recommended test that defines which resilience capability to validate, the fault actions it runs, and the parameters it accepts.
-    public struct TestTemplate: Swift.Sendable {
-        /// The fault actions the test template runs.
-        public var actions: [Resiliencehubv2ClientTypes.TestAction]?
-        /// A description of the test template.
-        public var description: Swift.String?
-        /// The name of the test template.
-        /// This member is required.
-        public var name: Swift.String?
-        /// The parameters the test template accepts.
-        public var parameters: [Resiliencehubv2ClientTypes.TestTemplateParameter]?
-        /// The ARN of the test template.
-        /// This member is required.
-        public var testTemplateArn: Swift.String?
-
-        public init(
-            actions: [Resiliencehubv2ClientTypes.TestAction]? = nil,
-            description: Swift.String? = nil,
-            name: Swift.String? = nil,
-            parameters: [Resiliencehubv2ClientTypes.TestTemplateParameter]? = nil,
-            testTemplateArn: Swift.String? = nil
-        ) {
-            self.actions = actions
-            self.description = description
-            self.name = name
-            self.parameters = parameters
-            self.testTemplateArn = testTemplateArn
-        }
+        self.testTemplateVersion = testTemplateVersion
     }
 }
 
@@ -8204,6 +8590,8 @@ extension Resiliencehubv2ClientTypes {
         /// The ARN of the test template the test run was based on.
         /// This member is required.
         public var testTemplateArn: Swift.String?
+        /// The version of the test template that the test run used. This value is 1 for recommended test templates.
+        public var testTemplateVersion: Swift.String?
 
         public init(
             accountTargeting: Resiliencehubv2ClientTypes.AccountTargeting? = nil,
@@ -8214,7 +8602,8 @@ extension Resiliencehubv2ClientTypes {
             startedAt: Foundation.Date? = nil,
             status: Resiliencehubv2ClientTypes.TestRunStatus? = nil,
             testRunId: Swift.String? = nil,
-            testTemplateArn: Swift.String? = nil
+            testTemplateArn: Swift.String? = nil,
+            testTemplateVersion: Swift.String? = nil
         ) {
             self.accountTargeting = accountTargeting
             self.endedAt = endedAt
@@ -8225,6 +8614,7 @@ extension Resiliencehubv2ClientTypes {
             self.status = status
             self.testRunId = testRunId
             self.testTemplateArn = testTemplateArn
+            self.testTemplateVersion = testTemplateVersion
         }
     }
 }
@@ -8641,6 +9031,8 @@ extension Resiliencehubv2ClientTypes {
         /// The ARN of the test template the test was created from.
         /// This member is required.
         public var testTemplateArn: Swift.String?
+        /// The version of the test template that the test is pinned to. This value is 1 for recommended test templates.
+        public var testTemplateVersion: Swift.String?
         /// The total number of runs of the test.
         /// This member is required.
         public var totalTestRuns: Swift.Int?
@@ -8651,6 +9043,7 @@ extension Resiliencehubv2ClientTypes {
             successfulTestRuns: Swift.Int? = nil,
             testId: Swift.String? = nil,
             testTemplateArn: Swift.String? = nil,
+            testTemplateVersion: Swift.String? = nil,
             totalTestRuns: Swift.Int? = nil
         ) {
             self.creationTime = creationTime
@@ -8658,6 +9051,7 @@ extension Resiliencehubv2ClientTypes {
             self.successfulTestRuns = successfulTestRuns
             self.testId = testId
             self.testTemplateArn = testTemplateArn
+            self.testTemplateVersion = testTemplateVersion
             self.totalTestRuns = totalTestRuns
         }
     }
@@ -8836,18 +9230,61 @@ public struct ListTestSourcesOutput: Swift.Sendable {
     }
 }
 
+extension Resiliencehubv2ClientTypes {
+
+    /// Where a test template comes from, relative to you. The value is one of the following:
+    ///
+    /// * AWS — a recommended test template owned by AWS.
+    ///
+    /// * SELF — a custom test template in your account, including one that you share with your organization.
+    ///
+    /// * CROSS_ACCOUNT — a custom test template that another account in your organization shares with you.
+    public enum TestTemplateSource: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case aws
+        case crossAccount
+        case `self`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TestTemplateSource] {
+            return [
+                .aws,
+                .crossAccount,
+                .self
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .aws: return "AWS"
+            case .crossAccount: return "CROSS_ACCOUNT"
+            case .self: return "SELF"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
 public struct ListTestTemplatesInput: Swift.Sendable {
     /// Pagination page size.
     public var maxResults: Swift.Int?
     /// Pagination token.
     public var nextToken: Swift.String?
+    /// Filters the test templates by where they come from. If you don't specify a source, the operation returns test templates from all sources.
+    public var source: Resiliencehubv2ClientTypes.TestTemplateSource?
 
     public init(
         maxResults: Swift.Int? = 100,
-        nextToken: Swift.String? = nil
+        nextToken: Swift.String? = nil,
+        source: Resiliencehubv2ClientTypes.TestTemplateSource? = nil
     ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
+        self.source = source
     }
 }
 
@@ -8855,23 +9292,47 @@ extension Resiliencehubv2ClientTypes {
 
     /// Contains summary information about a test template.
     public struct TestTemplateSummary: Swift.Sendable {
+        /// The date and time that the test template was created.
+        public var createdAt: Foundation.Date?
         /// A description of the test template.
         /// This member is required.
         public var description: Swift.String?
+        /// The latest version of the test template.
+        public var latestVersion: Swift.String?
         /// The name of the test template.
         /// This member is required.
         public var name: Swift.String?
+        /// The identifier of the organization that the test template is shared with. Present only while sharing is enabled.
+        public var organizationId: Swift.String?
+        /// Specifies whether the owner shares the test template with their organization. Returned only to the account that owns the template.
+        public var sharingEnabled: Swift.Bool?
+        /// Where the test template comes from, relative to you.
+        public var source: Resiliencehubv2ClientTypes.TestTemplateSource?
+        /// The scope of the disruption that the test template simulates.
+        public var testBoundary: Resiliencehubv2ClientTypes.TestTemplateTestBoundary?
         /// The ARN of the test template.
         /// This member is required.
         public var testTemplateArn: Swift.String?
 
         public init(
+            createdAt: Foundation.Date? = nil,
             description: Swift.String? = nil,
+            latestVersion: Swift.String? = nil,
             name: Swift.String? = nil,
+            organizationId: Swift.String? = nil,
+            sharingEnabled: Swift.Bool? = nil,
+            source: Resiliencehubv2ClientTypes.TestTemplateSource? = nil,
+            testBoundary: Resiliencehubv2ClientTypes.TestTemplateTestBoundary? = nil,
             testTemplateArn: Swift.String? = nil
         ) {
+            self.createdAt = createdAt
             self.description = description
+            self.latestVersion = latestVersion
             self.name = name
+            self.organizationId = organizationId
+            self.sharingEnabled = sharingEnabled
+            self.source = source
+            self.testBoundary = testBoundary
             self.testTemplateArn = testTemplateArn
         }
     }
@@ -8890,6 +9351,79 @@ public struct ListTestTemplatesOutput: Swift.Sendable {
     ) {
         self.nextToken = nextToken
         self.testTemplates = testTemplates
+    }
+}
+
+public struct ListTestTemplateVersionsInput: Swift.Sendable {
+    /// The maximum number of results to return in a single call. The default is 100.
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+    /// The ARN of the test template to list versions for.
+    /// This member is required.
+    public var testTemplateArn: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = 100,
+        nextToken: Swift.String? = nil,
+        testTemplateArn: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.testTemplateArn = testTemplateArn
+    }
+}
+
+extension Resiliencehubv2ClientTypes {
+
+    /// Contains summary information about a version of a test template.
+    public struct TestTemplateVersionSummary: Swift.Sendable {
+        /// The description of the test template.
+        public var description: Swift.String?
+        /// The name of the test template.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The ARN of the test template.
+        /// This member is required.
+        public var testTemplateArn: Swift.String?
+        /// The version number.
+        public var version: Swift.String?
+        /// The date and time that this version was created. Absent for version 1. For version 1, see the createdAt of the test template.
+        public var versionCreatedAt: Foundation.Date?
+        /// The description of the changes in this version. Absent when the version has no description.
+        public var versionDescription: Swift.String?
+
+        public init(
+            description: Swift.String? = nil,
+            name: Swift.String? = nil,
+            testTemplateArn: Swift.String? = nil,
+            version: Swift.String? = nil,
+            versionCreatedAt: Foundation.Date? = nil,
+            versionDescription: Swift.String? = nil
+        ) {
+            self.description = description
+            self.name = name
+            self.testTemplateArn = testTemplateArn
+            self.version = version
+            self.versionCreatedAt = versionCreatedAt
+            self.versionDescription = versionDescription
+        }
+    }
+}
+
+public struct ListTestTemplateVersionsOutput: Swift.Sendable {
+    /// The token to use to retrieve the next page of results. This value is null when there are no more results to return.
+    public var nextToken: Swift.String?
+    /// The versions of the test template.
+    /// This member is required.
+    public var testTemplateVersions: [Resiliencehubv2ClientTypes.TestTemplateVersionSummary]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        testTemplateVersions: [Resiliencehubv2ClientTypes.TestTemplateVersionSummary]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.testTemplateVersions = testTemplateVersions
     }
 }
 
@@ -9539,6 +10073,8 @@ public struct UpdateTestInput: Swift.Sendable {
     /// The identifier of the test to update.
     /// This member is required.
     public var testId: Swift.String?
+    /// The version of the custom test template to pin the test to. The test takes the actions, evaluation criteria, and duration of that version. Member accounts can use only the latest version of a shared test template. You can't change the version of a test that you created from a recommended test template. AWS Resilience Hub checks the test boundary and RTO again for the new version. If the version can't be used, the operation fails with the message Version N can't be used for this test, followed by the reason.
+    public var testTemplateVersion: Swift.String?
 
     public init(
         loggingConfiguration: Resiliencehubv2ClientTypes.LoggingConfiguration? = nil,
@@ -9546,7 +10082,8 @@ public struct UpdateTestInput: Swift.Sendable {
         roleName: Swift.String? = nil,
         serviceArn: Swift.String? = nil,
         stopConditions: [Resiliencehubv2ClientTypes.StopCondition]? = nil,
-        testId: Swift.String? = nil
+        testId: Swift.String? = nil,
+        testTemplateVersion: Swift.String? = nil
     ) {
         self.loggingConfiguration = loggingConfiguration
         self.parameters = parameters
@@ -9554,6 +10091,7 @@ public struct UpdateTestInput: Swift.Sendable {
         self.serviceArn = serviceArn
         self.stopConditions = stopConditions
         self.testId = testId
+        self.testTemplateVersion = testTemplateVersion
     }
 }
 
@@ -9566,6 +10104,38 @@ public struct UpdateTestOutput: Swift.Sendable {
         test: Resiliencehubv2ClientTypes.Test? = nil
     ) {
         self.test = test
+    }
+}
+
+public struct UpdateTestTemplateInput: Swift.Sendable {
+    /// The new description of the test template.
+    public var description: Swift.String?
+    /// Specifies whether you share the test template with your organization. To enable sharing, you must be the delegated administrator or the management account of your organization.
+    public var sharingEnabled: Swift.Bool?
+    /// The Amazon Resource Name (ARN) of the test template to update.
+    /// This member is required.
+    public var testTemplateArn: Swift.String?
+
+    public init(
+        description: Swift.String? = nil,
+        sharingEnabled: Swift.Bool? = nil,
+        testTemplateArn: Swift.String? = nil
+    ) {
+        self.description = description
+        self.sharingEnabled = sharingEnabled
+        self.testTemplateArn = testTemplateArn
+    }
+}
+
+public struct UpdateTestTemplateOutput: Swift.Sendable {
+    /// The updated test template.
+    /// This member is required.
+    public var testTemplate: Resiliencehubv2ClientTypes.TestTemplate?
+
+    public init(
+        testTemplate: Resiliencehubv2ClientTypes.TestTemplate? = nil
+    ) {
+        self.testTemplate = testTemplate
     }
 }
 

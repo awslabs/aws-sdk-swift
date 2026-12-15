@@ -29,6 +29,7 @@ import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -50,6 +51,7 @@ import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
 import struct ClientRuntime.ContentTypeMiddleware
@@ -214,6 +216,7 @@ extension MTurkClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: MTurkClient.clientName)
         }
 
@@ -271,6 +274,7 @@ extension MTurkClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: MTurkClient.clientName)
         }
 
@@ -452,6 +456,7 @@ extension MTurkClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: MTurkClient.clientName)
         }
 
@@ -509,6 +514,7 @@ extension MTurkClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: MTurkClient.clientName)
         }
 
@@ -687,6 +693,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AcceptQualificationRequestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AcceptQualificationRequestInput, AcceptQualificationRequestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AcceptQualificationRequestInput, AcceptQualificationRequestOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AcceptQualificationRequestInput, AcceptQualificationRequestOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AcceptQualificationRequestInput, AcceptQualificationRequestOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))
@@ -770,6 +777,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ApproveAssignmentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ApproveAssignmentInput, ApproveAssignmentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ApproveAssignmentInput, ApproveAssignmentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ApproveAssignmentInput, ApproveAssignmentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ApproveAssignmentInput, ApproveAssignmentOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))
@@ -846,6 +854,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AssociateQualificationWithWorkerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AssociateQualificationWithWorkerInput, AssociateQualificationWithWorkerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AssociateQualificationWithWorkerInput, AssociateQualificationWithWorkerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AssociateQualificationWithWorkerInput, AssociateQualificationWithWorkerOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AssociateQualificationWithWorkerInput, AssociateQualificationWithWorkerOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))
@@ -926,6 +935,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateAdditionalAssignmentsForHITOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateAdditionalAssignmentsForHITInput, CreateAdditionalAssignmentsForHITOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateAdditionalAssignmentsForHITInput, CreateAdditionalAssignmentsForHITOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateAdditionalAssignmentsForHITInput, CreateAdditionalAssignmentsForHITOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateAdditionalAssignmentsForHITInput, CreateAdditionalAssignmentsForHITOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))
@@ -1002,6 +1012,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateHITOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateHITInput, CreateHITOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateHITInput, CreateHITOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateHITInput, CreateHITOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateHITInput, CreateHITOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))
@@ -1078,6 +1089,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateHITTypeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateHITTypeInput, CreateHITTypeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateHITTypeInput, CreateHITTypeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateHITTypeInput, CreateHITTypeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateHITTypeInput, CreateHITTypeOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))
@@ -1154,6 +1166,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateHITWithHITTypeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateHITWithHITTypeInput, CreateHITWithHITTypeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateHITWithHITTypeInput, CreateHITWithHITTypeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateHITWithHITTypeInput, CreateHITWithHITTypeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateHITWithHITTypeInput, CreateHITWithHITTypeOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))
@@ -1230,6 +1243,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateQualificationTypeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateQualificationTypeInput, CreateQualificationTypeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateQualificationTypeInput, CreateQualificationTypeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateQualificationTypeInput, CreateQualificationTypeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateQualificationTypeInput, CreateQualificationTypeOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))
@@ -1306,6 +1320,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateWorkerBlockOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateWorkerBlockInput, CreateWorkerBlockOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateWorkerBlockInput, CreateWorkerBlockOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateWorkerBlockInput, CreateWorkerBlockOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateWorkerBlockInput, CreateWorkerBlockOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))
@@ -1390,6 +1405,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteHITOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteHITInput, DeleteHITOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteHITInput, DeleteHITOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteHITInput, DeleteHITOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteHITInput, DeleteHITOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))
@@ -1466,6 +1482,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteQualificationTypeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteQualificationTypeInput, DeleteQualificationTypeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteQualificationTypeInput, DeleteQualificationTypeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteQualificationTypeInput, DeleteQualificationTypeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteQualificationTypeInput, DeleteQualificationTypeOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))
@@ -1542,6 +1559,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteWorkerBlockOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteWorkerBlockInput, DeleteWorkerBlockOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteWorkerBlockInput, DeleteWorkerBlockOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteWorkerBlockInput, DeleteWorkerBlockOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteWorkerBlockInput, DeleteWorkerBlockOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))
@@ -1618,6 +1636,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DisassociateQualificationFromWorkerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DisassociateQualificationFromWorkerInput, DisassociateQualificationFromWorkerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisassociateQualificationFromWorkerInput, DisassociateQualificationFromWorkerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DisassociateQualificationFromWorkerInput, DisassociateQualificationFromWorkerOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DisassociateQualificationFromWorkerInput, DisassociateQualificationFromWorkerOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))
@@ -1694,6 +1713,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAccountBalanceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAccountBalanceInput, GetAccountBalanceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAccountBalanceInput, GetAccountBalanceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetAccountBalanceInput, GetAccountBalanceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAccountBalanceInput, GetAccountBalanceOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))
@@ -1770,6 +1790,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAssignmentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAssignmentInput, GetAssignmentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAssignmentInput, GetAssignmentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetAssignmentInput, GetAssignmentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAssignmentInput, GetAssignmentOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))
@@ -1849,6 +1870,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetFileUploadURLOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetFileUploadURLInput, GetFileUploadURLOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetFileUploadURLInput, GetFileUploadURLOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetFileUploadURLInput, GetFileUploadURLOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetFileUploadURLInput, GetFileUploadURLOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))
@@ -1925,6 +1947,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetHITOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetHITInput, GetHITOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetHITInput, GetHITOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetHITInput, GetHITOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetHITInput, GetHITOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))
@@ -2001,6 +2024,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetQualificationScoreOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetQualificationScoreInput, GetQualificationScoreOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetQualificationScoreInput, GetQualificationScoreOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetQualificationScoreInput, GetQualificationScoreOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetQualificationScoreInput, GetQualificationScoreOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))
@@ -2077,6 +2101,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetQualificationTypeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetQualificationTypeInput, GetQualificationTypeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetQualificationTypeInput, GetQualificationTypeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetQualificationTypeInput, GetQualificationTypeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetQualificationTypeInput, GetQualificationTypeOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))
@@ -2153,6 +2178,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAssignmentsForHITOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAssignmentsForHITInput, ListAssignmentsForHITOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAssignmentsForHITInput, ListAssignmentsForHITOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAssignmentsForHITInput, ListAssignmentsForHITOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAssignmentsForHITInput, ListAssignmentsForHITOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))
@@ -2229,6 +2255,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListBonusPaymentsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListBonusPaymentsInput, ListBonusPaymentsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListBonusPaymentsInput, ListBonusPaymentsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListBonusPaymentsInput, ListBonusPaymentsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListBonusPaymentsInput, ListBonusPaymentsOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))
@@ -2305,6 +2332,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListHITsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListHITsInput, ListHITsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListHITsInput, ListHITsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListHITsInput, ListHITsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListHITsInput, ListHITsOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))
@@ -2381,6 +2409,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListHITsForQualificationTypeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListHITsForQualificationTypeInput, ListHITsForQualificationTypeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListHITsForQualificationTypeInput, ListHITsForQualificationTypeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListHITsForQualificationTypeInput, ListHITsForQualificationTypeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListHITsForQualificationTypeInput, ListHITsForQualificationTypeOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))
@@ -2457,6 +2486,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListQualificationRequestsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListQualificationRequestsInput, ListQualificationRequestsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListQualificationRequestsInput, ListQualificationRequestsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListQualificationRequestsInput, ListQualificationRequestsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListQualificationRequestsInput, ListQualificationRequestsOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))
@@ -2533,6 +2563,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListQualificationTypesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListQualificationTypesInput, ListQualificationTypesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListQualificationTypesInput, ListQualificationTypesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListQualificationTypesInput, ListQualificationTypesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListQualificationTypesInput, ListQualificationTypesOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))
@@ -2609,6 +2640,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListReviewPolicyResultsForHITOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListReviewPolicyResultsForHITInput, ListReviewPolicyResultsForHITOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListReviewPolicyResultsForHITInput, ListReviewPolicyResultsForHITOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListReviewPolicyResultsForHITInput, ListReviewPolicyResultsForHITOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListReviewPolicyResultsForHITInput, ListReviewPolicyResultsForHITOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))
@@ -2685,6 +2717,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListReviewableHITsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListReviewableHITsInput, ListReviewableHITsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListReviewableHITsInput, ListReviewableHITsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListReviewableHITsInput, ListReviewableHITsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListReviewableHITsInput, ListReviewableHITsOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))
@@ -2761,6 +2794,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListWorkerBlocksOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListWorkerBlocksInput, ListWorkerBlocksOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListWorkerBlocksInput, ListWorkerBlocksOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListWorkerBlocksInput, ListWorkerBlocksOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListWorkerBlocksInput, ListWorkerBlocksOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))
@@ -2837,6 +2871,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListWorkersWithQualificationTypeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListWorkersWithQualificationTypeInput, ListWorkersWithQualificationTypeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListWorkersWithQualificationTypeInput, ListWorkersWithQualificationTypeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListWorkersWithQualificationTypeInput, ListWorkersWithQualificationTypeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListWorkersWithQualificationTypeInput, ListWorkersWithQualificationTypeOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))
@@ -2913,6 +2948,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<NotifyWorkersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<NotifyWorkersInput, NotifyWorkersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<NotifyWorkersInput, NotifyWorkersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<NotifyWorkersInput, NotifyWorkersOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<NotifyWorkersInput, NotifyWorkersOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))
@@ -2989,6 +3025,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<RejectAssignmentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<RejectAssignmentInput, RejectAssignmentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RejectAssignmentInput, RejectAssignmentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<RejectAssignmentInput, RejectAssignmentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<RejectAssignmentInput, RejectAssignmentOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))
@@ -3065,6 +3102,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<RejectQualificationRequestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<RejectQualificationRequestInput, RejectQualificationRequestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RejectQualificationRequestInput, RejectQualificationRequestOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<RejectQualificationRequestInput, RejectQualificationRequestOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<RejectQualificationRequestInput, RejectQualificationRequestOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))
@@ -3141,6 +3179,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SendBonusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SendBonusInput, SendBonusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SendBonusInput, SendBonusOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SendBonusInput, SendBonusOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SendBonusInput, SendBonusOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))
@@ -3217,6 +3256,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SendTestEventNotificationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SendTestEventNotificationInput, SendTestEventNotificationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SendTestEventNotificationInput, SendTestEventNotificationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SendTestEventNotificationInput, SendTestEventNotificationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SendTestEventNotificationInput, SendTestEventNotificationOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))
@@ -3293,6 +3333,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateExpirationForHITOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateExpirationForHITInput, UpdateExpirationForHITOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateExpirationForHITInput, UpdateExpirationForHITOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateExpirationForHITInput, UpdateExpirationForHITOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateExpirationForHITInput, UpdateExpirationForHITOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))
@@ -3369,6 +3410,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateHITReviewStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateHITReviewStatusInput, UpdateHITReviewStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateHITReviewStatusInput, UpdateHITReviewStatusOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateHITReviewStatusInput, UpdateHITReviewStatusOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateHITReviewStatusInput, UpdateHITReviewStatusOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))
@@ -3445,6 +3487,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateHITTypeOfHITOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateHITTypeOfHITInput, UpdateHITTypeOfHITOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateHITTypeOfHITInput, UpdateHITTypeOfHITOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateHITTypeOfHITInput, UpdateHITTypeOfHITOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateHITTypeOfHITInput, UpdateHITTypeOfHITOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))
@@ -3521,6 +3564,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateNotificationSettingsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateNotificationSettingsInput, UpdateNotificationSettingsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateNotificationSettingsInput, UpdateNotificationSettingsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateNotificationSettingsInput, UpdateNotificationSettingsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateNotificationSettingsInput, UpdateNotificationSettingsOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))
@@ -3597,6 +3641,7 @@ extension MTurkClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateQualificationTypeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateQualificationTypeInput, UpdateQualificationTypeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateQualificationTypeInput, UpdateQualificationTypeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateQualificationTypeInput, UpdateQualificationTypeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "MTurk"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateQualificationTypeInput, UpdateQualificationTypeOutput>(serviceID: serviceName, version: MTurkClient.version, config: config))

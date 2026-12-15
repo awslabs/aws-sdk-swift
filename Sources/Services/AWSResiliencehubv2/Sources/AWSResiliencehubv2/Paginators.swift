@@ -820,7 +820,8 @@ extension ListTestTemplatesInput: ClientRuntime.PaginateToken {
     public func usingPaginationToken(_ token: Swift.String) -> ListTestTemplatesInput {
         return ListTestTemplatesInput(
             maxResults: self.maxResults,
-            nextToken: token
+            nextToken: token,
+            source: self.source
         )}
 }
 
@@ -830,6 +831,37 @@ extension PaginatorSequence where OperationStackInput == ListTestTemplatesInput,
     /// - Returns: `[Resiliencehubv2ClientTypes.TestTemplateSummary]`
     public func testTemplates() async throws -> [Resiliencehubv2ClientTypes.TestTemplateSummary] {
         return try await self.asyncCompactMap { item in item.testTemplates }
+    }
+}
+extension Resiliencehubv2Client {
+    /// Paginate over `[ListTestTemplateVersionsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListTestTemplateVersionsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListTestTemplateVersionsOutput`
+    public func listTestTemplateVersionsPaginated(input: ListTestTemplateVersionsInput) -> ClientRuntime.PaginatorSequence<ListTestTemplateVersionsInput, ListTestTemplateVersionsOutput> {
+        return ClientRuntime.PaginatorSequence<ListTestTemplateVersionsInput, ListTestTemplateVersionsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listTestTemplateVersions(input:))
+    }
+}
+
+extension ListTestTemplateVersionsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListTestTemplateVersionsInput {
+        return ListTestTemplateVersionsInput(
+            maxResults: self.maxResults,
+            nextToken: token,
+            testTemplateArn: self.testTemplateArn
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListTestTemplateVersionsInput, OperationStackOutput == ListTestTemplateVersionsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listTestTemplateVersionsPaginated`
+    /// to access the nested member `[Resiliencehubv2ClientTypes.TestTemplateVersionSummary]`
+    /// - Returns: `[Resiliencehubv2ClientTypes.TestTemplateVersionSummary]`
+    public func testTemplateVersions() async throws -> [Resiliencehubv2ClientTypes.TestTemplateVersionSummary] {
+        return try await self.asyncCompactMap { item in item.testTemplateVersions }
     }
 }
 extension Resiliencehubv2Client {

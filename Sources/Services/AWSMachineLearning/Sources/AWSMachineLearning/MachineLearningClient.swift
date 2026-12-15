@@ -29,6 +29,7 @@ import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -50,6 +51,7 @@ import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
 import struct ClientRuntime.ContentTypeMiddleware
@@ -214,6 +216,7 @@ extension MachineLearningClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: MachineLearningClient.clientName)
         }
 
@@ -271,6 +274,7 @@ extension MachineLearningClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: MachineLearningClient.clientName)
         }
 
@@ -452,6 +456,7 @@ extension MachineLearningClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: MachineLearningClient.clientName)
         }
 
@@ -509,6 +514,7 @@ extension MachineLearningClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: MachineLearningClient.clientName)
         }
 
@@ -690,6 +696,7 @@ extension MachineLearningClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AddTagsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AddTagsInput, AddTagsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AddTagsInput, AddTagsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AddTagsInput, AddTagsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Machine Learning"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AddTagsInput, AddTagsOutput>(serviceID: serviceName, version: MachineLearningClient.version, config: config))
@@ -767,6 +774,7 @@ extension MachineLearningClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateBatchPredictionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateBatchPredictionInput, CreateBatchPredictionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateBatchPredictionInput, CreateBatchPredictionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateBatchPredictionInput, CreateBatchPredictionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Machine Learning"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateBatchPredictionInput, CreateBatchPredictionOutput>(serviceID: serviceName, version: MachineLearningClient.version, config: config))
@@ -844,6 +852,7 @@ extension MachineLearningClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateDataSourceFromRDSOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateDataSourceFromRDSInput, CreateDataSourceFromRDSOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateDataSourceFromRDSInput, CreateDataSourceFromRDSOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateDataSourceFromRDSInput, CreateDataSourceFromRDSOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Machine Learning"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateDataSourceFromRDSInput, CreateDataSourceFromRDSOutput>(serviceID: serviceName, version: MachineLearningClient.version, config: config))
@@ -921,6 +930,7 @@ extension MachineLearningClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateDataSourceFromRedshiftOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateDataSourceFromRedshiftInput, CreateDataSourceFromRedshiftOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateDataSourceFromRedshiftInput, CreateDataSourceFromRedshiftOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateDataSourceFromRedshiftInput, CreateDataSourceFromRedshiftOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Machine Learning"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateDataSourceFromRedshiftInput, CreateDataSourceFromRedshiftOutput>(serviceID: serviceName, version: MachineLearningClient.version, config: config))
@@ -998,6 +1008,7 @@ extension MachineLearningClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateDataSourceFromS3Output>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateDataSourceFromS3Input, CreateDataSourceFromS3Output>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateDataSourceFromS3Input, CreateDataSourceFromS3Output>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateDataSourceFromS3Input, CreateDataSourceFromS3Output>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Machine Learning"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateDataSourceFromS3Input, CreateDataSourceFromS3Output>(serviceID: serviceName, version: MachineLearningClient.version, config: config))
@@ -1075,6 +1086,7 @@ extension MachineLearningClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateEvaluationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateEvaluationInput, CreateEvaluationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateEvaluationInput, CreateEvaluationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateEvaluationInput, CreateEvaluationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Machine Learning"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateEvaluationInput, CreateEvaluationOutput>(serviceID: serviceName, version: MachineLearningClient.version, config: config))
@@ -1152,6 +1164,7 @@ extension MachineLearningClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateMLModelOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateMLModelInput, CreateMLModelOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateMLModelInput, CreateMLModelOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateMLModelInput, CreateMLModelOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Machine Learning"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateMLModelInput, CreateMLModelOutput>(serviceID: serviceName, version: MachineLearningClient.version, config: config))
@@ -1229,6 +1242,7 @@ extension MachineLearningClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateRealtimeEndpointOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateRealtimeEndpointInput, CreateRealtimeEndpointOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateRealtimeEndpointInput, CreateRealtimeEndpointOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateRealtimeEndpointInput, CreateRealtimeEndpointOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Machine Learning"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateRealtimeEndpointInput, CreateRealtimeEndpointOutput>(serviceID: serviceName, version: MachineLearningClient.version, config: config))
@@ -1309,6 +1323,7 @@ extension MachineLearningClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteBatchPredictionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteBatchPredictionInput, DeleteBatchPredictionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteBatchPredictionInput, DeleteBatchPredictionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteBatchPredictionInput, DeleteBatchPredictionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Machine Learning"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteBatchPredictionInput, DeleteBatchPredictionOutput>(serviceID: serviceName, version: MachineLearningClient.version, config: config))
@@ -1386,6 +1401,7 @@ extension MachineLearningClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteDataSourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteDataSourceInput, DeleteDataSourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteDataSourceInput, DeleteDataSourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteDataSourceInput, DeleteDataSourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Machine Learning"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteDataSourceInput, DeleteDataSourceOutput>(serviceID: serviceName, version: MachineLearningClient.version, config: config))
@@ -1463,6 +1479,7 @@ extension MachineLearningClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteEvaluationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteEvaluationInput, DeleteEvaluationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteEvaluationInput, DeleteEvaluationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteEvaluationInput, DeleteEvaluationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Machine Learning"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteEvaluationInput, DeleteEvaluationOutput>(serviceID: serviceName, version: MachineLearningClient.version, config: config))
@@ -1540,6 +1557,7 @@ extension MachineLearningClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteMLModelOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteMLModelInput, DeleteMLModelOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteMLModelInput, DeleteMLModelOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteMLModelInput, DeleteMLModelOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Machine Learning"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteMLModelInput, DeleteMLModelOutput>(serviceID: serviceName, version: MachineLearningClient.version, config: config))
@@ -1617,6 +1635,7 @@ extension MachineLearningClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteRealtimeEndpointOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteRealtimeEndpointInput, DeleteRealtimeEndpointOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteRealtimeEndpointInput, DeleteRealtimeEndpointOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteRealtimeEndpointInput, DeleteRealtimeEndpointOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Machine Learning"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteRealtimeEndpointInput, DeleteRealtimeEndpointOutput>(serviceID: serviceName, version: MachineLearningClient.version, config: config))
@@ -1695,6 +1714,7 @@ extension MachineLearningClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteTagsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteTagsInput, DeleteTagsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteTagsInput, DeleteTagsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteTagsInput, DeleteTagsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Machine Learning"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteTagsInput, DeleteTagsOutput>(serviceID: serviceName, version: MachineLearningClient.version, config: config))
@@ -1771,6 +1791,7 @@ extension MachineLearningClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeBatchPredictionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeBatchPredictionsInput, DescribeBatchPredictionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeBatchPredictionsInput, DescribeBatchPredictionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeBatchPredictionsInput, DescribeBatchPredictionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Machine Learning"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeBatchPredictionsInput, DescribeBatchPredictionsOutput>(serviceID: serviceName, version: MachineLearningClient.version, config: config))
@@ -1847,6 +1868,7 @@ extension MachineLearningClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeDataSourcesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeDataSourcesInput, DescribeDataSourcesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeDataSourcesInput, DescribeDataSourcesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeDataSourcesInput, DescribeDataSourcesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Machine Learning"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeDataSourcesInput, DescribeDataSourcesOutput>(serviceID: serviceName, version: MachineLearningClient.version, config: config))
@@ -1923,6 +1945,7 @@ extension MachineLearningClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeEvaluationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeEvaluationsInput, DescribeEvaluationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeEvaluationsInput, DescribeEvaluationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeEvaluationsInput, DescribeEvaluationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Machine Learning"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeEvaluationsInput, DescribeEvaluationsOutput>(serviceID: serviceName, version: MachineLearningClient.version, config: config))
@@ -1999,6 +2022,7 @@ extension MachineLearningClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeMLModelsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeMLModelsInput, DescribeMLModelsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeMLModelsInput, DescribeMLModelsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeMLModelsInput, DescribeMLModelsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Machine Learning"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeMLModelsInput, DescribeMLModelsOutput>(serviceID: serviceName, version: MachineLearningClient.version, config: config))
@@ -2076,6 +2100,7 @@ extension MachineLearningClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeTagsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeTagsInput, DescribeTagsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeTagsInput, DescribeTagsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeTagsInput, DescribeTagsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Machine Learning"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeTagsInput, DescribeTagsOutput>(serviceID: serviceName, version: MachineLearningClient.version, config: config))
@@ -2153,6 +2178,7 @@ extension MachineLearningClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetBatchPredictionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetBatchPredictionInput, GetBatchPredictionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetBatchPredictionInput, GetBatchPredictionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetBatchPredictionInput, GetBatchPredictionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Machine Learning"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetBatchPredictionInput, GetBatchPredictionOutput>(serviceID: serviceName, version: MachineLearningClient.version, config: config))
@@ -2230,6 +2256,7 @@ extension MachineLearningClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetDataSourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetDataSourceInput, GetDataSourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetDataSourceInput, GetDataSourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetDataSourceInput, GetDataSourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Machine Learning"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetDataSourceInput, GetDataSourceOutput>(serviceID: serviceName, version: MachineLearningClient.version, config: config))
@@ -2307,6 +2334,7 @@ extension MachineLearningClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetEvaluationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetEvaluationInput, GetEvaluationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetEvaluationInput, GetEvaluationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetEvaluationInput, GetEvaluationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Machine Learning"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetEvaluationInput, GetEvaluationOutput>(serviceID: serviceName, version: MachineLearningClient.version, config: config))
@@ -2384,6 +2412,7 @@ extension MachineLearningClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetMLModelOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetMLModelInput, GetMLModelOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetMLModelInput, GetMLModelOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetMLModelInput, GetMLModelOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Machine Learning"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetMLModelInput, GetMLModelOutput>(serviceID: serviceName, version: MachineLearningClient.version, config: config))
@@ -2463,6 +2492,7 @@ extension MachineLearningClient {
         builder.interceptors.add(PredictInputEndpointURLHostMiddleware())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PredictInput, PredictOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PredictInput, PredictOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<PredictInput, PredictOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Machine Learning"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PredictInput, PredictOutput>(serviceID: serviceName, version: MachineLearningClient.version, config: config))
@@ -2540,6 +2570,7 @@ extension MachineLearningClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateBatchPredictionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateBatchPredictionInput, UpdateBatchPredictionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateBatchPredictionInput, UpdateBatchPredictionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateBatchPredictionInput, UpdateBatchPredictionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Machine Learning"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateBatchPredictionInput, UpdateBatchPredictionOutput>(serviceID: serviceName, version: MachineLearningClient.version, config: config))
@@ -2617,6 +2648,7 @@ extension MachineLearningClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateDataSourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateDataSourceInput, UpdateDataSourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateDataSourceInput, UpdateDataSourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateDataSourceInput, UpdateDataSourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Machine Learning"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateDataSourceInput, UpdateDataSourceOutput>(serviceID: serviceName, version: MachineLearningClient.version, config: config))
@@ -2694,6 +2726,7 @@ extension MachineLearningClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateEvaluationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateEvaluationInput, UpdateEvaluationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateEvaluationInput, UpdateEvaluationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateEvaluationInput, UpdateEvaluationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Machine Learning"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateEvaluationInput, UpdateEvaluationOutput>(serviceID: serviceName, version: MachineLearningClient.version, config: config))
@@ -2771,6 +2804,7 @@ extension MachineLearningClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateMLModelOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateMLModelInput, UpdateMLModelOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateMLModelInput, UpdateMLModelOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateMLModelInput, UpdateMLModelOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Machine Learning"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateMLModelInput, UpdateMLModelOutput>(serviceID: serviceName, version: MachineLearningClient.version, config: config))

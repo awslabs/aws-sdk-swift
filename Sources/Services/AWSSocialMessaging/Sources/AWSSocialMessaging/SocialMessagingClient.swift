@@ -31,6 +31,7 @@ import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -51,6 +52,7 @@ import protocol SmithyIdentity.BearerTokenIdentityResolver
 import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 @_spi(SmithyReadWrite) import struct ClientRuntime.BodyMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
@@ -217,6 +219,7 @@ extension SocialMessagingClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: SocialMessagingClient.clientName)
         }
 
@@ -274,6 +277,7 @@ extension SocialMessagingClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: SocialMessagingClient.clientName)
         }
 
@@ -455,6 +459,7 @@ extension SocialMessagingClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: SocialMessagingClient.clientName)
         }
 
@@ -512,6 +517,7 @@ extension SocialMessagingClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: SocialMessagingClient.clientName)
         }
 
@@ -688,6 +694,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AssociateWhatsAppBusinessAccountOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AssociateWhatsAppBusinessAccountInput, AssociateWhatsAppBusinessAccountOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AssociateWhatsAppBusinessAccountInput, AssociateWhatsAppBusinessAccountOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AssociateWhatsAppBusinessAccountInput, AssociateWhatsAppBusinessAccountOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AssociateWhatsAppBusinessAccountInput, AssociateWhatsAppBusinessAccountOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -764,6 +771,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateWhatsAppDatasetOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateWhatsAppDatasetInput, CreateWhatsAppDatasetOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateWhatsAppDatasetInput, CreateWhatsAppDatasetOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateWhatsAppDatasetInput, CreateWhatsAppDatasetOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateWhatsAppDatasetInput, CreateWhatsAppDatasetOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -840,6 +848,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateWhatsAppFlowOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateWhatsAppFlowInput, CreateWhatsAppFlowOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateWhatsAppFlowInput, CreateWhatsAppFlowOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateWhatsAppFlowInput, CreateWhatsAppFlowOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateWhatsAppFlowInput, CreateWhatsAppFlowOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -916,6 +925,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateWhatsAppMessageTemplateOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateWhatsAppMessageTemplateInput, CreateWhatsAppMessageTemplateOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateWhatsAppMessageTemplateInput, CreateWhatsAppMessageTemplateOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateWhatsAppMessageTemplateInput, CreateWhatsAppMessageTemplateOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateWhatsAppMessageTemplateInput, CreateWhatsAppMessageTemplateOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -992,6 +1002,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateWhatsAppMessageTemplateFromLibraryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateWhatsAppMessageTemplateFromLibraryInput, CreateWhatsAppMessageTemplateFromLibraryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateWhatsAppMessageTemplateFromLibraryInput, CreateWhatsAppMessageTemplateFromLibraryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateWhatsAppMessageTemplateFromLibraryInput, CreateWhatsAppMessageTemplateFromLibraryOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateWhatsAppMessageTemplateFromLibraryInput, CreateWhatsAppMessageTemplateFromLibraryOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -1068,6 +1079,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateWhatsAppMessageTemplateMediaOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateWhatsAppMessageTemplateMediaInput, CreateWhatsAppMessageTemplateMediaOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateWhatsAppMessageTemplateMediaInput, CreateWhatsAppMessageTemplateMediaOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateWhatsAppMessageTemplateMediaInput, CreateWhatsAppMessageTemplateMediaOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateWhatsAppMessageTemplateMediaInput, CreateWhatsAppMessageTemplateMediaOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -1142,6 +1154,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteWhatsAppFlowOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteWhatsAppFlowInput, DeleteWhatsAppFlowOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteWhatsAppFlowInput, DeleteWhatsAppFlowOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteWhatsAppFlowInput, DeleteWhatsAppFlowOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteWhatsAppFlowInput, DeleteWhatsAppFlowOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -1216,6 +1229,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteWhatsAppMessageMediaOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteWhatsAppMessageMediaInput, DeleteWhatsAppMessageMediaOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteWhatsAppMessageMediaInput, DeleteWhatsAppMessageMediaOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteWhatsAppMessageMediaInput, DeleteWhatsAppMessageMediaOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteWhatsAppMessageMediaInput, DeleteWhatsAppMessageMediaOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -1290,6 +1304,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteWhatsAppMessageTemplateOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteWhatsAppMessageTemplateInput, DeleteWhatsAppMessageTemplateOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteWhatsAppMessageTemplateInput, DeleteWhatsAppMessageTemplateOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteWhatsAppMessageTemplateInput, DeleteWhatsAppMessageTemplateOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteWhatsAppMessageTemplateInput, DeleteWhatsAppMessageTemplateOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -1363,6 +1378,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteWhatsAppUsernameOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteWhatsAppUsernameInput, DeleteWhatsAppUsernameOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteWhatsAppUsernameInput, DeleteWhatsAppUsernameOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteWhatsAppUsernameInput, DeleteWhatsAppUsernameOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteWhatsAppUsernameInput, DeleteWhatsAppUsernameOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -1439,6 +1455,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeprecateWhatsAppFlowOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeprecateWhatsAppFlowInput, DeprecateWhatsAppFlowOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeprecateWhatsAppFlowInput, DeprecateWhatsAppFlowOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeprecateWhatsAppFlowInput, DeprecateWhatsAppFlowOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeprecateWhatsAppFlowInput, DeprecateWhatsAppFlowOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -1511,6 +1528,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DisassociateWhatsAppBusinessAccountOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DisassociateWhatsAppBusinessAccountInput, DisassociateWhatsAppBusinessAccountOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisassociateWhatsAppBusinessAccountInput, DisassociateWhatsAppBusinessAccountOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DisassociateWhatsAppBusinessAccountInput, DisassociateWhatsAppBusinessAccountOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DisassociateWhatsAppBusinessAccountInput, DisassociateWhatsAppBusinessAccountOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -1584,6 +1602,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetLinkedWhatsAppBusinessAccountOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetLinkedWhatsAppBusinessAccountInput, GetLinkedWhatsAppBusinessAccountOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetLinkedWhatsAppBusinessAccountInput, GetLinkedWhatsAppBusinessAccountOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetLinkedWhatsAppBusinessAccountInput, GetLinkedWhatsAppBusinessAccountOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetLinkedWhatsAppBusinessAccountInput, GetLinkedWhatsAppBusinessAccountOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -1657,6 +1676,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetLinkedWhatsAppBusinessAccountPhoneNumberOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetLinkedWhatsAppBusinessAccountPhoneNumberInput, GetLinkedWhatsAppBusinessAccountPhoneNumberOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetLinkedWhatsAppBusinessAccountPhoneNumberInput, GetLinkedWhatsAppBusinessAccountPhoneNumberOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetLinkedWhatsAppBusinessAccountPhoneNumberInput, GetLinkedWhatsAppBusinessAccountPhoneNumberOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetLinkedWhatsAppBusinessAccountPhoneNumberInput, GetLinkedWhatsAppBusinessAccountPhoneNumberOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -1731,6 +1751,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetWhatsAppBusinessPublicKeyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetWhatsAppBusinessPublicKeyInput, GetWhatsAppBusinessPublicKeyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetWhatsAppBusinessPublicKeyInput, GetWhatsAppBusinessPublicKeyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetWhatsAppBusinessPublicKeyInput, GetWhatsAppBusinessPublicKeyOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetWhatsAppBusinessPublicKeyInput, GetWhatsAppBusinessPublicKeyOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -1807,6 +1828,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetWhatsAppCallPermissionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetWhatsAppCallPermissionInput, GetWhatsAppCallPermissionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetWhatsAppCallPermissionInput, GetWhatsAppCallPermissionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetWhatsAppCallPermissionInput, GetWhatsAppCallPermissionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetWhatsAppCallPermissionInput, GetWhatsAppCallPermissionOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -1881,6 +1903,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetWhatsAppFlowOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetWhatsAppFlowInput, GetWhatsAppFlowOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetWhatsAppFlowInput, GetWhatsAppFlowOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetWhatsAppFlowInput, GetWhatsAppFlowOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetWhatsAppFlowInput, GetWhatsAppFlowOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -1955,6 +1978,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetWhatsAppFlowPreviewOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetWhatsAppFlowPreviewInput, GetWhatsAppFlowPreviewOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetWhatsAppFlowPreviewInput, GetWhatsAppFlowPreviewOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetWhatsAppFlowPreviewInput, GetWhatsAppFlowPreviewOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetWhatsAppFlowPreviewInput, GetWhatsAppFlowPreviewOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -2031,6 +2055,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetWhatsAppMessageMediaOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetWhatsAppMessageMediaInput, GetWhatsAppMessageMediaOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetWhatsAppMessageMediaInput, GetWhatsAppMessageMediaOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetWhatsAppMessageMediaInput, GetWhatsAppMessageMediaOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetWhatsAppMessageMediaInput, GetWhatsAppMessageMediaOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -2105,6 +2130,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetWhatsAppMessageTemplateOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetWhatsAppMessageTemplateInput, GetWhatsAppMessageTemplateOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetWhatsAppMessageTemplateInput, GetWhatsAppMessageTemplateOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetWhatsAppMessageTemplateInput, GetWhatsAppMessageTemplateOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetWhatsAppMessageTemplateInput, GetWhatsAppMessageTemplateOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -2177,6 +2203,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListLinkedWhatsAppBusinessAccountsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListLinkedWhatsAppBusinessAccountsInput, ListLinkedWhatsAppBusinessAccountsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListLinkedWhatsAppBusinessAccountsInput, ListLinkedWhatsAppBusinessAccountsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListLinkedWhatsAppBusinessAccountsInput, ListLinkedWhatsAppBusinessAccountsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListLinkedWhatsAppBusinessAccountsInput, ListLinkedWhatsAppBusinessAccountsOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -2248,6 +2275,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTagsForResourceInput, ListTagsForResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -2322,6 +2350,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListWhatsAppFlowAssetsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListWhatsAppFlowAssetsInput, ListWhatsAppFlowAssetsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListWhatsAppFlowAssetsInput, ListWhatsAppFlowAssetsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListWhatsAppFlowAssetsInput, ListWhatsAppFlowAssetsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListWhatsAppFlowAssetsInput, ListWhatsAppFlowAssetsOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -2396,6 +2425,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListWhatsAppFlowsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListWhatsAppFlowsInput, ListWhatsAppFlowsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListWhatsAppFlowsInput, ListWhatsAppFlowsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListWhatsAppFlowsInput, ListWhatsAppFlowsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListWhatsAppFlowsInput, ListWhatsAppFlowsOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -2470,6 +2500,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListWhatsAppMessageTemplatesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListWhatsAppMessageTemplatesInput, ListWhatsAppMessageTemplatesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListWhatsAppMessageTemplatesInput, ListWhatsAppMessageTemplatesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListWhatsAppMessageTemplatesInput, ListWhatsAppMessageTemplatesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListWhatsAppMessageTemplatesInput, ListWhatsAppMessageTemplatesOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -2547,6 +2578,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListWhatsAppTemplateLibraryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListWhatsAppTemplateLibraryInput, ListWhatsAppTemplateLibraryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListWhatsAppTemplateLibraryInput, ListWhatsAppTemplateLibraryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListWhatsAppTemplateLibraryInput, ListWhatsAppTemplateLibraryOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListWhatsAppTemplateLibraryInput, ListWhatsAppTemplateLibraryOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -2620,6 +2652,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListWhatsAppUsernameSuggestionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListWhatsAppUsernameSuggestionsInput, ListWhatsAppUsernameSuggestionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListWhatsAppUsernameSuggestionsInput, ListWhatsAppUsernameSuggestionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListWhatsAppUsernameSuggestionsInput, ListWhatsAppUsernameSuggestionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListWhatsAppUsernameSuggestionsInput, ListWhatsAppUsernameSuggestionsOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -2696,6 +2729,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PostWhatsAppMessageMediaOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PostWhatsAppMessageMediaInput, PostWhatsAppMessageMediaOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PostWhatsAppMessageMediaInput, PostWhatsAppMessageMediaOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<PostWhatsAppMessageMediaInput, PostWhatsAppMessageMediaOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PostWhatsAppMessageMediaInput, PostWhatsAppMessageMediaOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -2772,6 +2806,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PublishWhatsAppFlowOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PublishWhatsAppFlowInput, PublishWhatsAppFlowOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PublishWhatsAppFlowInput, PublishWhatsAppFlowOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<PublishWhatsAppFlowInput, PublishWhatsAppFlowOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PublishWhatsAppFlowInput, PublishWhatsAppFlowOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -2845,6 +2880,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutWhatsAppBusinessAccountEventDestinationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutWhatsAppBusinessAccountEventDestinationsInput, PutWhatsAppBusinessAccountEventDestinationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutWhatsAppBusinessAccountEventDestinationsInput, PutWhatsAppBusinessAccountEventDestinationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<PutWhatsAppBusinessAccountEventDestinationsInput, PutWhatsAppBusinessAccountEventDestinationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutWhatsAppBusinessAccountEventDestinationsInput, PutWhatsAppBusinessAccountEventDestinationsOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -2921,6 +2957,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutWhatsAppBusinessPublicKeyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutWhatsAppBusinessPublicKeyInput, PutWhatsAppBusinessPublicKeyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutWhatsAppBusinessPublicKeyInput, PutWhatsAppBusinessPublicKeyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<PutWhatsAppBusinessPublicKeyInput, PutWhatsAppBusinessPublicKeyOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutWhatsAppBusinessPublicKeyInput, PutWhatsAppBusinessPublicKeyOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -2998,6 +3035,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SendWhatsAppCallEventOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SendWhatsAppCallEventInput, SendWhatsAppCallEventOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SendWhatsAppCallEventInput, SendWhatsAppCallEventOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SendWhatsAppCallEventInput, SendWhatsAppCallEventOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SendWhatsAppCallEventInput, SendWhatsAppCallEventOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -3074,6 +3112,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SendWhatsAppConversionEventOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SendWhatsAppConversionEventInput, SendWhatsAppConversionEventOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SendWhatsAppConversionEventInput, SendWhatsAppConversionEventOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SendWhatsAppConversionEventInput, SendWhatsAppConversionEventOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SendWhatsAppConversionEventInput, SendWhatsAppConversionEventOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -3149,6 +3188,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SendWhatsAppMessageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SendWhatsAppMessageInput, SendWhatsAppMessageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SendWhatsAppMessageInput, SendWhatsAppMessageOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SendWhatsAppMessageInput, SendWhatsAppMessageOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SendWhatsAppMessageInput, SendWhatsAppMessageOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -3222,6 +3262,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<TagResourceInput, TagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagResourceInput, TagResourceOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -3295,6 +3336,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UntagResourceInput, UntagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagResourceInput, UntagResourceOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -3372,6 +3414,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateLinkedWhatsAppBusinessAccountPhoneNumberOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateLinkedWhatsAppBusinessAccountPhoneNumberInput, UpdateLinkedWhatsAppBusinessAccountPhoneNumberOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateLinkedWhatsAppBusinessAccountPhoneNumberInput, UpdateLinkedWhatsAppBusinessAccountPhoneNumberOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateLinkedWhatsAppBusinessAccountPhoneNumberInput, UpdateLinkedWhatsAppBusinessAccountPhoneNumberOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateLinkedWhatsAppBusinessAccountPhoneNumberInput, UpdateLinkedWhatsAppBusinessAccountPhoneNumberOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -3448,6 +3491,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateWhatsAppFlowOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateWhatsAppFlowInput, UpdateWhatsAppFlowOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateWhatsAppFlowInput, UpdateWhatsAppFlowOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateWhatsAppFlowInput, UpdateWhatsAppFlowOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateWhatsAppFlowInput, UpdateWhatsAppFlowOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -3524,6 +3568,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateWhatsAppFlowAssetsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateWhatsAppFlowAssetsInput, UpdateWhatsAppFlowAssetsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateWhatsAppFlowAssetsInput, UpdateWhatsAppFlowAssetsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateWhatsAppFlowAssetsInput, UpdateWhatsAppFlowAssetsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateWhatsAppFlowAssetsInput, UpdateWhatsAppFlowAssetsOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -3600,6 +3645,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateWhatsAppMessageTemplateOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateWhatsAppMessageTemplateInput, UpdateWhatsAppMessageTemplateOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateWhatsAppMessageTemplateInput, UpdateWhatsAppMessageTemplateOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateWhatsAppMessageTemplateInput, UpdateWhatsAppMessageTemplateOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateWhatsAppMessageTemplateInput, UpdateWhatsAppMessageTemplateOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))
@@ -3675,6 +3721,7 @@ extension SocialMessagingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateWhatsAppUsernameOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateWhatsAppUsernameInput, UpdateWhatsAppUsernameOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateWhatsAppUsernameInput, UpdateWhatsAppUsernameOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateWhatsAppUsernameInput, UpdateWhatsAppUsernameOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SocialMessaging"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateWhatsAppUsernameInput, UpdateWhatsAppUsernameOutput>(serviceID: serviceName, version: SocialMessagingClient.version, config: config))

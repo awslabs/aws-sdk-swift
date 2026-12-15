@@ -29,6 +29,7 @@ import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -50,6 +51,7 @@ import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
 import struct ClientRuntime.ContentTypeMiddleware
@@ -215,6 +217,7 @@ extension PartnerCentralBenefitsClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: PartnerCentralBenefitsClient.clientName)
         }
 
@@ -272,6 +275,7 @@ extension PartnerCentralBenefitsClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: PartnerCentralBenefitsClient.clientName)
         }
 
@@ -453,6 +457,7 @@ extension PartnerCentralBenefitsClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: PartnerCentralBenefitsClient.clientName)
         }
 
@@ -510,6 +515,7 @@ extension PartnerCentralBenefitsClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: PartnerCentralBenefitsClient.clientName)
         }
 
@@ -692,6 +698,7 @@ extension PartnerCentralBenefitsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AmendBenefitApplicationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AmendBenefitApplicationInput, AmendBenefitApplicationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AmendBenefitApplicationInput, AmendBenefitApplicationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AmendBenefitApplicationInput, AmendBenefitApplicationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Benefits"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AmendBenefitApplicationInput, AmendBenefitApplicationOutput>(serviceID: serviceName, version: PartnerCentralBenefitsClient.version, config: config))
@@ -772,6 +779,7 @@ extension PartnerCentralBenefitsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AssociateBenefitApplicationResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AssociateBenefitApplicationResourceInput, AssociateBenefitApplicationResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AssociateBenefitApplicationResourceInput, AssociateBenefitApplicationResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AssociateBenefitApplicationResourceInput, AssociateBenefitApplicationResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Benefits"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AssociateBenefitApplicationResourceInput, AssociateBenefitApplicationResourceOutput>(serviceID: serviceName, version: PartnerCentralBenefitsClient.version, config: config))
@@ -852,6 +860,7 @@ extension PartnerCentralBenefitsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CancelBenefitApplicationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CancelBenefitApplicationInput, CancelBenefitApplicationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CancelBenefitApplicationInput, CancelBenefitApplicationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CancelBenefitApplicationInput, CancelBenefitApplicationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Benefits"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CancelBenefitApplicationInput, CancelBenefitApplicationOutput>(serviceID: serviceName, version: PartnerCentralBenefitsClient.version, config: config))
@@ -932,6 +941,7 @@ extension PartnerCentralBenefitsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateBenefitApplicationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateBenefitApplicationInput, CreateBenefitApplicationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateBenefitApplicationInput, CreateBenefitApplicationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateBenefitApplicationInput, CreateBenefitApplicationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Benefits"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateBenefitApplicationInput, CreateBenefitApplicationOutput>(serviceID: serviceName, version: PartnerCentralBenefitsClient.version, config: config))
@@ -1012,6 +1022,7 @@ extension PartnerCentralBenefitsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DisassociateBenefitApplicationResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DisassociateBenefitApplicationResourceInput, DisassociateBenefitApplicationResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisassociateBenefitApplicationResourceInput, DisassociateBenefitApplicationResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DisassociateBenefitApplicationResourceInput, DisassociateBenefitApplicationResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Benefits"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DisassociateBenefitApplicationResourceInput, DisassociateBenefitApplicationResourceOutput>(serviceID: serviceName, version: PartnerCentralBenefitsClient.version, config: config))
@@ -1091,6 +1102,7 @@ extension PartnerCentralBenefitsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetBenefitOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetBenefitInput, GetBenefitOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetBenefitInput, GetBenefitOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetBenefitInput, GetBenefitOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Benefits"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetBenefitInput, GetBenefitOutput>(serviceID: serviceName, version: PartnerCentralBenefitsClient.version, config: config))
@@ -1170,6 +1182,7 @@ extension PartnerCentralBenefitsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetBenefitAllocationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetBenefitAllocationInput, GetBenefitAllocationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetBenefitAllocationInput, GetBenefitAllocationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetBenefitAllocationInput, GetBenefitAllocationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Benefits"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetBenefitAllocationInput, GetBenefitAllocationOutput>(serviceID: serviceName, version: PartnerCentralBenefitsClient.version, config: config))
@@ -1250,6 +1263,7 @@ extension PartnerCentralBenefitsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetBenefitApplicationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetBenefitApplicationInput, GetBenefitApplicationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetBenefitApplicationInput, GetBenefitApplicationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetBenefitApplicationInput, GetBenefitApplicationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Benefits"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetBenefitApplicationInput, GetBenefitApplicationOutput>(serviceID: serviceName, version: PartnerCentralBenefitsClient.version, config: config))
@@ -1329,6 +1343,7 @@ extension PartnerCentralBenefitsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListBenefitAllocationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListBenefitAllocationsInput, ListBenefitAllocationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListBenefitAllocationsInput, ListBenefitAllocationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListBenefitAllocationsInput, ListBenefitAllocationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Benefits"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListBenefitAllocationsInput, ListBenefitAllocationsOutput>(serviceID: serviceName, version: PartnerCentralBenefitsClient.version, config: config))
@@ -1408,6 +1423,7 @@ extension PartnerCentralBenefitsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListBenefitApplicationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListBenefitApplicationsInput, ListBenefitApplicationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListBenefitApplicationsInput, ListBenefitApplicationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListBenefitApplicationsInput, ListBenefitApplicationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Benefits"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListBenefitApplicationsInput, ListBenefitApplicationsOutput>(serviceID: serviceName, version: PartnerCentralBenefitsClient.version, config: config))
@@ -1487,6 +1503,7 @@ extension PartnerCentralBenefitsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListBenefitsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListBenefitsInput, ListBenefitsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListBenefitsInput, ListBenefitsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListBenefitsInput, ListBenefitsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Benefits"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListBenefitsInput, ListBenefitsOutput>(serviceID: serviceName, version: PartnerCentralBenefitsClient.version, config: config))
@@ -1566,6 +1583,7 @@ extension PartnerCentralBenefitsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTagsForResourceInput, ListTagsForResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Benefits"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(serviceID: serviceName, version: PartnerCentralBenefitsClient.version, config: config))
@@ -1646,6 +1664,7 @@ extension PartnerCentralBenefitsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<RecallBenefitApplicationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<RecallBenefitApplicationInput, RecallBenefitApplicationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RecallBenefitApplicationInput, RecallBenefitApplicationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<RecallBenefitApplicationInput, RecallBenefitApplicationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Benefits"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<RecallBenefitApplicationInput, RecallBenefitApplicationOutput>(serviceID: serviceName, version: PartnerCentralBenefitsClient.version, config: config))
@@ -1726,6 +1745,7 @@ extension PartnerCentralBenefitsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SubmitBenefitApplicationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SubmitBenefitApplicationInput, SubmitBenefitApplicationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SubmitBenefitApplicationInput, SubmitBenefitApplicationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SubmitBenefitApplicationInput, SubmitBenefitApplicationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Benefits"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SubmitBenefitApplicationInput, SubmitBenefitApplicationOutput>(serviceID: serviceName, version: PartnerCentralBenefitsClient.version, config: config))
@@ -1807,6 +1827,7 @@ extension PartnerCentralBenefitsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<TagResourceInput, TagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Benefits"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagResourceInput, TagResourceOutput>(serviceID: serviceName, version: PartnerCentralBenefitsClient.version, config: config))
@@ -1888,6 +1909,7 @@ extension PartnerCentralBenefitsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UntagResourceInput, UntagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Benefits"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagResourceInput, UntagResourceOutput>(serviceID: serviceName, version: PartnerCentralBenefitsClient.version, config: config))
@@ -1968,6 +1990,7 @@ extension PartnerCentralBenefitsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateBenefitApplicationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateBenefitApplicationInput, UpdateBenefitApplicationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateBenefitApplicationInput, UpdateBenefitApplicationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateBenefitApplicationInput, UpdateBenefitApplicationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Benefits"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateBenefitApplicationInput, UpdateBenefitApplicationOutput>(serviceID: serviceName, version: PartnerCentralBenefitsClient.version, config: config))

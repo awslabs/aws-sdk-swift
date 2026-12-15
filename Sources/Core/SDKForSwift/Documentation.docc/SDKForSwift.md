@@ -59,6 +59,8 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 
 [SmithyRestJSON1](/sdk-for-swift/latest/api/smithyrestjson1/documentation/smithyrestjson1)
 
+[SmithyRestXML](/sdk-for-swift/latest/api/smithyrestxml/documentation/smithyrestxml)
+
 [SmithyRetries](/sdk-for-swift/latest/api/smithyretries/documentation/smithyretries)
 
 [SmithyRetriesAPI](/sdk-for-swift/latest/api/smithyretriesapi/documentation/smithyretriesapi)
@@ -605,8 +607,6 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 
 [AWSLocation](/sdk-for-swift/latest/api/awslocation/documentation/awslocation)
 
-[AWSLookoutEquipment](/sdk-for-swift/latest/api/awslookoutequipment/documentation/awslookoutequipment)
-
 [AWSM2](/sdk-for-swift/latest/api/awsm2/documentation/awsm2)
 
 [AWSMPA](/sdk-for-swift/latest/api/awsmpa/documentation/awsmpa)
@@ -770,8 +770,6 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 [AWSPricing](/sdk-for-swift/latest/api/awspricing/documentation/awspricing)
 
 [AWSPricingPlanManager](/sdk-for-swift/latest/api/awspricingplanmanager/documentation/awspricingplanmanager)
-
-[AWSProton](/sdk-for-swift/latest/api/awsproton/documentation/awsproton)
 
 [AWSQApps](/sdk-for-swift/latest/api/awsqapps/documentation/awsqapps)
 

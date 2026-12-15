@@ -31,6 +31,7 @@ import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -51,6 +52,7 @@ import protocol SmithyIdentity.BearerTokenIdentityResolver
 import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 @_spi(SmithyReadWrite) import struct ClientRuntime.BodyMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
@@ -218,6 +220,7 @@ extension SSMIncidentsClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: SSMIncidentsClient.clientName)
         }
 
@@ -275,6 +278,7 @@ extension SSMIncidentsClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: SSMIncidentsClient.clientName)
         }
 
@@ -456,6 +460,7 @@ extension SSMIncidentsClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: SSMIncidentsClient.clientName)
         }
 
@@ -513,6 +518,7 @@ extension SSMIncidentsClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: SSMIncidentsClient.clientName)
         }
 
@@ -688,6 +694,7 @@ extension SSMIncidentsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<BatchGetIncidentFindingsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<BatchGetIncidentFindingsInput, BatchGetIncidentFindingsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<BatchGetIncidentFindingsInput, BatchGetIncidentFindingsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<BatchGetIncidentFindingsInput, BatchGetIncidentFindingsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SSM Incidents"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<BatchGetIncidentFindingsInput, BatchGetIncidentFindingsOutput>(serviceID: serviceName, version: SSMIncidentsClient.version, config: config))
@@ -763,6 +770,7 @@ extension SSMIncidentsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateReplicationSetOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateReplicationSetInput, CreateReplicationSetOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateReplicationSetInput, CreateReplicationSetOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateReplicationSetInput, CreateReplicationSetOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SSM Incidents"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateReplicationSetInput, CreateReplicationSetOutput>(serviceID: serviceName, version: SSMIncidentsClient.version, config: config))
@@ -838,6 +846,7 @@ extension SSMIncidentsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateResponsePlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateResponsePlanInput, CreateResponsePlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateResponsePlanInput, CreateResponsePlanOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateResponsePlanInput, CreateResponsePlanOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SSM Incidents"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateResponsePlanInput, CreateResponsePlanOutput>(serviceID: serviceName, version: SSMIncidentsClient.version, config: config))
@@ -913,6 +922,7 @@ extension SSMIncidentsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateTimelineEventOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateTimelineEventInput, CreateTimelineEventOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateTimelineEventInput, CreateTimelineEventOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateTimelineEventInput, CreateTimelineEventOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SSM Incidents"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateTimelineEventInput, CreateTimelineEventOutput>(serviceID: serviceName, version: SSMIncidentsClient.version, config: config))
@@ -985,6 +995,7 @@ extension SSMIncidentsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteIncidentRecordOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteIncidentRecordInput, DeleteIncidentRecordOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteIncidentRecordInput, DeleteIncidentRecordOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteIncidentRecordInput, DeleteIncidentRecordOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SSM Incidents"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteIncidentRecordInput, DeleteIncidentRecordOutput>(serviceID: serviceName, version: SSMIncidentsClient.version, config: config))
@@ -1056,6 +1067,7 @@ extension SSMIncidentsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteReplicationSetOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteReplicationSetInput, DeleteReplicationSetOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteReplicationSetInput, DeleteReplicationSetOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteReplicationSetInput, DeleteReplicationSetOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SSM Incidents"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteReplicationSetInput, DeleteReplicationSetOutput>(serviceID: serviceName, version: SSMIncidentsClient.version, config: config))
@@ -1129,6 +1141,7 @@ extension SSMIncidentsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteResourcePolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteResourcePolicyInput, DeleteResourcePolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteResourcePolicyInput, DeleteResourcePolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteResourcePolicyInput, DeleteResourcePolicyOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SSM Incidents"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteResourcePolicyInput, DeleteResourcePolicyOutput>(serviceID: serviceName, version: SSMIncidentsClient.version, config: config))
@@ -1201,6 +1214,7 @@ extension SSMIncidentsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteResponsePlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteResponsePlanInput, DeleteResponsePlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteResponsePlanInput, DeleteResponsePlanOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteResponsePlanInput, DeleteResponsePlanOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SSM Incidents"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteResponsePlanInput, DeleteResponsePlanOutput>(serviceID: serviceName, version: SSMIncidentsClient.version, config: config))
@@ -1273,6 +1287,7 @@ extension SSMIncidentsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteTimelineEventOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteTimelineEventInput, DeleteTimelineEventOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteTimelineEventInput, DeleteTimelineEventOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteTimelineEventInput, DeleteTimelineEventOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SSM Incidents"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteTimelineEventInput, DeleteTimelineEventOutput>(serviceID: serviceName, version: SSMIncidentsClient.version, config: config))
@@ -1344,6 +1359,7 @@ extension SSMIncidentsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetIncidentRecordOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetIncidentRecordInput, GetIncidentRecordOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetIncidentRecordInput, GetIncidentRecordOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetIncidentRecordInput, GetIncidentRecordOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SSM Incidents"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetIncidentRecordInput, GetIncidentRecordOutput>(serviceID: serviceName, version: SSMIncidentsClient.version, config: config))
@@ -1415,6 +1431,7 @@ extension SSMIncidentsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetReplicationSetOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetReplicationSetInput, GetReplicationSetOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetReplicationSetInput, GetReplicationSetOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetReplicationSetInput, GetReplicationSetOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SSM Incidents"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetReplicationSetInput, GetReplicationSetOutput>(serviceID: serviceName, version: SSMIncidentsClient.version, config: config))
@@ -1489,6 +1506,7 @@ extension SSMIncidentsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetResourcePoliciesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetResourcePoliciesInput, GetResourcePoliciesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetResourcePoliciesInput, GetResourcePoliciesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetResourcePoliciesInput, GetResourcePoliciesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SSM Incidents"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetResourcePoliciesInput, GetResourcePoliciesOutput>(serviceID: serviceName, version: SSMIncidentsClient.version, config: config))
@@ -1560,6 +1578,7 @@ extension SSMIncidentsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetResponsePlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetResponsePlanInput, GetResponsePlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetResponsePlanInput, GetResponsePlanOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetResponsePlanInput, GetResponsePlanOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SSM Incidents"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetResponsePlanInput, GetResponsePlanOutput>(serviceID: serviceName, version: SSMIncidentsClient.version, config: config))
@@ -1631,6 +1650,7 @@ extension SSMIncidentsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetTimelineEventOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetTimelineEventInput, GetTimelineEventOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetTimelineEventInput, GetTimelineEventOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetTimelineEventInput, GetTimelineEventOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SSM Incidents"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetTimelineEventInput, GetTimelineEventOutput>(serviceID: serviceName, version: SSMIncidentsClient.version, config: config))
@@ -1704,6 +1724,7 @@ extension SSMIncidentsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListIncidentFindingsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListIncidentFindingsInput, ListIncidentFindingsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListIncidentFindingsInput, ListIncidentFindingsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListIncidentFindingsInput, ListIncidentFindingsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SSM Incidents"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListIncidentFindingsInput, ListIncidentFindingsOutput>(serviceID: serviceName, version: SSMIncidentsClient.version, config: config))
@@ -1776,6 +1797,7 @@ extension SSMIncidentsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListIncidentRecordsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListIncidentRecordsInput, ListIncidentRecordsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListIncidentRecordsInput, ListIncidentRecordsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListIncidentRecordsInput, ListIncidentRecordsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SSM Incidents"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListIncidentRecordsInput, ListIncidentRecordsOutput>(serviceID: serviceName, version: SSMIncidentsClient.version, config: config))
@@ -1848,6 +1870,7 @@ extension SSMIncidentsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListRelatedItemsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListRelatedItemsInput, ListRelatedItemsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListRelatedItemsInput, ListRelatedItemsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListRelatedItemsInput, ListRelatedItemsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SSM Incidents"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListRelatedItemsInput, ListRelatedItemsOutput>(serviceID: serviceName, version: SSMIncidentsClient.version, config: config))
@@ -1920,6 +1943,7 @@ extension SSMIncidentsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListReplicationSetsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListReplicationSetsInput, ListReplicationSetsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListReplicationSetsInput, ListReplicationSetsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListReplicationSetsInput, ListReplicationSetsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SSM Incidents"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListReplicationSetsInput, ListReplicationSetsOutput>(serviceID: serviceName, version: SSMIncidentsClient.version, config: config))
@@ -1992,6 +2016,7 @@ extension SSMIncidentsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListResponsePlansOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListResponsePlansInput, ListResponsePlansOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListResponsePlansInput, ListResponsePlansOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListResponsePlansInput, ListResponsePlansOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SSM Incidents"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListResponsePlansInput, ListResponsePlansOutput>(serviceID: serviceName, version: SSMIncidentsClient.version, config: config))
@@ -2062,6 +2087,7 @@ extension SSMIncidentsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTagsForResourceInput, ListTagsForResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SSM Incidents"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(serviceID: serviceName, version: SSMIncidentsClient.version, config: config))
@@ -2134,6 +2160,7 @@ extension SSMIncidentsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTimelineEventsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTimelineEventsInput, ListTimelineEventsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTimelineEventsInput, ListTimelineEventsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTimelineEventsInput, ListTimelineEventsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SSM Incidents"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTimelineEventsInput, ListTimelineEventsOutput>(serviceID: serviceName, version: SSMIncidentsClient.version, config: config))
@@ -2207,6 +2234,7 @@ extension SSMIncidentsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutResourcePolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutResourcePolicyInput, PutResourcePolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutResourcePolicyInput, PutResourcePolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<PutResourcePolicyInput, PutResourcePolicyOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SSM Incidents"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutResourcePolicyInput, PutResourcePolicyOutput>(serviceID: serviceName, version: SSMIncidentsClient.version, config: config))
@@ -2282,6 +2310,7 @@ extension SSMIncidentsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartIncidentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartIncidentInput, StartIncidentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartIncidentInput, StartIncidentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartIncidentInput, StartIncidentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SSM Incidents"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartIncidentInput, StartIncidentOutput>(serviceID: serviceName, version: SSMIncidentsClient.version, config: config))
@@ -2357,6 +2386,7 @@ extension SSMIncidentsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<TagResourceInput, TagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SSM Incidents"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagResourceInput, TagResourceOutput>(serviceID: serviceName, version: SSMIncidentsClient.version, config: config))
@@ -2429,6 +2459,7 @@ extension SSMIncidentsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UntagResourceInput, UntagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SSM Incidents"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagResourceInput, UntagResourceOutput>(serviceID: serviceName, version: SSMIncidentsClient.version, config: config))
@@ -2503,6 +2534,7 @@ extension SSMIncidentsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateDeletionProtectionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateDeletionProtectionInput, UpdateDeletionProtectionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateDeletionProtectionInput, UpdateDeletionProtectionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateDeletionProtectionInput, UpdateDeletionProtectionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SSM Incidents"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateDeletionProtectionInput, UpdateDeletionProtectionOutput>(serviceID: serviceName, version: SSMIncidentsClient.version, config: config))
@@ -2578,6 +2610,7 @@ extension SSMIncidentsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateIncidentRecordOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateIncidentRecordInput, UpdateIncidentRecordOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateIncidentRecordInput, UpdateIncidentRecordOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateIncidentRecordInput, UpdateIncidentRecordOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SSM Incidents"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateIncidentRecordInput, UpdateIncidentRecordOutput>(serviceID: serviceName, version: SSMIncidentsClient.version, config: config))
@@ -2653,6 +2686,7 @@ extension SSMIncidentsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateRelatedItemsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateRelatedItemsInput, UpdateRelatedItemsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateRelatedItemsInput, UpdateRelatedItemsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateRelatedItemsInput, UpdateRelatedItemsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SSM Incidents"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateRelatedItemsInput, UpdateRelatedItemsOutput>(serviceID: serviceName, version: SSMIncidentsClient.version, config: config))
@@ -2728,6 +2762,7 @@ extension SSMIncidentsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateReplicationSetOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateReplicationSetInput, UpdateReplicationSetOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateReplicationSetInput, UpdateReplicationSetOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateReplicationSetInput, UpdateReplicationSetOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SSM Incidents"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateReplicationSetInput, UpdateReplicationSetOutput>(serviceID: serviceName, version: SSMIncidentsClient.version, config: config))
@@ -2803,6 +2838,7 @@ extension SSMIncidentsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateResponsePlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateResponsePlanInput, UpdateResponsePlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateResponsePlanInput, UpdateResponsePlanOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateResponsePlanInput, UpdateResponsePlanOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SSM Incidents"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateResponsePlanInput, UpdateResponsePlanOutput>(serviceID: serviceName, version: SSMIncidentsClient.version, config: config))
@@ -2878,6 +2914,7 @@ extension SSMIncidentsClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateTimelineEventOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateTimelineEventInput, UpdateTimelineEventOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateTimelineEventInput, UpdateTimelineEventOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateTimelineEventInput, UpdateTimelineEventOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SSM Incidents"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateTimelineEventInput, UpdateTimelineEventOutput>(serviceID: serviceName, version: SSMIncidentsClient.version, config: config))

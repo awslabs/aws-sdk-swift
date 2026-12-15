@@ -262,6 +262,38 @@ extension PaginatorSequence where OperationStackInput == ListHostedZonesInput, O
     }
 }
 extension Route53Client {
+    /// Paginate over `[ListHostedZonesByVPCOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListHostedZonesByVPCInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListHostedZonesByVPCOutput`
+    public func listHostedZonesByVPCPaginated(input: ListHostedZonesByVPCInput) -> ClientRuntime.PaginatorSequence<ListHostedZonesByVPCInput, ListHostedZonesByVPCOutput> {
+        return ClientRuntime.PaginatorSequence<ListHostedZonesByVPCInput, ListHostedZonesByVPCOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listHostedZonesByVPC(input:))
+    }
+}
+
+extension ListHostedZonesByVPCInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListHostedZonesByVPCInput {
+        return ListHostedZonesByVPCInput(
+            maxItems: self.maxItems,
+            nextToken: token,
+            vpcId: self.vpcId,
+            vpcRegion: self.vpcRegion
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListHostedZonesByVPCInput, OperationStackOutput == ListHostedZonesByVPCOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listHostedZonesByVPCPaginated`
+    /// to access the nested member `[Route53ClientTypes.HostedZoneSummary]`
+    /// - Returns: `[Route53ClientTypes.HostedZoneSummary]`
+    public func hostedZoneSummaries() async throws -> [Route53ClientTypes.HostedZoneSummary] {
+        return try await self.asyncCompactMap { item in item.hostedZoneSummaries }
+    }
+}
+extension Route53Client {
     /// Paginate over `[ListQueryLoggingConfigsOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service

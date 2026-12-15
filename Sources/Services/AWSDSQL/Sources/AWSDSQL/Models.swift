@@ -413,7 +413,7 @@ extension DSQLClientTypes {
         /// * The source cluster ARN.
         ///
         ///
-        /// The source cluster must be in the same partition, Amazon Web Services Region, and account as the new cluster. You can specify a deleted cluster whose recovery window hasn't closed.
+        /// The source cluster must be in the same partition, Amazon Web Services Region, and account as the new cluster. You can specify a deleted cluster until its recoverableUntil time.
         /// This member is required.
         public var sourceClusterIdentifier: Swift.String?
         /// The point in the source cluster's history to create the cluster from.
@@ -594,11 +594,11 @@ extension DSQLClientTypes {
 
 extension DSQLClientTypes {
 
-    /// Contains a cluster's point-in-time recovery settings and recovery window. You can recover a cluster to any point from earliestRecoverableTime to the current time. After you delete a cluster, you can recover it until recoverableUntil.
+    /// Contains a cluster's point-in-time recovery settings and recovery window. You can recover a cluster to any point from earliestRecoverableTime to the current time. For a DELETING or DELETED cluster, that range ends at deletionTime. After you delete a cluster, you can recover it until recoverableUntil.
     public struct RecoveryDetails: Swift.Sendable {
-        /// The earliest point in time that you can recover the cluster to. Absent when recoveryPeriodInDays is 0.
+        /// The earliest point in time that you can recover the cluster to. Absent when recoveryPeriodInDays is 0, and absent until the cluster first becomes ACTIVE.
         public var earliestRecoverableTime: Foundation.Date?
-        /// The time when the recovery window of a deleted cluster closes: its deletion time plus its recovery period. After this time, you can no longer recover the cluster. Present only when the status is DELETED.
+        /// The time until which you can restore a deleted cluster: its deletion time plus its recovery period. After this time, Aurora DSQL permanently deletes the cluster. Present only when the status is DELETING or DELETED and the cluster can still be recovered.
         public var recoverableUntil: Foundation.Date?
         /// The number of days that you can recover the cluster to an earlier point in time. A value of 0 means that the cluster is opted out of point-in-time recovery.
         /// This member is required.
@@ -779,7 +779,7 @@ public struct GetClusterInput: Swift.Sendable {
     /// The ID of the cluster to retrieve.
     /// This member is required.
     public var identifier: Swift.String?
-    /// Specifies whether to return a deleted cluster that you can still recover. If true, a deleted cluster is returned with the status DELETED until its recovery window closes. If you omit this parameter or specify false, a deleted cluster isn't found.
+    /// Specifies whether to return a deleted cluster that you can still recover. If true, a deleted cluster is returned with the status DELETED until its recoverableUntil time. If you omit this parameter or specify false, a deleted cluster isn't found.
     public var includeDeleted: Swift.Bool?
 
     public init(
@@ -859,7 +859,7 @@ extension DSQLClientTypes {
 
     /// Contains the reason that a cluster is in its current status. GetCluster returns it when the status is FAILED, for example when a cluster that you create from a source can't be restored.
     public struct ClusterStatusReason: Swift.Sendable {
-        /// The reason code.
+        /// The reason code. For what each code means, see [Troubleshooting point-in-time restore failures](https://docs.aws.amazon.com/aurora-dsql/latest/userguide/point-in-time-recovery.html#pitr-restore-failures) in the Aurora DSQL User Guide.
         /// This member is required.
         public var error: DSQLClientTypes.ClusterStatusReasonCode?
 
@@ -884,7 +884,7 @@ public struct GetClusterOutput: Swift.Sendable {
     /// Whether deletion protection is enabled in this cluster.
     /// This member is required.
     public var deletionProtectionEnabled: Swift.Bool?
-    /// The time when you deleted the cluster. Present only when the status is DELETED.
+    /// The last point in time that Aurora DSQL keeps data for the cluster. It's close to the time when you deleted the cluster. Present only when the status is DELETING or DELETED.
     public var deletionTime: Foundation.Date?
     /// The current encryption configuration details for the cluster.
     public var encryptionDetails: DSQLClientTypes.EncryptionDetails?
@@ -1067,7 +1067,7 @@ public struct GetVpcEndpointServiceNameOutput: Swift.Sendable {
 }
 
 public struct ListClustersInput: Swift.Sendable {
-    /// Specifies whether to include deleted clusters that you can still recover. If true, the list includes deleted clusters whose recovery window hasn't closed. If you omit this parameter or specify false, deleted clusters aren't listed.
+    /// Specifies whether to include deleted clusters that you can still recover. If true, the list includes deleted clusters whose recoverableUntil time hasn't passed. If you omit this parameter or specify false, deleted clusters aren't listed.
     public var includeDeleted: Swift.Bool?
     /// An optional parameter that specifies the maximum number of results to return. You can use nextToken to display the next page of results.
     public var maxResults: Swift.Int?
