@@ -116,13 +116,30 @@ jobs:
       - name: Run Integration Tests
         run: |
           cd aws-sdk-swift/IntegrationTests
+          # Integration tests call real AWS services and occasionally fail on a transient network error
+          # (DNS, timeout, dropped connection), so a failed test is retried up to 2 more times.
           set -o pipefail && \
           NSUnbufferedIO=YES xcodebuild \
             -scheme AWSIntegrationTestsOnCI \
             -testPlan AWSIntegrationTestsOnCI \
             -destination '${{ matrix.destination }}' \
+            -retry-tests-on-failure \
+            -test-iterations 3 \
+            -resultBundlePath "$RUNNER_TEMP/AWSIntegrationTests.xcresult" \
             test 2>&1 \
             | xcbeautify
+      # Print the result bundle's summary instead of uploading it: the test plan carries this job's AWS
+      # credentials, so the bundle may contain them, and job logs mask them but artifacts don't.
+      - name: Print Integration Test Results
+        if: failure()
+        run: |
+          RESULT_BUNDLE="$RUNNER_TEMP/AWSIntegrationTests.xcresult"
+          if [ ! -d "$RESULT_BUNDLE" ]; then
+            echo "No result bundle: xcodebuild did not run, or failed before writing one."
+            exit 0
+          fi
+          xcrun xcresulttool get build-results --path "$RESULT_BUNDLE" || true
+          xcrun xcresulttool get test-results summary --path "$RESULT_BUNDLE" || true
 
   apple-int-complete:
     needs: apple-int
