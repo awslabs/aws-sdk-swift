@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.account#Account",
+    "modelPath": "codegen/sdk-codegen/aws-models/account.json"
+}

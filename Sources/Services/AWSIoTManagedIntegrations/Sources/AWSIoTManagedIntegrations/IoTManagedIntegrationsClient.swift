@@ -13,6 +13,7 @@ import class AWSClientRuntime.AmzSdkRequestMiddleware
 import class AWSClientRuntime.DefaultAWSClientPlugin
 import class AWSSDKIdentity.DefaultAWSCredentialIdentityResolverChain
 import class ClientRuntime.ClientBuilder
+import class ClientRuntime.ClientSkew
 import class ClientRuntime.DefaultClientPlugin
 import class ClientRuntime.HttpClientConfiguration
 @_spi(SchemaBasedSerde) import class ClientRuntime.OrchestratorBuilder
@@ -23,13 +24,14 @@ import class Smithy.ContextBuilder
 import class SmithyHTTPAPI.HTTPRequest
 import class SmithyHTTPAPI.HTTPResponse
 @_spi(SmithyReadWrite) import class SmithyJSON.Writer
-import enum AWSClientRuntime.AWSClockSkewProvider
+import enum AWSClientRuntime.AWSClockSkewErrorClassifier
 import enum AWSClientRuntime.AWSRetryErrorInfoProvider
 import enum AWSClientRuntime.AWSRetryMode
 import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -50,6 +52,7 @@ import protocol SmithyIdentity.BearerTokenIdentityResolver
 import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 @_spi(SmithyReadWrite) import struct ClientRuntime.BodyMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
@@ -77,6 +80,7 @@ public final class IoTManagedIntegrationsClient: AWSClientRuntime.AWSServiceClie
     public let config: IoTManagedIntegrationsClient.IoTManagedIntegrationsClientConfig
     let serviceName = "IoT Managed Integrations"
     let retryStrategy: SmithyRetries.DefaultRetryStrategy
+    let clientSkew: ClientRuntime.ClientSkew?
 
     @available(*, deprecated, message: "Use IoTManagedIntegrationsClient.IoTManagedIntegrationsClientConfig instead")
     public typealias Config = IoTManagedIntegrationsClient.IoTManagedIntegrationsClientConfiguration
@@ -87,6 +91,7 @@ public final class IoTManagedIntegrationsClient: AWSClientRuntime.AWSServiceClie
         client = ClientRuntime.SdkHttpClient(engine: config.httpClientEngine, config: config.httpClientConfiguration)
         self.config = config
         self.retryStrategy = SmithyRetries.DefaultRetryStrategy(options: config.retryStrategyOptions)
+        self.clientSkew = config.disableClockSkewCorrection ? nil : ClientRuntime.ClientSkew()
     }
 
     @available(*, deprecated, message: "Use init(config: IoTManagedIntegrationsClient.IoTManagedIntegrationsClientConfig) instead")
@@ -131,6 +136,7 @@ extension IoTManagedIntegrationsClient {
         public var telemetryProvider: ClientRuntime.TelemetryProvider
         public var retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions
         public var clientLogMode: ClientRuntime.ClientLogMode
+        public var disableClockSkewCorrection: Swift.Bool
         public var endpoint: Swift.String?
         public var idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator
         public var httpClientEngine: SmithyHTTPAPI.HTTPClient
@@ -177,6 +183,7 @@ extension IoTManagedIntegrationsClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -203,6 +210,7 @@ extension IoTManagedIntegrationsClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "IoT Managed Integrations")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -213,6 +221,7 @@ extension IoTManagedIntegrationsClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: IoTManagedIntegrationsClient.clientName)
         }
 
@@ -232,6 +241,7 @@ extension IoTManagedIntegrationsClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -258,6 +268,7 @@ extension IoTManagedIntegrationsClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "IoT Managed Integrations")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -268,6 +279,7 @@ extension IoTManagedIntegrationsClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: IoTManagedIntegrationsClient.clientName)
         }
 
@@ -288,6 +300,7 @@ extension IoTManagedIntegrationsClient {
                 telemetryProvider: nil,
                 retryStrategyOptions: nil,
                 clientLogMode: nil,
+                disableClockSkewCorrection: nil,
                 endpoint: nil,
                 idempotencyTokenGenerator: nil,
                 httpClientEngine: nil,
@@ -316,8 +329,9 @@ extension IoTManagedIntegrationsClient {
                 signingRegion: region,
                 endpointResolver: try DefaultEndpointResolver(),
                 telemetryProvider: ClientRuntime.DefaultTelemetry.provider,
-                retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(),
+                retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(sdkID: "IoT Managed Integrations"),
                 clientLogMode: AWSClientConfigDefaultsProvider.clientLogMode(),
+                disableClockSkewCorrection: try AWSClientConfigDefaultsProvider.disableClockSkewCorrection(),
                 endpoint: nil,
                 idempotencyTokenGenerator: AWSClientConfigDefaultsProvider.idempotencyTokenGenerator(),
                 httpClientEngine: AWSClientConfigDefaultsProvider.httpClientEngine(),
@@ -362,6 +376,7 @@ extension IoTManagedIntegrationsClient {
         public var telemetryProvider: ClientRuntime.TelemetryProvider
         public var retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions
         public var clientLogMode: ClientRuntime.ClientLogMode
+        public var disableClockSkewCorrection: Swift.Bool
         public var endpoint: Swift.String?
         public var idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator
         public var httpClientEngine: SmithyHTTPAPI.HTTPClient
@@ -408,6 +423,7 @@ extension IoTManagedIntegrationsClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -434,6 +450,7 @@ extension IoTManagedIntegrationsClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "IoT Managed Integrations")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -444,6 +461,7 @@ extension IoTManagedIntegrationsClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: IoTManagedIntegrationsClient.clientName)
         }
 
@@ -463,6 +481,7 @@ extension IoTManagedIntegrationsClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -489,6 +508,7 @@ extension IoTManagedIntegrationsClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "IoT Managed Integrations")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -499,6 +519,7 @@ extension IoTManagedIntegrationsClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: IoTManagedIntegrationsClient.clientName)
         }
 
@@ -519,6 +540,7 @@ extension IoTManagedIntegrationsClient {
                 telemetryProvider: nil,
                 retryStrategyOptions: nil,
                 clientLogMode: nil,
+                disableClockSkewCorrection: nil,
                 endpoint: nil,
                 idempotencyTokenGenerator: nil,
                 httpClientEngine: nil,
@@ -547,8 +569,9 @@ extension IoTManagedIntegrationsClient {
                 signingRegion: region,
                 endpointResolver: try DefaultEndpointResolver(),
                 telemetryProvider: ClientRuntime.DefaultTelemetry.provider,
-                retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(),
+                retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(sdkID: "IoT Managed Integrations"),
                 clientLogMode: AWSClientConfigDefaultsProvider.clientLogMode(),
+                disableClockSkewCorrection: try AWSClientConfigDefaultsProvider.disableClockSkewCorrection(),
                 endpoint: nil,
                 idempotencyTokenGenerator: AWSClientConfigDefaultsProvider.idempotencyTokenGenerator(),
                 httpClientEngine: AWSClientConfigDefaultsProvider.httpClientEngine(),
@@ -583,6 +606,7 @@ extension IoTManagedIntegrationsClient {
                 telemetryProvider: self.telemetryProvider,
                 retryStrategyOptions: self.retryStrategyOptions,
                 clientLogMode: self.clientLogMode,
+                disableClockSkewCorrection: self.disableClockSkewCorrection,
                 endpoint: self.endpoint,
                 idempotencyTokenGenerator: self.idempotencyTokenGenerator,
                 httpClientEngine: self.httpClientEngine,
@@ -609,7 +633,7 @@ extension IoTManagedIntegrationsClient {
     public static func builder() -> ClientRuntime.ClientBuilder<IoTManagedIntegrationsClient> {
         return ClientRuntime.ClientBuilder<IoTManagedIntegrationsClient>(defaultPlugins: [
             ClientRuntime.DefaultClientPlugin(),
-            AWSClientRuntime.DefaultAWSClientPlugin(clientName: self.clientName),
+            AWSClientRuntime.DefaultAWSClientPlugin(clientName: self.clientName, sdkID: "IoT Managed Integrations"),
             DefaultAWSAuthSchemePlugin()
         ])
     }
@@ -664,7 +688,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateAccountAssociationInput, CreateAccountAssociationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateAccountAssociationOutput>(CreateAccountAssociationOutput.httpOutput(from:), CreateAccountAssociationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateAccountAssociationInput, CreateAccountAssociationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateAccountAssociationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -673,7 +698,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CreateAccountAssociationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateAccountAssociationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateAccountAssociationInput, CreateAccountAssociationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateAccountAssociationInput, CreateAccountAssociationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateAccountAssociationInput, CreateAccountAssociationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateAccountAssociationInput, CreateAccountAssociationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateAccountAssociationInput, CreateAccountAssociationOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -737,7 +763,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateCloudConnectorInput, CreateCloudConnectorOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateCloudConnectorOutput>(CreateCloudConnectorOutput.httpOutput(from:), CreateCloudConnectorOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateCloudConnectorInput, CreateCloudConnectorOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateCloudConnectorOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -746,7 +773,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CreateCloudConnectorOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateCloudConnectorOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateCloudConnectorInput, CreateCloudConnectorOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateCloudConnectorInput, CreateCloudConnectorOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateCloudConnectorInput, CreateCloudConnectorOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateCloudConnectorInput, CreateCloudConnectorOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateCloudConnectorInput, CreateCloudConnectorOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -812,7 +840,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateConnectorDestinationInput, CreateConnectorDestinationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateConnectorDestinationOutput>(CreateConnectorDestinationOutput.httpOutput(from:), CreateConnectorDestinationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateConnectorDestinationInput, CreateConnectorDestinationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateConnectorDestinationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -821,7 +850,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CreateConnectorDestinationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateConnectorDestinationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateConnectorDestinationInput, CreateConnectorDestinationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateConnectorDestinationInput, CreateConnectorDestinationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateConnectorDestinationInput, CreateConnectorDestinationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateConnectorDestinationInput, CreateConnectorDestinationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateConnectorDestinationInput, CreateConnectorDestinationOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -887,7 +917,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateCredentialLockerInput, CreateCredentialLockerOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateCredentialLockerOutput>(CreateCredentialLockerOutput.httpOutput(from:), CreateCredentialLockerOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateCredentialLockerInput, CreateCredentialLockerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateCredentialLockerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -896,7 +927,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CreateCredentialLockerOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateCredentialLockerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateCredentialLockerInput, CreateCredentialLockerOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateCredentialLockerInput, CreateCredentialLockerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateCredentialLockerInput, CreateCredentialLockerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateCredentialLockerInput, CreateCredentialLockerOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateCredentialLockerInput, CreateCredentialLockerOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -960,7 +992,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateDestinationInput, CreateDestinationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateDestinationOutput>(CreateDestinationOutput.httpOutput(from:), CreateDestinationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateDestinationInput, CreateDestinationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateDestinationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -969,7 +1002,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CreateDestinationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateDestinationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateDestinationInput, CreateDestinationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateDestinationInput, CreateDestinationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateDestinationInput, CreateDestinationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateDestinationInput, CreateDestinationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateDestinationInput, CreateDestinationOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -1034,7 +1068,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateEventLogConfigurationInput, CreateEventLogConfigurationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateEventLogConfigurationOutput>(CreateEventLogConfigurationOutput.httpOutput(from:), CreateEventLogConfigurationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateEventLogConfigurationInput, CreateEventLogConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateEventLogConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1043,7 +1078,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CreateEventLogConfigurationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateEventLogConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateEventLogConfigurationInput, CreateEventLogConfigurationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateEventLogConfigurationInput, CreateEventLogConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateEventLogConfigurationInput, CreateEventLogConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateEventLogConfigurationInput, CreateEventLogConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateEventLogConfigurationInput, CreateEventLogConfigurationOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -1110,7 +1146,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateManagedThingInput, CreateManagedThingOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateManagedThingOutput>(CreateManagedThingOutput.httpOutput(from:), CreateManagedThingOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateManagedThingInput, CreateManagedThingOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateManagedThingOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1119,7 +1156,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CreateManagedThingOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateManagedThingOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateManagedThingInput, CreateManagedThingOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateManagedThingInput, CreateManagedThingOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateManagedThingInput, CreateManagedThingOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateManagedThingInput, CreateManagedThingOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateManagedThingInput, CreateManagedThingOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -1183,7 +1221,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateNotificationConfigurationInput, CreateNotificationConfigurationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateNotificationConfigurationOutput>(CreateNotificationConfigurationOutput.httpOutput(from:), CreateNotificationConfigurationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateNotificationConfigurationInput, CreateNotificationConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateNotificationConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1192,7 +1231,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CreateNotificationConfigurationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateNotificationConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateNotificationConfigurationInput, CreateNotificationConfigurationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateNotificationConfigurationInput, CreateNotificationConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateNotificationConfigurationInput, CreateNotificationConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateNotificationConfigurationInput, CreateNotificationConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateNotificationConfigurationInput, CreateNotificationConfigurationOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -1258,7 +1298,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateOtaTaskInput, CreateOtaTaskOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateOtaTaskOutput>(CreateOtaTaskOutput.httpOutput(from:), CreateOtaTaskOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateOtaTaskInput, CreateOtaTaskOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateOtaTaskOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1267,7 +1308,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CreateOtaTaskOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateOtaTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateOtaTaskInput, CreateOtaTaskOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateOtaTaskInput, CreateOtaTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateOtaTaskInput, CreateOtaTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateOtaTaskInput, CreateOtaTaskOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateOtaTaskInput, CreateOtaTaskOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -1331,7 +1373,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateOtaTaskConfigurationInput, CreateOtaTaskConfigurationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateOtaTaskConfigurationOutput>(CreateOtaTaskConfigurationOutput.httpOutput(from:), CreateOtaTaskConfigurationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateOtaTaskConfigurationInput, CreateOtaTaskConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateOtaTaskConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1340,7 +1383,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CreateOtaTaskConfigurationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateOtaTaskConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateOtaTaskConfigurationInput, CreateOtaTaskConfigurationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateOtaTaskConfigurationInput, CreateOtaTaskConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateOtaTaskConfigurationInput, CreateOtaTaskConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateOtaTaskConfigurationInput, CreateOtaTaskConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateOtaTaskConfigurationInput, CreateOtaTaskConfigurationOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -1407,7 +1451,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateProvisioningProfileInput, CreateProvisioningProfileOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateProvisioningProfileOutput>(CreateProvisioningProfileOutput.httpOutput(from:), CreateProvisioningProfileOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateProvisioningProfileInput, CreateProvisioningProfileOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateProvisioningProfileOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1416,7 +1461,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CreateProvisioningProfileOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateProvisioningProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateProvisioningProfileInput, CreateProvisioningProfileOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateProvisioningProfileInput, CreateProvisioningProfileOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateProvisioningProfileInput, CreateProvisioningProfileOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateProvisioningProfileInput, CreateProvisioningProfileOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateProvisioningProfileInput, CreateProvisioningProfileOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -1477,7 +1523,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteAccountAssociationInput, DeleteAccountAssociationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteAccountAssociationOutput>(DeleteAccountAssociationOutput.httpOutput(from:), DeleteAccountAssociationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteAccountAssociationInput, DeleteAccountAssociationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteAccountAssociationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1486,7 +1533,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DeleteAccountAssociationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteAccountAssociationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteAccountAssociationInput, DeleteAccountAssociationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteAccountAssociationInput, DeleteAccountAssociationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteAccountAssociationInput, DeleteAccountAssociationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteAccountAssociationInput, DeleteAccountAssociationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteAccountAssociationInput, DeleteAccountAssociationOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -1547,7 +1595,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteCloudConnectorInput, DeleteCloudConnectorOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteCloudConnectorOutput>(DeleteCloudConnectorOutput.httpOutput(from:), DeleteCloudConnectorOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteCloudConnectorInput, DeleteCloudConnectorOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteCloudConnectorOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1556,7 +1605,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DeleteCloudConnectorOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteCloudConnectorOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteCloudConnectorInput, DeleteCloudConnectorOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteCloudConnectorInput, DeleteCloudConnectorOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteCloudConnectorInput, DeleteCloudConnectorOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteCloudConnectorInput, DeleteCloudConnectorOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteCloudConnectorInput, DeleteCloudConnectorOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -1616,7 +1666,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteConnectorDestinationInput, DeleteConnectorDestinationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteConnectorDestinationOutput>(DeleteConnectorDestinationOutput.httpOutput(from:), DeleteConnectorDestinationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteConnectorDestinationInput, DeleteConnectorDestinationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteConnectorDestinationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1625,7 +1676,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DeleteConnectorDestinationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteConnectorDestinationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteConnectorDestinationInput, DeleteConnectorDestinationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteConnectorDestinationInput, DeleteConnectorDestinationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteConnectorDestinationInput, DeleteConnectorDestinationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteConnectorDestinationInput, DeleteConnectorDestinationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteConnectorDestinationInput, DeleteConnectorDestinationOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -1686,7 +1738,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteCredentialLockerInput, DeleteCredentialLockerOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteCredentialLockerOutput>(DeleteCredentialLockerOutput.httpOutput(from:), DeleteCredentialLockerOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteCredentialLockerInput, DeleteCredentialLockerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteCredentialLockerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1695,7 +1748,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DeleteCredentialLockerOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteCredentialLockerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteCredentialLockerInput, DeleteCredentialLockerOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteCredentialLockerInput, DeleteCredentialLockerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteCredentialLockerInput, DeleteCredentialLockerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteCredentialLockerInput, DeleteCredentialLockerOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteCredentialLockerInput, DeleteCredentialLockerOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -1755,7 +1809,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteDestinationInput, DeleteDestinationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteDestinationOutput>(DeleteDestinationOutput.httpOutput(from:), DeleteDestinationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteDestinationInput, DeleteDestinationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteDestinationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1764,7 +1819,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DeleteDestinationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteDestinationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteDestinationInput, DeleteDestinationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteDestinationInput, DeleteDestinationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteDestinationInput, DeleteDestinationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteDestinationInput, DeleteDestinationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteDestinationInput, DeleteDestinationOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -1824,7 +1880,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteEventLogConfigurationInput, DeleteEventLogConfigurationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteEventLogConfigurationOutput>(DeleteEventLogConfigurationOutput.httpOutput(from:), DeleteEventLogConfigurationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteEventLogConfigurationInput, DeleteEventLogConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteEventLogConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1833,7 +1890,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DeleteEventLogConfigurationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteEventLogConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteEventLogConfigurationInput, DeleteEventLogConfigurationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteEventLogConfigurationInput, DeleteEventLogConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteEventLogConfigurationInput, DeleteEventLogConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteEventLogConfigurationInput, DeleteEventLogConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteEventLogConfigurationInput, DeleteEventLogConfigurationOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -1897,7 +1955,8 @@ extension IoTManagedIntegrationsClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<DeleteManagedThingInput, DeleteManagedThingOutput>(DeleteManagedThingInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteManagedThingOutput>(DeleteManagedThingOutput.httpOutput(from:), DeleteManagedThingOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteManagedThingInput, DeleteManagedThingOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteManagedThingOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1906,7 +1965,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DeleteManagedThingOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteManagedThingOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteManagedThingInput, DeleteManagedThingOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteManagedThingInput, DeleteManagedThingOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteManagedThingInput, DeleteManagedThingOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteManagedThingInput, DeleteManagedThingOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteManagedThingInput, DeleteManagedThingOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -1966,7 +2026,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteNotificationConfigurationInput, DeleteNotificationConfigurationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteNotificationConfigurationOutput>(DeleteNotificationConfigurationOutput.httpOutput(from:), DeleteNotificationConfigurationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteNotificationConfigurationInput, DeleteNotificationConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteNotificationConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1975,7 +2036,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DeleteNotificationConfigurationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteNotificationConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteNotificationConfigurationInput, DeleteNotificationConfigurationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteNotificationConfigurationInput, DeleteNotificationConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteNotificationConfigurationInput, DeleteNotificationConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteNotificationConfigurationInput, DeleteNotificationConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteNotificationConfigurationInput, DeleteNotificationConfigurationOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -2036,7 +2098,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteOtaTaskInput, DeleteOtaTaskOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteOtaTaskOutput>(DeleteOtaTaskOutput.httpOutput(from:), DeleteOtaTaskOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteOtaTaskInput, DeleteOtaTaskOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteOtaTaskOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2045,7 +2108,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DeleteOtaTaskOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteOtaTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteOtaTaskInput, DeleteOtaTaskOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteOtaTaskInput, DeleteOtaTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteOtaTaskInput, DeleteOtaTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteOtaTaskInput, DeleteOtaTaskOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteOtaTaskInput, DeleteOtaTaskOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -2105,7 +2169,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteOtaTaskConfigurationInput, DeleteOtaTaskConfigurationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteOtaTaskConfigurationOutput>(DeleteOtaTaskConfigurationOutput.httpOutput(from:), DeleteOtaTaskConfigurationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteOtaTaskConfigurationInput, DeleteOtaTaskConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteOtaTaskConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2114,7 +2179,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DeleteOtaTaskConfigurationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteOtaTaskConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteOtaTaskConfigurationInput, DeleteOtaTaskConfigurationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteOtaTaskConfigurationInput, DeleteOtaTaskConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteOtaTaskConfigurationInput, DeleteOtaTaskConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteOtaTaskConfigurationInput, DeleteOtaTaskConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteOtaTaskConfigurationInput, DeleteOtaTaskConfigurationOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -2177,7 +2243,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteProvisioningProfileInput, DeleteProvisioningProfileOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteProvisioningProfileOutput>(DeleteProvisioningProfileOutput.httpOutput(from:), DeleteProvisioningProfileOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteProvisioningProfileInput, DeleteProvisioningProfileOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteProvisioningProfileOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2186,7 +2253,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DeleteProvisioningProfileOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteProvisioningProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteProvisioningProfileInput, DeleteProvisioningProfileOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteProvisioningProfileInput, DeleteProvisioningProfileOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteProvisioningProfileInput, DeleteProvisioningProfileOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteProvisioningProfileInput, DeleteProvisioningProfileOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteProvisioningProfileInput, DeleteProvisioningProfileOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -2250,7 +2318,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeregisterAccountAssociationInput, DeregisterAccountAssociationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeregisterAccountAssociationOutput>(DeregisterAccountAssociationOutput.httpOutput(from:), DeregisterAccountAssociationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeregisterAccountAssociationInput, DeregisterAccountAssociationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeregisterAccountAssociationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2259,7 +2328,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DeregisterAccountAssociationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeregisterAccountAssociationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeregisterAccountAssociationInput, DeregisterAccountAssociationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeregisterAccountAssociationInput, DeregisterAccountAssociationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeregisterAccountAssociationInput, DeregisterAccountAssociationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeregisterAccountAssociationInput, DeregisterAccountAssociationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeregisterAccountAssociationInput, DeregisterAccountAssociationOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -2320,7 +2390,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetAccountAssociationInput, GetAccountAssociationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetAccountAssociationOutput>(GetAccountAssociationOutput.httpOutput(from:), GetAccountAssociationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetAccountAssociationInput, GetAccountAssociationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetAccountAssociationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2329,7 +2400,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetAccountAssociationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAccountAssociationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAccountAssociationInput, GetAccountAssociationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAccountAssociationInput, GetAccountAssociationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAccountAssociationInput, GetAccountAssociationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetAccountAssociationInput, GetAccountAssociationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAccountAssociationInput, GetAccountAssociationOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -2389,7 +2461,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetCloudConnectorInput, GetCloudConnectorOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetCloudConnectorOutput>(GetCloudConnectorOutput.httpOutput(from:), GetCloudConnectorOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetCloudConnectorInput, GetCloudConnectorOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetCloudConnectorOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2398,7 +2471,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetCloudConnectorOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetCloudConnectorOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetCloudConnectorInput, GetCloudConnectorOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCloudConnectorInput, GetCloudConnectorOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCloudConnectorInput, GetCloudConnectorOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetCloudConnectorInput, GetCloudConnectorOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetCloudConnectorInput, GetCloudConnectorOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -2458,7 +2532,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetConnectorDestinationInput, GetConnectorDestinationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetConnectorDestinationOutput>(GetConnectorDestinationOutput.httpOutput(from:), GetConnectorDestinationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetConnectorDestinationInput, GetConnectorDestinationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetConnectorDestinationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2467,7 +2542,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetConnectorDestinationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetConnectorDestinationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetConnectorDestinationInput, GetConnectorDestinationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetConnectorDestinationInput, GetConnectorDestinationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetConnectorDestinationInput, GetConnectorDestinationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetConnectorDestinationInput, GetConnectorDestinationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetConnectorDestinationInput, GetConnectorDestinationOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -2528,7 +2604,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetCredentialLockerInput, GetCredentialLockerOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetCredentialLockerOutput>(GetCredentialLockerOutput.httpOutput(from:), GetCredentialLockerOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetCredentialLockerInput, GetCredentialLockerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetCredentialLockerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2537,7 +2614,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetCredentialLockerOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetCredentialLockerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetCredentialLockerInput, GetCredentialLockerOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCredentialLockerInput, GetCredentialLockerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCredentialLockerInput, GetCredentialLockerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetCredentialLockerInput, GetCredentialLockerOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetCredentialLockerInput, GetCredentialLockerOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -2599,7 +2677,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetCustomEndpointInput, GetCustomEndpointOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetCustomEndpointOutput>(GetCustomEndpointOutput.httpOutput(from:), GetCustomEndpointOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetCustomEndpointInput, GetCustomEndpointOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetCustomEndpointOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2608,7 +2687,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetCustomEndpointOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetCustomEndpointOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetCustomEndpointInput, GetCustomEndpointOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCustomEndpointInput, GetCustomEndpointOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCustomEndpointInput, GetCustomEndpointOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetCustomEndpointInput, GetCustomEndpointOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetCustomEndpointInput, GetCustomEndpointOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -2670,7 +2750,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetDefaultEncryptionConfigurationInput, GetDefaultEncryptionConfigurationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetDefaultEncryptionConfigurationOutput>(GetDefaultEncryptionConfigurationOutput.httpOutput(from:), GetDefaultEncryptionConfigurationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetDefaultEncryptionConfigurationInput, GetDefaultEncryptionConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetDefaultEncryptionConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2679,7 +2760,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetDefaultEncryptionConfigurationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetDefaultEncryptionConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetDefaultEncryptionConfigurationInput, GetDefaultEncryptionConfigurationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetDefaultEncryptionConfigurationInput, GetDefaultEncryptionConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetDefaultEncryptionConfigurationInput, GetDefaultEncryptionConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetDefaultEncryptionConfigurationInput, GetDefaultEncryptionConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetDefaultEncryptionConfigurationInput, GetDefaultEncryptionConfigurationOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -2739,7 +2821,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetDestinationInput, GetDestinationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetDestinationOutput>(GetDestinationOutput.httpOutput(from:), GetDestinationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetDestinationInput, GetDestinationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetDestinationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2748,7 +2831,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetDestinationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetDestinationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetDestinationInput, GetDestinationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetDestinationInput, GetDestinationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetDestinationInput, GetDestinationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetDestinationInput, GetDestinationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetDestinationInput, GetDestinationOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -2810,7 +2894,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetDeviceDiscoveryInput, GetDeviceDiscoveryOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetDeviceDiscoveryOutput>(GetDeviceDiscoveryOutput.httpOutput(from:), GetDeviceDiscoveryOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetDeviceDiscoveryInput, GetDeviceDiscoveryOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetDeviceDiscoveryOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2819,7 +2904,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetDeviceDiscoveryOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetDeviceDiscoveryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetDeviceDiscoveryInput, GetDeviceDiscoveryOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetDeviceDiscoveryInput, GetDeviceDiscoveryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetDeviceDiscoveryInput, GetDeviceDiscoveryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetDeviceDiscoveryInput, GetDeviceDiscoveryOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetDeviceDiscoveryInput, GetDeviceDiscoveryOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -2879,7 +2965,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetEventLogConfigurationInput, GetEventLogConfigurationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetEventLogConfigurationOutput>(GetEventLogConfigurationOutput.httpOutput(from:), GetEventLogConfigurationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetEventLogConfigurationInput, GetEventLogConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetEventLogConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2888,7 +2975,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetEventLogConfigurationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetEventLogConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetEventLogConfigurationInput, GetEventLogConfigurationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetEventLogConfigurationInput, GetEventLogConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetEventLogConfigurationInput, GetEventLogConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetEventLogConfigurationInput, GetEventLogConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetEventLogConfigurationInput, GetEventLogConfigurationOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -2949,7 +3037,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetHubConfigurationInput, GetHubConfigurationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetHubConfigurationOutput>(GetHubConfigurationOutput.httpOutput(from:), GetHubConfigurationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetHubConfigurationInput, GetHubConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetHubConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2958,7 +3047,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetHubConfigurationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetHubConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetHubConfigurationInput, GetHubConfigurationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetHubConfigurationInput, GetHubConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetHubConfigurationInput, GetHubConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetHubConfigurationInput, GetHubConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetHubConfigurationInput, GetHubConfigurationOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -3020,7 +3110,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetManagedThingInput, GetManagedThingOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetManagedThingOutput>(GetManagedThingOutput.httpOutput(from:), GetManagedThingOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetManagedThingInput, GetManagedThingOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetManagedThingOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3029,7 +3120,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetManagedThingOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetManagedThingOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetManagedThingInput, GetManagedThingOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetManagedThingInput, GetManagedThingOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetManagedThingInput, GetManagedThingOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetManagedThingInput, GetManagedThingOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetManagedThingInput, GetManagedThingOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -3091,7 +3183,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetManagedThingCapabilitiesInput, GetManagedThingCapabilitiesOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetManagedThingCapabilitiesOutput>(GetManagedThingCapabilitiesOutput.httpOutput(from:), GetManagedThingCapabilitiesOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetManagedThingCapabilitiesInput, GetManagedThingCapabilitiesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetManagedThingCapabilitiesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3100,7 +3193,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetManagedThingCapabilitiesOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetManagedThingCapabilitiesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetManagedThingCapabilitiesInput, GetManagedThingCapabilitiesOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetManagedThingCapabilitiesInput, GetManagedThingCapabilitiesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetManagedThingCapabilitiesInput, GetManagedThingCapabilitiesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetManagedThingCapabilitiesInput, GetManagedThingCapabilitiesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetManagedThingCapabilitiesInput, GetManagedThingCapabilitiesOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -3162,7 +3256,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetManagedThingCertificateInput, GetManagedThingCertificateOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetManagedThingCertificateOutput>(GetManagedThingCertificateOutput.httpOutput(from:), GetManagedThingCertificateOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetManagedThingCertificateInput, GetManagedThingCertificateOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetManagedThingCertificateOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3171,7 +3266,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetManagedThingCertificateOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetManagedThingCertificateOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetManagedThingCertificateInput, GetManagedThingCertificateOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetManagedThingCertificateInput, GetManagedThingCertificateOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetManagedThingCertificateInput, GetManagedThingCertificateOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetManagedThingCertificateInput, GetManagedThingCertificateOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetManagedThingCertificateInput, GetManagedThingCertificateOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -3233,7 +3329,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetManagedThingConnectivityDataInput, GetManagedThingConnectivityDataOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetManagedThingConnectivityDataOutput>(GetManagedThingConnectivityDataOutput.httpOutput(from:), GetManagedThingConnectivityDataOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetManagedThingConnectivityDataInput, GetManagedThingConnectivityDataOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetManagedThingConnectivityDataOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3242,7 +3339,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetManagedThingConnectivityDataOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetManagedThingConnectivityDataOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetManagedThingConnectivityDataInput, GetManagedThingConnectivityDataOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetManagedThingConnectivityDataInput, GetManagedThingConnectivityDataOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetManagedThingConnectivityDataInput, GetManagedThingConnectivityDataOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetManagedThingConnectivityDataInput, GetManagedThingConnectivityDataOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetManagedThingConnectivityDataInput, GetManagedThingConnectivityDataOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -3304,7 +3402,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetManagedThingMetaDataInput, GetManagedThingMetaDataOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetManagedThingMetaDataOutput>(GetManagedThingMetaDataOutput.httpOutput(from:), GetManagedThingMetaDataOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetManagedThingMetaDataInput, GetManagedThingMetaDataOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetManagedThingMetaDataOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3313,7 +3412,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetManagedThingMetaDataOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetManagedThingMetaDataOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetManagedThingMetaDataInput, GetManagedThingMetaDataOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetManagedThingMetaDataInput, GetManagedThingMetaDataOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetManagedThingMetaDataInput, GetManagedThingMetaDataOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetManagedThingMetaDataInput, GetManagedThingMetaDataOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetManagedThingMetaDataInput, GetManagedThingMetaDataOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -3375,7 +3475,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetManagedThingStateInput, GetManagedThingStateOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetManagedThingStateOutput>(GetManagedThingStateOutput.httpOutput(from:), GetManagedThingStateOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetManagedThingStateInput, GetManagedThingStateOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetManagedThingStateOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3384,7 +3485,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetManagedThingStateOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetManagedThingStateOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetManagedThingStateInput, GetManagedThingStateOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetManagedThingStateInput, GetManagedThingStateOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetManagedThingStateInput, GetManagedThingStateOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetManagedThingStateInput, GetManagedThingStateOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetManagedThingStateInput, GetManagedThingStateOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -3444,7 +3546,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetNotificationConfigurationInput, GetNotificationConfigurationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetNotificationConfigurationOutput>(GetNotificationConfigurationOutput.httpOutput(from:), GetNotificationConfigurationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetNotificationConfigurationInput, GetNotificationConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetNotificationConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3453,7 +3556,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetNotificationConfigurationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetNotificationConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetNotificationConfigurationInput, GetNotificationConfigurationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetNotificationConfigurationInput, GetNotificationConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetNotificationConfigurationInput, GetNotificationConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetNotificationConfigurationInput, GetNotificationConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetNotificationConfigurationInput, GetNotificationConfigurationOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -3513,7 +3617,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetOtaTaskInput, GetOtaTaskOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetOtaTaskOutput>(GetOtaTaskOutput.httpOutput(from:), GetOtaTaskOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetOtaTaskInput, GetOtaTaskOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetOtaTaskOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3522,7 +3627,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetOtaTaskOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetOtaTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetOtaTaskInput, GetOtaTaskOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetOtaTaskInput, GetOtaTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetOtaTaskInput, GetOtaTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetOtaTaskInput, GetOtaTaskOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetOtaTaskInput, GetOtaTaskOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -3582,7 +3688,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetOtaTaskConfigurationInput, GetOtaTaskConfigurationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetOtaTaskConfigurationOutput>(GetOtaTaskConfigurationOutput.httpOutput(from:), GetOtaTaskConfigurationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetOtaTaskConfigurationInput, GetOtaTaskConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetOtaTaskConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3591,7 +3698,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetOtaTaskConfigurationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetOtaTaskConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetOtaTaskConfigurationInput, GetOtaTaskConfigurationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetOtaTaskConfigurationInput, GetOtaTaskConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetOtaTaskConfigurationInput, GetOtaTaskConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetOtaTaskConfigurationInput, GetOtaTaskConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetOtaTaskConfigurationInput, GetOtaTaskConfigurationOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -3653,7 +3761,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetProvisioningProfileInput, GetProvisioningProfileOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetProvisioningProfileOutput>(GetProvisioningProfileOutput.httpOutput(from:), GetProvisioningProfileOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetProvisioningProfileInput, GetProvisioningProfileOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetProvisioningProfileOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3662,7 +3771,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetProvisioningProfileOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetProvisioningProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetProvisioningProfileInput, GetProvisioningProfileOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetProvisioningProfileInput, GetProvisioningProfileOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetProvisioningProfileInput, GetProvisioningProfileOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetProvisioningProfileInput, GetProvisioningProfileOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetProvisioningProfileInput, GetProvisioningProfileOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -3722,7 +3832,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetRuntimeLogConfigurationInput, GetRuntimeLogConfigurationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetRuntimeLogConfigurationOutput>(GetRuntimeLogConfigurationOutput.httpOutput(from:), GetRuntimeLogConfigurationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetRuntimeLogConfigurationInput, GetRuntimeLogConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetRuntimeLogConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3731,7 +3842,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetRuntimeLogConfigurationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetRuntimeLogConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetRuntimeLogConfigurationInput, GetRuntimeLogConfigurationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetRuntimeLogConfigurationInput, GetRuntimeLogConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetRuntimeLogConfigurationInput, GetRuntimeLogConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetRuntimeLogConfigurationInput, GetRuntimeLogConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetRuntimeLogConfigurationInput, GetRuntimeLogConfigurationOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -3794,7 +3906,8 @@ extension IoTManagedIntegrationsClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<GetSchemaVersionInput, GetSchemaVersionOutput>(GetSchemaVersionInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetSchemaVersionOutput>(GetSchemaVersionOutput.httpOutput(from:), GetSchemaVersionOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetSchemaVersionInput, GetSchemaVersionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetSchemaVersionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3803,7 +3916,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetSchemaVersionOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetSchemaVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetSchemaVersionInput, GetSchemaVersionOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetSchemaVersionInput, GetSchemaVersionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetSchemaVersionInput, GetSchemaVersionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetSchemaVersionInput, GetSchemaVersionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetSchemaVersionInput, GetSchemaVersionOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -3864,7 +3978,8 @@ extension IoTManagedIntegrationsClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListAccountAssociationsInput, ListAccountAssociationsOutput>(ListAccountAssociationsInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListAccountAssociationsOutput>(ListAccountAssociationsOutput.httpOutput(from:), ListAccountAssociationsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListAccountAssociationsInput, ListAccountAssociationsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListAccountAssociationsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3873,7 +3988,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListAccountAssociationsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAccountAssociationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAccountAssociationsInput, ListAccountAssociationsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAccountAssociationsInput, ListAccountAssociationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAccountAssociationsInput, ListAccountAssociationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAccountAssociationsInput, ListAccountAssociationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAccountAssociationsInput, ListAccountAssociationsOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -3933,7 +4049,8 @@ extension IoTManagedIntegrationsClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListCloudConnectorsInput, ListCloudConnectorsOutput>(ListCloudConnectorsInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListCloudConnectorsOutput>(ListCloudConnectorsOutput.httpOutput(from:), ListCloudConnectorsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListCloudConnectorsInput, ListCloudConnectorsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListCloudConnectorsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3942,7 +4059,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListCloudConnectorsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListCloudConnectorsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListCloudConnectorsInput, ListCloudConnectorsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListCloudConnectorsInput, ListCloudConnectorsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListCloudConnectorsInput, ListCloudConnectorsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListCloudConnectorsInput, ListCloudConnectorsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListCloudConnectorsInput, ListCloudConnectorsOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -4002,7 +4120,8 @@ extension IoTManagedIntegrationsClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListConnectorDestinationsInput, ListConnectorDestinationsOutput>(ListConnectorDestinationsInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListConnectorDestinationsOutput>(ListConnectorDestinationsOutput.httpOutput(from:), ListConnectorDestinationsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListConnectorDestinationsInput, ListConnectorDestinationsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListConnectorDestinationsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4011,7 +4130,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListConnectorDestinationsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListConnectorDestinationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListConnectorDestinationsInput, ListConnectorDestinationsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListConnectorDestinationsInput, ListConnectorDestinationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListConnectorDestinationsInput, ListConnectorDestinationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListConnectorDestinationsInput, ListConnectorDestinationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListConnectorDestinationsInput, ListConnectorDestinationsOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -4072,7 +4192,8 @@ extension IoTManagedIntegrationsClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListCredentialLockersInput, ListCredentialLockersOutput>(ListCredentialLockersInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListCredentialLockersOutput>(ListCredentialLockersOutput.httpOutput(from:), ListCredentialLockersOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListCredentialLockersInput, ListCredentialLockersOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListCredentialLockersOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4081,7 +4202,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListCredentialLockersOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListCredentialLockersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListCredentialLockersInput, ListCredentialLockersOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListCredentialLockersInput, ListCredentialLockersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListCredentialLockersInput, ListCredentialLockersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListCredentialLockersInput, ListCredentialLockersOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListCredentialLockersInput, ListCredentialLockersOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -4141,7 +4263,8 @@ extension IoTManagedIntegrationsClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListDestinationsInput, ListDestinationsOutput>(ListDestinationsInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListDestinationsOutput>(ListDestinationsOutput.httpOutput(from:), ListDestinationsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListDestinationsInput, ListDestinationsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListDestinationsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4150,7 +4273,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListDestinationsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListDestinationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListDestinationsInput, ListDestinationsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListDestinationsInput, ListDestinationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListDestinationsInput, ListDestinationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListDestinationsInput, ListDestinationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListDestinationsInput, ListDestinationsOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -4212,7 +4336,8 @@ extension IoTManagedIntegrationsClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListDeviceDiscoveriesInput, ListDeviceDiscoveriesOutput>(ListDeviceDiscoveriesInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListDeviceDiscoveriesOutput>(ListDeviceDiscoveriesOutput.httpOutput(from:), ListDeviceDiscoveriesOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListDeviceDiscoveriesInput, ListDeviceDiscoveriesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListDeviceDiscoveriesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4221,7 +4346,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListDeviceDiscoveriesOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListDeviceDiscoveriesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListDeviceDiscoveriesInput, ListDeviceDiscoveriesOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListDeviceDiscoveriesInput, ListDeviceDiscoveriesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListDeviceDiscoveriesInput, ListDeviceDiscoveriesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListDeviceDiscoveriesInput, ListDeviceDiscoveriesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListDeviceDiscoveriesInput, ListDeviceDiscoveriesOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -4284,7 +4410,8 @@ extension IoTManagedIntegrationsClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListDiscoveredDevicesInput, ListDiscoveredDevicesOutput>(ListDiscoveredDevicesInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListDiscoveredDevicesOutput>(ListDiscoveredDevicesOutput.httpOutput(from:), ListDiscoveredDevicesOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListDiscoveredDevicesInput, ListDiscoveredDevicesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListDiscoveredDevicesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4293,7 +4420,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListDiscoveredDevicesOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListDiscoveredDevicesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListDiscoveredDevicesInput, ListDiscoveredDevicesOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListDiscoveredDevicesInput, ListDiscoveredDevicesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListDiscoveredDevicesInput, ListDiscoveredDevicesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListDiscoveredDevicesInput, ListDiscoveredDevicesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListDiscoveredDevicesInput, ListDiscoveredDevicesOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -4353,7 +4481,8 @@ extension IoTManagedIntegrationsClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListEventLogConfigurationsInput, ListEventLogConfigurationsOutput>(ListEventLogConfigurationsInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListEventLogConfigurationsOutput>(ListEventLogConfigurationsOutput.httpOutput(from:), ListEventLogConfigurationsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListEventLogConfigurationsInput, ListEventLogConfigurationsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListEventLogConfigurationsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4362,7 +4491,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListEventLogConfigurationsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListEventLogConfigurationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListEventLogConfigurationsInput, ListEventLogConfigurationsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListEventLogConfigurationsInput, ListEventLogConfigurationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListEventLogConfigurationsInput, ListEventLogConfigurationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListEventLogConfigurationsInput, ListEventLogConfigurationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListEventLogConfigurationsInput, ListEventLogConfigurationsOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -4422,7 +4552,8 @@ extension IoTManagedIntegrationsClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListManagedThingAccountAssociationsInput, ListManagedThingAccountAssociationsOutput>(ListManagedThingAccountAssociationsInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListManagedThingAccountAssociationsOutput>(ListManagedThingAccountAssociationsOutput.httpOutput(from:), ListManagedThingAccountAssociationsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListManagedThingAccountAssociationsInput, ListManagedThingAccountAssociationsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListManagedThingAccountAssociationsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4431,7 +4562,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListManagedThingAccountAssociationsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListManagedThingAccountAssociationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListManagedThingAccountAssociationsInput, ListManagedThingAccountAssociationsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListManagedThingAccountAssociationsInput, ListManagedThingAccountAssociationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListManagedThingAccountAssociationsInput, ListManagedThingAccountAssociationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListManagedThingAccountAssociationsInput, ListManagedThingAccountAssociationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListManagedThingAccountAssociationsInput, ListManagedThingAccountAssociationsOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -4494,7 +4626,8 @@ extension IoTManagedIntegrationsClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListManagedThingSchemasInput, ListManagedThingSchemasOutput>(ListManagedThingSchemasInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListManagedThingSchemasOutput>(ListManagedThingSchemasOutput.httpOutput(from:), ListManagedThingSchemasOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListManagedThingSchemasInput, ListManagedThingSchemasOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListManagedThingSchemasOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4503,7 +4636,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListManagedThingSchemasOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListManagedThingSchemasOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListManagedThingSchemasInput, ListManagedThingSchemasOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListManagedThingSchemasInput, ListManagedThingSchemasOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListManagedThingSchemasInput, ListManagedThingSchemasOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListManagedThingSchemasInput, ListManagedThingSchemasOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListManagedThingSchemasInput, ListManagedThingSchemasOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -4565,7 +4699,8 @@ extension IoTManagedIntegrationsClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListManagedThingsInput, ListManagedThingsOutput>(ListManagedThingsInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListManagedThingsOutput>(ListManagedThingsOutput.httpOutput(from:), ListManagedThingsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListManagedThingsInput, ListManagedThingsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListManagedThingsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4574,7 +4709,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListManagedThingsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListManagedThingsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListManagedThingsInput, ListManagedThingsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListManagedThingsInput, ListManagedThingsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListManagedThingsInput, ListManagedThingsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListManagedThingsInput, ListManagedThingsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListManagedThingsInput, ListManagedThingsOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -4634,7 +4770,8 @@ extension IoTManagedIntegrationsClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListNotificationConfigurationsInput, ListNotificationConfigurationsOutput>(ListNotificationConfigurationsInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListNotificationConfigurationsOutput>(ListNotificationConfigurationsOutput.httpOutput(from:), ListNotificationConfigurationsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListNotificationConfigurationsInput, ListNotificationConfigurationsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListNotificationConfigurationsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4643,7 +4780,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListNotificationConfigurationsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListNotificationConfigurationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListNotificationConfigurationsInput, ListNotificationConfigurationsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListNotificationConfigurationsInput, ListNotificationConfigurationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListNotificationConfigurationsInput, ListNotificationConfigurationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListNotificationConfigurationsInput, ListNotificationConfigurationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListNotificationConfigurationsInput, ListNotificationConfigurationsOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -4703,7 +4841,8 @@ extension IoTManagedIntegrationsClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListOtaTaskConfigurationsInput, ListOtaTaskConfigurationsOutput>(ListOtaTaskConfigurationsInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListOtaTaskConfigurationsOutput>(ListOtaTaskConfigurationsOutput.httpOutput(from:), ListOtaTaskConfigurationsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListOtaTaskConfigurationsInput, ListOtaTaskConfigurationsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListOtaTaskConfigurationsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4712,7 +4851,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListOtaTaskConfigurationsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListOtaTaskConfigurationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListOtaTaskConfigurationsInput, ListOtaTaskConfigurationsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListOtaTaskConfigurationsInput, ListOtaTaskConfigurationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListOtaTaskConfigurationsInput, ListOtaTaskConfigurationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListOtaTaskConfigurationsInput, ListOtaTaskConfigurationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListOtaTaskConfigurationsInput, ListOtaTaskConfigurationsOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -4773,7 +4913,8 @@ extension IoTManagedIntegrationsClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListOtaTaskExecutionsInput, ListOtaTaskExecutionsOutput>(ListOtaTaskExecutionsInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListOtaTaskExecutionsOutput>(ListOtaTaskExecutionsOutput.httpOutput(from:), ListOtaTaskExecutionsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListOtaTaskExecutionsInput, ListOtaTaskExecutionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListOtaTaskExecutionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4782,7 +4923,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListOtaTaskExecutionsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListOtaTaskExecutionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListOtaTaskExecutionsInput, ListOtaTaskExecutionsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListOtaTaskExecutionsInput, ListOtaTaskExecutionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListOtaTaskExecutionsInput, ListOtaTaskExecutionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListOtaTaskExecutionsInput, ListOtaTaskExecutionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListOtaTaskExecutionsInput, ListOtaTaskExecutionsOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -4843,7 +4985,8 @@ extension IoTManagedIntegrationsClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListOtaTasksInput, ListOtaTasksOutput>(ListOtaTasksInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListOtaTasksOutput>(ListOtaTasksOutput.httpOutput(from:), ListOtaTasksOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListOtaTasksInput, ListOtaTasksOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListOtaTasksOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4852,7 +4995,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListOtaTasksOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListOtaTasksOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListOtaTasksInput, ListOtaTasksOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListOtaTasksInput, ListOtaTasksOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListOtaTasksInput, ListOtaTasksOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListOtaTasksInput, ListOtaTasksOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListOtaTasksInput, ListOtaTasksOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -4914,7 +5058,8 @@ extension IoTManagedIntegrationsClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListProvisioningProfilesInput, ListProvisioningProfilesOutput>(ListProvisioningProfilesInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListProvisioningProfilesOutput>(ListProvisioningProfilesOutput.httpOutput(from:), ListProvisioningProfilesOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListProvisioningProfilesInput, ListProvisioningProfilesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListProvisioningProfilesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4923,7 +5068,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListProvisioningProfilesOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListProvisioningProfilesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListProvisioningProfilesInput, ListProvisioningProfilesOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListProvisioningProfilesInput, ListProvisioningProfilesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListProvisioningProfilesInput, ListProvisioningProfilesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListProvisioningProfilesInput, ListProvisioningProfilesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListProvisioningProfilesInput, ListProvisioningProfilesOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -4985,7 +5131,8 @@ extension IoTManagedIntegrationsClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListSchemaVersionsInput, ListSchemaVersionsOutput>(ListSchemaVersionsInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListSchemaVersionsOutput>(ListSchemaVersionsOutput.httpOutput(from:), ListSchemaVersionsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListSchemaVersionsInput, ListSchemaVersionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListSchemaVersionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4994,7 +5141,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListSchemaVersionsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListSchemaVersionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListSchemaVersionsInput, ListSchemaVersionsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListSchemaVersionsInput, ListSchemaVersionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListSchemaVersionsInput, ListSchemaVersionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListSchemaVersionsInput, ListSchemaVersionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListSchemaVersionsInput, ListSchemaVersionsOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -5053,7 +5201,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListTagsForResourceOutput>(ListTagsForResourceOutput.httpOutput(from:), ListTagsForResourceOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListTagsForResourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5062,7 +5211,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListTagsForResourceOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTagsForResourceInput, ListTagsForResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -5127,7 +5277,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PutDefaultEncryptionConfigurationInput, PutDefaultEncryptionConfigurationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<PutDefaultEncryptionConfigurationOutput>(PutDefaultEncryptionConfigurationOutput.httpOutput(from:), PutDefaultEncryptionConfigurationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<PutDefaultEncryptionConfigurationInput, PutDefaultEncryptionConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<PutDefaultEncryptionConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5136,7 +5287,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<PutDefaultEncryptionConfigurationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutDefaultEncryptionConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutDefaultEncryptionConfigurationInput, PutDefaultEncryptionConfigurationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutDefaultEncryptionConfigurationInput, PutDefaultEncryptionConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutDefaultEncryptionConfigurationInput, PutDefaultEncryptionConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<PutDefaultEncryptionConfigurationInput, PutDefaultEncryptionConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutDefaultEncryptionConfigurationInput, PutDefaultEncryptionConfigurationOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -5200,7 +5352,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PutHubConfigurationInput, PutHubConfigurationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<PutHubConfigurationOutput>(PutHubConfigurationOutput.httpOutput(from:), PutHubConfigurationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<PutHubConfigurationInput, PutHubConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<PutHubConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5209,7 +5362,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<PutHubConfigurationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutHubConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutHubConfigurationInput, PutHubConfigurationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutHubConfigurationInput, PutHubConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutHubConfigurationInput, PutHubConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<PutHubConfigurationInput, PutHubConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutHubConfigurationInput, PutHubConfigurationOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -5272,7 +5426,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PutRuntimeLogConfigurationInput, PutRuntimeLogConfigurationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<PutRuntimeLogConfigurationOutput>(PutRuntimeLogConfigurationOutput.httpOutput(from:), PutRuntimeLogConfigurationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<PutRuntimeLogConfigurationInput, PutRuntimeLogConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<PutRuntimeLogConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5281,7 +5436,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<PutRuntimeLogConfigurationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutRuntimeLogConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutRuntimeLogConfigurationInput, PutRuntimeLogConfigurationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutRuntimeLogConfigurationInput, PutRuntimeLogConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutRuntimeLogConfigurationInput, PutRuntimeLogConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<PutRuntimeLogConfigurationInput, PutRuntimeLogConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutRuntimeLogConfigurationInput, PutRuntimeLogConfigurationOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -5345,7 +5501,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<RegisterAccountAssociationInput, RegisterAccountAssociationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<RegisterAccountAssociationOutput>(RegisterAccountAssociationOutput.httpOutput(from:), RegisterAccountAssociationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<RegisterAccountAssociationInput, RegisterAccountAssociationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<RegisterAccountAssociationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5354,7 +5511,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<RegisterAccountAssociationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<RegisterAccountAssociationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<RegisterAccountAssociationInput, RegisterAccountAssociationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RegisterAccountAssociationInput, RegisterAccountAssociationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RegisterAccountAssociationInput, RegisterAccountAssociationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<RegisterAccountAssociationInput, RegisterAccountAssociationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<RegisterAccountAssociationInput, RegisterAccountAssociationOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -5416,7 +5574,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<RegisterCustomEndpointInput, RegisterCustomEndpointOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<RegisterCustomEndpointOutput>(RegisterCustomEndpointOutput.httpOutput(from:), RegisterCustomEndpointOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<RegisterCustomEndpointInput, RegisterCustomEndpointOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<RegisterCustomEndpointOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5425,7 +5584,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<RegisterCustomEndpointOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<RegisterCustomEndpointOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<RegisterCustomEndpointInput, RegisterCustomEndpointOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RegisterCustomEndpointInput, RegisterCustomEndpointOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RegisterCustomEndpointInput, RegisterCustomEndpointOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<RegisterCustomEndpointInput, RegisterCustomEndpointOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<RegisterCustomEndpointInput, RegisterCustomEndpointOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -5485,7 +5645,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ResetRuntimeLogConfigurationInput, ResetRuntimeLogConfigurationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ResetRuntimeLogConfigurationOutput>(ResetRuntimeLogConfigurationOutput.httpOutput(from:), ResetRuntimeLogConfigurationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ResetRuntimeLogConfigurationInput, ResetRuntimeLogConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ResetRuntimeLogConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5494,7 +5655,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ResetRuntimeLogConfigurationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ResetRuntimeLogConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ResetRuntimeLogConfigurationInput, ResetRuntimeLogConfigurationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ResetRuntimeLogConfigurationInput, ResetRuntimeLogConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ResetRuntimeLogConfigurationInput, ResetRuntimeLogConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ResetRuntimeLogConfigurationInput, ResetRuntimeLogConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ResetRuntimeLogConfigurationInput, ResetRuntimeLogConfigurationOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -5558,7 +5720,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SendConnectorEventInput, SendConnectorEventOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<SendConnectorEventOutput>(SendConnectorEventOutput.httpOutput(from:), SendConnectorEventOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SendConnectorEventInput, SendConnectorEventOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<SendConnectorEventOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5567,7 +5730,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<SendConnectorEventOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SendConnectorEventOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SendConnectorEventInput, SendConnectorEventOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SendConnectorEventInput, SendConnectorEventOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SendConnectorEventInput, SendConnectorEventOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SendConnectorEventInput, SendConnectorEventOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SendConnectorEventInput, SendConnectorEventOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -5632,7 +5796,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SendManagedThingCommandInput, SendManagedThingCommandOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<SendManagedThingCommandOutput>(SendManagedThingCommandOutput.httpOutput(from:), SendManagedThingCommandOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SendManagedThingCommandInput, SendManagedThingCommandOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<SendManagedThingCommandOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5641,7 +5806,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<SendManagedThingCommandOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SendManagedThingCommandOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SendManagedThingCommandInput, SendManagedThingCommandOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SendManagedThingCommandInput, SendManagedThingCommandOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SendManagedThingCommandInput, SendManagedThingCommandOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SendManagedThingCommandInput, SendManagedThingCommandOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SendManagedThingCommandInput, SendManagedThingCommandOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -5703,7 +5869,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartAccountAssociationRefreshInput, StartAccountAssociationRefreshOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<StartAccountAssociationRefreshOutput>(StartAccountAssociationRefreshOutput.httpOutput(from:), StartAccountAssociationRefreshOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartAccountAssociationRefreshInput, StartAccountAssociationRefreshOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartAccountAssociationRefreshOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5712,7 +5879,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<StartAccountAssociationRefreshOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartAccountAssociationRefreshOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartAccountAssociationRefreshInput, StartAccountAssociationRefreshOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartAccountAssociationRefreshInput, StartAccountAssociationRefreshOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartAccountAssociationRefreshInput, StartAccountAssociationRefreshOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartAccountAssociationRefreshInput, StartAccountAssociationRefreshOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartAccountAssociationRefreshInput, StartAccountAssociationRefreshOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -5778,7 +5946,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartDeviceDiscoveryInput, StartDeviceDiscoveryOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<StartDeviceDiscoveryOutput>(StartDeviceDiscoveryOutput.httpOutput(from:), StartDeviceDiscoveryOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartDeviceDiscoveryInput, StartDeviceDiscoveryOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartDeviceDiscoveryOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5787,7 +5956,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<StartDeviceDiscoveryOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartDeviceDiscoveryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartDeviceDiscoveryInput, StartDeviceDiscoveryOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartDeviceDiscoveryInput, StartDeviceDiscoveryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartDeviceDiscoveryInput, StartDeviceDiscoveryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartDeviceDiscoveryInput, StartDeviceDiscoveryOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartDeviceDiscoveryInput, StartDeviceDiscoveryOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -5850,7 +6020,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<TagResourceInput, TagResourceOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<TagResourceOutput>(TagResourceOutput.httpOutput(from:), TagResourceOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<TagResourceInput, TagResourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<TagResourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5859,7 +6030,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<TagResourceOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagResourceInput, TagResourceOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<TagResourceInput, TagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagResourceInput, TagResourceOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -5920,7 +6092,8 @@ extension IoTManagedIntegrationsClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<UntagResourceInput, UntagResourceOutput>(UntagResourceInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UntagResourceOutput>(UntagResourceOutput.httpOutput(from:), UntagResourceOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UntagResourceInput, UntagResourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UntagResourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5929,7 +6102,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<UntagResourceOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagResourceInput, UntagResourceOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UntagResourceInput, UntagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagResourceInput, UntagResourceOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -5994,7 +6168,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateAccountAssociationInput, UpdateAccountAssociationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateAccountAssociationOutput>(UpdateAccountAssociationOutput.httpOutput(from:), UpdateAccountAssociationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateAccountAssociationInput, UpdateAccountAssociationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateAccountAssociationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6003,7 +6178,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<UpdateAccountAssociationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateAccountAssociationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateAccountAssociationInput, UpdateAccountAssociationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateAccountAssociationInput, UpdateAccountAssociationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateAccountAssociationInput, UpdateAccountAssociationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateAccountAssociationInput, UpdateAccountAssociationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateAccountAssociationInput, UpdateAccountAssociationOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -6067,7 +6243,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateCloudConnectorInput, UpdateCloudConnectorOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateCloudConnectorOutput>(UpdateCloudConnectorOutput.httpOutput(from:), UpdateCloudConnectorOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateCloudConnectorInput, UpdateCloudConnectorOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateCloudConnectorOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6076,7 +6253,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<UpdateCloudConnectorOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateCloudConnectorOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateCloudConnectorInput, UpdateCloudConnectorOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateCloudConnectorInput, UpdateCloudConnectorOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateCloudConnectorInput, UpdateCloudConnectorOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateCloudConnectorInput, UpdateCloudConnectorOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateCloudConnectorInput, UpdateCloudConnectorOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -6139,7 +6317,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateConnectorDestinationInput, UpdateConnectorDestinationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateConnectorDestinationOutput>(UpdateConnectorDestinationOutput.httpOutput(from:), UpdateConnectorDestinationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateConnectorDestinationInput, UpdateConnectorDestinationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateConnectorDestinationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6148,7 +6327,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<UpdateConnectorDestinationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateConnectorDestinationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateConnectorDestinationInput, UpdateConnectorDestinationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateConnectorDestinationInput, UpdateConnectorDestinationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateConnectorDestinationInput, UpdateConnectorDestinationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateConnectorDestinationInput, UpdateConnectorDestinationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateConnectorDestinationInput, UpdateConnectorDestinationOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -6211,7 +6391,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateDestinationInput, UpdateDestinationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateDestinationOutput>(UpdateDestinationOutput.httpOutput(from:), UpdateDestinationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateDestinationInput, UpdateDestinationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateDestinationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6220,7 +6401,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<UpdateDestinationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateDestinationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateDestinationInput, UpdateDestinationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateDestinationInput, UpdateDestinationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateDestinationInput, UpdateDestinationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateDestinationInput, UpdateDestinationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateDestinationInput, UpdateDestinationOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -6283,7 +6465,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateEventLogConfigurationInput, UpdateEventLogConfigurationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateEventLogConfigurationOutput>(UpdateEventLogConfigurationOutput.httpOutput(from:), UpdateEventLogConfigurationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateEventLogConfigurationInput, UpdateEventLogConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateEventLogConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6292,7 +6475,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<UpdateEventLogConfigurationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateEventLogConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateEventLogConfigurationInput, UpdateEventLogConfigurationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateEventLogConfigurationInput, UpdateEventLogConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateEventLogConfigurationInput, UpdateEventLogConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateEventLogConfigurationInput, UpdateEventLogConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateEventLogConfigurationInput, UpdateEventLogConfigurationOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -6358,7 +6542,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateManagedThingInput, UpdateManagedThingOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateManagedThingOutput>(UpdateManagedThingOutput.httpOutput(from:), UpdateManagedThingOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateManagedThingInput, UpdateManagedThingOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateManagedThingOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6367,7 +6552,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<UpdateManagedThingOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateManagedThingOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateManagedThingInput, UpdateManagedThingOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateManagedThingInput, UpdateManagedThingOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateManagedThingInput, UpdateManagedThingOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateManagedThingInput, UpdateManagedThingOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateManagedThingInput, UpdateManagedThingOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -6430,7 +6616,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateNotificationConfigurationInput, UpdateNotificationConfigurationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateNotificationConfigurationOutput>(UpdateNotificationConfigurationOutput.httpOutput(from:), UpdateNotificationConfigurationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateNotificationConfigurationInput, UpdateNotificationConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateNotificationConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6439,7 +6626,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<UpdateNotificationConfigurationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateNotificationConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateNotificationConfigurationInput, UpdateNotificationConfigurationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateNotificationConfigurationInput, UpdateNotificationConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateNotificationConfigurationInput, UpdateNotificationConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateNotificationConfigurationInput, UpdateNotificationConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateNotificationConfigurationInput, UpdateNotificationConfigurationOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))
@@ -6502,7 +6690,8 @@ extension IoTManagedIntegrationsClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateOtaTaskInput, UpdateOtaTaskOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateOtaTaskOutput>(UpdateOtaTaskOutput.httpOutput(from:), UpdateOtaTaskOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateOtaTaskInput, UpdateOtaTaskOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateOtaTaskOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IoT Managed Integrations", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6511,7 +6700,8 @@ extension IoTManagedIntegrationsClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<UpdateOtaTaskOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateOtaTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateOtaTaskInput, UpdateOtaTaskOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateOtaTaskInput, UpdateOtaTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateOtaTaskInput, UpdateOtaTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateOtaTaskInput, UpdateOtaTaskOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IoT Managed Integrations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateOtaTaskInput, UpdateOtaTaskOutput>(serviceID: serviceName, version: IoTManagedIntegrationsClient.version, config: config))

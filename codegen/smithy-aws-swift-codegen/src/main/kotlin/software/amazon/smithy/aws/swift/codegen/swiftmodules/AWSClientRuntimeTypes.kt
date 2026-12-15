@@ -27,7 +27,7 @@ object AWSClientRuntimeTypes {
             runtimeSymbol("UnknownAWSHTTPServiceError", SwiftDeclaration.STRUCT, listOf("UnknownAWSHTTPServiceError"))
         val AWSServiceError = runtimeSymbol("AWSServiceError", SwiftDeclaration.PROTOCOL)
         val Sha256TreeHashMiddleware = runtimeSymbol("Sha256TreeHashMiddleware", SwiftDeclaration.STRUCT)
-        val AWSClockSkewProvider = runtimeSymbol("AWSClockSkewProvider", SwiftDeclaration.ENUM)
+        val AWSClockSkewErrorClassifier = runtimeSymbol("AWSClockSkewErrorClassifier", SwiftDeclaration.ENUM)
         val AWSRetryErrorInfoProvider = runtimeSymbol("AWSRetryErrorInfoProvider", SwiftDeclaration.ENUM)
         val AWSRetryMode = runtimeSymbol("AWSRetryMode", SwiftDeclaration.ENUM)
         val LongPollingBackoffProvider = runtimeSymbol("LongPollingBackoffProvider", SwiftDeclaration.ENUM)

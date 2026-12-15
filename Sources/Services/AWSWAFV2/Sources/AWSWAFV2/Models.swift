@@ -167,6 +167,55 @@ extension WAFV2ClientTypes {
 
 extension WAFV2ClientTypes {
 
+    public enum AnalyticsMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case crossRegion
+        case disabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AnalyticsMode] {
+            return [
+                .crossRegion,
+                .disabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .crossRegion: return "CROSS_REGION"
+            case .disabled: return "DISABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WAFV2ClientTypes {
+
+    /// Specifies the security analytics configuration for the web ACL. Security analytics shows the web ACL's request log data from multiple Amazon Web Services Regions in a single dashboard in the WAF console. When you enable security analytics, you authorize Amazon Web Services to transfer and store full request logs outside the Amazon Web Services Region where the web ACL is hosted. For regional web ACLs, security analytics is disabled by default when you omit this configuration. For web ACLs that protect CloudFront distributions (global web ACLs), security analytics is enabled by default. For more information, see [Enabling security analytics for a protection pack (web ACL)](https://docs.aws.amazon.com/waf/latest/developerguide/web-acl-security-analytics-enabling.html) in the WAF Developer Guide.
+    public struct AnalyticsConfig: Swift.Sendable {
+        /// The security analytics mode for the web ACL. Valid values:
+        ///
+        /// * CROSS_REGION - Enables security analytics. WAF transfers and stores the web ACL's request logs outside the Amazon Web Services Region where the web ACL is hosted, for aggregation and processing.
+        ///
+        /// * DISABLED - Disables security analytics. WAF stops transferring the web ACL's request logs.
+        /// This member is required.
+        public var mode: WAFV2ClientTypes.AnalyticsMode?
+
+        public init(
+            mode: WAFV2ClientTypes.AnalyticsMode? = nil
+        ) {
+            self.mode = mode
+        }
+    }
+}
+
+extension WAFV2ClientTypes {
+
     public enum FallbackBehavior: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case match
         case noMatch
@@ -277,9 +326,11 @@ extension WAFV2ClientTypes {
     public struct Body: Swift.Sendable {
         /// What WAF should do if the body is larger than WAF can inspect. WAF does not support inspecting the entire contents of the web request body if the body exceeds the limit for the resource type. When a web request body is larger than the limit, the underlying host service only forwards the contents that are within the limit to WAF for inspection.
         ///
-        /// * For Application Load Balancer and AppSync, the limit is fixed at 8 KB (8,192 bytes).
+        /// * For AppSync, the limit is fixed at 8 KB (8,192 bytes).
         ///
-        /// * For CloudFront, API Gateway, Amazon Cognito, App Runner, and Verified Access, the default limit is 16 KB (16,384 bytes), and you can increase the limit for each resource type in the web ACL AssociationConfig, for additional processing fees.
+        /// * For Application Load Balancer, the default limit is 8 KB (8,192 bytes), and you can change the limit in the web ACL AssociationConfig.
+        ///
+        /// * For CloudFront, API Gateway, Amazon Cognito, App Runner, Verified Access, and Elastic Load Balancing for Envoy, the default limit is 16 KB (16,384 bytes), and you can increase the limit for each resource type in the web ACL AssociationConfig, for additional processing fees.
         ///
         /// * For Amplify, use the CloudFront limit.
         ///
@@ -470,7 +521,7 @@ extension WAFV2ClientTypes {
 
 extension WAFV2ClientTypes {
 
-    /// Available for use with Amazon CloudFront distributions and Application Load Balancers. Match against the request's JA3 fingerprint. The JA3 fingerprint is a 32-character hash derived from the TLS Client Hello of an incoming request. This fingerprint serves as a unique identifier for the client's TLS configuration. WAF calculates and logs this fingerprint for each request that has enough TLS Client Hello information for the calculation. Almost all web requests include this information. You can use this choice only with a string match ByteMatchStatement with the PositionalConstraint set to EXACTLY. You can obtain the JA3 fingerprint for client requests from the web ACL logs. If WAF is able to calculate the fingerprint, it includes it in the logs. For information about the logging fields, see [Log fields](https://docs.aws.amazon.com/waf/latest/developerguide/logging-fields.html) in the WAF Developer Guide. Provide the JA3 fingerprint string from the logs in your string match statement specification, to match with any future requests that have the same TLS configuration.
+    /// Available for use with Amazon CloudFront distributions, Application Load Balancers, and Elastic Load Balancing for Envoy proxies. Match against the request's JA3 fingerprint. The JA3 fingerprint is a 32-character hash derived from the TLS Client Hello of an incoming request. This fingerprint serves as a unique identifier for the client's TLS configuration. WAF calculates and logs this fingerprint for each request that has enough TLS Client Hello information for the calculation. Almost all web requests include this information. You can use this choice with a ByteMatchStatement, RegexMatchStatement, RegexPatternSetReferenceStatement, or SizeConstraintStatement. You can't use it with SqliMatchStatement or XssMatchStatement. You can obtain the JA3 fingerprint for client requests from the web ACL logs. If WAF is able to calculate the fingerprint, it includes it in the logs. For information about the logging fields, see [Log fields](https://docs.aws.amazon.com/waf/latest/developerguide/logging-fields.html) in the WAF Developer Guide. Provide the JA3 fingerprint string from the logs in your string match statement specification, to match with any future requests that have the same TLS configuration. To match a group of TLS configurations with a single pattern, use a regex statement.
     public struct JA3Fingerprint: Swift.Sendable {
         /// The match status to assign to the web request if the request doesn't have a JA3 fingerprint. You can specify the following fallback behaviors:
         ///
@@ -490,7 +541,7 @@ extension WAFV2ClientTypes {
 
 extension WAFV2ClientTypes {
 
-    /// Available for use with Amazon CloudFront distributions and Application Load Balancers. Match against the request's JA4 fingerprint. The JA4 fingerprint is a 36-character hash derived from the TLS Client Hello of an incoming request. This fingerprint serves as a unique identifier for the client's TLS configuration. WAF calculates and logs this fingerprint for each request that has enough TLS Client Hello information for the calculation. Almost all web requests include this information. You can use this choice only with a string match ByteMatchStatement with the PositionalConstraint set to EXACTLY. You can obtain the JA4 fingerprint for client requests from the web ACL logs. If WAF is able to calculate the fingerprint, it includes it in the logs. For information about the logging fields, see [Log fields](https://docs.aws.amazon.com/waf/latest/developerguide/logging-fields.html) in the WAF Developer Guide. Provide the JA4 fingerprint string from the logs in your string match statement specification, to match with any future requests that have the same TLS configuration.
+    /// Available for use with Amazon CloudFront distributions, Application Load Balancers, and Elastic Load Balancing for Envoy proxies. Match against the request's JA4 fingerprint. The JA4 fingerprint is a 36-character hash derived from the TLS Client Hello of an incoming request. This fingerprint serves as a unique identifier for the client's TLS configuration. WAF calculates and logs this fingerprint for each request that has enough TLS Client Hello information for the calculation. Almost all web requests include this information. You can use this choice with a ByteMatchStatement, RegexMatchStatement, RegexPatternSetReferenceStatement, or SizeConstraintStatement. You can't use it with SqliMatchStatement or XssMatchStatement. You can obtain the JA4 fingerprint for client requests from the web ACL logs. If WAF is able to calculate the fingerprint, it includes it in the logs. For information about the logging fields, see [Log fields](https://docs.aws.amazon.com/waf/latest/developerguide/logging-fields.html) in the WAF Developer Guide. Provide the JA4 fingerprint string from the logs in your string match statement specification, to match with any future requests that have the same TLS configuration. To match a group of TLS configurations with a single pattern, use a regex statement.
     public struct JA4Fingerprint: Swift.Sendable {
         /// The match status to assign to the web request if the request doesn't have a JA4 fingerprint. You can specify the following fallback behaviors:
         ///
@@ -614,9 +665,11 @@ extension WAFV2ClientTypes {
         public var matchScope: WAFV2ClientTypes.JsonMatchScope?
         /// What WAF should do if the body is larger than WAF can inspect. WAF does not support inspecting the entire contents of the web request body if the body exceeds the limit for the resource type. When a web request body is larger than the limit, the underlying host service only forwards the contents that are within the limit to WAF for inspection.
         ///
-        /// * For Application Load Balancer and AppSync, the limit is fixed at 8 KB (8,192 bytes).
+        /// * For AppSync, the limit is fixed at 8 KB (8,192 bytes).
         ///
-        /// * For CloudFront, API Gateway, Amazon Cognito, App Runner, and Verified Access, the default limit is 16 KB (16,384 bytes), and you can increase the limit for each resource type in the web ACL AssociationConfig, for additional processing fees.
+        /// * For Application Load Balancer, the default limit is 8 KB (8,192 bytes), and you can change the limit in the web ACL AssociationConfig.
+        ///
+        /// * For CloudFront, API Gateway, Amazon Cognito, App Runner, Verified Access, and Elastic Load Balancing for Envoy, the default limit is 16 KB (16,384 bytes), and you can increase the limit for each resource type in the web ACL AssociationConfig, for additional processing fees.
         ///
         /// * For Amplify, use the CloudFront limit.
         ///
@@ -748,9 +801,11 @@ extension WAFV2ClientTypes {
         public var allQueryArguments: WAFV2ClientTypes.AllQueryArguments?
         /// Inspect the request body as plain text. The request body immediately follows the request headers. This is the part of a request that contains any additional data that you want to send to your web server as the HTTP request body, such as data from a form. WAF does not support inspecting the entire contents of the web request body if the body exceeds the limit for the resource type. When a web request body is larger than the limit, the underlying host service only forwards the contents that are within the limit to WAF for inspection.
         ///
-        /// * For Application Load Balancer and AppSync, the limit is fixed at 8 KB (8,192 bytes).
+        /// * For AppSync, the limit is fixed at 8 KB (8,192 bytes).
         ///
-        /// * For CloudFront, API Gateway, Amazon Cognito, App Runner, and Verified Access, the default limit is 16 KB (16,384 bytes), and you can increase the limit for each resource type in the web ACL AssociationConfig, for additional processing fees.
+        /// * For Application Load Balancer, the default limit is 8 KB (8,192 bytes), and you can change the limit in the web ACL AssociationConfig.
+        ///
+        /// * For CloudFront, API Gateway, Amazon Cognito, App Runner, Verified Access, and Elastic Load Balancing for Envoy, the default limit is 16 KB (16,384 bytes), and you can increase the limit for each resource type in the web ACL AssociationConfig, for additional processing fees.
         ///
         /// * For Amplify, use the CloudFront limit.
         ///
@@ -763,15 +818,17 @@ extension WAFV2ClientTypes {
         public var headerOrder: WAFV2ClientTypes.HeaderOrder?
         /// Inspect the request headers. You must configure scope and pattern matching filters in the Headers object, to define the set of headers to and the parts of the headers that WAF inspects. Only the first 8 KB (8192 bytes) of a request's headers and only the first 200 headers are forwarded to WAF for inspection by the underlying host service. You must configure how to handle any oversize header content in the Headers object. WAF applies the pattern matching filters to the headers that it receives from the underlying host service.
         public var headers: WAFV2ClientTypes.Headers?
-        /// Available for use with Amazon CloudFront distributions and Application Load Balancers. Match against the request's JA3 fingerprint. The JA3 fingerprint is a 32-character hash derived from the TLS Client Hello of an incoming request. This fingerprint serves as a unique identifier for the client's TLS configuration. WAF calculates and logs this fingerprint for each request that has enough TLS Client Hello information for the calculation. Almost all web requests include this information. You can use this choice only with a string match ByteMatchStatement with the PositionalConstraint set to EXACTLY. You can obtain the JA3 fingerprint for client requests from the web ACL logs. If WAF is able to calculate the fingerprint, it includes it in the logs. For information about the logging fields, see [Log fields](https://docs.aws.amazon.com/waf/latest/developerguide/logging-fields.html) in the WAF Developer Guide. Provide the JA3 fingerprint string from the logs in your string match statement specification, to match with any future requests that have the same TLS configuration.
+        /// Available for use with Amazon CloudFront distributions, Application Load Balancers, and Elastic Load Balancing for Envoy proxies. Match against the request's JA3 fingerprint. The JA3 fingerprint is a 32-character hash derived from the TLS Client Hello of an incoming request. This fingerprint serves as a unique identifier for the client's TLS configuration. WAF calculates and logs this fingerprint for each request that has enough TLS Client Hello information for the calculation. Almost all web requests include this information. You can use this choice with a ByteMatchStatement, RegexMatchStatement, RegexPatternSetReferenceStatement, or SizeConstraintStatement. You can't use it with SqliMatchStatement or XssMatchStatement. You can obtain the JA3 fingerprint for client requests from the web ACL logs. If WAF is able to calculate the fingerprint, it includes it in the logs. For information about the logging fields, see [Log fields](https://docs.aws.amazon.com/waf/latest/developerguide/logging-fields.html) in the WAF Developer Guide. Provide the JA3 fingerprint string from the logs in your string match statement specification, to match with any future requests that have the same TLS configuration. To match a group of TLS configurations with a single pattern, use a regex statement.
         public var ja3Fingerprint: WAFV2ClientTypes.JA3Fingerprint?
-        /// Available for use with Amazon CloudFront distributions and Application Load Balancers. Match against the request's JA4 fingerprint. The JA4 fingerprint is a 36-character hash derived from the TLS Client Hello of an incoming request. This fingerprint serves as a unique identifier for the client's TLS configuration. WAF calculates and logs this fingerprint for each request that has enough TLS Client Hello information for the calculation. Almost all web requests include this information. You can use this choice only with a string match ByteMatchStatement with the PositionalConstraint set to EXACTLY. You can obtain the JA4 fingerprint for client requests from the web ACL logs. If WAF is able to calculate the fingerprint, it includes it in the logs. For information about the logging fields, see [Log fields](https://docs.aws.amazon.com/waf/latest/developerguide/logging-fields.html) in the WAF Developer Guide. Provide the JA4 fingerprint string from the logs in your string match statement specification, to match with any future requests that have the same TLS configuration.
+        /// Available for use with Amazon CloudFront distributions, Application Load Balancers, and Elastic Load Balancing for Envoy proxies. Match against the request's JA4 fingerprint. The JA4 fingerprint is a 36-character hash derived from the TLS Client Hello of an incoming request. This fingerprint serves as a unique identifier for the client's TLS configuration. WAF calculates and logs this fingerprint for each request that has enough TLS Client Hello information for the calculation. Almost all web requests include this information. You can use this choice with a ByteMatchStatement, RegexMatchStatement, RegexPatternSetReferenceStatement, or SizeConstraintStatement. You can't use it with SqliMatchStatement or XssMatchStatement. You can obtain the JA4 fingerprint for client requests from the web ACL logs. If WAF is able to calculate the fingerprint, it includes it in the logs. For information about the logging fields, see [Log fields](https://docs.aws.amazon.com/waf/latest/developerguide/logging-fields.html) in the WAF Developer Guide. Provide the JA4 fingerprint string from the logs in your string match statement specification, to match with any future requests that have the same TLS configuration. To match a group of TLS configurations with a single pattern, use a regex statement.
         public var ja4Fingerprint: WAFV2ClientTypes.JA4Fingerprint?
         /// Inspect the request body as JSON. The request body immediately follows the request headers. This is the part of a request that contains any additional data that you want to send to your web server as the HTTP request body, such as data from a form. WAF does not support inspecting the entire contents of the web request body if the body exceeds the limit for the resource type. When a web request body is larger than the limit, the underlying host service only forwards the contents that are within the limit to WAF for inspection.
         ///
-        /// * For Application Load Balancer and AppSync, the limit is fixed at 8 KB (8,192 bytes).
+        /// * For AppSync, the limit is fixed at 8 KB (8,192 bytes).
         ///
-        /// * For CloudFront, API Gateway, Amazon Cognito, App Runner, and Verified Access, the default limit is 16 KB (16,384 bytes), and you can increase the limit for each resource type in the web ACL AssociationConfig, for additional processing fees.
+        /// * For Application Load Balancer, the default limit is 8 KB (8,192 bytes), and you can change the limit in the web ACL AssociationConfig.
+        ///
+        /// * For CloudFront, API Gateway, Amazon Cognito, App Runner, Verified Access, and Elastic Load Balancing for Envoy, the default limit is 16 KB (16,384 bytes), and you can increase the limit for each resource type in the web ACL AssociationConfig, for additional processing fees.
         ///
         /// * For Amplify, use the CloudFront limit.
         ///
@@ -1084,7 +1141,7 @@ extension WAFV2ClientTypes {
         ///
         /// * UriPath: The value that you want WAF to search for in the URI path, for example, /images/daily-ad.jpg.
         ///
-        /// * JA3Fingerprint: Available for use with Amazon CloudFront distributions and Application Load Balancers. Match against the request's JA3 fingerprint. The JA3 fingerprint is a 32-character hash derived from the TLS Client Hello of an incoming request. This fingerprint serves as a unique identifier for the client's TLS configuration. You can use this choice only with a string match ByteMatchStatement with the PositionalConstraint set to EXACTLY. You can obtain the JA3 fingerprint for client requests from the web ACL logs. If WAF is able to calculate the fingerprint, it includes it in the logs. For information about the logging fields, see [Log fields](https://docs.aws.amazon.com/waf/latest/developerguide/logging-fields.html) in the WAF Developer Guide.
+        /// * JA3Fingerprint: Available for use with Amazon CloudFront distributions, Application Load Balancers, and Elastic Load Balancing for Envoy proxies. Match against the request's JA3 fingerprint. The JA3 fingerprint is a 32-character hash derived from the TLS Client Hello of an incoming request. This fingerprint serves as a unique identifier for the client's TLS configuration. You can use this choice with a ByteMatchStatement, RegexMatchStatement, RegexPatternSetReferenceStatement, or SizeConstraintStatement. You can't use it with SqliMatchStatement or XssMatchStatement. You can obtain the JA3 fingerprint for client requests from the web ACL logs. If WAF is able to calculate the fingerprint, it includes it in the logs. For information about the logging fields, see [Log fields](https://docs.aws.amazon.com/waf/latest/developerguide/logging-fields.html) in the WAF Developer Guide.
         ///
         /// * HeaderOrder: The list of header names to match for. WAF creates a string that contains the ordered list of header names, from the headers in the web request, and then matches against that string.
         ///
@@ -2394,6 +2451,86 @@ extension WAFV2ClientTypes {
 
 extension WAFV2ClientTypes {
 
+    /// Turns off the use of Amazon Bedrock Guardrails in the AI security managed rule group. The rule group continues to run its own inspections. This is used in the BedrockGuardrails setting of AWSManagedRulesAISecurityRuleSet. JSON specification: "Disable": {}
+    public struct DisableBedrockGuardrails: Swift.Sendable {
+
+        public init() { }
+    }
+}
+
+extension WAFV2ClientTypes {
+
+    /// Configures the AI security managed rule group to use Amazon Bedrock Guardrails to inspect web requests and the responses to them. This is used in the BedrockGuardrails setting of AWSManagedRulesAISecurityRuleSet.
+    public struct BedrockGuardrailsRequestAndResponse: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the IAM role that WAF uses to call Amazon Bedrock Guardrails for the rule group. The role must be in the same Amazon Web Services account as the web ACL. To specify the role, you must have permission to call iam:PassRole on it, to pass it to the WAF service principal wafv2.amazonaws.com.
+        /// This member is required.
+        public var roleArn: Swift.String?
+
+        public init(
+            roleArn: Swift.String? = nil
+        ) {
+            self.roleArn = roleArn
+        }
+    }
+}
+
+extension WAFV2ClientTypes {
+
+    /// Configures the AI security managed rule group to use Amazon Bedrock Guardrails to inspect web requests. This is used in the BedrockGuardrails setting of AWSManagedRulesAISecurityRuleSet.
+    public struct BedrockGuardrailsRequestOnly: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the IAM role that WAF uses to call Amazon Bedrock Guardrails for the rule group. The role must be in the same Amazon Web Services account as the web ACL. To specify the role, you must have permission to call iam:PassRole on it, to pass it to the WAF service principal wafv2.amazonaws.com.
+        /// This member is required.
+        public var roleArn: Swift.String?
+
+        public init(
+            roleArn: Swift.String? = nil
+        ) {
+            self.roleArn = roleArn
+        }
+    }
+}
+
+extension WAFV2ClientTypes {
+
+    /// Specifies whether the AI security managed rule group, AWSManagedRulesAISecurityRuleSet, uses Amazon Bedrock Guardrails to inspect web requests, or web requests and responses. Specify exactly one of the following settings: Disable, ProtectRequestOnly, or ProtectRequestAndResponse.
+    public struct BedrockGuardrails: Swift.Sendable {
+        /// Turns off the use of Amazon Bedrock Guardrails. The rule group continues to run its own inspections. JSON specification: "Disable": {}
+        public var disable: WAFV2ClientTypes.DisableBedrockGuardrails?
+        /// Uses Amazon Bedrock Guardrails to inspect web requests and the responses to them.
+        public var protectRequestAndResponse: WAFV2ClientTypes.BedrockGuardrailsRequestAndResponse?
+        /// Uses Amazon Bedrock Guardrails to inspect web requests.
+        public var protectRequestOnly: WAFV2ClientTypes.BedrockGuardrailsRequestOnly?
+
+        public init(
+            disable: WAFV2ClientTypes.DisableBedrockGuardrails? = nil,
+            protectRequestAndResponse: WAFV2ClientTypes.BedrockGuardrailsRequestAndResponse? = nil,
+            protectRequestOnly: WAFV2ClientTypes.BedrockGuardrailsRequestOnly? = nil
+        ) {
+            self.disable = disable
+            self.protectRequestAndResponse = protectRequestAndResponse
+            self.protectRequestOnly = protectRequestOnly
+        }
+    }
+}
+
+extension WAFV2ClientTypes {
+
+    /// Configures the use of the AI security managed rule group, AWSManagedRulesAISecurityRuleSet. This configuration is used in ManagedRuleGroupConfig. The rule group always runs its own inspections. The configuration that you provide here determines whether the rule group also uses Amazon Bedrock Guardrails to inspect web requests, or web requests and responses. Use of this rule group is not supported in Firewall Manager.
+    public struct AWSManagedRulesAISecurityRuleSet: Swift.Sendable {
+        /// Specifies whether and how the rule group uses Amazon Bedrock Guardrails.
+        /// This member is required.
+        public var bedrockGuardrails: WAFV2ClientTypes.BedrockGuardrails?
+
+        public init(
+            bedrockGuardrails: WAFV2ClientTypes.BedrockGuardrails? = nil
+        ) {
+            self.bedrockGuardrails = bedrockGuardrails
+        }
+    }
+}
+
+extension WAFV2ClientTypes {
+
     /// A single regular expression. This is used in a [RegexPatternSet] and also in the configuration for the Amazon Web Services Managed Rules rule group AWSManagedRulesAntiDDoSRuleSet.
     public struct Regex: Swift.Sendable {
         /// The string representing the regular expression. WAF enforces a quota on the maximum number of characters in a regex pattern. For the current limit, see [WAF quotas](https://docs.aws.amazon.com/waf/latest/developerguide/limits.html) in the WAF Developer Guide.
@@ -2472,7 +2609,7 @@ extension WAFV2ClientTypes {
 
     /// This is part of the AWSManagedRulesAntiDDoSRuleSetClientSideActionConfig configuration in ManagedRuleGroupConfig.
     public struct ClientSideAction: Swift.Sendable {
-        /// The regular expression to match against the web request URI, used to identify requests that can't handle a silent browser challenge. When the ClientSideAction setting UsageOfAction is enabled, the managed rule group uses this setting to determine which requests to label with awswaf:managed:aws:anti-ddos:challengeable-request. If UsageOfAction is disabled, this setting has no effect and the managed rule group doesn't add the label to any requests. The anti-DDoS managed rule group doesn't evaluate the rules ChallengeDDoSRequests or ChallengeAllDuringEvent for web requests whose URIs match this regex. This is true regardless of whether you override the rule action for either of the rules in your web ACL configuration. Amazon Web Services recommends using a regular expression. This setting is required if UsageOfAction is set to ENABLED. If required, you can provide between 1 and 5 regex objects in the array of settings. Amazon Web Services recommends starting with the following setting. Review and update it for your application's needs: \/api\/|\.(acc|avi|css|gif|jpe?g|js|mp[34]|ogg|otf|pdf|png|tiff?|ttf|webm|webp|woff2?)$
+        /// The regular expression to match against the request's host followed by its normalized URI path, used to identify requests that can't handle a silent browser challenge. When the ClientSideAction setting UsageOfAction is enabled, the managed rule group uses this setting to determine which requests to label with awswaf:managed:aws:anti-ddos:challengeable-request. If UsageOfAction is disabled, this setting has no effect and the managed rule group doesn't add the label to any requests. WAF matches against the host immediately followed by the normalized URI path and doesn't include the scheme, the query string, or the fragment. For example, www.example.com/api/orders. Because the match begins with the host, a pattern anchored to the start of the path, such as ^/api/, never matches. WAF normalizes the path first, removing empty segments (including a trailing slash) and single-dot (.) segments and resolving double-dot (..) segments, so /api/ is evaluated as /api. Only GET requests are challengeable. The anti-DDoS managed rule group doesn't evaluate the rules ChallengeDDoSRequests or ChallengeAllDuringEvent for web requests that match this regex. This is true regardless of whether you override the rule action for either of the rules in your web ACL configuration. Amazon Web Services recommends using a regular expression. This setting is required if UsageOfAction is set to ENABLED. If required, you can provide between 1 and 5 regex objects in the array of settings. Amazon Web Services recommends starting with the following setting. Review and update it for your application's needs: \/api(\/|$)|\.(acc|avi|css|gif|jpe?g|js|mp[34]|ogg|otf|pdf|png|tiff?|ttf|webm|webp|woff2?)$
         public var exemptUriRegularExpressions: [WAFV2ClientTypes.Regex]?
         /// The sensitivity that the rule group rule ChallengeDDoSRequests uses when matching against the DDoS suspicion labeling on a request. The managed rule group adds the labeling during DDoS events, before the ChallengeDDoSRequests rule runs. The higher the sensitivity, the more levels of labeling that the rule matches:
         ///
@@ -2489,7 +2626,7 @@ extension WAFV2ClientTypes {
         ///
         /// * If usage is enabled:
         ///
-        /// * The managed rule group adds the label awswaf:managed:aws:anti-ddos:challengeable-request to any web request whose URL does NOT match the regular expressions provided in the ClientSideAction setting ExemptUriRegularExpressions.
+        /// * The managed rule group adds the label awswaf:managed:aws:anti-ddos:challengeable-request to any web request that does not match the regular expressions provided in the ClientSideAction setting ExemptUriRegularExpressions.
         ///
         /// * The two rules are evaluated against web requests for protected resources that are experiencing a DDoS attack. The two rules only apply their action to matching requests that have the label awswaf:managed:aws:anti-ddos:challengeable-request.
         ///
@@ -2686,6 +2823,8 @@ extension WAFV2ClientTypes {
     ///
     /// * Use the AWSManagedRulesACFPRuleSet configuration object to configure the account creation fraud prevention managed rule group. The configuration includes the registration and sign-up pages of your application and the locations in the account creation request payload of data, such as the user email and phone number fields.
     ///
+    /// * Use the AWSManagedRulesAISecurityRuleSet configuration object to configure the AI security managed rule group. The configuration specifies whether the rule group uses Amazon Bedrock Guardrails to inspect web requests, or web requests and responses, and the IAM role that WAF uses to call Amazon Bedrock Guardrails.
+    ///
     /// * Use the AWSManagedRulesAntiDDoSRuleSet configuration object to configure the anti-DDoS managed rule group. The configuration includes the sensitivity levels to use in the rules that typically block and challenge requests that might be participating in DDoS attacks and the specification to use to indicate whether a request can handle a silent browser challenge.
     ///
     /// * Use the AWSManagedRulesATPRuleSet configuration object to configure the account takeover prevention managed rule group. The configuration includes the sign-in page of your application and the locations in the login request payload of data such as the username and password.
@@ -2697,6 +2836,8 @@ extension WAFV2ClientTypes {
     public struct ManagedRuleGroupConfig: Swift.Sendable {
         /// Additional configuration for using the account creation fraud prevention (ACFP) managed rule group, AWSManagedRulesACFPRuleSet. Use this to provide account creation request information to the rule group. For web ACLs that protect CloudFront distributions, use this to also provide the information about how your distribution responds to account creation requests. For information about using the ACFP managed rule group, see [WAF Fraud Control account creation fraud prevention (ACFP) rule group](https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-acfp.html) and [WAF Fraud Control account creation fraud prevention (ACFP)](https://docs.aws.amazon.com/waf/latest/developerguide/waf-acfp.html) in the WAF Developer Guide.
         public var awsManagedRulesACFPRuleSet: WAFV2ClientTypes.AWSManagedRulesACFPRuleSet?
+        /// Additional configuration for using the AI security managed rule group, AWSManagedRulesAISecurityRuleSet. Use this to specify whether the rule group uses Amazon Bedrock Guardrails to inspect web requests, or web requests and responses. For information about the Amazon Web Services Managed Rules rule groups, see [Amazon Web Services Managed Rules rule groups list](https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-list) in the WAF Developer Guide.
+        public var awsManagedRulesAISecurityRuleSet: WAFV2ClientTypes.AWSManagedRulesAISecurityRuleSet?
         /// Additional configuration for using the account takeover prevention (ATP) managed rule group, AWSManagedRulesATPRuleSet. Use this to provide login request information to the rule group. For web ACLs that protect CloudFront distributions, use this to also provide the information about how your distribution responds to login requests. This configuration replaces the individual configuration fields in ManagedRuleGroupConfig and provides additional feature configuration. For information about using the ATP managed rule group, see [WAF Fraud Control account takeover prevention (ATP) rule group](https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-atp.html) and [WAF Fraud Control account takeover prevention (ATP)](https://docs.aws.amazon.com/waf/latest/developerguide/waf-atp.html) in the WAF Developer Guide.
         public var awsManagedRulesATPRuleSet: WAFV2ClientTypes.AWSManagedRulesATPRuleSet?
         /// Additional configuration for using the anti-DDoS managed rule group, AWSManagedRulesAntiDDoSRuleSet. Use this to configure anti-DDoS behavior for the rule group. For information about using the anti-DDoS managed rule group, see [WAF Anti-DDoS rule group](https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-anti-ddos.html) and [Distributed Denial of Service (DDoS) prevention](https://docs.aws.amazon.com/waf/latest/developerguide/waf-anti-ddos.html) in the WAF Developer Guide.
@@ -2718,6 +2859,7 @@ extension WAFV2ClientTypes {
 
         public init(
             awsManagedRulesACFPRuleSet: WAFV2ClientTypes.AWSManagedRulesACFPRuleSet? = nil,
+            awsManagedRulesAISecurityRuleSet: WAFV2ClientTypes.AWSManagedRulesAISecurityRuleSet? = nil,
             awsManagedRulesATPRuleSet: WAFV2ClientTypes.AWSManagedRulesATPRuleSet? = nil,
             awsManagedRulesAntiDDoSRuleSet: WAFV2ClientTypes.AWSManagedRulesAntiDDoSRuleSet? = nil,
             awsManagedRulesBotControlRuleSet: WAFV2ClientTypes.AWSManagedRulesBotControlRuleSet? = nil,
@@ -2727,6 +2869,7 @@ extension WAFV2ClientTypes {
             usernameField: WAFV2ClientTypes.UsernameField? = nil
         ) {
             self.awsManagedRulesACFPRuleSet = awsManagedRulesACFPRuleSet
+            self.awsManagedRulesAISecurityRuleSet = awsManagedRulesAISecurityRuleSet
             self.awsManagedRulesATPRuleSet = awsManagedRulesATPRuleSet
             self.awsManagedRulesAntiDDoSRuleSet = awsManagedRulesAntiDDoSRuleSet
             self.awsManagedRulesBotControlRuleSet = awsManagedRulesBotControlRuleSet
@@ -3478,6 +3621,173 @@ extension WAFV2ClientTypes {
 
 extension WAFV2ClientTypes {
 
+    /// An API endpoint pattern that an API security event involves.
+    public struct ApiPattern: Swift.Sendable {
+        /// The domains that the API pattern was observed on. For example, api.example.com.
+        public var domains: [Swift.String]?
+        /// The HTTP method of the API pattern. For example, GET or POST.
+        public var method: Swift.String?
+        /// The normalized URI path of the API pattern. Templated path segments are shown in braces. For example, /api/v1/accounts/{id}.
+        public var pathPattern: Swift.String?
+        /// The port of the API pattern. For example, 443.
+        public var port: Swift.Int
+
+        public init(
+            domains: [Swift.String]? = nil,
+            method: Swift.String? = nil,
+            pathPattern: Swift.String? = nil,
+            port: Swift.Int = 0
+        ) {
+            self.domains = domains
+            self.method = method
+            self.pathPattern = pathPattern
+            self.port = port
+        }
+    }
+}
+
+extension WAFV2ClientTypes {
+
+    /// An API pattern to filter events by, used in [ListEvents] and [ListEventsByWebACL].
+    public struct ApiPatternFilter: Swift.Sendable {
+        /// The domains that you want the filter to match. You can specify up to 10 domains.
+        public var domains: [Swift.String]?
+        /// The HTTP method that you want the filter to match. For example, GET or POST.
+        public var method: Swift.String?
+        /// The normalized URI path that you want the filter to match. For example, /api/v1/accounts/{id}.
+        public var pathPattern: Swift.String?
+        /// The port that you want the filter to match. For example, 443.
+        public var port: Swift.Int
+
+        public init(
+            domains: [Swift.String]? = nil,
+            method: Swift.String? = nil,
+            pathPattern: Swift.String? = nil,
+            port: Swift.Int = 0
+        ) {
+            self.domains = domains
+            self.method = method
+            self.pathPattern = pathPattern
+            self.port = port
+        }
+    }
+}
+
+extension WAFV2ClientTypes {
+
+    public enum Confidence: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case high
+        case low
+        case medium
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [Confidence] {
+            return [
+                .high,
+                .low,
+                .medium
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .high: return "HIGH"
+            case .low: return "LOW"
+            case .medium: return "MEDIUM"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WAFV2ClientTypes {
+
+    /// A reference to an event actor that is associated with an API security event.
+    public struct EventActorReference: Swift.Sendable {
+        /// The unique identifier of the event actor. You provide this to [GetEventActor] to retrieve the details of the event actor.
+        public var eventActorId: Swift.String?
+        /// The observed identifier of the event actor. For example, a client IP address or an authentication fingerprint.
+        public var eventActorValue: Swift.String?
+
+        public init(
+            eventActorId: Swift.String? = nil,
+            eventActorValue: Swift.String? = nil
+        ) {
+            self.eventActorId = eventActorId
+            self.eventActorValue = eventActorValue
+        }
+    }
+}
+
+extension WAFV2ClientTypes {
+
+    /// A change to the label, confidence, or API patterns of an API security event.
+    public struct EventTimelineEntry: Swift.Sendable {
+        /// The API patterns that the event involved at the time of the change.
+        public var apiPatterns: [WAFV2ClientTypes.ApiPattern]?
+        /// The time of the change.
+        public var changeTime: Foundation.Date?
+        /// The confidence level of the event detection at the time of the change: LOW, MEDIUM, or HIGH.
+        public var confidence: WAFV2ClientTypes.Confidence?
+        /// The fully qualified name of the label that was assigned to the event at the time of the change.
+        public var label: Swift.String?
+
+        public init(
+            apiPatterns: [WAFV2ClientTypes.ApiPattern]? = nil,
+            changeTime: Foundation.Date? = nil,
+            confidence: WAFV2ClientTypes.Confidence? = nil,
+            label: Swift.String? = nil
+        ) {
+            self.apiPatterns = apiPatterns
+            self.changeTime = changeTime
+            self.confidence = confidence
+            self.label = label
+        }
+    }
+}
+
+extension WAFV2ClientTypes {
+
+    /// The API security details of an event.
+    public struct ApiSecurityEventDetail: Swift.Sendable {
+        /// The API patterns that the event involves. The list contains up to 20 API patterns.
+        public var apiPatterns: [WAFV2ClientTypes.ApiPattern]?
+        /// The API security threat category of the event. For example, API2:2023.
+        public var category: Swift.String?
+        /// The confidence level of the event detection: LOW, MEDIUM, or HIGH.
+        public var confidence: WAFV2ClientTypes.Confidence?
+        /// The event actors that are associated with the event. The list contains up to 20 event actors. To retrieve the details of an event actor, provide its EventActorId to [GetEventActor].
+        public var eventActors: [WAFV2ClientTypes.EventActorReference]?
+        /// The fully qualified name of the label that WAF assigned to the event. For example, awswaf:managed:aws:api-security:credential-stuffing-high.
+        public var label: Swift.String?
+        /// The changes to the event's label, confidence, and API patterns over time, ordered from oldest to newest. The list contains up to 32 entries. For [ListEvents] and [ListEventsByWebACL], this is returned only if you specify TIMELINE in the request Include setting.
+        public var timeline: [WAFV2ClientTypes.EventTimelineEntry]?
+
+        public init(
+            apiPatterns: [WAFV2ClientTypes.ApiPattern]? = nil,
+            category: Swift.String? = nil,
+            confidence: WAFV2ClientTypes.Confidence? = nil,
+            eventActors: [WAFV2ClientTypes.EventActorReference]? = nil,
+            label: Swift.String? = nil,
+            timeline: [WAFV2ClientTypes.EventTimelineEntry]? = nil
+        ) {
+            self.apiPatterns = apiPatterns
+            self.category = category
+            self.confidence = confidence
+            self.eventActors = eventActors
+            self.label = label
+            self.timeline = timeline
+        }
+    }
+}
+
+extension WAFV2ClientTypes {
+
     /// Application details defined during the web ACL creation process. Application attributes help WAF give recommendations for protection packs.
     public struct ApplicationAttribute: Swift.Sendable {
         /// Specifies the attribute name.
@@ -3515,9 +3825,11 @@ extension WAFV2ClientTypes {
     public enum AssociatedResourceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case agentcoreGateway
         case apiGateway
+        case applicationLoadBalancer
         case appRunnerService
         case cloudfront
         case cognitoUserPool
+        case elbProxy
         case verifiedAccessInstance
         case sdkUnknown(Swift.String)
 
@@ -3525,9 +3837,11 @@ extension WAFV2ClientTypes {
             return [
                 .agentcoreGateway,
                 .apiGateway,
+                .applicationLoadBalancer,
                 .appRunnerService,
                 .cloudfront,
                 .cognitoUserPool,
+                .elbProxy,
                 .verifiedAccessInstance
             ]
         }
@@ -3541,9 +3855,11 @@ extension WAFV2ClientTypes {
             switch self {
             case .agentcoreGateway: return "AGENTCORE_GATEWAY"
             case .apiGateway: return "API_GATEWAY"
+            case .applicationLoadBalancer: return "APPLICATION_LOAD_BALANCER"
             case .appRunnerService: return "APP_RUNNER_SERVICE"
             case .cloudfront: return "CLOUDFRONT"
             case .cognitoUserPool: return "COGNITO_USER_POOL"
+            case .elbProxy: return "ELB_PROXY"
             case .verifiedAccessInstance: return "VERIFIED_ACCESS_INSTANCE"
             case let .sdkUnknown(s): return s
             }
@@ -3651,9 +3967,11 @@ extension WAFV2ClientTypes {
         case associableResource
         case associatedResourceType
         case atpRuleSetResponseInspection
+        case bedrockGuardrails
         case bodyParsingFallbackBehavior
         case byteMatchStatement
         case challengeConfig
+        case challengeJavascriptSdkInjectionConfig
         case changePropagationStatus
         case cookieMatchPattern
         case customKeys
@@ -3705,6 +4023,7 @@ extension WAFV2ClientTypes {
         case resourceArn
         case resourceType
         case responseContentType
+        case roleArn
         case rule
         case ruleAction
         case ruleGroup
@@ -3732,9 +4051,11 @@ extension WAFV2ClientTypes {
                 .associableResource,
                 .associatedResourceType,
                 .atpRuleSetResponseInspection,
+                .bedrockGuardrails,
                 .bodyParsingFallbackBehavior,
                 .byteMatchStatement,
                 .challengeConfig,
+                .challengeJavascriptSdkInjectionConfig,
                 .changePropagationStatus,
                 .cookieMatchPattern,
                 .customKeys,
@@ -3786,6 +4107,7 @@ extension WAFV2ClientTypes {
                 .resourceArn,
                 .resourceType,
                 .responseContentType,
+                .roleArn,
                 .rule,
                 .ruleAction,
                 .ruleGroup,
@@ -3819,9 +4141,11 @@ extension WAFV2ClientTypes {
             case .associableResource: return "ASSOCIABLE_RESOURCE"
             case .associatedResourceType: return "ASSOCIATED_RESOURCE_TYPE"
             case .atpRuleSetResponseInspection: return "ATP_RULE_SET_RESPONSE_INSPECTION"
+            case .bedrockGuardrails: return "BEDROCK_GUARDRAILS"
             case .bodyParsingFallbackBehavior: return "BODY_PARSING_FALLBACK_BEHAVIOR"
             case .byteMatchStatement: return "BYTE_MATCH_STATEMENT"
             case .challengeConfig: return "CHALLENGE_CONFIG"
+            case .challengeJavascriptSdkInjectionConfig: return "CHALLENGE_JAVASCRIPT_SDK_INJECTION_CONFIG"
             case .changePropagationStatus: return "CHANGE_PROPAGATION_STATUS"
             case .cookieMatchPattern: return "COOKIE_MATCH_PATTERN"
             case .customKeys: return "CUSTOM_KEYS"
@@ -3873,6 +4197,7 @@ extension WAFV2ClientTypes {
             case .resourceArn: return "RESOURCE_ARN"
             case .resourceType: return "RESOURCE_TYPE"
             case .responseContentType: return "RESPONSE_CONTENT_TYPE"
+            case .roleArn: return "ROLE_ARN"
             case .rule: return "RULE"
             case .ruleAction: return "RULE_ACTION"
             case .ruleGroup: return "RULE_GROUP"
@@ -4018,6 +4343,8 @@ public struct AssociateWebACLInput: Swift.Sendable {
     ///
     /// * For an Application Load Balancer: arn:partition:elasticloadbalancing:region:account-id:loadbalancer/app/load-balancer-name/load-balancer-id
     ///
+    /// * For an Elastic Load Balancing for Envoy proxy: arn:partition:elasticloadbalancing:region:account-id:proxy/proxy-name:proxy-id
+    ///
     /// * For an Amazon API Gateway REST API: arn:partition:apigateway:region::/restapis/api-id/stages/stage-name
     ///
     /// * For an AppSync GraphQL API: arn:partition:appsync:region:account-id:apis/GraphQLApiId
@@ -4029,6 +4356,8 @@ public struct AssociateWebACLInput: Swift.Sendable {
     /// * For an Amazon Web Services Verified Access instance: arn:partition:ec2:region:account-id:verified-access-instance/instance-id
     ///
     /// * For an Amplify application: arn:partition:amplify:region:account-id:apps/app-id
+    ///
+    /// * For an Amazon Web Services Amplify Gen 3 application: arn:partition:amplifygen3:region:account-id:app/app-name
     ///
     /// * For an Amazon Bedrock AgentCore Gateway: arn:partition:bedrock-agentcore:region:account-id:gateway/gateway-id
     /// This member is required.
@@ -4053,11 +4382,21 @@ public struct AssociateWebACLOutput: Swift.Sendable {
 
 extension WAFV2ClientTypes {
 
+    /// Specifies whether the associated CloudFront distribution inserts the WAF challenge JavaScript SDK into the HTML responses that it returns. The structure is empty: including it turns insertion on, and removing it turns insertion off. This is used in the ChallengeJavascriptSdkInjection map of the AssociationConfig of the web ACL. The map key identifies the resource type and must be CLOUDFRONT. JSON specification: "CLOUDFRONT": {}
+    public struct ChallengeJavascriptSdkInjectionConfig: Swift.Sendable {
+
+        public init() { }
+    }
+}
+
+extension WAFV2ClientTypes {
+
     public enum SizeInspectionLimit: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case kb16
         case kb32
         case kb48
         case kb64
+        case kb8
         case sdkUnknown(Swift.String)
 
         public static var allCases: [SizeInspectionLimit] {
@@ -4065,7 +4404,8 @@ extension WAFV2ClientTypes {
                 .kb16,
                 .kb32,
                 .kb48,
-                .kb64
+                .kb64,
+                .kb8
             ]
         }
 
@@ -4080,6 +4420,7 @@ extension WAFV2ClientTypes {
             case .kb32: return "KB_32"
             case .kb48: return "KB_48"
             case .kb64: return "KB_64"
+            case .kb8: return "KB_8"
             case let .sdkUnknown(s): return s
             }
         }
@@ -4088,9 +4429,9 @@ extension WAFV2ClientTypes {
 
 extension WAFV2ClientTypes {
 
-    /// Customizes the maximum size of the request body that your protected CloudFront, API Gateway, Amazon Cognito, App Runner, and Verified Access resources forward to WAF for inspection. The default size is 16 KB (16,384 bytes). You can change the setting for any of the available resource types. You are charged additional fees when your protected resources forward body sizes that are larger than the default. For more information, see [WAF Pricing](http://aws.amazon.com/waf/pricing/). Example JSON:  { "API_GATEWAY": "KB_48", "APP_RUNNER_SERVICE": "KB_32" } For Application Load Balancer and AppSync, the limit is fixed at 8 KB (8,192 bytes). This is used in the AssociationConfig of the web ACL.
+    /// Customizes the maximum size of the request body that your protected Application Load Balancer, CloudFront, API Gateway, Amazon Cognito, App Runner, Verified Access, and Elastic Load Balancing for Envoy resources forward to WAF for inspection. The default size is 8 KB (8,192 bytes) for Application Load Balancer and 16 KB (16,384 bytes) for the other resource types. You can change the setting for any of the available resource types. You are charged additional fees when your protected resources forward body sizes that are larger than the default. For more information, see [WAF Pricing](http://aws.amazon.com/waf/pricing/). Example JSON:  { "API_GATEWAY": "KB_48", "APP_RUNNER_SERVICE": "KB_32", "APPLICATION_LOAD_BALANCER": "KB_16" } For AppSync, the limit is fixed at 8 KB (8,192 bytes). This is used in the AssociationConfig of the web ACL.
     public struct RequestBodyAssociatedResourceTypeConfig: Swift.Sendable {
-        /// Specifies the maximum size of the web request body component that an associated CloudFront, API Gateway, Amazon Cognito, App Runner, or Verified Access resource should send to WAF for inspection. This applies to statements in the web ACL that inspect the body or JSON body. Default: 16 KB (16,384 bytes)
+        /// Specifies the maximum size of the web request body component that an associated Application Load Balancer, CloudFront, API Gateway, Amazon Cognito, App Runner, Verified Access, or Elastic Load Balancing for Envoy resource should send to WAF for inspection. This applies to statements in the web ACL that inspect the body or JSON body. You can specify KB_8 only for Application Load Balancer, with the APPLICATION_LOAD_BALANCER resource type. Default: 8 KB (8,192 bytes) for Application Load Balancer and 16 KB (16,384 bytes) for the other resource types
         /// This member is required.
         public var defaultSizeInspectionLimit: WAFV2ClientTypes.SizeInspectionLimit?
 
@@ -4104,14 +4445,27 @@ extension WAFV2ClientTypes {
 
 extension WAFV2ClientTypes {
 
-    /// Specifies custom configurations for the associations between the web ACL and protected resources. Use this to customize the maximum size of the request body that your protected resources forward to WAF for inspection. You can customize this setting for CloudFront, API Gateway, Amazon Cognito, App Runner, or Verified Access resources. The default setting is 16 KB (16,384 bytes). You are charged additional fees when your protected resources forward body sizes that are larger than the default. For more information, see [WAF Pricing](http://aws.amazon.com/waf/pricing/). For Application Load Balancer and AppSync, the limit is fixed at 8 KB (8,192 bytes).
+    /// Specifies custom configurations for the associations between the web ACL and protected resources. Use this to customize the maximum size of the request body that your protected resources forward to WAF for inspection. You can customize this setting for Application Load Balancer, CloudFront, API Gateway, Amazon Cognito, App Runner, Verified Access, or Elastic Load Balancing for Envoy resources. The default setting is 8 KB (8,192 bytes) for Application Load Balancer and 16 KB (16,384 bytes) for the other resource types. You are charged additional fees when your protected resources forward body sizes that are larger than the default. For more information, see [WAF Pricing](http://aws.amazon.com/waf/pricing/). For AppSync, the limit is fixed at 8 KB (8,192 bytes). You can also use this to have your CloudFront distributions insert the WAF challenge JavaScript SDK into the HTML responses that they return. For more information, see the ChallengeJavascriptSdkInjection setting.
     public struct AssociationConfig: Swift.Sendable {
-        /// Customizes the maximum size of the request body that your protected CloudFront, API Gateway, Amazon Cognito, App Runner, and Verified Access resources forward to WAF for inspection. The default size is 16 KB (16,384 bytes). You can change the setting for any of the available resource types. You are charged additional fees when your protected resources forward body sizes that are larger than the default. For more information, see [WAF Pricing](http://aws.amazon.com/waf/pricing/). Example JSON:  { "API_GATEWAY": "KB_48", "APP_RUNNER_SERVICE": "KB_32" } For Application Load Balancer and AppSync, the limit is fixed at 8 KB (8,192 bytes).
+        /// Specifies the CloudFront distributions that insert the WAF challenge JavaScript SDK into the HTML responses that they return. When you enable this setting for a distribution, you do not add the SDK to your web pages yourself. You can configure this setting only for CloudFront distributions, using the CLOUDFRONT map key. WAF rejects any other resource type, and the setting is not available for regional resources. To configure it, use the CloudFront scope. Your web ACL must also contain at least one of the following qualifying managed rule groups. WAF Bot Control qualifies only at the TARGETED inspection level, not at COMMON:
+        ///
+        /// * The WAF Bot Control managed rule group AWSManagedRulesBotControlRuleSet, with the inspection level set to TARGETED.
+        ///
+        /// * The WAF Fraud Control account takeover prevention (ATP) managed rule group AWSManagedRulesATPRuleSet.
+        ///
+        /// * The WAF Fraud Control account creation fraud prevention (ACFP) managed rule group AWSManagedRulesACFPRuleSet.
+        ///
+        ///
+        /// If you remove the last qualifying managed rule group from the web ACL, or lower the WAF Bot Control inspection level from TARGETED to COMMON, you must remove this setting in the same update. Otherwise, WAF rejects the update. Example JSON:  { "CLOUDFRONT": {} } If you omit this setting, CloudFront does not insert the SDK. When you omit it from a web ACL that previously used it, cached HTML that already contains the SDK is still served until it expires, or until you invalidate the cache for that distribution. For more information, see [Automatic SDK integration for CloudFront distributions](https://docs.aws.amazon.com/waf/latest/developerguide/waf-challenge-javascript-sdk-injection.html) in the WAF Developer Guide.
+        public var challengeJavascriptSdkInjection: [Swift.String: WAFV2ClientTypes.ChallengeJavascriptSdkInjectionConfig]?
+        /// Customizes the maximum size of the request body that your protected Application Load Balancer, CloudFront, API Gateway, Amazon Cognito, App Runner, Verified Access, and Elastic Load Balancing for Envoy resources forward to WAF for inspection. The default size is 8 KB (8,192 bytes) for Application Load Balancer and 16 KB (16,384 bytes) for the other resource types. You can change the setting for any of the available resource types. You are charged additional fees when your protected resources forward body sizes that are larger than the default. For more information, see [WAF Pricing](http://aws.amazon.com/waf/pricing/). Example JSON:  { "API_GATEWAY": "KB_48", "APP_RUNNER_SERVICE": "KB_32", "APPLICATION_LOAD_BALANCER": "KB_16" } For AppSync, the limit is fixed at 8 KB (8,192 bytes).
         public var requestBody: [Swift.String: WAFV2ClientTypes.RequestBodyAssociatedResourceTypeConfig]?
 
         public init(
+            challengeJavascriptSdkInjection: [Swift.String: WAFV2ClientTypes.ChallengeJavascriptSdkInjectionConfig]? = nil,
             requestBody: [Swift.String: WAFV2ClientTypes.RequestBodyAssociatedResourceTypeConfig]? = nil
         ) {
+            self.challengeJavascriptSdkInjection = challengeJavascriptSdkInjection
             self.requestBody = requestBody
         }
     }
@@ -4343,7 +4697,7 @@ public struct CheckCapacityOutput: Swift.Sendable {
 }
 
 public struct CreateAPIKeyInput: Swift.Sendable {
-    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
     ///
     /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
     ///
@@ -4547,7 +4901,7 @@ public struct CreateIPSetInput: Swift.Sendable {
     /// The name of the IP set. You cannot change the name of an IPSet after you create it.
     /// This member is required.
     public var name: Swift.String?
-    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
     ///
     /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
     ///
@@ -4625,7 +4979,7 @@ public struct CreateRegexPatternSetInput: Swift.Sendable {
     /// Array of regular expression strings.
     /// This member is required.
     public var regularExpressionList: [WAFV2ClientTypes.Regex]?
-    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
     ///
     /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
     ///
@@ -4747,6 +5101,133 @@ extension WAFV2ClientTypes {
 
 extension WAFV2ClientTypes {
 
+    /// The blockchain network for a connected account. Production networks only. Test networks are not supported because connected accounts settle production payments only. Valid values:
+    ///
+    /// * BASE - Base mainnet.
+    ///
+    /// * SOLANA - Solana mainnet.
+    public enum ConnectedAccountChain: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case base
+        case solana
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ConnectedAccountChain] {
+            return [
+                .base,
+                .solana
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .base: return "BASE"
+            case .solana: return "SOLANA"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WAFV2ClientTypes {
+
+    public enum CryptoCurrency: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case usdc
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CryptoCurrency] {
+            return [
+                .usdc
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .usdc: return "USDC"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WAFV2ClientTypes {
+
+    /// The price per request for a connected account payment network, specifying the amount and cryptocurrency.
+    public struct ConnectedAccountPrice: Swift.Sendable {
+        /// The price per request as a decimal string in the specified currency. Valid values range from 0.01 to 999999.99 USDC, with up to two decimal places. Sub-cent amounts are not supported.
+        /// This member is required.
+        public var amount: Swift.String?
+        /// The cryptocurrency for payment. Currently only USDC is supported.
+        /// This member is required.
+        public var currency: WAFV2ClientTypes.CryptoCurrency?
+
+        public init(
+            amount: Swift.String? = nil,
+            currency: WAFV2ClientTypes.CryptoCurrency? = nil
+        ) {
+            self.amount = amount
+            self.currency = currency
+        }
+    }
+}
+
+extension WAFV2ClientTypes {
+
+    /// A per-network configuration for a connected account, specifying the blockchain network and the price per request. Unlike PaymentNetwork, you do not provide a wallet address; the receiving address is managed for the connected account.
+    public struct ConnectedAccountChainConfig: Swift.Sendable {
+        /// The blockchain network for receiving payments through the connected account. Test networks are not supported for connected accounts. Valid values:
+        ///
+        /// * BASE - Base mainnet.
+        ///
+        /// * SOLANA - Solana mainnet.
+        /// This member is required.
+        public var chain: WAFV2ClientTypes.ConnectedAccountChain?
+        /// The price configuration for this network. Currently supports a single price entry in USDC.
+        /// This member is required.
+        public var prices: [WAFV2ClientTypes.ConnectedAccountPrice]?
+
+        public init(
+            chain: WAFV2ClientTypes.ConnectedAccountChain? = nil,
+            prices: [WAFV2ClientTypes.ConnectedAccountPrice]? = nil
+        ) {
+            self.chain = chain
+            self.prices = prices
+        }
+    }
+}
+
+extension WAFV2ClientTypes {
+
+    /// A connected account configuration for AI bot monetization. Specifies the connected account that payments settle to and the per-network pricing. Settlement through a connected account is an alternative to the self-managed wallets in CryptoConfig; wallet addresses are managed for the connected account rather than configured by you. If the referenced connected account is not active or not enabled for crypto settlement, the CreateWebACL, UpdateWebACL, CreateRuleGroup, or UpdateRuleGroup request that includes it is rejected. Specifically, a request that references the account is rejected with WAFInvalidOperationException if the account or its crypto settlement capability isn't active, WAFNonexistentItemException if the ARN no longer exists, AccessDeniedException if you don't have payments:GetConnectedAccount, or WAFInvalidParameterException if the ARN is invalid or the partition is unsupported. Connected accounts are available only in the commercial Amazon Web Services partition.
+    public struct ConnectedAccountConfig: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the connected account that payments settle to. You obtain this ARN from Payment preferences > Connected accounts in the Amazon Web Services Billing and Cost Management console. For more information, see [Managing connected accounts](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-connected-accounts.html). The connected account must be active and enabled for crypto settlement; otherwise the request is rejected. To use a connected account, you must have the payments:GetConnectedAccount permission on this ARN.
+        /// This member is required.
+        public var connectedAccountArn: Swift.String?
+        /// The per-network configurations for the connected account. You can specify 1 to 2 networks. Each entry specifies a blockchain network and the price for each request.
+        /// This member is required.
+        public var paymentNetworks: [WAFV2ClientTypes.ConnectedAccountChainConfig]?
+
+        public init(
+            connectedAccountArn: Swift.String? = nil,
+            paymentNetworks: [WAFV2ClientTypes.ConnectedAccountChainConfig]? = nil
+        ) {
+            self.connectedAccountArn = connectedAccountArn
+            self.paymentNetworks = paymentNetworks
+        }
+    }
+}
+
+extension WAFV2ClientTypes {
+
     public enum BlockchainChain: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case base
         case baseSepolia
@@ -4774,32 +5255,6 @@ extension WAFV2ClientTypes {
             case .baseSepolia: return "BASE_SEPOLIA"
             case .solana: return "SOLANA"
             case .solanaDevnet: return "SOLANA_DEVNET"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-extension WAFV2ClientTypes {
-
-    public enum CryptoCurrency: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case usdc
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [CryptoCurrency] {
-            return [
-                .usdc
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .usdc: return "USDC"
             case let .sdkUnknown(s): return s
             }
         }
@@ -4900,17 +5355,25 @@ extension WAFV2ClientTypes {
 
 extension WAFV2ClientTypes {
 
-    /// The monetization configuration for a web ACL or rule group. Specifies the cryptocurrency payment networks and currency mode for AI bot monetization. You must provide this configuration when any rule in the web ACL or rule group uses the Monetize action.
+    /// The monetization configuration for a web ACL or rule group. Specifies the payment settlement options (self-managed crypto wallets in CryptoConfig, a connected account in ConnectedAccountConfigs, or both) and the currency mode for artificial intelligence (AI) bot monetization. You must provide this configuration when any rule in the web ACL or rule group uses the Monetize action.
     public struct MonetizationConfig: Swift.Sendable {
+        /// The connected account configurations for settling AI bot payments through a connected account with a supported third-party payment provider (Stripe), as an alternative to the self-managed wallets in CryptoConfig. You can provide CryptoConfig, ConnectedAccountConfigs, or both; however, a given blockchain network (chain) can be used by only one of them. Currently supports exactly one connected account.
+        public var connectedAccountConfigs: [WAFV2ClientTypes.ConnectedAccountConfig]?
         /// The cryptocurrency payment configuration, including the blockchain networks and wallet addresses where you receive payments.
         public var cryptoConfig: WAFV2ClientTypes.CryptoConfig?
-        /// Specifies whether the configuration uses real or test currency. Set to REAL to settle payments in USDC on production blockchain networks (Base, Solana). Set to TEST to settle on testnet networks (Base Sepolia, Solana Devnet) with tokens that have no monetary value. If not specified, defaults to REAL.
+        /// Specifies whether the configuration uses real or test currency. If not specified, defaults to REAL. Connected account configurations support production settlement only; TEST is not supported when ConnectedAccountConfigs is present. Valid values:
+        ///
+        /// * REAL - Settle payments in USDC on production blockchain networks (Base, Solana).
+        ///
+        /// * TEST - Settle on testnet networks (Base Sepolia, Solana Devnet) with tokens that have no monetary value.
         public var currencyMode: WAFV2ClientTypes.CurrencyMode?
 
         public init(
+            connectedAccountConfigs: [WAFV2ClientTypes.ConnectedAccountConfig]? = nil,
             cryptoConfig: WAFV2ClientTypes.CryptoConfig? = nil,
             currencyMode: WAFV2ClientTypes.CurrencyMode? = nil
         ) {
+            self.connectedAccountConfigs = connectedAccountConfigs
             self.cryptoConfig = cryptoConfig
             self.currencyMode = currencyMode
         }
@@ -5228,7 +5691,7 @@ public struct DeleteAPIKeyInput: Swift.Sendable {
     /// The encrypted API key that you want to delete.
     /// This member is required.
     public var apiKey: Swift.String?
-    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
     ///
     /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
     ///
@@ -5311,7 +5774,7 @@ public struct DeleteIPSetInput: Swift.Sendable {
     /// The name of the IP set. You cannot change the name of an IPSet after you create it.
     /// This member is required.
     public var name: Swift.String?
-    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
     ///
     /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
     ///
@@ -5447,7 +5910,7 @@ public struct DeleteRegexPatternSetInput: Swift.Sendable {
     /// The name of the set. You cannot change the name after you create the set.
     /// This member is required.
     public var name: Swift.String?
-    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
     ///
     /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
     ///
@@ -5483,7 +5946,7 @@ public struct DeleteRuleGroupInput: Swift.Sendable {
     /// The name of the rule group. You cannot change the name of a rule group after you create it.
     /// This member is required.
     public var name: Swift.String?
-    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
     ///
     /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
     ///
@@ -5519,7 +5982,7 @@ public struct DeleteWebACLInput: Swift.Sendable {
     /// The name of the web ACL. You cannot change the name of a web ACL after you create it.
     /// This member is required.
     public var name: Swift.String?
-    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
     ///
     /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
     ///
@@ -5546,7 +6009,7 @@ public struct DeleteWebACLOutput: Swift.Sendable {
 }
 
 public struct DescribeAllManagedProductsInput: Swift.Sendable {
-    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
     ///
     /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
     ///
@@ -5620,7 +6083,7 @@ public struct DescribeAllManagedProductsOutput: Swift.Sendable {
 }
 
 public struct DescribeManagedProductsByVendorInput: Swift.Sendable {
-    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
     ///
     /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
     ///
@@ -5655,7 +6118,7 @@ public struct DescribeManagedRuleGroupInput: Swift.Sendable {
     /// The name of the managed rule group. You use this, along with the vendor name, to identify the rule group.
     /// This member is required.
     public var name: Swift.String?
-    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
     ///
     /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
     ///
@@ -5763,6 +6226,8 @@ public struct DisassociateWebACLInput: Swift.Sendable {
     ///
     /// * For an Application Load Balancer: arn:partition:elasticloadbalancing:region:account-id:loadbalancer/app/load-balancer-name/load-balancer-id
     ///
+    /// * For an Elastic Load Balancing for Envoy proxy: arn:partition:elasticloadbalancing:region:account-id:proxy/proxy-name:proxy-id
+    ///
     /// * For an Amazon API Gateway REST API: arn:partition:apigateway:region::/restapis/api-id/stages/stage-name
     ///
     /// * For an AppSync GraphQL API: arn:partition:appsync:region:account-id:apis/GraphQLApiId
@@ -5774,6 +6239,8 @@ public struct DisassociateWebACLInput: Swift.Sendable {
     /// * For an Amazon Web Services Verified Access instance: arn:partition:ec2:region:account-id:verified-access-instance/instance-id
     ///
     /// * For an Amplify application: arn:partition:amplify:region:account-id:apps/app-id
+    ///
+    /// * For an Amazon Web Services Amplify Gen 3 application: arn:partition:amplifygen3:region:account-id:app/app-name
     ///
     /// * For an Amazon Bedrock AgentCore Gateway: arn:partition:bedrock-agentcore:region:account-id:gateway/gateway-id
     /// This member is required.
@@ -5852,7 +6319,7 @@ public struct GetDecryptedAPIKeyInput: Swift.Sendable {
     /// The encrypted API key.
     /// This member is required.
     public var apiKey: Swift.String?
-    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
     ///
     /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
     ///
@@ -5884,6 +6351,322 @@ public struct GetDecryptedAPIKeyOutput: Swift.Sendable {
     }
 }
 
+public struct GetEventInput: Swift.Sendable {
+    /// The unique identifier of the event. WAF returns the event ID in the responses to [ListEvents] and [ListEventsByWebACL].
+    /// This member is required.
+    public var eventId: Swift.String?
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    ///
+    /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
+    ///
+    /// * API and SDKs - For all calls, use the Region endpoint us-east-1.
+    /// This member is required.
+    public var scope: WAFV2ClientTypes.Scope?
+    /// The Amazon Resource Name (ARN) of the web ACL that the event is associated with.
+    /// This member is required.
+    public var webAclArn: Swift.String?
+
+    public init(
+        eventId: Swift.String? = nil,
+        scope: WAFV2ClientTypes.Scope? = nil,
+        webAclArn: Swift.String? = nil
+    ) {
+        self.eventId = eventId
+        self.scope = scope
+        self.webAclArn = webAclArn
+    }
+}
+
+extension WAFV2ClientTypes {
+
+    public enum EventCategory: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case apiSecurity
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [EventCategory] {
+            return [
+                .apiSecurity
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .apiSecurity: return "API_SECURITY"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WAFV2ClientTypes {
+
+    public enum EventStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case eventCompleted
+        case eventEnded
+        case eventInProgress
+        case eventStarted
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [EventStatus] {
+            return [
+                .eventCompleted,
+                .eventEnded,
+                .eventInProgress,
+                .eventStarted
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .eventCompleted: return "EVENT_COMPLETED"
+            case .eventEnded: return "EVENT_ENDED"
+            case .eventInProgress: return "EVENT_IN_PROGRESS"
+            case .eventStarted: return "EVENT_STARTED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WAFV2ClientTypes {
+
+    /// Information about an API security event, returned by [ListEvents], [ListEventsByWebACL], and [GetEvent].
+    public struct EventDetailSummary: Swift.Sendable {
+        /// The API security details of the event, such as the label, category, confidence, API patterns, and event actors.
+        public var apiSecurityEventDetail: WAFV2ClientTypes.ApiSecurityEventDetail?
+        /// The time when the event ended. This is not populated while the event is ongoing.
+        public var endTime: Foundation.Date?
+        /// The category of the event. The only supported value is API_SECURITY.
+        public var eventCategory: WAFV2ClientTypes.EventCategory?
+        /// The unique identifier of the event. You provide this to [GetEvent] to retrieve the details of the event.
+        /// This member is required.
+        public var eventId: Swift.String?
+        /// The current status of the event.
+        public var eventStatus: WAFV2ClientTypes.EventStatus?
+        /// The time when the event was last updated.
+        public var lastUpdatedTime: Foundation.Date?
+        /// The Amazon Resource Name (ARN) of the protected resource that the event is associated with.
+        public var resourceArn: Swift.String?
+        /// The time when the event started.
+        public var startTime: Foundation.Date?
+        /// The Amazon Resource Name (ARN) of the web ACL that the event is associated with.
+        public var webAclArn: Swift.String?
+
+        public init(
+            apiSecurityEventDetail: WAFV2ClientTypes.ApiSecurityEventDetail? = nil,
+            endTime: Foundation.Date? = nil,
+            eventCategory: WAFV2ClientTypes.EventCategory? = nil,
+            eventId: Swift.String? = nil,
+            eventStatus: WAFV2ClientTypes.EventStatus? = nil,
+            lastUpdatedTime: Foundation.Date? = nil,
+            resourceArn: Swift.String? = nil,
+            startTime: Foundation.Date? = nil,
+            webAclArn: Swift.String? = nil
+        ) {
+            self.apiSecurityEventDetail = apiSecurityEventDetail
+            self.endTime = endTime
+            self.eventCategory = eventCategory
+            self.eventId = eventId
+            self.eventStatus = eventStatus
+            self.lastUpdatedTime = lastUpdatedTime
+            self.resourceArn = resourceArn
+            self.startTime = startTime
+            self.webAclArn = webAclArn
+        }
+    }
+}
+
+public struct GetEventOutput: Swift.Sendable {
+    /// The details of the event.
+    public var event: WAFV2ClientTypes.EventDetailSummary?
+
+    public init(
+        event: WAFV2ClientTypes.EventDetailSummary? = nil
+    ) {
+        self.event = event
+    }
+}
+
+public struct GetEventActorInput: Swift.Sendable {
+    /// The unique identifier of the event actor. WAF returns the event actor ID in the event details of [ListEvents], [ListEventsByWebACL], and [GetEvent], and in the response to [ListEventActors].
+    /// This member is required.
+    public var eventActorId: Swift.String?
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    ///
+    /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
+    ///
+    /// * API and SDKs - For all calls, use the Region endpoint us-east-1.
+    /// This member is required.
+    public var scope: WAFV2ClientTypes.Scope?
+
+    public init(
+        eventActorId: Swift.String? = nil,
+        scope: WAFV2ClientTypes.Scope? = nil
+    ) {
+        self.eventActorId = eventActorId
+        self.scope = scope
+    }
+}
+
+extension WAFV2ClientTypes {
+
+    /// A change to the network attributes of an event actor.
+    public struct EventActorChange: Swift.Sendable {
+        /// The autonomous system number (ASN) that is associated with the client IP address after the change.
+        public var asn: Swift.String?
+        /// The name of the organization that owns the ASN after the change.
+        public var asnOrganization: Swift.String?
+        /// The time of the change.
+        public var changeTime: Foundation.Date?
+        /// The client IP address of the event actor after the change.
+        public var clientIp: Swift.String?
+        /// The country of the client IP address after the change.
+        public var country: Swift.String?
+        /// The TLS fingerprint of the event actor after the change, such as a JA3 or JA4 fingerprint.
+        public var tlsFingerprint: Swift.String?
+
+        public init(
+            asn: Swift.String? = nil,
+            asnOrganization: Swift.String? = nil,
+            changeTime: Foundation.Date? = nil,
+            clientIp: Swift.String? = nil,
+            country: Swift.String? = nil,
+            tlsFingerprint: Swift.String? = nil
+        ) {
+            self.asn = asn
+            self.asnOrganization = asnOrganization
+            self.changeTime = changeTime
+            self.clientIp = clientIp
+            self.country = country
+            self.tlsFingerprint = tlsFingerprint
+        }
+    }
+}
+
+extension WAFV2ClientTypes {
+
+    /// An API security event that an event actor is associated with.
+    public struct RelatedEvent: Swift.Sendable {
+        /// The API patterns that the event involves.
+        public var apiPatterns: [WAFV2ClientTypes.ApiPattern]?
+        /// The API security threat category of the event. For example, API2:2023.
+        public var category: Swift.String?
+        /// The confidence level of the event detection: LOW, MEDIUM, or HIGH.
+        public var confidence: WAFV2ClientTypes.Confidence?
+        /// The unique identifier of the event. You provide this to [GetEvent] to retrieve the details of the event.
+        public var eventId: Swift.String?
+        /// The fully qualified name of the label that WAF assigned to the event.
+        public var label: Swift.String?
+        /// The time when the event started.
+        public var startTime: Foundation.Date?
+
+        public init(
+            apiPatterns: [WAFV2ClientTypes.ApiPattern]? = nil,
+            category: Swift.String? = nil,
+            confidence: WAFV2ClientTypes.Confidence? = nil,
+            eventId: Swift.String? = nil,
+            label: Swift.String? = nil,
+            startTime: Foundation.Date? = nil
+        ) {
+            self.apiPatterns = apiPatterns
+            self.category = category
+            self.confidence = confidence
+            self.eventId = eventId
+            self.label = label
+            self.startTime = startTime
+        }
+    }
+}
+
+extension WAFV2ClientTypes {
+
+    /// The latest observed attributes of an event actor.
+    public struct EventActorDetailSummary: Swift.Sendable {
+        /// The autonomous system number (ASN) that is associated with the client IP address of the event actor.
+        public var asn: Swift.String?
+        /// The name of the organization that owns the ASN. For example, AMAZON-02.
+        public var asnOrganization: Swift.String?
+        /// A hash of the authentication credentials that the client of the event actor provides in the request. These can include a JSON Web Token (JWT), a JSON Web Encryption (JWE) token, an Amazon Web Services Signature Version 4 (SigV4) signature, or basic authentication credentials. You can use the fingerprint to match the same client across events and in your WAF logs.
+        public var authFingerprint: Swift.String?
+        /// The client IP address of the event actor.
+        public var clientIp: Swift.String?
+        /// The country of the client IP address of the event actor.
+        public var country: Swift.String?
+        /// The time when WAF first observed the event actor.
+        public var createdAt: Foundation.Date?
+        /// The unique identifier of the event actor.
+        /// This member is required.
+        public var eventActorId: Swift.String?
+        /// The TLS fingerprint of the event actor, such as a JA3 or JA4 fingerprint.
+        public var tlsFingerprint: Swift.String?
+
+        public init(
+            asn: Swift.String? = nil,
+            asnOrganization: Swift.String? = nil,
+            authFingerprint: Swift.String? = nil,
+            clientIp: Swift.String? = nil,
+            country: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            eventActorId: Swift.String? = nil,
+            tlsFingerprint: Swift.String? = nil
+        ) {
+            self.asn = asn
+            self.asnOrganization = asnOrganization
+            self.authFingerprint = authFingerprint
+            self.clientIp = clientIp
+            self.country = country
+            self.createdAt = createdAt
+            self.eventActorId = eventActorId
+            self.tlsFingerprint = tlsFingerprint
+        }
+    }
+}
+
+extension WAFV2ClientTypes {
+
+    /// The details of an event actor, returned by [GetEventActor].
+    public struct EventActorDetail: Swift.Sendable {
+        /// The history of changes to the network attributes of the event actor, ordered from oldest to newest. The list contains up to 20 entries.
+        public var changes: [WAFV2ClientTypes.EventActorChange]?
+        /// The API security events that the event actor is associated with. The list contains up to 20 events.
+        public var events: [WAFV2ClientTypes.RelatedEvent]?
+        /// The latest observed attributes of the event actor.
+        /// This member is required.
+        public var summary: WAFV2ClientTypes.EventActorDetailSummary?
+
+        public init(
+            changes: [WAFV2ClientTypes.EventActorChange]? = nil,
+            events: [WAFV2ClientTypes.RelatedEvent]? = nil,
+            summary: WAFV2ClientTypes.EventActorDetailSummary? = nil
+        ) {
+            self.changes = changes
+            self.events = events
+            self.summary = summary
+        }
+    }
+}
+
+public struct GetEventActorOutput: Swift.Sendable {
+    /// The details of the event actor.
+    public var eventActor: WAFV2ClientTypes.EventActorDetail?
+
+    public init(
+        eventActor: WAFV2ClientTypes.EventActorDetail? = nil
+    ) {
+        self.eventActor = eventActor
+    }
+}
+
 public struct GetIPSetInput: Swift.Sendable {
     /// A unique identifier for the set. This ID is returned in the responses to create and list commands. You provide it to operations like update and delete.
     /// This member is required.
@@ -5891,7 +6674,7 @@ public struct GetIPSetInput: Swift.Sendable {
     /// The name of the IP set. You cannot change the name of an IPSet after you create it.
     /// This member is required.
     public var name: Swift.String?
-    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
     ///
     /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
     ///
@@ -6210,7 +6993,7 @@ public struct GetManagedRuleSetInput: Swift.Sendable {
     /// The name of the managed rule set. You use this, along with the rule set ID, to identify the rule set. This name is assigned to the corresponding managed rule group, which your customers can access and use.
     /// This member is required.
     public var name: Swift.String?
-    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
     ///
     /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
     ///
@@ -6432,7 +7215,7 @@ public struct GetRateBasedStatementManagedKeysInput: Swift.Sendable {
     /// The name of the rate-based rule to get the keys for. If you have the rule defined inside a rule group that you're using in your web ACL, also provide the name of the rule group reference statement in the request parameter RuleGroupRuleName.
     /// This member is required.
     public var ruleName: Swift.String?
-    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
     ///
     /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
     ///
@@ -6502,7 +7285,7 @@ public struct GetRegexPatternSetInput: Swift.Sendable {
     /// The name of the set. You cannot change the name after you create the set.
     /// This member is required.
     public var name: Swift.String?
-    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
     ///
     /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
     ///
@@ -7206,7 +7989,7 @@ public struct GetRuleGroupInput: Swift.Sendable {
     public var id: Swift.String?
     /// The name of the rule group. You cannot change the name of a rule group after you create it.
     public var name: Swift.String?
-    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
     ///
     /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
     ///
@@ -7233,7 +8016,7 @@ public struct GetSampledRequestsInput: Swift.Sendable {
     /// The metric name assigned to the Rule or RuleGroup dimension for which you want a sample of requests.
     /// This member is required.
     public var ruleMetricName: Swift.String?
-    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
     ///
     /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
     ///
@@ -7492,7 +8275,7 @@ public struct GetTopPathStatisticsByTrafficInput: Swift.Sendable {
     /// The maximum number of top bots to include in the statistics for each path. Valid values are 1 to 10.
     /// This member is required.
     public var numberOfTopTrafficBotsPerPath: Swift.Int?
-    /// Specifies whether the web ACL is for an Amazon Web Services CloudFront distribution or for a regional application. A regional application can be an Application Load Balancer, an AppSync GraphQL API, an Amazon Cognito user pool, an Amazon Web Services App Runner service, or an Amazon Web Services Verified Access instance.
+    /// Specifies whether the web ACL is for an Amazon Web Services CloudFront distribution or for a regional application. A regional application can be an Application Load Balancer, an Elastic Load Balancing for Envoy proxy, an AppSync GraphQL API, an Amazon Cognito user pool, an Amazon Web Services App Runner service, or an Amazon Web Services Verified Access instance.
     /// This member is required.
     public var scope: WAFV2ClientTypes.Scope?
     /// The time window for which you want to retrieve path statistics. The time window must be within the data retention period for your web ACL.
@@ -7644,7 +8427,7 @@ public struct GetWebACLInput: Swift.Sendable {
     public var id: Swift.String?
     /// The name of the web ACL. You cannot change the name of a web ACL after you create it.
     public var name: Swift.String?
-    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
     ///
     /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
     ///
@@ -7669,6 +8452,8 @@ public struct GetWebACLForResourceInput: Swift.Sendable {
     ///
     /// * For an Application Load Balancer: arn:partition:elasticloadbalancing:region:account-id:loadbalancer/app/load-balancer-name/load-balancer-id
     ///
+    /// * For an Elastic Load Balancing for Envoy proxy: arn:partition:elasticloadbalancing:region:account-id:proxy/proxy-name:proxy-id
+    ///
     /// * For an Amazon API Gateway REST API: arn:partition:apigateway:region::/restapis/api-id/stages/stage-name
     ///
     /// * For an AppSync GraphQL API: arn:partition:appsync:region:account-id:apis/GraphQLApiId
@@ -7680,6 +8465,8 @@ public struct GetWebACLForResourceInput: Swift.Sendable {
     /// * For an Amazon Web Services Verified Access instance: arn:partition:ec2:region:account-id:verified-access-instance/instance-id
     ///
     /// * For an Amplify application: arn:partition:amplify:region:account-id:apps/app-id
+    ///
+    /// * For an Amazon Web Services Amplify Gen 3 application: arn:partition:amplifygen3:region:account-id:app/app-name
     ///
     /// * For an Amazon Bedrock AgentCore Gateway: arn:partition:bedrock-agentcore:region:account-id:gateway/gateway-id
     /// This member is required.
@@ -7697,7 +8484,7 @@ public struct ListAPIKeysInput: Swift.Sendable {
     public var limit: Swift.Int?
     /// When you request a list of objects with a Limit setting, if the number of objects that are still available for retrieval exceeds the limit, WAF returns a NextMarker value in the response. To retrieve the next batch of objects, provide the marker from the prior call in your next request.
     public var nextMarker: Swift.String?
-    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
     ///
     /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
     ///
@@ -7740,7 +8527,7 @@ public struct ListAvailableManagedRuleGroupsInput: Swift.Sendable {
     public var limit: Swift.Int?
     /// When you request a list of objects with a Limit setting, if the number of objects that are still available for retrieval exceeds the limit, WAF returns a NextMarker value in the response. To retrieve the next batch of objects, provide the marker from the prior call in your next request.
     public var nextMarker: Swift.String?
-    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
     ///
     /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
     ///
@@ -7809,7 +8596,7 @@ public struct ListAvailableManagedRuleGroupVersionsInput: Swift.Sendable {
     public var name: Swift.String?
     /// When you request a list of objects with a Limit setting, if the number of objects that are still available for retrieval exceeds the limit, WAF returns a NextMarker value in the response. To retrieve the next batch of objects, provide the marker from the prior call in your next request.
     public var nextMarker: Swift.String?
-    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
     ///
     /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
     ///
@@ -7873,12 +8660,400 @@ public struct ListAvailableManagedRuleGroupVersionsOutput: Swift.Sendable {
     }
 }
 
+extension WAFV2ClientTypes {
+
+    public enum EventActorSortBy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case eventCount
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [EventActorSortBy] {
+            return [
+                .eventCount
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .eventCount: return "EVENT_COUNT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct ListEventActorsInput: Swift.Sendable {
+    /// The maximum number of event actors that you want WAF to return for this request. Valid values are 1 to 100. If more event actors are available, WAF returns a NextMarker value in the response that you can use in a subsequent call to get the next batch of event actors.
+    public var limit: Swift.Int?
+    /// When you request a list of objects with a Limit setting, if the number of objects that are still available for retrieval exceeds the limit, WAF returns a NextMarker value in the response. To retrieve the next batch of objects, provide the marker from the prior call in your next request.
+    public var nextMarker: Swift.String?
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    ///
+    /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
+    ///
+    /// * API and SDKs - For all calls, use the Region endpoint us-east-1.
+    /// This member is required.
+    public var scope: WAFV2ClientTypes.Scope?
+    /// The field to sort event actors by. The only supported value is EVENT_COUNT.
+    public var sortBy: WAFV2ClientTypes.EventActorSortBy?
+    /// The time range for the event actors to return. The time window can't be longer than one year.
+    /// This member is required.
+    public var timeWindow: WAFV2ClientTypes.TimeWindow?
+
+    public init(
+        limit: Swift.Int? = nil,
+        nextMarker: Swift.String? = nil,
+        scope: WAFV2ClientTypes.Scope? = nil,
+        sortBy: WAFV2ClientTypes.EventActorSortBy? = nil,
+        timeWindow: WAFV2ClientTypes.TimeWindow? = nil
+    ) {
+        self.limit = limit
+        self.nextMarker = nextMarker
+        self.scope = scope
+        self.sortBy = sortBy
+        self.timeWindow = timeWindow
+    }
+}
+
+extension WAFV2ClientTypes {
+
+    /// High-level information about an event actor, returned by [ListEventActors].
+    public struct EventActorSummary: Swift.Sendable {
+        /// The autonomous system number (ASN) that is associated with the client IP address of the event actor.
+        public var asn: Swift.String?
+        /// The name of the organization that owns the ASN. For example, AMAZON-02.
+        public var asnOrganization: Swift.String?
+        /// A hash of the authentication credentials that the client of the event actor provides in the request. These can include a JSON Web Token (JWT), a JSON Web Encryption (JWE) token, an Amazon Web Services Signature Version 4 (SigV4) signature, or basic authentication credentials. You can use the fingerprint to match the same client across events and in your WAF logs.
+        public var authFingerprint: Swift.String?
+        /// The client IP address of the event actor.
+        public var clientIp: Swift.String?
+        /// The country of the client IP address of the event actor.
+        public var country: Swift.String?
+        /// The time when WAF first observed the event actor.
+        public var createdAt: Foundation.Date?
+        /// The unique identifier of the event actor. You provide this to [GetEventActor] to retrieve the details of the event actor.
+        /// This member is required.
+        public var eventActorId: Swift.String?
+        /// The number of API security events that the event actor is associated with in the requested time window.
+        public var eventCount: Swift.Int
+        /// The TLS fingerprint of the event actor, such as a JA3 or JA4 fingerprint.
+        public var tlsFingerprint: Swift.String?
+
+        public init(
+            asn: Swift.String? = nil,
+            asnOrganization: Swift.String? = nil,
+            authFingerprint: Swift.String? = nil,
+            clientIp: Swift.String? = nil,
+            country: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            eventActorId: Swift.String? = nil,
+            eventCount: Swift.Int = 0,
+            tlsFingerprint: Swift.String? = nil
+        ) {
+            self.asn = asn
+            self.asnOrganization = asnOrganization
+            self.authFingerprint = authFingerprint
+            self.clientIp = clientIp
+            self.country = country
+            self.createdAt = createdAt
+            self.eventActorId = eventActorId
+            self.eventCount = eventCount
+            self.tlsFingerprint = tlsFingerprint
+        }
+    }
+}
+
+public struct ListEventActorsOutput: Swift.Sendable {
+    /// The list of event actor summaries.
+    /// This member is required.
+    public var eventActors: [WAFV2ClientTypes.EventActorSummary]?
+    /// When you request a list of objects with a Limit setting, if the number of objects that are still available for retrieval exceeds the limit, WAF returns a NextMarker value in the response. To retrieve the next batch of objects, provide the marker from the prior call in your next request.
+    public var nextMarker: Swift.String?
+
+    public init(
+        eventActors: [WAFV2ClientTypes.EventActorSummary]? = nil,
+        nextMarker: Swift.String? = nil
+    ) {
+        self.eventActors = eventActors
+        self.nextMarker = nextMarker
+    }
+}
+
+extension WAFV2ClientTypes {
+
+    public enum EventFilterKey: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case eventCategory
+        case resourceArn
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [EventFilterKey] {
+            return [
+                .eventCategory,
+                .resourceArn
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .eventCategory: return "EVENT_CATEGORY"
+            case .resourceArn: return "RESOURCE_ARN"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WAFV2ClientTypes {
+
+    /// A filter to narrow the events that are returned by [ListEvents] and [ListEventsByWebACL].
+    public struct EventFilter: Swift.Sendable {
+        /// The name of the field to filter on. Valid values:
+        ///
+        /// * EVENT_CATEGORY - Filter by event category. The only supported filter value is API_SECURITY.
+        ///
+        /// * RESOURCE_ARN - Filter by protected resource. The filter values are the Amazon Resource Name (ARN)s of the protected resources.
+        /// This member is required.
+        public var name: WAFV2ClientTypes.EventFilterKey?
+        /// The values to filter on. You can specify up to 10 values.
+        /// This member is required.
+        public var values: [Swift.String]?
+
+        public init(
+            name: WAFV2ClientTypes.EventFilterKey? = nil,
+            values: [Swift.String]? = nil
+        ) {
+            self.name = name
+            self.values = values
+        }
+    }
+}
+
+extension WAFV2ClientTypes {
+
+    public enum EventIncludeField: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case timeline
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [EventIncludeField] {
+            return [
+                .timeline
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .timeline: return "TIMELINE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WAFV2ClientTypes {
+
+    public enum EventSortBy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case confidence
+        case endTime
+        case startTime
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [EventSortBy] {
+            return [
+                .confidence,
+                .endTime,
+                .startTime
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .confidence: return "CONFIDENCE"
+            case .endTime: return "END_TIME"
+            case .startTime: return "START_TIME"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct ListEventsInput: Swift.Sendable {
+    /// Filters that narrow the results to events that involve the specified API patterns. If you specify more than one API pattern filter, WAF returns the events that match any of the filters. You can specify up to 20 API pattern filters.
+    public var apiPatternFilters: [WAFV2ClientTypes.ApiPatternFilter]?
+    /// Filters that narrow the results by event category or by the Amazon Resource Name (ARN) of the protected resource. You can specify up to 8 filters.
+    public var filters: [WAFV2ClientTypes.EventFilter]?
+    /// Additional fields to return with each event summary. By default, the response includes only the default summary fields. Specify TIMELINE to return the timeline of each event in ApiSecurityEventDetail$Timeline.
+    public var include: [WAFV2ClientTypes.EventIncludeField]?
+    /// The maximum number of events that you want WAF to return for this request. Valid values are 1 to 20. If more events are available, WAF returns a NextMarker value in the response that you can use in a subsequent call to get the next batch of events.
+    public var limit: Swift.Int?
+    /// When you request a list of objects with a Limit setting, if the number of objects that are still available for retrieval exceeds the limit, WAF returns a NextMarker value in the response. To retrieve the next batch of objects, provide the marker from the prior call in your next request. The marker is valid only for a request with the same TimeWindow, Filters, SortBy, and SortOrder settings as the request that returned it.
+    public var nextMarker: Swift.String?
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    ///
+    /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
+    ///
+    /// * API and SDKs - For all calls, use the Region endpoint us-east-1.
+    /// This member is required.
+    public var scope: WAFV2ClientTypes.Scope?
+    /// The field that WAF sorts the events by. Valid values:
+    ///
+    /// * CONFIDENCE - Sort by the confidence level of the event detection.
+    ///
+    /// * END_TIME - Sort by the time that the event ended.
+    ///
+    /// * START_TIME - Sort by the time that the event started.
+    public var sortBy: WAFV2ClientTypes.EventSortBy?
+    /// The order in which WAF sorts the events. Valid values:
+    ///
+    /// * ASC - Sort in ascending order.
+    ///
+    /// * DESC - Sort in descending order. This is the default.
+    public var sortOrder: WAFV2ClientTypes.SortOrder?
+    /// The time range for the events to return. If you don't specify a time window, WAF returns events from the past year. The time window can't be longer than one year.
+    public var timeWindow: WAFV2ClientTypes.TimeWindow?
+
+    public init(
+        apiPatternFilters: [WAFV2ClientTypes.ApiPatternFilter]? = nil,
+        filters: [WAFV2ClientTypes.EventFilter]? = nil,
+        include: [WAFV2ClientTypes.EventIncludeField]? = nil,
+        limit: Swift.Int? = nil,
+        nextMarker: Swift.String? = nil,
+        scope: WAFV2ClientTypes.Scope? = nil,
+        sortBy: WAFV2ClientTypes.EventSortBy? = nil,
+        sortOrder: WAFV2ClientTypes.SortOrder? = nil,
+        timeWindow: WAFV2ClientTypes.TimeWindow? = nil
+    ) {
+        self.apiPatternFilters = apiPatternFilters
+        self.filters = filters
+        self.include = include
+        self.limit = limit
+        self.nextMarker = nextMarker
+        self.scope = scope
+        self.sortBy = sortBy
+        self.sortOrder = sortOrder
+        self.timeWindow = timeWindow
+    }
+}
+
+public struct ListEventsOutput: Swift.Sendable {
+    /// The list of event summaries.
+    /// This member is required.
+    public var events: [WAFV2ClientTypes.EventDetailSummary]?
+    /// When you request a list of objects with a Limit setting, if the number of objects that are still available for retrieval exceeds the limit, WAF returns a NextMarker value in the response. To retrieve the next batch of objects, provide the marker from the prior call in your next request.
+    public var nextMarker: Swift.String?
+
+    public init(
+        events: [WAFV2ClientTypes.EventDetailSummary]? = nil,
+        nextMarker: Swift.String? = nil
+    ) {
+        self.events = events
+        self.nextMarker = nextMarker
+    }
+}
+
+public struct ListEventsByWebACLInput: Swift.Sendable {
+    /// Filters that narrow the results to events that involve the specified API patterns. If you specify more than one API pattern filter, WAF returns the events that match any of the filters. You can specify up to 20 API pattern filters.
+    public var apiPatternFilters: [WAFV2ClientTypes.ApiPatternFilter]?
+    /// Filters that narrow the results by event category or by the Amazon Resource Name (ARN) of the protected resource. You can specify up to 8 filters.
+    public var filters: [WAFV2ClientTypes.EventFilter]?
+    /// Additional fields to return with each event summary. By default, the response includes only the default summary fields. Specify TIMELINE to return the timeline of each event in ApiSecurityEventDetail$Timeline.
+    public var include: [WAFV2ClientTypes.EventIncludeField]?
+    /// The maximum number of events that you want WAF to return for this request. Valid values are 1 to 20. If more events are available, WAF returns a NextMarker value in the response that you can use in a subsequent call to get the next batch of events.
+    public var limit: Swift.Int?
+    /// When you request a list of objects with a Limit setting, if the number of objects that are still available for retrieval exceeds the limit, WAF returns a NextMarker value in the response. To retrieve the next batch of objects, provide the marker from the prior call in your next request. The marker is valid only for a request with the same WebAclArn, TimeWindow, Filters, SortBy, and SortOrder settings as the request that returned it.
+    public var nextMarker: Swift.String?
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    ///
+    /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
+    ///
+    /// * API and SDKs - For all calls, use the Region endpoint us-east-1.
+    /// This member is required.
+    public var scope: WAFV2ClientTypes.Scope?
+    /// The field that WAF sorts the events by. Valid values:
+    ///
+    /// * CONFIDENCE - Sort by the confidence level of the event detection.
+    ///
+    /// * END_TIME - Sort by the time that the event ended.
+    ///
+    /// * START_TIME - Sort by the time that the event started.
+    public var sortBy: WAFV2ClientTypes.EventSortBy?
+    /// The order in which WAF sorts the events. Valid values:
+    ///
+    /// * ASC - Sort in ascending order.
+    ///
+    /// * DESC - Sort in descending order. This is the default.
+    public var sortOrder: WAFV2ClientTypes.SortOrder?
+    /// The time range for the events to return. If you don't specify a time window, WAF returns events from the past year. The time window can't be longer than one year.
+    public var timeWindow: WAFV2ClientTypes.TimeWindow?
+    /// The Amazon Resource Name (ARN) of the web ACL whose events you want to retrieve.
+    /// This member is required.
+    public var webAclArn: Swift.String?
+
+    public init(
+        apiPatternFilters: [WAFV2ClientTypes.ApiPatternFilter]? = nil,
+        filters: [WAFV2ClientTypes.EventFilter]? = nil,
+        include: [WAFV2ClientTypes.EventIncludeField]? = nil,
+        limit: Swift.Int? = nil,
+        nextMarker: Swift.String? = nil,
+        scope: WAFV2ClientTypes.Scope? = nil,
+        sortBy: WAFV2ClientTypes.EventSortBy? = nil,
+        sortOrder: WAFV2ClientTypes.SortOrder? = nil,
+        timeWindow: WAFV2ClientTypes.TimeWindow? = nil,
+        webAclArn: Swift.String? = nil
+    ) {
+        self.apiPatternFilters = apiPatternFilters
+        self.filters = filters
+        self.include = include
+        self.limit = limit
+        self.nextMarker = nextMarker
+        self.scope = scope
+        self.sortBy = sortBy
+        self.sortOrder = sortOrder
+        self.timeWindow = timeWindow
+        self.webAclArn = webAclArn
+    }
+}
+
+public struct ListEventsByWebACLOutput: Swift.Sendable {
+    /// The list of event summaries.
+    /// This member is required.
+    public var events: [WAFV2ClientTypes.EventDetailSummary]?
+    /// When you request a list of objects with a Limit setting, if the number of objects that are still available for retrieval exceeds the limit, WAF returns a NextMarker value in the response. To retrieve the next batch of objects, provide the marker from the prior call in your next request.
+    public var nextMarker: Swift.String?
+
+    public init(
+        events: [WAFV2ClientTypes.EventDetailSummary]? = nil,
+        nextMarker: Swift.String? = nil
+    ) {
+        self.events = events
+        self.nextMarker = nextMarker
+    }
+}
+
 public struct ListIPSetsInput: Swift.Sendable {
     /// The maximum number of objects that you want WAF to return for this request. If more objects are available, in the response, WAF provides a NextMarker value that you can use in a subsequent call to get the next batch of objects.
     public var limit: Swift.Int?
     /// When you request a list of objects with a Limit setting, if the number of objects that are still available for retrieval exceeds the limit, WAF returns a NextMarker value in the response. To retrieve the next batch of objects, provide the marker from the prior call in your next request.
     public var nextMarker: Swift.String?
-    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
     ///
     /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
     ///
@@ -7919,7 +9094,7 @@ public struct ListLoggingConfigurationsInput: Swift.Sendable {
     public var logScope: WAFV2ClientTypes.LogScope?
     /// When you request a list of objects with a Limit setting, if the number of objects that are still available for retrieval exceeds the limit, WAF returns a NextMarker value in the response. To retrieve the next batch of objects, provide the marker from the prior call in your next request.
     public var nextMarker: Swift.String?
-    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
     ///
     /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
     ///
@@ -7960,7 +9135,7 @@ public struct ListManagedRuleSetsInput: Swift.Sendable {
     public var limit: Swift.Int?
     /// When you request a list of objects with a Limit setting, if the number of objects that are still available for retrieval exceeds the limit, WAF returns a NextMarker value in the response. To retrieve the next batch of objects, provide the marker from the prior call in your next request.
     public var nextMarker: Swift.String?
-    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
     ///
     /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
     ///
@@ -8092,7 +9267,7 @@ public struct ListRegexPatternSetsInput: Swift.Sendable {
     public var limit: Swift.Int?
     /// When you request a list of objects with a Limit setting, if the number of objects that are still available for retrieval exceeds the limit, WAF returns a NextMarker value in the response. To retrieve the next batch of objects, provide the marker from the prior call in your next request.
     public var nextMarker: Swift.String?
-    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
     ///
     /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
     ///
@@ -8131,11 +9306,13 @@ extension WAFV2ClientTypes {
     public enum ResourceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case agentcoreGateway
         case amplify
+        case amplifyGen3
         case apiGateway
         case applicationLoadBalancer
         case appsync
         case appRunnerService
         case cognitioUserPool
+        case elbProxy
         case verifiedAccessInstance
         case sdkUnknown(Swift.String)
 
@@ -8143,11 +9320,13 @@ extension WAFV2ClientTypes {
             return [
                 .agentcoreGateway,
                 .amplify,
+                .amplifyGen3,
                 .apiGateway,
                 .applicationLoadBalancer,
                 .appsync,
                 .appRunnerService,
                 .cognitioUserPool,
+                .elbProxy,
                 .verifiedAccessInstance
             ]
         }
@@ -8161,11 +9340,13 @@ extension WAFV2ClientTypes {
             switch self {
             case .agentcoreGateway: return "AGENTCORE_GATEWAY"
             case .amplify: return "AMPLIFY"
+            case .amplifyGen3: return "AMPLIFY_GEN_3"
             case .apiGateway: return "API_GATEWAY"
             case .applicationLoadBalancer: return "APPLICATION_LOAD_BALANCER"
             case .appsync: return "APPSYNC"
             case .appRunnerService: return "APP_RUNNER_SERVICE"
             case .cognitioUserPool: return "COGNITO_USER_POOL"
+            case .elbProxy: return "ELB_PROXY"
             case .verifiedAccessInstance: return "VERIFIED_ACCESS_INSTANCE"
             case let .sdkUnknown(s): return s
             }
@@ -8205,7 +9386,7 @@ public struct ListRuleGroupsInput: Swift.Sendable {
     public var limit: Swift.Int?
     /// When you request a list of objects with a Limit setting, if the number of objects that are still available for retrieval exceeds the limit, WAF returns a NextMarker value in the response. To retrieve the next batch of objects, provide the marker from the prior call in your next request.
     public var nextMarker: Swift.String?
-    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
     ///
     /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
     ///
@@ -8525,7 +9706,7 @@ public struct ListWebACLsInput: Swift.Sendable {
     public var limit: Swift.Int?
     /// When you request a list of objects with a Limit setting, if the number of objects that are still available for retrieval exceeds the limit, WAF returns a NextMarker value in the response. To retrieve the next batch of objects, provide the marker from the prior call in your next request.
     public var nextMarker: Swift.String?
-    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
     ///
     /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
     ///
@@ -8659,7 +9840,7 @@ public struct PutManagedRuleSetVersionsInput: Swift.Sendable {
     public var name: Swift.String?
     /// The version of the named managed rule group that you'd like your customers to choose, from among your version offerings.
     public var recommendedVersion: Swift.String?
-    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
     ///
     /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
     ///
@@ -8846,7 +10027,7 @@ public struct UpdateIPSetInput: Swift.Sendable {
     /// The name of the IP set. You cannot change the name of an IPSet after you create it.
     /// This member is required.
     public var name: Swift.String?
-    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
     ///
     /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
     ///
@@ -8895,7 +10076,7 @@ public struct UpdateManagedRuleSetVersionExpiryDateInput: Swift.Sendable {
     /// The name of the managed rule set. You use this, along with the rule set ID, to identify the rule set. This name is assigned to the corresponding managed rule group, which your customers can access and use.
     /// This member is required.
     public var name: Swift.String?
-    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
     ///
     /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
     ///
@@ -8957,7 +10138,7 @@ public struct UpdateRegexPatternSetInput: Swift.Sendable {
     ///
     /// This member is required.
     public var regularExpressionList: [WAFV2ClientTypes.Regex]?
-    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
     ///
     /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
     ///
@@ -9149,6 +10330,8 @@ extension WAFV2ClientTypes {
         /// Additional information that's used by a managed rule group. Many managed rule groups don't require this. The rule groups used for intelligent threat mitigation require additional configuration:
         ///
         /// * Use the AWSManagedRulesACFPRuleSet configuration object to configure the account creation fraud prevention managed rule group. The configuration includes the registration and sign-up pages of your application and the locations in the account creation request payload of data, such as the user email and phone number fields.
+        ///
+        /// * Use the AWSManagedRulesAISecurityRuleSet configuration object to configure the AI security managed rule group. The configuration specifies whether the rule group uses Amazon Bedrock Guardrails to inspect web requests, or web requests and responses, and the IAM role that WAF uses to call Amazon Bedrock Guardrails.
         ///
         /// * Use the AWSManagedRulesAntiDDoSRuleSet configuration object to configure the anti-DDoS managed rule group. The configuration includes the sensitivity levels to use in the rules that typically block and challenge requests that might be participating in DDoS attacks and the specification to use to indicate whether a request can handle a silent browser challenge.
         ///
@@ -9522,7 +10705,7 @@ public struct CheckCapacityInput: Swift.Sendable {
     /// An array of [Rule] that you're configuring to use in a rule group or web ACL.
     /// This member is required.
     public var rules: [WAFV2ClientTypes.Rule]?
-    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
     ///
     /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
     ///
@@ -9554,7 +10737,7 @@ public struct CreateRuleGroupInput: Swift.Sendable {
     public var name: Swift.String?
     /// The [Rule] statements used to identify the web requests that you want to manage. Each rule includes one top-level statement that WAF uses to identify matching web requests, and parameters that govern how WAF handles them.
     public var rules: [WAFV2ClientTypes.Rule]?
-    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
     ///
     /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
     ///
@@ -9591,9 +10774,11 @@ public struct CreateRuleGroupInput: Swift.Sendable {
 }
 
 public struct CreateWebACLInput: Swift.Sendable {
+    /// Specifies the security analytics configuration for the web ACL. For more information, see [AnalyticsConfig].
+    public var analyticsConfig: WAFV2ClientTypes.AnalyticsConfig?
     /// Configures the ability for the WAF console to store and retrieve application attributes during the web ACL creation process. Application attributes help WAF give recommendations for protection packs.
     public var applicationConfig: WAFV2ClientTypes.ApplicationConfig?
-    /// Specifies custom configurations for the associations between the web ACL and protected resources. Use this to customize the maximum size of the request body that your protected resources forward to WAF for inspection. You can customize this setting for CloudFront, API Gateway, Amazon Cognito, App Runner, or Verified Access resources. The default setting is 16 KB (16,384 bytes). You are charged additional fees when your protected resources forward body sizes that are larger than the default. For more information, see [WAF Pricing](http://aws.amazon.com/waf/pricing/). For Application Load Balancer and AppSync, the limit is fixed at 8 KB (8,192 bytes).
+    /// Specifies custom configurations for the associations between the web ACL and protected resources. Use this to customize the maximum size of the request body that your protected resources forward to WAF for inspection. You can customize this setting for Application Load Balancer, CloudFront, API Gateway, Amazon Cognito, App Runner, Verified Access, or Elastic Load Balancing for Envoy resources. The default setting is 8 KB (8,192 bytes) for Application Load Balancer and 16 KB (16,384 bytes) for the other resource types. You are charged additional fees when your protected resources forward body sizes that are larger than the default. For more information, see [WAF Pricing](http://aws.amazon.com/waf/pricing/). For AppSync, the limit is fixed at 8 KB (8,192 bytes). You can also use this to have your CloudFront distributions insert the WAF challenge JavaScript SDK into the HTML responses that they return. For more information, see the ChallengeJavascriptSdkInjection setting.
     public var associationConfig: WAFV2ClientTypes.AssociationConfig?
     /// Specifies how WAF should handle CAPTCHA evaluations for rules that don't have their own CaptchaConfig settings. If you don't specify this, WAF uses its default settings for CaptchaConfig.
     public var captchaConfig: WAFV2ClientTypes.CaptchaConfig?
@@ -9617,7 +10802,7 @@ public struct CreateWebACLInput: Swift.Sendable {
     public var onSourceDDoSProtectionConfig: WAFV2ClientTypes.OnSourceDDoSProtectionConfig?
     /// The [Rule] statements used to identify the web requests that you want to manage. Each rule includes one top-level statement that WAF uses to identify matching web requests, and parameters that govern how WAF handles them.
     public var rules: [WAFV2ClientTypes.Rule]?
-    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
     ///
     /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
     ///
@@ -9633,6 +10818,7 @@ public struct CreateWebACLInput: Swift.Sendable {
     public var visibilityConfig: WAFV2ClientTypes.VisibilityConfig?
 
     public init(
+        analyticsConfig: WAFV2ClientTypes.AnalyticsConfig? = nil,
         applicationConfig: WAFV2ClientTypes.ApplicationConfig? = nil,
         associationConfig: WAFV2ClientTypes.AssociationConfig? = nil,
         captchaConfig: WAFV2ClientTypes.CaptchaConfig? = nil,
@@ -9650,6 +10836,7 @@ public struct CreateWebACLInput: Swift.Sendable {
         tokenDomains: [Swift.String]? = nil,
         visibilityConfig: WAFV2ClientTypes.VisibilityConfig? = nil
     ) {
+        self.analyticsConfig = analyticsConfig
         self.applicationConfig = applicationConfig
         self.associationConfig = associationConfig
         self.captchaConfig = captchaConfig
@@ -9687,7 +10874,7 @@ public struct UpdateRuleGroupInput: Swift.Sendable {
     public var name: Swift.String?
     /// The [Rule] statements used to identify the web requests that you want to manage. Each rule includes one top-level statement that WAF uses to identify matching web requests, and parameters that govern how WAF handles them.
     public var rules: [WAFV2ClientTypes.Rule]?
-    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
     ///
     /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
     ///
@@ -9722,13 +10909,15 @@ public struct UpdateRuleGroupInput: Swift.Sendable {
 }
 
 public struct UpdateWebACLInput: Swift.Sendable {
+    /// Specifies the security analytics configuration for the web ACL. For more information, see [AnalyticsConfig].
+    public var analyticsConfig: WAFV2ClientTypes.AnalyticsConfig?
     /// Configures the ability for the WAF console to store and retrieve application attributes. Application attributes help WAF give recommendations for protection packs. When using UpdateWebACL, ApplicationConfig follows these rules:
     ///
     /// * If you omit ApplicationConfig from the request, all existing entries in the web ACL are retained.
     ///
     /// * If you include ApplicationConfig, entries must match the existing values exactly. Any attempt to modify existing entries will result in an error.
     public var applicationConfig: WAFV2ClientTypes.ApplicationConfig?
-    /// Specifies custom configurations for the associations between the web ACL and protected resources. Use this to customize the maximum size of the request body that your protected resources forward to WAF for inspection. You can customize this setting for CloudFront, API Gateway, Amazon Cognito, App Runner, or Verified Access resources. The default setting is 16 KB (16,384 bytes). You are charged additional fees when your protected resources forward body sizes that are larger than the default. For more information, see [WAF Pricing](http://aws.amazon.com/waf/pricing/). For Application Load Balancer and AppSync, the limit is fixed at 8 KB (8,192 bytes).
+    /// Specifies custom configurations for the associations between the web ACL and protected resources. Use this to customize the maximum size of the request body that your protected resources forward to WAF for inspection. You can customize this setting for Application Load Balancer, CloudFront, API Gateway, Amazon Cognito, App Runner, Verified Access, or Elastic Load Balancing for Envoy resources. The default setting is 8 KB (8,192 bytes) for Application Load Balancer and 16 KB (16,384 bytes) for the other resource types. You are charged additional fees when your protected resources forward body sizes that are larger than the default. For more information, see [WAF Pricing](http://aws.amazon.com/waf/pricing/). For AppSync, the limit is fixed at 8 KB (8,192 bytes). You can also use this to have your CloudFront distributions insert the WAF challenge JavaScript SDK into the HTML responses that they return. For more information, see the ChallengeJavascriptSdkInjection setting.
     public var associationConfig: WAFV2ClientTypes.AssociationConfig?
     /// Specifies how WAF should handle CAPTCHA evaluations for rules that don't have their own CaptchaConfig settings. If you don't specify this, WAF uses its default settings for CaptchaConfig.
     public var captchaConfig: WAFV2ClientTypes.CaptchaConfig?
@@ -9758,7 +10947,7 @@ public struct UpdateWebACLInput: Swift.Sendable {
     public var onSourceDDoSProtectionConfig: WAFV2ClientTypes.OnSourceDDoSProtectionConfig?
     /// The [Rule] statements used to identify the web requests that you want to manage. Each rule includes one top-level statement that WAF uses to identify matching web requests, and parameters that govern how WAF handles them.
     public var rules: [WAFV2ClientTypes.Rule]?
-    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+    /// Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT. To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
     ///
     /// * CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
     ///
@@ -9772,6 +10961,7 @@ public struct UpdateWebACLInput: Swift.Sendable {
     public var visibilityConfig: WAFV2ClientTypes.VisibilityConfig?
 
     public init(
+        analyticsConfig: WAFV2ClientTypes.AnalyticsConfig? = nil,
         applicationConfig: WAFV2ClientTypes.ApplicationConfig? = nil,
         associationConfig: WAFV2ClientTypes.AssociationConfig? = nil,
         captchaConfig: WAFV2ClientTypes.CaptchaConfig? = nil,
@@ -9790,6 +10980,7 @@ public struct UpdateWebACLInput: Swift.Sendable {
         tokenDomains: [Swift.String]? = nil,
         visibilityConfig: WAFV2ClientTypes.VisibilityConfig? = nil
     ) {
+        self.analyticsConfig = analyticsConfig
         self.applicationConfig = applicationConfig
         self.associationConfig = associationConfig
         self.captchaConfig = captchaConfig
@@ -9827,14 +11018,16 @@ public struct GetRuleGroupOutput: Swift.Sendable {
 
 extension WAFV2ClientTypes {
 
-    /// A web ACL defines a collection of rules to use to inspect and control web requests. Each rule has a statement that defines what to look for in web requests and an action that WAF applies to requests that match the statement. In the web ACL, you assign a default action to take (allow, block) for any request that does not match any of the rules. The rules in a web ACL can be a combination of the types [Rule], [RuleGroup], and managed rule group. You can associate a web ACL with one or more Amazon Web Services resources to protect. The resource types include Amazon CloudFront distribution, Amazon API Gateway REST API, Application Load Balancer, AppSync GraphQL API, Amazon Cognito user pool, App Runner service, Amplify application, Amazon Web Services Verified Access instance, and Amazon Bedrock AgentCore Gateway.
+    /// A web ACL defines a collection of rules to use to inspect and control web requests. Each rule has a statement that defines what to look for in web requests and an action that WAF applies to requests that match the statement. In the web ACL, you assign a default action to take (allow, block) for any request that does not match any of the rules. The rules in a web ACL can be a combination of the types [Rule], [RuleGroup], and managed rule group. You can associate a web ACL with one or more Amazon Web Services resources to protect. The resource types include Amazon CloudFront distribution, Amazon API Gateway REST API, Application Load Balancer, Elastic Load Balancing for Envoy proxy, AppSync GraphQL API, Amazon Cognito user pool, App Runner service, Amplify application, Amazon Web Services Amplify Gen 3 application, Amazon Web Services Verified Access instance, and Amazon Bedrock AgentCore Gateway.
     public struct WebACL: Swift.Sendable {
+        /// The security analytics configuration for the web ACL. For more information, see [AnalyticsConfig].
+        public var analyticsConfig: WAFV2ClientTypes.AnalyticsConfig?
         /// Returns a list of ApplicationAttributes.
         public var applicationConfig: WAFV2ClientTypes.ApplicationConfig?
         /// The Amazon Resource Name (ARN) of the web ACL that you want to associate with the resource.
         /// This member is required.
         public var arn: Swift.String?
-        /// Specifies custom configurations for the associations between the web ACL and protected resources. Use this to customize the maximum size of the request body that your protected resources forward to WAF for inspection. You can customize this setting for CloudFront, API Gateway, Amazon Cognito, App Runner, or Verified Access resources. The default setting is 16 KB (16,384 bytes). You are charged additional fees when your protected resources forward body sizes that are larger than the default. For more information, see [WAF Pricing](http://aws.amazon.com/waf/pricing/). For Application Load Balancer and AppSync, the limit is fixed at 8 KB (8,192 bytes).
+        /// Specifies custom configurations for the associations between the web ACL and protected resources. Use this to customize the maximum size of the request body that your protected resources forward to WAF for inspection. You can customize this setting for Application Load Balancer, CloudFront, API Gateway, Amazon Cognito, App Runner, Verified Access, or Elastic Load Balancing for Envoy resources. The default setting is 8 KB (8,192 bytes) for Application Load Balancer and 16 KB (16,384 bytes) for the other resource types. You are charged additional fees when your protected resources forward body sizes that are larger than the default. For more information, see [WAF Pricing](http://aws.amazon.com/waf/pricing/). For AppSync, the limit is fixed at 8 KB (8,192 bytes). You can also use this to have your CloudFront distributions insert the WAF challenge JavaScript SDK into the HTML responses that they return. For more information, see the ChallengeJavascriptSdkInjection setting.
         public var associationConfig: WAFV2ClientTypes.AssociationConfig?
         /// The web ACL capacity units (WCUs) currently being used by this web ACL. WAF uses WCUs to calculate and control the operating resources that are used to run your rules, rule groups, and web ACLs. WAF calculates capacity differently for each rule type, to reflect the relative cost of each rule. Simple rules that cost little to run use fewer WCUs than more complex rules that use more processing power. Rule group capacity is fixed at creation, which helps users plan their web ACL WCU usage when they use a rule group. For more information, see [WAF web ACL capacity units (WCU)](https://docs.aws.amazon.com/waf/latest/developerguide/aws-waf-capacity-units.html) in the WAF Developer Guide.
         public var capacity: Swift.Int
@@ -9862,7 +11055,7 @@ extension WAFV2ClientTypes {
         public var labelNamespace: Swift.String?
         /// Indicates whether this web ACL was created by Firewall Manager and is being managed by Firewall Manager. If true, then only Firewall Manager can delete the web ACL or any Firewall Manager rule groups in the web ACL. See also the properties RetrofittedByFirewallManager, PreProcessFirewallManagerRuleGroups, and PostProcessFirewallManagerRuleGroups.
         public var managedByFirewallManager: Swift.Bool
-        /// The monetization configuration for the web ACL. Required when any rule in the web ACL uses the Monetize action. Specifies the cryptocurrency payment networks and currency mode for AI bot monetization.
+        /// The monetization configuration for the web ACL. Required when any rule in the web ACL uses the Monetize action. Specifies the payment settlement options and currency mode for AI bot monetization.
         public var monetizationConfig: WAFV2ClientTypes.MonetizationConfig?
         /// The name of the web ACL. You cannot change the name of a web ACL after you create it.
         /// This member is required.
@@ -9884,6 +11077,7 @@ extension WAFV2ClientTypes {
         public var visibilityConfig: WAFV2ClientTypes.VisibilityConfig?
 
         public init(
+            analyticsConfig: WAFV2ClientTypes.AnalyticsConfig? = nil,
             applicationConfig: WAFV2ClientTypes.ApplicationConfig? = nil,
             arn: Swift.String? = nil,
             associationConfig: WAFV2ClientTypes.AssociationConfig? = nil,
@@ -9907,6 +11101,7 @@ extension WAFV2ClientTypes {
             tokenDomains: [Swift.String]? = nil,
             visibilityConfig: WAFV2ClientTypes.VisibilityConfig? = nil
         ) {
+            self.analyticsConfig = analyticsConfig
             self.applicationConfig = applicationConfig
             self.arn = arn
             self.associationConfig = associationConfig

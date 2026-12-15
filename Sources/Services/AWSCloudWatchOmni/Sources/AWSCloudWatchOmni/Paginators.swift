@@ -180,6 +180,42 @@ extension PaginatorSequence where OperationStackInput == ListAlertsInput, Operat
     }
 }
 extension CloudWatchOmniClient {
+    /// Paginate over `[ListAnomaliesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListAnomaliesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListAnomaliesOutput`
+    public func listAnomaliesPaginated(input: ListAnomaliesInput) -> ClientRuntime.PaginatorSequence<ListAnomaliesInput, ListAnomaliesOutput> {
+        return ClientRuntime.PaginatorSequence<ListAnomaliesInput, ListAnomaliesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listAnomalies(input:))
+    }
+}
+
+extension ListAnomaliesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListAnomaliesInput {
+        return ListAnomaliesInput(
+            anomalyIds: self.anomalyIds,
+            maxResults: self.maxResults,
+            nextToken: token,
+            services: self.services,
+            severity: self.severity,
+            signalTypes: self.signalTypes,
+            sourceAccountId: self.sourceAccountId,
+            timeRange: self.timeRange
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListAnomaliesInput, OperationStackOutput == ListAnomaliesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listAnomaliesPaginated`
+    /// to access the nested member `[CloudWatchOmniClientTypes.Anomaly]`
+    /// - Returns: `[CloudWatchOmniClientTypes.Anomaly]`
+    public func items() async throws -> [CloudWatchOmniClientTypes.Anomaly] {
+        return try await self.asyncCompactMap { item in item.items }
+    }
+}
+extension CloudWatchOmniClient {
     /// Paginate over `[ListDomainAccessGrantsForOrganizationOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -277,6 +313,68 @@ extension PaginatorSequence where OperationStackInput == ListIntegrationsInput, 
     }
 }
 extension CloudWatchOmniClient {
+    /// Paginate over `[ListLookupsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListLookupsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListLookupsOutput`
+    public func listLookupsPaginated(input: ListLookupsInput) -> ClientRuntime.PaginatorSequence<ListLookupsInput, ListLookupsOutput> {
+        return ClientRuntime.PaginatorSequence<ListLookupsInput, ListLookupsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listLookups(input:))
+    }
+}
+
+extension ListLookupsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListLookupsInput {
+        return ListLookupsInput(
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListLookupsInput, OperationStackOutput == ListLookupsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listLookupsPaginated`
+    /// to access the nested member `[CloudWatchOmniClientTypes.LookupSummary]`
+    /// - Returns: `[CloudWatchOmniClientTypes.LookupSummary]`
+    public func items() async throws -> [CloudWatchOmniClientTypes.LookupSummary] {
+        return try await self.asyncCompactMap { item in item.items }
+    }
+}
+extension CloudWatchOmniClient {
+    /// Paginate over `[ListObservationsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListObservationsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListObservationsOutput`
+    public func listObservationsPaginated(input: ListObservationsInput) -> ClientRuntime.PaginatorSequence<ListObservationsInput, ListObservationsOutput> {
+        return ClientRuntime.PaginatorSequence<ListObservationsInput, ListObservationsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listObservations(input:))
+    }
+}
+
+extension ListObservationsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListObservationsInput {
+        return ListObservationsInput(
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token,
+            observationIds: self.observationIds
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListObservationsInput, OperationStackOutput == ListObservationsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listObservationsPaginated`
+    /// to access the nested member `[CloudWatchOmniClientTypes.Observation]`
+    /// - Returns: `[CloudWatchOmniClientTypes.Observation]`
+    public func items() async throws -> [CloudWatchOmniClientTypes.Observation] {
+        return try await self.asyncCompactMap { item in item.items }
+    }
+}
+extension CloudWatchOmniClient {
     /// Paginate over `[ListOmniDashboardsOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -305,6 +403,40 @@ extension PaginatorSequence where OperationStackInput == ListOmniDashboardsInput
     /// to access the nested member `[CloudWatchOmniClientTypes.OmniDashboardSummary]`
     /// - Returns: `[CloudWatchOmniClientTypes.OmniDashboardSummary]`
     public func items() async throws -> [CloudWatchOmniClientTypes.OmniDashboardSummary] {
+        return try await self.asyncCompactMap { item in item.items }
+    }
+}
+extension CloudWatchOmniClient {
+    /// Paginate over `[ListOmniSlosOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListOmniSlosInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListOmniSlosOutput`
+    public func listOmniSlosPaginated(input: ListOmniSlosInput) -> ClientRuntime.PaginatorSequence<ListOmniSlosInput, ListOmniSlosOutput> {
+        return ClientRuntime.PaginatorSequence<ListOmniSlosInput, ListOmniSlosOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listOmniSlos(input:))
+    }
+}
+
+extension ListOmniSlosInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListOmniSlosInput {
+        return ListOmniSlosInput(
+            filterCriteria: self.filterCriteria,
+            maxResults: self.maxResults,
+            nextToken: token,
+            sortBy: self.sortBy,
+            sortOrder: self.sortOrder,
+            spaceId: self.spaceId
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListOmniSlosInput, OperationStackOutput == ListOmniSlosOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listOmniSlosPaginated`
+    /// to access the nested member `[CloudWatchOmniClientTypes.OmniSloSummary]`
+    /// - Returns: `[CloudWatchOmniClientTypes.OmniSloSummary]`
+    public func items() async throws -> [CloudWatchOmniClientTypes.OmniSloSummary] {
         return try await self.asyncCompactMap { item in item.items }
     }
 }

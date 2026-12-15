@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.dlm#dlm_20180112",
+    "modelPath": "codegen/sdk-codegen/aws-models/dlm.json"
+}

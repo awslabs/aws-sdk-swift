@@ -1,0 +1,90 @@
+# Checks that the Swift-native code generator (SmithyCodegenCLI in smithy-swift)
+# produces identical output for every AWS service that uses it: across repeated
+# runs on each platform, and between Linux and macOS.
+name: Codegen Determinism
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+  pull_request:
+
+permissions:
+  contents: read
+
+# Cancel a pull request's in-progress run when a newer commit is pushed to it.
+# Runs on main are never cancelled, so every merged commit gets a CI result.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  codegen-determinism-apple:
+    if: github.repository == 'awslabs/aws-sdk-swift' || github.event_name == 'pull_request'
+    runs-on: xcode-27
+    steps:
+      - name: Configure Xcode
+        run: sudo xcode-select -s /Applications/Xcode_27.2.app
+      - name: Checkout aws-sdk-swift
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: aws-sdk-swift
+      - name: Checkout smithy-swift with composite action
+        uses: ./aws-sdk-swift/.github/actions/checkout-smithy-swift-composite-action
+        with:
+          STAGING_PARTNER_REPO_PRIVATE_DEPLOY_KEY: ${{ secrets.STAGING_PARTNER_REPO_PRIVATE_DEPLOY_KEY }}
+          STAGING_PARTNER_REPO: ${{ secrets.STAGING_PARTNER_REPO }}
+      - name: Tools Versions
+        run: ./aws-sdk-swift/scripts/ci_steps/log_tool_versions.sh
+      - name: Check Codegen Determinism
+        run: ./aws-sdk-swift/scripts/ci_steps/check_codegen_determinism.sh smithy-swift manifest.txt
+      - name: Upload Hash Manifest
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: codegen-determinism-manifest-apple
+          path: manifest.txt
+
+  codegen-determinism-al2023:
+    if: github.repository == 'awslabs/aws-sdk-swift' || github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04-arm
+    container: swift:6.4-amazonlinux2023
+    steps:
+      - name: Checkout aws-sdk-swift
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: aws-sdk-swift
+      - name: Checkout smithy-swift with composite action
+        uses: ./aws-sdk-swift/.github/actions/checkout-smithy-swift-composite-action
+        with:
+          STAGING_PARTNER_REPO_PRIVATE_DEPLOY_KEY: ${{ secrets.STAGING_PARTNER_REPO_PRIVATE_DEPLOY_KEY }}
+          STAGING_PARTNER_REPO: ${{ secrets.STAGING_PARTNER_REPO }}
+      - name: Install Native Dependencies
+        run: ./aws-sdk-swift/scripts/ci_steps/install_native_linux_dependencies.sh
+      - name: Tools Versions
+        run: ./aws-sdk-swift/scripts/ci_steps/log_tool_versions.sh
+      - name: Check Codegen Determinism
+        run: ./aws-sdk-swift/scripts/ci_steps/check_codegen_determinism.sh smithy-swift manifest.txt
+      - name: Upload Hash Manifest
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: codegen-determinism-manifest-al2023
+          path: manifest.txt
+
+  codegen-determinism-complete:
+    needs:
+      - codegen-determinism-apple
+      - codegen-determinism-al2023
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Hash Manifests
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: codegen-determinism-manifest-*
+      - name: Compare Linux and macOS Output
+        run: |
+          if diff codegen-determinism-manifest-apple/manifest.txt codegen-determinism-manifest-al2023/manifest.txt; then
+            echo "Linux and macOS generated identical code"
+          else
+            echo "error: Swift-native code generation differs between Linux and macOS (lines above are files whose hashes differ)"
+            exit 1
+          fi

@@ -15,6 +15,6 @@ class EC2QueryProtocolGenerator :
         operationEndpointResolverMiddlewareFactory = { ctx, sym -> AWSOperationEndpointResolverMiddleware(ctx, sym) },
         userAgentMiddlewareFactory = { ctx -> UserAgentMiddleware(ctx.settings) },
         serviceErrorProtocolSymbolOverride = AWSClientRuntimeTypes.Core.AWSServiceError,
-        clockSkewProviderSymbolOverride = AWSClientRuntimeTypes.Core.AWSClockSkewProvider,
+        clockSkewErrorClassifierSymbolOverride = AWSClientRuntimeTypes.Core.AWSClockSkewErrorClassifier,
         retryErrorInfoProviderSymbolOverride = AWSClientRuntimeTypes.Core.AWSRetryErrorInfoProvider,
     )

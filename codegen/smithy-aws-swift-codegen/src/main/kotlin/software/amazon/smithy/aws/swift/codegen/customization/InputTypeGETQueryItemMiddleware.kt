@@ -10,6 +10,7 @@ import software.amazon.smithy.model.traits.HttpQueryTrait
 import software.amazon.smithy.swift.codegen.Middleware
 import software.amazon.smithy.swift.codegen.SwiftWriter
 import software.amazon.smithy.swift.codegen.integration.ProtocolGenerator
+import software.amazon.smithy.swift.codegen.integration.serde.SerdeUtils
 import software.amazon.smithy.swift.codegen.model.getTrait
 import software.amazon.smithy.swift.codegen.model.isEnum
 import software.amazon.smithy.swift.codegen.swiftmodules.SmithyHTTPAPITypes
@@ -48,6 +49,14 @@ class InputTypeGETQueryItemMiddleware(
     }
 
     private fun renderApplyBody() {
+        if (SerdeUtils.useSchemaBased(ctx)) {
+            // With schema-based serde, the schema serializer runs before this one and writes the
+            // input to the request body, along with its Content-Type.  A presigned URL carries the input
+            // in its query string instead, and is sent without a body or Content-Type, so remove both
+            // before they get signed.
+            writer.write("builder.withBody(.noStream)")
+            writer.write("builder.headers.remove(name: \"Content-Type\")")
+        }
         for (member in inputShape.members()) {
             val memberName = ctx.symbolProvider.toMemberName(member)
             val queryKey = member.getTrait<HttpQueryTrait>()?.value ?: member.memberName

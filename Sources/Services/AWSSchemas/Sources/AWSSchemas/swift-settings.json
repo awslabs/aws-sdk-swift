@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.schemas#schemas",
+    "modelPath": "codegen/sdk-codegen/aws-models/schemas.json"
+}

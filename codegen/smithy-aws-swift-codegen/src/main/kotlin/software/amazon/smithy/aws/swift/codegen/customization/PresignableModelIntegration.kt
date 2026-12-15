@@ -15,6 +15,7 @@ internal val DEFAULT_PRESIGNABLE_OPERATIONS: Map<String, Set<String>> =
                 "com.amazonaws.s3#GetObject",
                 "com.amazonaws.s3#PutObject",
                 "com.amazonaws.s3#UploadPart",
+                "com.amazonaws.s3#GetPart",
             ),
         "com.amazonaws.sts#AWSSecurityTokenServiceV20110615" to
             setOf(

@@ -16,6 +16,288 @@ import protocol ClientRuntime.ModeledError
 
 extension ECRPUBLICClientTypes {
 
+    public enum RepositoryType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case free
+        case premium
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RepositoryType] {
+            return [
+                .free,
+                .premium
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .free: return "FREE"
+            case .premium: return "PREMIUM"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ECRPUBLICClientTypes {
+
+    /// An object that identifies a repository that's associated with another repository.
+    public struct AssociatedRepository: Swift.Sendable {
+        /// The name of the associated repository.
+        public var repositoryName: Swift.String?
+        /// The type of the associated repository.
+        public var repositoryType: ECRPUBLICClientTypes.RepositoryType?
+
+        public init(
+            repositoryName: Swift.String? = nil,
+            repositoryType: ECRPUBLICClientTypes.RepositoryType? = nil
+        ) {
+            self.repositoryName = repositoryName
+            self.repositoryType = repositoryType
+        }
+    }
+}
+
+/// One of the specified repositories is already associated with another repository. A repository can have only one associated repository. Use DisassociateRepositories to remove the existing association, then try again.
+public struct AssociationAlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The error message associated with the exception.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "AssociationAlreadyExistsException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The specified parameter is invalid. Review the available parameters for the API request.
+public struct InvalidParameterException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The error message associated with the exception.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "InvalidParameterException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The operation didn't succeed because it would have exceeded a service limit for your account. For more information, see [Amazon ECR Public service quotas](https://docs.aws.amazon.com/AmazonECR/latest/public/public-service-quotas.html) in the Amazon Elastic Container Registry Public User Guide.
+public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The error message associated with the exception.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "LimitExceededException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The specified repository can't be found. Check the spelling of the specified repository and ensure that you're performing operations on the correct registry.
+public struct RepositoryNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The error message associated with the exception.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "RepositoryNotFoundException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// These errors are usually caused by a server-side issue. Retry the request. If it continues to fail, contact Amazon Web Services Support.
+public struct ServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The error message associated with the exception.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ServerException" }
+    public static var fault: ClientRuntime.ErrorFault { .server }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The action isn't supported in this Region. Check that the action is available in the Amazon Web Services Region that you're using, and try again in a supported Region.
+public struct UnsupportedCommandException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The error message associated with the exception.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "UnsupportedCommandException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+public struct AssociateRepositoriesInput: Swift.Sendable {
+    /// The name of the repository to associate with the source repository.
+    /// This member is required.
+    public var associatedRepositoryName: Swift.String?
+    /// The type of the repository to associate with the source repository. This must be different from the type of the source repository. Valid values:
+    ///
+    /// * FREE: A free repository.
+    ///
+    /// * PREMIUM: A premium repository that holds paid content.
+    /// This member is required.
+    public var associatedRepositoryType: ECRPUBLICClientTypes.RepositoryType?
+    /// The Amazon Web Services account ID that's associated with the public registry that contains the repositories to associate. If you do not specify a registry, the default public registry is assumed. You can specify only your own account ID. Cross-account access through a repository policy isn't supported for this operation.
+    public var registryId: Swift.String?
+    /// The name of the source repository.
+    /// This member is required.
+    public var repositoryName: Swift.String?
+    /// The type of the source repository. Valid values:
+    ///
+    /// * FREE: A free repository.
+    ///
+    /// * PREMIUM: A premium repository that holds paid content.
+    /// This member is required.
+    public var repositoryType: ECRPUBLICClientTypes.RepositoryType?
+
+    public init(
+        associatedRepositoryName: Swift.String? = nil,
+        associatedRepositoryType: ECRPUBLICClientTypes.RepositoryType? = nil,
+        registryId: Swift.String? = nil,
+        repositoryName: Swift.String? = nil,
+        repositoryType: ECRPUBLICClientTypes.RepositoryType? = nil
+    ) {
+        self.associatedRepositoryName = associatedRepositoryName
+        self.associatedRepositoryType = associatedRepositoryType
+        self.registryId = registryId
+        self.repositoryName = repositoryName
+        self.repositoryType = repositoryType
+    }
+}
+
+public struct AssociateRepositoriesOutput: Swift.Sendable {
+    /// The name of the repository that's associated with the source repository.
+    public var associatedRepositoryName: Swift.String?
+    /// The type of the repository that's associated with the source repository.
+    public var associatedRepositoryType: ECRPUBLICClientTypes.RepositoryType?
+    /// The registry ID that's associated with the request.
+    public var registryId: Swift.String?
+    /// The name of the source repository.
+    public var repositoryName: Swift.String?
+    /// The type of the source repository.
+    public var repositoryType: ECRPUBLICClientTypes.RepositoryType?
+
+    public init(
+        associatedRepositoryName: Swift.String? = nil,
+        associatedRepositoryType: ECRPUBLICClientTypes.RepositoryType? = nil,
+        registryId: Swift.String? = nil,
+        repositoryName: Swift.String? = nil,
+        repositoryType: ECRPUBLICClientTypes.RepositoryType? = nil
+    ) {
+        self.associatedRepositoryName = associatedRepositoryName
+        self.associatedRepositoryType = associatedRepositoryType
+        self.registryId = registryId
+        self.repositoryName = repositoryName
+        self.repositoryType = repositoryType
+    }
+}
+
+/// The specified repositories aren't associated. Check the repository names and types, and use DescribePremiumRepositories or DescribeRepositories to check the current association.
+public struct AssociationNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The error message associated with the exception.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "AssociationNotFoundException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+extension ECRPUBLICClientTypes {
+
     /// An authorization token data object that corresponds to a public registry.
     public struct AuthorizationData: Swift.Sendable {
         /// A base64-encoded string that contains authorization data for a public Amazon ECR registry. When the string is decoded, it's presented in the format user:password for public registry authentication using docker login.
@@ -33,26 +315,41 @@ extension ECRPUBLICClientTypes {
     }
 }
 
-/// The specified parameter is invalid. Review the available parameters for the API request.
-public struct InvalidParameterException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+extension ECRPUBLICClientTypes {
 
-    public struct Properties: Swift.Sendable {
-        public internal(set) var message: Swift.String? = nil
-    }
+    public enum RepositoryBadge: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case cis
+        case fips
+        case sbom
+        case signed
+        case stig
+        case sdkUnknown(Swift.String)
 
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "InvalidParameterException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public var message: Swift.String?
-    public var requestID: Swift.String?
+        public static var allCases: [RepositoryBadge] {
+            return [
+                .cis,
+                .fips,
+                .sbom,
+                .signed,
+                .stig
+            ]
+        }
 
-    public init(
-        message: Swift.String? = nil
-    ) {
-        self.properties.message = message
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .cis: return "CIS"
+            case .fips: return "FIPS"
+            case .sbom: return "SBOM"
+            case .signed: return "SIGNED"
+            case .stig: return "STIG"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
@@ -79,75 +376,6 @@ public struct RegistryNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     }
 }
 
-/// The specified repository can't be found. Check the spelling of the specified repository and ensure that you're performing operations on the correct registry.
-public struct RepositoryNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
-
-    public struct Properties: Swift.Sendable {
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "RepositoryNotFoundException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public var message: Swift.String?
-    public var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    ) {
-        self.properties.message = message
-    }
-}
-
-/// These errors are usually caused by a server-side issue.
-public struct ServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
-
-    public struct Properties: Swift.Sendable {
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ServerException" }
-    public static var fault: ClientRuntime.ErrorFault { .server }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public var message: Swift.String?
-    public var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    ) {
-        self.properties.message = message
-    }
-}
-
-/// The action isn't supported in this Region.
-public struct UnsupportedCommandException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
-
-    public struct Properties: Swift.Sendable {
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "UnsupportedCommandException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public var message: Swift.String?
-    public var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    ) {
-        self.properties.message = message
-    }
-}
-
 public struct BatchCheckLayerAvailabilityInput: Swift.Sendable {
     /// The digests of the image layers to check.
     /// This member is required.
@@ -157,15 +385,23 @@ public struct BatchCheckLayerAvailabilityInput: Swift.Sendable {
     /// The name of the repository that's associated with the image layers to check.
     /// This member is required.
     public var repositoryName: Swift.String?
+    /// The type of the repository. If you don't specify a type, Amazon ECR uses FREE. Valid values:
+    ///
+    /// * FREE: A free repository.
+    ///
+    /// * PREMIUM: A premium repository that holds paid content.
+    public var repositoryType: ECRPUBLICClientTypes.RepositoryType?
 
     public init(
         layerDigests: [Swift.String]? = nil,
         registryId: Swift.String? = nil,
-        repositoryName: Swift.String? = nil
+        repositoryName: Swift.String? = nil,
+        repositoryType: ECRPUBLICClientTypes.RepositoryType? = nil
     ) {
         self.layerDigests = layerDigests
         self.registryId = registryId
         self.repositoryName = repositoryName
+        self.repositoryType = repositoryType
     }
 }
 
@@ -292,6 +528,30 @@ public struct BatchCheckLayerAvailabilityOutput: Swift.Sendable {
     }
 }
 
+/// You can't delete this image directly because the premium repository is no longer in the DRAFT state. To remove the image, use SetImageStatus to deprecate it.
+public struct DeletionNotAllowedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The error message associated with the exception.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "DeletionNotAllowedException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
 extension ECRPUBLICClientTypes {
 
     /// An object with identifying information for an Amazon ECR image.
@@ -320,21 +580,30 @@ public struct BatchDeleteImageInput: Swift.Sendable {
     /// The repository in a public registry that contains the image to delete.
     /// This member is required.
     public var repositoryName: Swift.String?
+    /// The type of the repository. If you don't specify a type, Amazon ECR uses FREE. Valid values:
+    ///
+    /// * FREE: A free repository.
+    ///
+    /// * PREMIUM: A premium repository that holds paid content.
+    public var repositoryType: ECRPUBLICClientTypes.RepositoryType?
 
     public init(
         imageIds: [ECRPUBLICClientTypes.ImageIdentifier]? = nil,
         registryId: Swift.String? = nil,
-        repositoryName: Swift.String? = nil
+        repositoryName: Swift.String? = nil,
+        repositoryType: ECRPUBLICClientTypes.RepositoryType? = nil
     ) {
         self.imageIds = imageIds
         self.registryId = registryId
         self.repositoryName = repositoryName
+        self.repositoryType = repositoryType
     }
 }
 
 extension ECRPUBLICClientTypes {
 
     public enum ImageFailureCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case imagenoteligiblefordeletion
         case imagenotfound
         case imagereferencedbymanifestlist
         case imagetagdoesnotmatchdigest
@@ -346,6 +615,7 @@ extension ECRPUBLICClientTypes {
 
         public static var allCases: [ImageFailureCode] {
             return [
+                .imagenoteligiblefordeletion,
                 .imagenotfound,
                 .imagereferencedbymanifestlist,
                 .imagetagdoesnotmatchdigest,
@@ -363,6 +633,7 @@ extension ECRPUBLICClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .imagenoteligiblefordeletion: return "ImageNotEligibleForDeletion"
             case .imagenotfound: return "ImageNotFound"
             case .imagereferencedbymanifestlist: return "ImageReferencedByManifestList"
             case .imagetagdoesnotmatchdigest: return "ImageTagDoesNotMatchDigest"
@@ -411,6 +682,62 @@ public struct BatchDeleteImageOutput: Swift.Sendable {
     ) {
         self.failures = failures
         self.imageIds = imageIds
+    }
+}
+
+extension ECRPUBLICClientTypes {
+
+    public enum RepositoryCategory: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case aiMl
+        case applicationRuntimes
+        case baseImages
+        case ciCdTools
+        case databases
+        case kubernetesExtensions
+        case monitoring
+        case networking
+        case security
+        case streaming
+        case webServers
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RepositoryCategory] {
+            return [
+                .aiMl,
+                .applicationRuntimes,
+                .baseImages,
+                .ciCdTools,
+                .databases,
+                .kubernetesExtensions,
+                .monitoring,
+                .networking,
+                .security,
+                .streaming,
+                .webServers
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .aiMl: return "AI_ML"
+            case .applicationRuntimes: return "APPLICATION_RUNTIMES"
+            case .baseImages: return "BASE_IMAGES"
+            case .ciCdTools: return "CI_CD_TOOLS"
+            case .databases: return "DATABASES"
+            case .kubernetesExtensions: return "KUBERNETES_EXTENSIONS"
+            case .monitoring: return "MONITORING"
+            case .networking: return "NETWORKING"
+            case .security: return "SECURITY"
+            case .streaming: return "STREAMING"
+            case .webServers: return "WEB_SERVERS"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
@@ -538,7 +865,13 @@ public struct CompleteLayerUploadInput: Swift.Sendable {
     /// The name of the repository in a public registry to associate with the image layer.
     /// This member is required.
     public var repositoryName: Swift.String?
-    /// The upload ID from a previous [InitiateLayerUpload] operation to associate with the image layer.
+    /// The type of the repository. If you don't specify a type, Amazon ECR uses FREE. Valid values:
+    ///
+    /// * FREE: A free repository.
+    ///
+    /// * PREMIUM: A premium repository that holds paid content.
+    public var repositoryType: ECRPUBLICClientTypes.RepositoryType?
+    /// The upload ID from a previous InitiateLayerUpload operation to associate with the image layer.
     /// This member is required.
     public var uploadId: Swift.String?
 
@@ -546,11 +879,13 @@ public struct CompleteLayerUploadInput: Swift.Sendable {
         layerDigests: [Swift.String]? = nil,
         registryId: Swift.String? = nil,
         repositoryName: Swift.String? = nil,
+        repositoryType: ECRPUBLICClientTypes.RepositoryType? = nil,
         uploadId: Swift.String? = nil
     ) {
         self.layerDigests = layerDigests
         self.registryId = registryId
         self.repositoryName = repositoryName
+        self.repositoryType = repositoryType
         self.uploadId = uploadId
     }
 }
@@ -562,6 +897,8 @@ public struct CompleteLayerUploadOutput: Swift.Sendable {
     public var registryId: Swift.String?
     /// The repository name that's associated with the request.
     public var repositoryName: Swift.String?
+    /// The type of the repository.
+    public var repositoryType: ECRPUBLICClientTypes.RepositoryType?
     /// The upload ID that's associated with the layer.
     public var uploadId: Swift.String?
 
@@ -569,12 +906,81 @@ public struct CompleteLayerUploadOutput: Swift.Sendable {
         layerDigest: Swift.String? = nil,
         registryId: Swift.String? = nil,
         repositoryName: Swift.String? = nil,
+        repositoryType: ECRPUBLICClientTypes.RepositoryType? = nil,
         uploadId: Swift.String? = nil
     ) {
         self.layerDigest = layerDigest
         self.registryId = registryId
         self.repositoryName = repositoryName
+        self.repositoryType = repositoryType
         self.uploadId = uploadId
+    }
+}
+
+/// Another operation is in progress on the same resource. Wait and then retry the request.
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The error message associated with the exception.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ConflictException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+extension ECRPUBLICClientTypes {
+
+    /// An object that contains details about the container image involved in a finding.
+    public struct ContainerImageDetails: Swift.Sendable {
+        /// The architecture of the image.
+        public var architecture: Swift.String?
+        /// The image author.
+        public var author: Swift.String?
+        /// The digest of the image.
+        public var imageHash: Swift.String?
+        /// The image tags that are associated with the image.
+        public var imageTags: [Swift.String]?
+        /// The platform of the image.
+        public var platform: Swift.String?
+        /// The date and time the image was pushed.
+        public var pushedAt: Foundation.Date?
+        /// The registry that the image is in.
+        public var registry: Swift.String?
+        /// The name of the repository that the image is in.
+        public var repositoryName: Swift.String?
+
+        public init(
+            architecture: Swift.String? = nil,
+            author: Swift.String? = nil,
+            imageHash: Swift.String? = nil,
+            imageTags: [Swift.String]? = nil,
+            platform: Swift.String? = nil,
+            pushedAt: Foundation.Date? = nil,
+            registry: Swift.String? = nil,
+            repositoryName: Swift.String? = nil
+        ) {
+            self.architecture = architecture
+            self.author = author
+            self.imageHash = imageHash
+            self.imageTags = imageTags
+            self.platform = platform
+            self.pushedAt = pushedAt
+            self.registry = registry
+            self.repositoryName = repositoryName
+        }
     }
 }
 
@@ -582,6 +988,7 @@ public struct CompleteLayerUploadOutput: Swift.Sendable {
 public struct InvalidTagParameterException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
+        /// The error message associated with the exception.
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -601,33 +1008,11 @@ public struct InvalidTagParameterException: ClientRuntime.ModeledError, AWSClien
     }
 }
 
-/// The operation didn't succeed because it would have exceeded a service limit for your account. For more information, see [Amazon ECR Service Quotas](https://docs.aws.amazon.com/AmazonECR/latest/userguide/service-quotas.html) in the Amazon Elastic Container Registry User Guide.
-public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
-
-    public struct Properties: Swift.Sendable {
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "LimitExceededException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public var message: Swift.String?
-    public var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    ) {
-        self.properties.message = message
-    }
-}
-
-/// The specified repository already exists in the specified registry.
+/// The specified repository already exists in the specified registry. Choose a different repository name, or use the existing repository.
 public struct RepositoryAlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
+        /// The error message associated with the exception.
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -647,15 +1032,40 @@ public struct RepositoryAlreadyExistsException: ClientRuntime.ModeledError, AWSC
     }
 }
 
-/// The list of tags on the repository is over the limit. The maximum number of tags that can be applied to a repository is 50.
+/// The list of tags on the repository is over the limit. A repository can have up to 50 tags. Remove tags with UntagResource, or specify fewer tags, then try again.
 public struct TooManyTagsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
+        /// The error message associated with the exception.
         public internal(set) var message: Swift.String? = nil
     }
 
     public internal(set) var properties = Properties()
     public static var typeName: Swift.String { "TooManyTagsException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// There was an error validating the request. Check the request parameters and try again.
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The error message associated with the exception.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ValidationException" }
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
@@ -686,6 +1096,8 @@ extension ECRPUBLICClientTypes {
         ///
         /// * x86-64
         public var architectures: [Swift.String]?
+        /// The categories that the repository belongs to in the Amazon ECR Public Gallery. You can specify up to three categories, and each category can only be specified once.
+        public var categories: [ECRPUBLICClientTypes.RepositoryCategory]?
         /// A short description of the contents of the repository. This text appears in both the image details and also when searching for repositories on the Amazon ECR Public Gallery.
         public var description: Swift.String?
         /// The base64-encoded repository logo payload. The repository logo is only publicly visible in the Amazon ECR Public Gallery for verified accounts.
@@ -702,6 +1114,7 @@ extension ECRPUBLICClientTypes {
         public init(
             aboutText: Swift.String? = nil,
             architectures: [Swift.String]? = nil,
+            categories: [ECRPUBLICClientTypes.RepositoryCategory]? = nil,
             description: Swift.String? = nil,
             logoImageBlob: Foundation.Data? = nil,
             operatingSystems: [Swift.String]? = nil,
@@ -709,6 +1122,7 @@ extension ECRPUBLICClientTypes {
         ) {
             self.aboutText = aboutText
             self.architectures = architectures
+            self.categories = categories
             self.description = description
             self.logoImageBlob = logoImageBlob
             self.operatingSystems = operatingSystems
@@ -736,6 +1150,201 @@ extension ECRPUBLICClientTypes {
     }
 }
 
+public struct CreatePremiumRepositoryInput: Swift.Sendable {
+    /// The details about the premium repository that are publicly visible in the Amazon ECR Public Gallery. A premium repository is listed in the Amazon ECR Public Gallery when it's AVAILABLE and at least one of its Amazon Web Services Marketplace products is public.
+    public var catalogData: ECRPUBLICClientTypes.RepositoryCatalogDataInput?
+    /// The list of Amazon Web Services Marketplace product IDs for the premium repository. You can specify from one to five product IDs. Your account must own each product, and each product must have an Amazon ECR Public Premium delivery option. You can't specify the same product ID more than once.
+    /// This member is required.
+    public var marketplaceProducts: [Swift.String]?
+    /// The name to use for the premium repository. You can specify the name on its own (for example nginx-web-app) or prepend a namespace to group the repository into a category (for example project-a/nginx-web-app). You can give a premium repository the same name as a free repository in the same registry.
+    /// This member is required.
+    public var repositoryName: Swift.String?
+    /// The metadata that you apply to the premium repository to help categorize and organize your repositories. Each tag consists of a key and an optional value. You define both of them. Tag keys can have a maximum character length of 128 characters, and tag values can have a maximum length of 256 characters.
+    public var tags: [ECRPUBLICClientTypes.Tag]?
+
+    public init(
+        catalogData: ECRPUBLICClientTypes.RepositoryCatalogDataInput? = nil,
+        marketplaceProducts: [Swift.String]? = nil,
+        repositoryName: Swift.String? = nil,
+        tags: [ECRPUBLICClientTypes.Tag]? = nil
+    ) {
+        self.catalogData = catalogData
+        self.marketplaceProducts = marketplaceProducts
+        self.repositoryName = repositoryName
+        self.tags = tags
+    }
+}
+
+extension ECRPUBLICClientTypes {
+
+    public enum RepositoryArtifactType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case helm
+        case image
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RepositoryArtifactType] {
+            return [
+                .helm,
+                .image
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .helm: return "HELM"
+            case .image: return "IMAGE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ECRPUBLICClientTypes {
+
+    /// The catalog data for a repository. This data is publicly visible in the Amazon ECR Public Gallery.
+    public struct RepositoryCatalogData: Swift.Sendable {
+        /// The longform description of the contents of the repository. This text appears in the repository details on the Amazon ECR Public Gallery.
+        public var aboutText: Swift.String?
+        /// The architecture tags that are associated with the repository. Only supported operating system tags appear publicly in the Amazon ECR Public Gallery. For more information, see RepositoryCatalogDataInput.
+        public var architectures: [Swift.String]?
+        /// The types of artifacts that the repository contains, such as IMAGE or HELM.
+        public var artifactTypes: [ECRPUBLICClientTypes.RepositoryArtifactType]?
+        /// The badges that apply to the repository, such as FIPS or SBOM.
+        public var badges: [ECRPUBLICClientTypes.RepositoryBadge]?
+        /// The categories that the repository belongs to in the Amazon ECR Public Gallery.
+        public var categories: [ECRPUBLICClientTypes.RepositoryCategory]?
+        /// The short description of the repository.
+        public var description: Swift.String?
+        /// The URL that contains the logo that's associated with the repository.
+        public var logoUrl: Swift.String?
+        /// Indicates whether the repository is certified by Amazon Web Services Marketplace.
+        public var marketplaceCertified: Swift.Bool?
+        /// The operating system tags that are associated with the repository. Only supported operating system tags appear publicly in the Amazon ECR Public Gallery. For more information, see RepositoryCatalogDataInput.
+        public var operatingSystems: [Swift.String]?
+        /// The longform usage details of the contents of the repository. The usage text provides context for users of the repository.
+        public var usageText: Swift.String?
+
+        public init(
+            aboutText: Swift.String? = nil,
+            architectures: [Swift.String]? = nil,
+            artifactTypes: [ECRPUBLICClientTypes.RepositoryArtifactType]? = nil,
+            badges: [ECRPUBLICClientTypes.RepositoryBadge]? = nil,
+            categories: [ECRPUBLICClientTypes.RepositoryCategory]? = nil,
+            description: Swift.String? = nil,
+            logoUrl: Swift.String? = nil,
+            marketplaceCertified: Swift.Bool? = nil,
+            operatingSystems: [Swift.String]? = nil,
+            usageText: Swift.String? = nil
+        ) {
+            self.aboutText = aboutText
+            self.architectures = architectures
+            self.artifactTypes = artifactTypes
+            self.badges = badges
+            self.categories = categories
+            self.description = description
+            self.logoUrl = logoUrl
+            self.marketplaceCertified = marketplaceCertified
+            self.operatingSystems = operatingSystems
+            self.usageText = usageText
+        }
+    }
+}
+
+extension ECRPUBLICClientTypes {
+
+    public enum RepositoryState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case available
+        case draft
+        case hidden
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RepositoryState] {
+            return [
+                .available,
+                .draft,
+                .hidden
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .available: return "AVAILABLE"
+            case .draft: return "DRAFT"
+            case .hidden: return "HIDDEN"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ECRPUBLICClientTypes {
+
+    /// An object that represents a premium repository.
+    public struct PremiumRepository: Swift.Sendable {
+        /// The repositories that are associated with the premium repository.
+        public var associatedRepositories: [ECRPUBLICClientTypes.AssociatedRepository]?
+        /// The date and time, in JavaScript date format, when the premium repository was created.
+        public var createdAt: Foundation.Date?
+        /// The Amazon Web Services Marketplace product IDs for the premium repository.
+        public var marketplaceProducts: [Swift.String]?
+        /// The Amazon Web Services account ID that's associated with the public registry that contains the premium repository.
+        public var registryId: Swift.String?
+        /// The ARN for the premium repository. The ARN has the format arn:aws:ecr-public::012345678910:premium-repository/repository-name.
+        public var repositoryArn: Swift.String?
+        /// The name of the premium repository.
+        public var repositoryName: Swift.String?
+        /// The URI of the premium repository. You can use this URI for image push and pull operations.
+        public var repositoryUri: Swift.String?
+        /// The state of the premium repository. A premium repository in the DRAFT state is only accessible to you. A premium repository in the AVAILABLE state is listed in the Amazon ECR Public Gallery when at least one of its Amazon Web Services Marketplace products is public. A premium repository in the HIDDEN state isn't listed in the Amazon ECR Public Gallery, but buyers with an active entitlement can still pull from it.
+        public var state: ECRPUBLICClientTypes.RepositoryState?
+
+        public init(
+            associatedRepositories: [ECRPUBLICClientTypes.AssociatedRepository]? = nil,
+            createdAt: Foundation.Date? = nil,
+            marketplaceProducts: [Swift.String]? = nil,
+            registryId: Swift.String? = nil,
+            repositoryArn: Swift.String? = nil,
+            repositoryName: Swift.String? = nil,
+            repositoryUri: Swift.String? = nil,
+            state: ECRPUBLICClientTypes.RepositoryState? = nil
+        ) {
+            self.associatedRepositories = associatedRepositories
+            self.createdAt = createdAt
+            self.marketplaceProducts = marketplaceProducts
+            self.registryId = registryId
+            self.repositoryArn = repositoryArn
+            self.repositoryName = repositoryName
+            self.repositoryUri = repositoryUri
+            self.state = state
+        }
+    }
+}
+
+public struct CreatePremiumRepositoryOutput: Swift.Sendable {
+    /// The catalog data for the premium repository that was created.
+    public var catalogData: ECRPUBLICClientTypes.RepositoryCatalogData?
+    /// The premium repository that was created.
+    public var premiumRepository: ECRPUBLICClientTypes.PremiumRepository?
+
+    public init(
+        catalogData: ECRPUBLICClientTypes.RepositoryCatalogData? = nil,
+        premiumRepository: ECRPUBLICClientTypes.PremiumRepository? = nil
+    ) {
+        self.catalogData = catalogData
+        self.premiumRepository = premiumRepository
+    }
+}
+
 public struct CreateRepositoryInput: Swift.Sendable {
     /// The details about the repository that are publicly visible in the Amazon ECR Public Gallery.
     public var catalogData: ECRPUBLICClientTypes.RepositoryCatalogDataInput?
@@ -758,47 +1367,10 @@ public struct CreateRepositoryInput: Swift.Sendable {
 
 extension ECRPUBLICClientTypes {
 
-    /// The catalog data for a repository. This data is publicly visible in the Amazon ECR Public Gallery.
-    public struct RepositoryCatalogData: Swift.Sendable {
-        /// The longform description of the contents of the repository. This text appears in the repository details on the Amazon ECR Public Gallery.
-        public var aboutText: Swift.String?
-        /// The architecture tags that are associated with the repository. Only supported operating system tags appear publicly in the Amazon ECR Public Gallery. For more information, see [RepositoryCatalogDataInput].
-        public var architectures: [Swift.String]?
-        /// The short description of the repository.
-        public var description: Swift.String?
-        /// The URL that contains the logo that's associated with the repository.
-        public var logoUrl: Swift.String?
-        /// Indicates whether the repository is certified by Amazon Web Services Marketplace.
-        public var marketplaceCertified: Swift.Bool?
-        /// The operating system tags that are associated with the repository. Only supported operating system tags appear publicly in the Amazon ECR Public Gallery. For more information, see [RepositoryCatalogDataInput].
-        public var operatingSystems: [Swift.String]?
-        /// The longform usage details of the contents of the repository. The usage text provides context for users of the repository.
-        public var usageText: Swift.String?
-
-        public init(
-            aboutText: Swift.String? = nil,
-            architectures: [Swift.String]? = nil,
-            description: Swift.String? = nil,
-            logoUrl: Swift.String? = nil,
-            marketplaceCertified: Swift.Bool? = nil,
-            operatingSystems: [Swift.String]? = nil,
-            usageText: Swift.String? = nil
-        ) {
-            self.aboutText = aboutText
-            self.architectures = architectures
-            self.description = description
-            self.logoUrl = logoUrl
-            self.marketplaceCertified = marketplaceCertified
-            self.operatingSystems = operatingSystems
-            self.usageText = usageText
-        }
-    }
-}
-
-extension ECRPUBLICClientTypes {
-
     /// An object representing a repository.
     public struct Repository: Swift.Sendable {
+        /// The repositories that are associated with this repository.
+        public var associatedRepositories: [ECRPUBLICClientTypes.AssociatedRepository]?
         /// The date and time, in JavaScript date format, when the repository was created.
         public var createdAt: Foundation.Date?
         /// The Amazon Web Services account ID that's associated with the public registry that contains the repository.
@@ -811,12 +1383,14 @@ extension ECRPUBLICClientTypes {
         public var repositoryUri: Swift.String?
 
         public init(
+            associatedRepositories: [ECRPUBLICClientTypes.AssociatedRepository]? = nil,
             createdAt: Foundation.Date? = nil,
             registryId: Swift.String? = nil,
             repositoryArn: Swift.String? = nil,
             repositoryName: Swift.String? = nil,
             repositoryUri: Swift.String? = nil
         ) {
+            self.associatedRepositories = associatedRepositories
             self.createdAt = createdAt
             self.registryId = registryId
             self.repositoryArn = repositoryArn
@@ -827,7 +1401,7 @@ extension ECRPUBLICClientTypes {
 }
 
 public struct CreateRepositoryOutput: Swift.Sendable {
-    /// The catalog data for a repository. This data is publicly visible in the Amazon ECR Public Gallery.
+    /// The catalog data for the repository that was created.
     public var catalogData: ECRPUBLICClientTypes.RepositoryCatalogData?
     /// The repository that was created.
     public var repository: ECRPUBLICClientTypes.Repository?
@@ -841,10 +1415,88 @@ public struct CreateRepositoryOutput: Swift.Sendable {
     }
 }
 
-/// The specified repository contains images. To delete a repository that contains images, you must force the deletion with the force parameter.
+extension ECRPUBLICClientTypes {
+
+    /// Contains a CVSS score for a finding, including the base score, scoring vector, CVSS version, and the source of the score.
+    public struct CvssScore: Swift.Sendable {
+        /// The base CVSS score that's used for the finding.
+        public var baseScore: Swift.Double
+        /// The vector string of the CVSS score.
+        public var scoringVector: Swift.String?
+        /// The source of the CVSS score.
+        public var source: Swift.String?
+        /// The version of CVSS that's used for the score.
+        public var version: Swift.String?
+
+        public init(
+            baseScore: Swift.Double = 0.0,
+            scoringVector: Swift.String? = nil,
+            source: Swift.String? = nil,
+            version: Swift.String? = nil
+        ) {
+            self.baseScore = baseScore
+            self.scoringVector = scoringVector
+            self.source = source
+            self.version = version
+        }
+    }
+}
+
+extension ECRPUBLICClientTypes {
+
+    /// Details about an adjustment that Amazon Inspector made to the CVSS score of a finding.
+    public struct CvssScoreAdjustment: Swift.Sendable {
+        /// The metric that was used to adjust the CVSS score.
+        public var metric: Swift.String?
+        /// The reason that the CVSS score was adjusted.
+        public var reason: Swift.String?
+
+        public init(
+            metric: Swift.String? = nil,
+            reason: Swift.String? = nil
+        ) {
+            self.metric = metric
+            self.reason = reason
+        }
+    }
+}
+
+extension ECRPUBLICClientTypes {
+
+    /// Contains the CVSS score that Amazon Inspector used for a finding, including its scoring vector, version, source, and any adjustments.
+    public struct CvssScoreDetails: Swift.Sendable {
+        /// An object that contains details about the adjustments to the CVSS score.
+        public var adjustments: [ECRPUBLICClientTypes.CvssScoreAdjustment]?
+        /// The CVSS score.
+        public var score: Swift.Double
+        /// The source of the CVSS data.
+        public var scoreSource: Swift.String?
+        /// The vector for the CVSS score.
+        public var scoringVector: Swift.String?
+        /// The CVSS version that's used in scoring.
+        public var version: Swift.String?
+
+        public init(
+            adjustments: [ECRPUBLICClientTypes.CvssScoreAdjustment]? = nil,
+            score: Swift.Double = 0.0,
+            scoreSource: Swift.String? = nil,
+            scoringVector: Swift.String? = nil,
+            version: Swift.String? = nil
+        ) {
+            self.adjustments = adjustments
+            self.score = score
+            self.scoreSource = scoreSource
+            self.scoringVector = scoringVector
+            self.version = version
+        }
+    }
+}
+
+/// The specified repository contains images. Remove the images from the repository, then try again. For a free repository, you can also delete the repository and its images with the force parameter of DeleteRepository. DeletePremiumRepository doesn't support force.
 public struct RepositoryNotEmptyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
+        /// The error message associated with the exception.
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -861,6 +1513,92 @@ public struct RepositoryNotEmptyException: ClientRuntime.ModeledError, AWSClient
         message: Swift.String? = nil
     ) {
         self.properties.message = message
+    }
+}
+
+public struct DeletePremiumRepositoryInput: Swift.Sendable {
+    /// The Amazon Web Services account ID that's associated with the public registry that contains the premium repository to delete. If you do not specify a registry, the default public registry is assumed. You can specify only your own account ID. Cross-account access through a repository policy isn't supported for this operation.
+    public var registryId: Swift.String?
+    /// The name of the premium repository to delete.
+    /// This member is required.
+    public var repositoryName: Swift.String?
+
+    public init(
+        registryId: Swift.String? = nil,
+        repositoryName: Swift.String? = nil
+    ) {
+        self.registryId = registryId
+        self.repositoryName = repositoryName
+    }
+}
+
+public struct DeletePremiumRepositoryOutput: Swift.Sendable {
+    /// The premium repository that was deleted. Only the registryId, repositoryName, repositoryArn, repositoryUri, and createdAt fields are returned.
+    public var premiumRepository: ECRPUBLICClientTypes.PremiumRepository?
+
+    public init(
+        premiumRepository: ECRPUBLICClientTypes.PremiumRepository? = nil
+    ) {
+        self.premiumRepository = premiumRepository
+    }
+}
+
+/// The specified repository and registry combination doesn't have an associated repository policy. Use SetRepositoryPolicy or SetPremiumRepositoryPolicy to set a policy on the repository.
+public struct RepositoryPolicyNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The error message associated with the exception.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "RepositoryPolicyNotFoundException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+public struct DeletePremiumRepositoryPolicyInput: Swift.Sendable {
+    /// The Amazon Web Services account ID that's associated with the public registry that contains the premium repository policy to delete. If you do not specify a registry, the default public registry is assumed. You can specify only your own account ID. Cross-account access through a repository policy isn't supported for this operation.
+    public var registryId: Swift.String?
+    /// The name of the premium repository that's associated with the repository policy to delete.
+    /// This member is required.
+    public var repositoryName: Swift.String?
+
+    public init(
+        registryId: Swift.String? = nil,
+        repositoryName: Swift.String? = nil
+    ) {
+        self.registryId = registryId
+        self.repositoryName = repositoryName
+    }
+}
+
+public struct DeletePremiumRepositoryPolicyOutput: Swift.Sendable {
+    /// The JSON repository policy that was deleted from the premium repository.
+    public var policyText: Swift.String?
+    /// The registry ID that's associated with the request.
+    public var registryId: Swift.String?
+    /// The premium repository name that's associated with the request.
+    public var repositoryName: Swift.String?
+
+    public init(
+        policyText: Swift.String? = nil,
+        registryId: Swift.String? = nil,
+        repositoryName: Swift.String? = nil
+    ) {
+        self.policyText = policyText
+        self.registryId = registryId
+        self.repositoryName = repositoryName
     }
 }
 
@@ -892,29 +1630,6 @@ public struct DeleteRepositoryOutput: Swift.Sendable {
         repository: ECRPUBLICClientTypes.Repository? = nil
     ) {
         self.repository = repository
-    }
-}
-
-/// The specified repository and registry combination doesn't have an associated repository policy.
-public struct RepositoryPolicyNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
-
-    public struct Properties: Swift.Sendable {
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "RepositoryPolicyNotFoundException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public var message: Swift.String?
-    public var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    ) {
-        self.properties.message = message
     }
 }
 
@@ -953,10 +1668,35 @@ public struct DeleteRepositoryPolicyOutput: Swift.Sendable {
     }
 }
 
-/// The image requested doesn't exist in the specified repository.
+/// You don't have an active Amazon Web Services Marketplace entitlement for the specified premium repository, the repository doesn't exist, or the repository isn't available yet. Check the registry alias and repository name, and use DescribeEntitledRepositories to list the premium repositories that you're entitled to.
+public struct EntitlementNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The error message associated with the exception.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "EntitlementNotFoundException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The image requested doesn't exist in the specified repository. Check the image tag or digest. To list the images in a repository, use DescribeImages or DescribeImageTags, or for a premium repository that you're entitled to, DescribeEntitledImages or DescribeEntitledImageTags.
 public struct ImageNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
+        /// The error message associated with the exception.
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -976,6 +1716,328 @@ public struct ImageNotFoundException: ClientRuntime.ModeledError, AWSClientRunti
     }
 }
 
+public struct DescribeEntitledImagesInput: Swift.Sendable {
+    /// The list of image IDs for the requested premium repository. If you specify images with imageIds, you can't use maxResults or nextToken.
+    public var imageIds: [ECRPUBLICClientTypes.ImageIdentifier]?
+    /// The maximum number of results that DescribeEntitledImages returns in paginated output. When you use this parameter, DescribeEntitledImages returns only maxResults results in a single page along with a nextToken response element. To see the remaining results, send another DescribeEntitledImages request with the returned nextToken value. You can specify a value between 1 and 1000. If you don't use this parameter, DescribeEntitledImages returns up to 100 results and a nextToken value, if applicable.
+    public var maxResults: Swift.Int?
+    /// The nextToken value that's returned from a previous paginated DescribeEntitledImages request where you used maxResults and the results exceeded the value of that parameter. Pagination continues from the end of the previous results that returned the nextToken value. If there are no more results to return, this value is null. This token should be treated as an opaque identifier that is only used to retrieve the next items in a list and not for other programmatic purposes.
+    public var nextToken: Swift.String?
+    /// The registry alias of the publisher that owns the premium repository. The alias is the first part of the premium repository URI.
+    /// This member is required.
+    public var registryAlias: Swift.String?
+    /// The name of the premium repository that contains the images to describe.
+    /// This member is required.
+    public var repositoryName: Swift.String?
+
+    public init(
+        imageIds: [ECRPUBLICClientTypes.ImageIdentifier]? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        registryAlias: Swift.String? = nil,
+        repositoryName: Swift.String? = nil
+    ) {
+        self.imageIds = imageIds
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.registryAlias = registryAlias
+        self.repositoryName = repositoryName
+    }
+}
+
+extension ECRPUBLICClientTypes {
+
+    public enum ImageStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case deprecated
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ImageStatus] {
+            return [
+                .active,
+                .deprecated
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .deprecated: return "DEPRECATED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ECRPUBLICClientTypes {
+
+    /// An object that describes an image in a premium repository that you're entitled to. It's returned by a DescribeEntitledImages operation.
+    public struct EntitledImageDetail: Swift.Sendable {
+        /// The artifact media type of the image.
+        public var artifactMediaType: Swift.String?
+        /// The sha256 digest of the image manifest.
+        public var imageDigest: Swift.String?
+        /// The media type of the image manifest.
+        public var imageManifestMediaType: Swift.String?
+        /// The date and time that the image was pushed to the repository.
+        public var imagePushedAt: Foundation.Date?
+        /// The size, in bytes, of the image in the repository. If the image is a manifest list, this is the max size of all manifests in the list.
+        public var imageSizeInBytes: Swift.Int?
+        /// The status of the image. Valid values:
+        ///
+        /// * ACTIVE: The image isn't scheduled for deletion.
+        ///
+        /// * DEPRECATED: The image is scheduled for deletion. Entitled buyers can still pull it until it's deleted.
+        public var imageStatus: ECRPUBLICClientTypes.ImageStatus?
+        /// The list of tags that's associated with this image.
+        public var imageTags: [Swift.String]?
+        /// The name of the premium repository where this image belongs.
+        public var repositoryName: Swift.String?
+        /// The date and time that the deprecated image is scheduled for deletion. This is the time of the SetImageStatus request plus the deprecation period. Amazon ECR deletes the image within 24 hours after this time. Amazon ECR returns this value only when the image status is DEPRECATED.
+        public var scheduledDeletionAt: Foundation.Date?
+
+        public init(
+            artifactMediaType: Swift.String? = nil,
+            imageDigest: Swift.String? = nil,
+            imageManifestMediaType: Swift.String? = nil,
+            imagePushedAt: Foundation.Date? = nil,
+            imageSizeInBytes: Swift.Int? = nil,
+            imageStatus: ECRPUBLICClientTypes.ImageStatus? = nil,
+            imageTags: [Swift.String]? = nil,
+            repositoryName: Swift.String? = nil,
+            scheduledDeletionAt: Foundation.Date? = nil
+        ) {
+            self.artifactMediaType = artifactMediaType
+            self.imageDigest = imageDigest
+            self.imageManifestMediaType = imageManifestMediaType
+            self.imagePushedAt = imagePushedAt
+            self.imageSizeInBytes = imageSizeInBytes
+            self.imageStatus = imageStatus
+            self.imageTags = imageTags
+            self.repositoryName = repositoryName
+            self.scheduledDeletionAt = scheduledDeletionAt
+        }
+    }
+}
+
+public struct DescribeEntitledImagesOutput: Swift.Sendable {
+    /// A list of EntitledImageDetail objects that contain data about the images.
+    /// This member is required.
+    public var imageDetails: [ECRPUBLICClientTypes.EntitledImageDetail]?
+    /// The nextToken value to include in a future DescribeEntitledImages request. When the results of a DescribeEntitledImages request exceed maxResults, you can use this value to retrieve the next page of results. If there are no more results to return, this value is null.
+    public var nextToken: Swift.String?
+    /// The registry alias that's associated with the request.
+    public var registryAlias: Swift.String?
+    /// The name of the premium repository that's associated with the request.
+    public var repositoryName: Swift.String?
+
+    public init(
+        imageDetails: [ECRPUBLICClientTypes.EntitledImageDetail]? = nil,
+        nextToken: Swift.String? = nil,
+        registryAlias: Swift.String? = nil,
+        repositoryName: Swift.String? = nil
+    ) {
+        self.imageDetails = imageDetails
+        self.nextToken = nextToken
+        self.registryAlias = registryAlias
+        self.repositoryName = repositoryName
+    }
+}
+
+public struct DescribeEntitledImageTagsInput: Swift.Sendable {
+    /// The maximum number of results that DescribeEntitledImageTags returns in paginated output. When you use this parameter, DescribeEntitledImageTags returns only maxResults results in a single page along with a nextToken response element. To see the remaining results, send another DescribeEntitledImageTags request with the returned nextToken value. You can specify a value between 1 and 1000. If you don't use this parameter, DescribeEntitledImageTags returns up to 100 results and a nextToken value, if applicable.
+    public var maxResults: Swift.Int?
+    /// The nextToken value that's returned from a previous paginated DescribeEntitledImageTags request where you used maxResults and the results exceeded the value of that parameter. Pagination continues from the end of the previous results that returned the nextToken value. If there are no more results to return, this value is null. This token should be treated as an opaque identifier that is only used to retrieve the next items in a list and not for other programmatic purposes.
+    public var nextToken: Swift.String?
+    /// The registry alias of the publisher that owns the premium repository. The alias is the first part of the premium repository URI.
+    /// This member is required.
+    public var registryAlias: Swift.String?
+    /// The name of the premium repository that contains the image tags to describe.
+    /// This member is required.
+    public var repositoryName: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        registryAlias: Swift.String? = nil,
+        repositoryName: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.registryAlias = registryAlias
+        self.repositoryName = repositoryName
+    }
+}
+
+extension ECRPUBLICClientTypes {
+
+    /// An object that describes the image tag details that are returned by a DescribeImageTags action.
+    public struct ReferencedImageDetail: Swift.Sendable {
+        /// The artifact media type of the image.
+        public var artifactMediaType: Swift.String?
+        /// The sha256 digest of the image manifest.
+        public var imageDigest: Swift.String?
+        /// The media type of the image manifest.
+        public var imageManifestMediaType: Swift.String?
+        /// The date and time, expressed in standard JavaScript date format, which the current image tag was pushed to the repository at.
+        public var imagePushedAt: Foundation.Date?
+        /// The size, in bytes, of the image in the repository. If the image is a manifest list, this is the max size of all manifests in the list. Beginning with Docker version 1.9, the Docker client compresses image layers before pushing them to a V2 Docker registry. The output of the docker images command shows the uncompressed image size, so it might return a larger image size than the image sizes that are returned by DescribeImages.
+        public var imageSizeInBytes: Swift.Int?
+        /// The status of the image. Valid values:
+        ///
+        /// * ACTIVE: The image isn't scheduled for deletion.
+        ///
+        /// * DEPRECATED: The image is scheduled for deletion. Entitled buyers can still pull it until it's deleted.
+        public var imageStatus: ECRPUBLICClientTypes.ImageStatus?
+        /// The date and time that the deprecated image is scheduled for deletion. This is the time of the SetImageStatus request plus the deprecation period. Amazon ECR deletes the image within 24 hours after this time. Amazon ECR returns this value only when the image status is DEPRECATED.
+        public var scheduledDeletionAt: Foundation.Date?
+
+        public init(
+            artifactMediaType: Swift.String? = nil,
+            imageDigest: Swift.String? = nil,
+            imageManifestMediaType: Swift.String? = nil,
+            imagePushedAt: Foundation.Date? = nil,
+            imageSizeInBytes: Swift.Int? = nil,
+            imageStatus: ECRPUBLICClientTypes.ImageStatus? = nil,
+            scheduledDeletionAt: Foundation.Date? = nil
+        ) {
+            self.artifactMediaType = artifactMediaType
+            self.imageDigest = imageDigest
+            self.imageManifestMediaType = imageManifestMediaType
+            self.imagePushedAt = imagePushedAt
+            self.imageSizeInBytes = imageSizeInBytes
+            self.imageStatus = imageStatus
+            self.scheduledDeletionAt = scheduledDeletionAt
+        }
+    }
+}
+
+extension ECRPUBLICClientTypes {
+
+    /// An object that represents the image tag details for an image in a premium repository that you're entitled to.
+    public struct EntitledImageTagDetail: Swift.Sendable {
+        /// The time stamp that indicates when the image tag was created.
+        public var createdAt: Foundation.Date?
+        /// An object that describes the details of the image.
+        public var imageDetail: ECRPUBLICClientTypes.ReferencedImageDetail?
+        /// The tag that's associated with the image.
+        public var imageTag: Swift.String?
+
+        public init(
+            createdAt: Foundation.Date? = nil,
+            imageDetail: ECRPUBLICClientTypes.ReferencedImageDetail? = nil,
+            imageTag: Swift.String? = nil
+        ) {
+            self.createdAt = createdAt
+            self.imageDetail = imageDetail
+            self.imageTag = imageTag
+        }
+    }
+}
+
+public struct DescribeEntitledImageTagsOutput: Swift.Sendable {
+    /// The image tag details for the images in the premium repository.
+    /// This member is required.
+    public var imageTagDetails: [ECRPUBLICClientTypes.EntitledImageTagDetail]?
+    /// The nextToken value to include in a future DescribeEntitledImageTags request. When the results of a DescribeEntitledImageTags request exceed maxResults, you can use this value to retrieve the next page of results. If there are no more results to return, this value is null.
+    public var nextToken: Swift.String?
+    /// The registry alias that's associated with the request.
+    public var registryAlias: Swift.String?
+    /// The name of the premium repository that's associated with the request.
+    public var repositoryName: Swift.String?
+
+    public init(
+        imageTagDetails: [ECRPUBLICClientTypes.EntitledImageTagDetail]? = nil,
+        nextToken: Swift.String? = nil,
+        registryAlias: Swift.String? = nil,
+        repositoryName: Swift.String? = nil
+    ) {
+        self.imageTagDetails = imageTagDetails
+        self.nextToken = nextToken
+        self.registryAlias = registryAlias
+        self.repositoryName = repositoryName
+    }
+}
+
+public struct DescribeEntitledRepositoriesInput: Swift.Sendable {
+    /// The maximum number of results that DescribeEntitledRepositories returns in paginated output. You can specify a value between 1 and 1000. If you don't use this parameter, DescribeEntitledRepositories returns up to 100 results. A page can contain fewer than maxResults results, or none, and still return a nextToken. Keep sending requests until nextToken is null.
+    public var maxResults: Swift.Int?
+    /// The nextToken value that's returned from a previous paginated DescribeEntitledRepositories request. Pagination continues from the end of the previous results. A nextToken is valid only for the account that received it. If the request fails with InvalidParameterException because the token no longer matches, start again without a nextToken. This token should be treated as an opaque identifier that is only used to retrieve the next items in a list and not for other programmatic purposes.
+    public var nextToken: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension ECRPUBLICClientTypes {
+
+    /// An object that describes a premium repository that you're entitled to through an Amazon Web Services Marketplace purchase.
+    public struct EntitledRepository: Swift.Sendable {
+        /// The ID of the Amazon Web Services Marketplace product that gives you access to the premium repository.
+        public var entitledViaProductId: Swift.String?
+        /// The registry alias of the publisher that owns the premium repository.
+        public var registryAlias: Swift.String?
+        /// The display name of the publisher's registry. This value can be empty.
+        public var registryDisplayName: Swift.String?
+        /// The ARN of the premium repository. This ARN doesn't contain an account ID. It has the format arn:aws:ecr-public:::entitled-repository/registry-alias/repository-name.
+        public var repositoryArn: Swift.String?
+        /// The name of the premium repository.
+        public var repositoryName: Swift.String?
+        /// The URI of the premium repository. Use this URI to pull images from the repository.
+        public var repositoryUri: Swift.String?
+        /// The state of the premium repository. Valid values:
+        ///
+        /// * AVAILABLE: The repository is shown in the Amazon ECR Public Gallery, and you can pull from it.
+        ///
+        /// * HIDDEN: The repository isn't shown in the Amazon ECR Public Gallery, but because you have an active entitlement, you can still pull from it.
+        public var state: ECRPUBLICClientTypes.RepositoryState?
+
+        public init(
+            entitledViaProductId: Swift.String? = nil,
+            registryAlias: Swift.String? = nil,
+            registryDisplayName: Swift.String? = nil,
+            repositoryArn: Swift.String? = nil,
+            repositoryName: Swift.String? = nil,
+            repositoryUri: Swift.String? = nil,
+            state: ECRPUBLICClientTypes.RepositoryState? = nil
+        ) {
+            self.entitledViaProductId = entitledViaProductId
+            self.registryAlias = registryAlias
+            self.registryDisplayName = registryDisplayName
+            self.repositoryArn = repositoryArn
+            self.repositoryName = repositoryName
+            self.repositoryUri = repositoryUri
+            self.state = state
+        }
+    }
+}
+
+public struct DescribeEntitledRepositoriesOutput: Swift.Sendable {
+    /// The nextToken value to include in a future DescribeEntitledRepositories request. When the results of a DescribeEntitledRepositories request exceed maxResults, you can use this value to retrieve the next page of results. If there are no more results to return, this value is null.
+    public var nextToken: Swift.String?
+    /// A list of premium repositories that you're entitled to. Each entry is a repository and product pair. A repository that you can access through more than one product appears once for each product, and the same pair can appear on more than one page. Group entries by repositoryArn.
+    /// This member is required.
+    public var repositories: [ECRPUBLICClientTypes.EntitledRepository]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        repositories: [ECRPUBLICClientTypes.EntitledRepository]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.repositories = repositories
+    }
+}
+
 public struct DescribeImagesInput: Swift.Sendable {
     /// The list of image IDs for the requested repository.
     public var imageIds: [ECRPUBLICClientTypes.ImageIdentifier]?
@@ -988,25 +2050,33 @@ public struct DescribeImagesInput: Swift.Sendable {
     /// The repository that contains the images to describe.
     /// This member is required.
     public var repositoryName: Swift.String?
+    /// The type of the repository. If you don't specify a type, Amazon ECR uses FREE. Valid values:
+    ///
+    /// * FREE: A free repository.
+    ///
+    /// * PREMIUM: A premium repository that holds paid content.
+    public var repositoryType: ECRPUBLICClientTypes.RepositoryType?
 
     public init(
         imageIds: [ECRPUBLICClientTypes.ImageIdentifier]? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         registryId: Swift.String? = nil,
-        repositoryName: Swift.String? = nil
+        repositoryName: Swift.String? = nil,
+        repositoryType: ECRPUBLICClientTypes.RepositoryType? = nil
     ) {
         self.imageIds = imageIds
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.registryId = registryId
         self.repositoryName = repositoryName
+        self.repositoryType = repositoryType
     }
 }
 
 extension ECRPUBLICClientTypes {
 
-    /// An object that describes an image that's returned by a [DescribeImages] operation.
+    /// An object that describes an image that's returned by a DescribeImages operation.
     public struct ImageDetail: Swift.Sendable {
         /// The artifact media type of the image.
         public var artifactMediaType: Swift.String?
@@ -1016,14 +2086,26 @@ extension ECRPUBLICClientTypes {
         public var imageManifestMediaType: Swift.String?
         /// The date and time, expressed in standard JavaScript date format, that the current image was pushed to the repository at.
         public var imagePushedAt: Foundation.Date?
-        /// The size, in bytes, of the image in the repository. If the image is a manifest list, this is the max size of all manifests in the list. Beginning with Docker version 1.9, the Docker client compresses image layers before pushing them to a V2 Docker registry. The output of the docker images command shows the uncompressed image size, so it might return a larger image size than the image sizes that are returned by [DescribeImages].
+        /// The size, in bytes, of the image in the repository. If the image is a manifest list, this is the max size of all manifests in the list. Beginning with Docker version 1.9, the Docker client compresses image layers before pushing them to a V2 Docker registry. The output of the docker images command shows the uncompressed image size, so it might return a larger image size than the image sizes that are returned by DescribeImages.
         public var imageSizeInBytes: Swift.Int?
+        /// The status of the image. Valid values:
+        ///
+        /// * ACTIVE: The image isn't scheduled for deletion.
+        ///
+        /// * DEPRECATED: The image is scheduled for deletion. Entitled buyers can still pull it until it's deleted.
+        public var imageStatus: ECRPUBLICClientTypes.ImageStatus?
         /// The list of tags that's associated with this image.
         public var imageTags: [Swift.String]?
         /// The Amazon Web Services account ID that's associated with the public registry where this image belongs.
         public var registryId: Swift.String?
         /// The name of the repository where this image belongs.
         public var repositoryName: Swift.String?
+        /// The type of the repository.
+        public var repositoryType: ECRPUBLICClientTypes.RepositoryType?
+        /// The date and time that the deprecated image is scheduled for deletion. This is the time of the SetImageStatus request plus the deprecation period. Amazon ECR deletes the image within 24 hours after this time. Amazon ECR returns this value only when the image status is DEPRECATED.
+        public var scheduledDeletionAt: Foundation.Date?
+        /// The digest of the manifest that this image refers to as its subject.
+        public var subjectManifestDigest: Swift.String?
 
         public init(
             artifactMediaType: Swift.String? = nil,
@@ -1031,24 +2113,32 @@ extension ECRPUBLICClientTypes {
             imageManifestMediaType: Swift.String? = nil,
             imagePushedAt: Foundation.Date? = nil,
             imageSizeInBytes: Swift.Int? = nil,
+            imageStatus: ECRPUBLICClientTypes.ImageStatus? = nil,
             imageTags: [Swift.String]? = nil,
             registryId: Swift.String? = nil,
-            repositoryName: Swift.String? = nil
+            repositoryName: Swift.String? = nil,
+            repositoryType: ECRPUBLICClientTypes.RepositoryType? = nil,
+            scheduledDeletionAt: Foundation.Date? = nil,
+            subjectManifestDigest: Swift.String? = nil
         ) {
             self.artifactMediaType = artifactMediaType
             self.imageDigest = imageDigest
             self.imageManifestMediaType = imageManifestMediaType
             self.imagePushedAt = imagePushedAt
             self.imageSizeInBytes = imageSizeInBytes
+            self.imageStatus = imageStatus
             self.imageTags = imageTags
             self.registryId = registryId
             self.repositoryName = repositoryName
+            self.repositoryType = repositoryType
+            self.scheduledDeletionAt = scheduledDeletionAt
+            self.subjectManifestDigest = subjectManifestDigest
         }
     }
 }
 
 public struct DescribeImagesOutput: Swift.Sendable {
-    /// A list of [ImageDetail] objects that contain data about the image.
+    /// A list of ImageDetail objects that contain data about the image.
     public var imageDetails: [ECRPUBLICClientTypes.ImageDetail]?
     /// The nextToken value to include in a future DescribeImages request. When the results of a DescribeImages request exceed maxResults, you can use this value to retrieve the next page of results. If there are no more results to return, this value is null.
     public var nextToken: Swift.String?
@@ -1062,6 +2152,500 @@ public struct DescribeImagesOutput: Swift.Sendable {
     }
 }
 
+/// The specified image scan can't be found. Make sure that the image has been scanned.
+public struct ScanNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The error message associated with the exception.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ScanNotFoundException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+public struct DescribeImageScanFindingsInput: Swift.Sendable {
+    /// The image ID of the image to describe scan findings for.
+    /// This member is required.
+    public var imageId: ECRPUBLICClientTypes.ImageIdentifier?
+    /// The maximum number of results that DescribeImageScanFindings returns in paginated output. When you use this parameter, DescribeImageScanFindings returns only maxResults results in a single page along with a nextToken response element. To see the remaining results, send another DescribeImageScanFindings request with the returned nextToken value. You can specify a value between 1 and 100. If you don't use this parameter, DescribeImageScanFindings returns up to 100 results and a nextToken value, if applicable.
+    public var maxResults: Swift.Int?
+    /// The nextToken value that's returned from a previous paginated DescribeImageScanFindings request where you used maxResults and the results exceeded the value of that parameter. Pagination continues from the end of the previous results that returned the nextToken value. If there are no more results to return, this value is null. This token should be treated as an opaque identifier that is only used to retrieve the next items in a list and not for other programmatic purposes.
+    public var nextToken: Swift.String?
+    /// The Amazon Web Services account ID that's associated with the public registry that contains the repository where the image is. If you do not specify a registry, the default public registry is assumed. You can specify only your own account ID. Cross-account access through a repository policy isn't supported for this operation.
+    public var registryId: Swift.String?
+    /// The repository that contains the image to describe scan findings for.
+    /// This member is required.
+    public var repositoryName: Swift.String?
+    /// The type of the repository. Currently, image scanning is supported only for premium repositories, so you must specify PREMIUM. If you don't specify a type, Amazon ECR uses FREE, and the request fails with ValidationException.
+    public var repositoryType: ECRPUBLICClientTypes.RepositoryType?
+
+    public init(
+        imageId: ECRPUBLICClientTypes.ImageIdentifier? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        registryId: Swift.String? = nil,
+        repositoryName: Swift.String? = nil,
+        repositoryType: ECRPUBLICClientTypes.RepositoryType? = nil
+    ) {
+        self.imageId = imageId
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.registryId = registryId
+        self.repositoryName = repositoryName
+        self.repositoryType = repositoryType
+    }
+}
+
+extension ECRPUBLICClientTypes {
+
+    /// Contains information about a vulnerable package in the image, including its name, version, architecture, and source layer, and the version that fixes the vulnerability.
+    public struct VulnerablePackage: Swift.Sendable {
+        /// The architecture of the vulnerable package.
+        public var arch: Swift.String?
+        /// The epoch of the vulnerable package.
+        public var epoch: Swift.Int?
+        /// The file path of the vulnerable package.
+        public var filePath: Swift.String?
+        /// The version of the package that contains the vulnerability fix.
+        public var fixedInVersion: Swift.String?
+        /// The name of the vulnerable package.
+        public var name: Swift.String?
+        /// The package manager of the vulnerable package.
+        public var packageManager: Swift.String?
+        /// The release of the vulnerable package.
+        public var release: Swift.String?
+        /// The source layer hash of the vulnerable package.
+        public var sourceLayerHash: Swift.String?
+        /// The version of the vulnerable package.
+        public var version: Swift.String?
+
+        public init(
+            arch: Swift.String? = nil,
+            epoch: Swift.Int? = nil,
+            filePath: Swift.String? = nil,
+            fixedInVersion: Swift.String? = nil,
+            name: Swift.String? = nil,
+            packageManager: Swift.String? = nil,
+            release: Swift.String? = nil,
+            sourceLayerHash: Swift.String? = nil,
+            version: Swift.String? = nil
+        ) {
+            self.arch = arch
+            self.epoch = epoch
+            self.filePath = filePath
+            self.fixedInVersion = fixedInVersion
+            self.name = name
+            self.packageManager = packageManager
+            self.release = release
+            self.sourceLayerHash = sourceLayerHash
+            self.version = version
+        }
+    }
+}
+
+extension ECRPUBLICClientTypes {
+
+    /// Contains the details of a package vulnerability, including its ID, CVSS scores, vendor severity, and the packages it affects.
+    public struct PackageVulnerabilityDetails: Swift.Sendable {
+        /// An object that contains details about the CVSS score of a finding.
+        public var cvss: [ECRPUBLICClientTypes.CvssScore]?
+        /// One or more URLs that contain details about this vulnerability type.
+        public var referenceUrls: [Swift.String]?
+        /// One or more vulnerabilities related to the one identified in this finding.
+        public var relatedVulnerabilities: [Swift.String]?
+        /// The source of the vulnerability information.
+        public var source: Swift.String?
+        /// A URL to the source of the vulnerability information.
+        public var sourceUrl: Swift.String?
+        /// The date and time that this vulnerability was first added to the vendor's database.
+        public var vendorCreatedAt: Foundation.Date?
+        /// The severity the vendor has given to this vulnerability type.
+        public var vendorSeverity: Swift.String?
+        /// The date and time the vendor last updated this vulnerability in their database.
+        public var vendorUpdatedAt: Foundation.Date?
+        /// The ID given to this vulnerability.
+        public var vulnerabilityId: Swift.String?
+        /// The packages impacted by this vulnerability.
+        public var vulnerablePackages: [ECRPUBLICClientTypes.VulnerablePackage]?
+
+        public init(
+            cvss: [ECRPUBLICClientTypes.CvssScore]? = nil,
+            referenceUrls: [Swift.String]? = nil,
+            relatedVulnerabilities: [Swift.String]? = nil,
+            source: Swift.String? = nil,
+            sourceUrl: Swift.String? = nil,
+            vendorCreatedAt: Foundation.Date? = nil,
+            vendorSeverity: Swift.String? = nil,
+            vendorUpdatedAt: Foundation.Date? = nil,
+            vulnerabilityId: Swift.String? = nil,
+            vulnerablePackages: [ECRPUBLICClientTypes.VulnerablePackage]? = nil
+        ) {
+            self.cvss = cvss
+            self.referenceUrls = referenceUrls
+            self.relatedVulnerabilities = relatedVulnerabilities
+            self.source = source
+            self.sourceUrl = sourceUrl
+            self.vendorCreatedAt = vendorCreatedAt
+            self.vendorSeverity = vendorSeverity
+            self.vendorUpdatedAt = vendorUpdatedAt
+            self.vulnerabilityId = vulnerabilityId
+            self.vulnerablePackages = vulnerablePackages
+        }
+    }
+}
+
+extension ECRPUBLICClientTypes {
+
+    /// Contains the recommended action to remediate a finding and a URL with more information about it.
+    public struct Recommendation: Swift.Sendable {
+        /// The recommended course of action to remediate the finding.
+        public var text: Swift.String?
+        /// The URL address to the CVE remediation recommendations.
+        public var url: Swift.String?
+
+        public init(
+            text: Swift.String? = nil,
+            url: Swift.String? = nil
+        ) {
+            self.text = text
+            self.url = url
+        }
+    }
+}
+
+extension ECRPUBLICClientTypes {
+
+    /// Contains details about how to remediate a finding, including the recommended action and a URL with more information.
+    public struct Remediation: Swift.Sendable {
+        /// An object that contains information about the recommended course of action to remediate the finding.
+        public var recommendation: ECRPUBLICClientTypes.Recommendation?
+
+        public init(
+            recommendation: ECRPUBLICClientTypes.Recommendation? = nil
+        ) {
+            self.recommendation = recommendation
+        }
+    }
+}
+
+extension ECRPUBLICClientTypes {
+
+    /// Contains details about the resource involved in a finding. For an image scan finding, this is the container image.
+    public struct ResourceDetails: Swift.Sendable {
+        /// An object that contains details about the container image involved in the finding.
+        public var containerImage: ECRPUBLICClientTypes.ContainerImageDetails?
+
+        public init(
+            containerImage: ECRPUBLICClientTypes.ContainerImageDetails? = nil
+        ) {
+            self.containerImage = containerImage
+        }
+    }
+}
+
+extension ECRPUBLICClientTypes {
+
+    /// Contains the type of the resource involved in a finding and details about it, such as the container image.
+    public struct Resource: Swift.Sendable {
+        /// An object that contains details about the resource involved in a finding.
+        public var details: ECRPUBLICClientTypes.ResourceDetails?
+        /// The type of resource.
+        public var type: Swift.String?
+
+        public init(
+            details: ECRPUBLICClientTypes.ResourceDetails? = nil,
+            type: Swift.String? = nil
+        ) {
+            self.details = details
+            self.type = type
+        }
+    }
+}
+
+extension ECRPUBLICClientTypes {
+
+    /// Contains the CVSS score details, including the scoring vector, version, and any adjustments, that Amazon Inspector used to score a finding.
+    public struct ScoreDetails: Swift.Sendable {
+        /// An object that contains details about the CVSS score given to a finding.
+        public var cvss: ECRPUBLICClientTypes.CvssScoreDetails?
+
+        public init(
+            cvss: ECRPUBLICClientTypes.CvssScoreDetails? = nil
+        ) {
+            self.cvss = cvss
+        }
+    }
+}
+
+extension ECRPUBLICClientTypes {
+
+    /// Contains the details of one vulnerability found in an image, including its severity, score, affected packages, and remediation.
+    public struct ImageScanFinding: Swift.Sendable {
+        /// The Amazon Web Services account ID that's associated with the image.
+        public var awsAccountId: Swift.String?
+        /// The description of the finding.
+        public var description: Swift.String?
+        /// If a finding discovered in your environment has an exploit available. This value can be YES or NO.
+        public var exploitAvailable: Swift.String?
+        /// The ID of the finding.
+        public var findingId: Swift.String?
+        /// The date and time that the finding was first observed.
+        public var firstObservedAt: Foundation.Date?
+        /// Details on whether a fix is available through a version update. This value can be YES, NO, or PARTIAL. A PARTIAL fix means that some, but not all, of the packages identified in the finding have fixes available through updated versions.
+        public var fixAvailable: Swift.String?
+        /// The date and time that the finding was last observed.
+        public var lastObservedAt: Foundation.Date?
+        /// An object that contains the details of a package vulnerability finding.
+        public var packageVulnerabilityDetails: ECRPUBLICClientTypes.PackageVulnerabilityDetails?
+        /// An object that contains the details about how to remediate a finding.
+        public var remediation: ECRPUBLICClientTypes.Remediation?
+        /// Contains information about the resources involved in a finding.
+        public var resources: [ECRPUBLICClientTypes.Resource]?
+        /// The Amazon Inspector score that's assigned to the finding.
+        public var score: Swift.Double
+        /// An object that contains the details of the Amazon Inspector score.
+        public var scoreDetails: ECRPUBLICClientTypes.ScoreDetails?
+        /// The severity of the finding.
+        public var severity: Swift.String?
+        /// The status of the finding.
+        public var status: Swift.String?
+        /// The title of the finding.
+        public var title: Swift.String?
+        /// The type of the finding.
+        public var type: Swift.String?
+        /// The date and time the finding was last updated.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            awsAccountId: Swift.String? = nil,
+            description: Swift.String? = nil,
+            exploitAvailable: Swift.String? = nil,
+            findingId: Swift.String? = nil,
+            firstObservedAt: Foundation.Date? = nil,
+            fixAvailable: Swift.String? = nil,
+            lastObservedAt: Foundation.Date? = nil,
+            packageVulnerabilityDetails: ECRPUBLICClientTypes.PackageVulnerabilityDetails? = nil,
+            remediation: ECRPUBLICClientTypes.Remediation? = nil,
+            resources: [ECRPUBLICClientTypes.Resource]? = nil,
+            score: Swift.Double = 0.0,
+            scoreDetails: ECRPUBLICClientTypes.ScoreDetails? = nil,
+            severity: Swift.String? = nil,
+            status: Swift.String? = nil,
+            title: Swift.String? = nil,
+            type: Swift.String? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.awsAccountId = awsAccountId
+            self.description = description
+            self.exploitAvailable = exploitAvailable
+            self.findingId = findingId
+            self.firstObservedAt = firstObservedAt
+            self.fixAvailable = fixAvailable
+            self.lastObservedAt = lastObservedAt
+            self.packageVulnerabilityDetails = packageVulnerabilityDetails
+            self.remediation = remediation
+            self.resources = resources
+            self.score = score
+            self.scoreDetails = scoreDetails
+            self.severity = severity
+            self.status = status
+            self.title = title
+            self.type = type
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+extension ECRPUBLICClientTypes {
+
+    public enum FindingSeverity: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case critical
+        case high
+        case informational
+        case low
+        case medium
+        case undefined
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FindingSeverity] {
+            return [
+                .critical,
+                .high,
+                .informational,
+                .low,
+                .medium,
+                .undefined
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .critical: return "CRITICAL"
+            case .high: return "HIGH"
+            case .informational: return "INFORMATIONAL"
+            case .low: return "LOW"
+            case .medium: return "MEDIUM"
+            case .undefined: return "UNDEFINED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ECRPUBLICClientTypes {
+
+    /// Contains the results of an image scan, including the findings, the counts of findings by severity, and when the scan completed.
+    public struct ImageScanFindings: Swift.Sendable {
+        /// The image vulnerability counts, sorted by severity.
+        public var findingSeverityCounts: [Swift.String: Swift.Int]?
+        /// The findings from the image scan.
+        public var findings: [ECRPUBLICClientTypes.ImageScanFinding]?
+        /// The time when the last image scan was completed.
+        public var imageScanCompletedAt: Foundation.Date?
+        /// The time when the vulnerability data was last scanned.
+        public var vulnerabilitySourceUpdatedAt: Foundation.Date?
+
+        public init(
+            findingSeverityCounts: [Swift.String: Swift.Int]? = nil,
+            findings: [ECRPUBLICClientTypes.ImageScanFinding]? = nil,
+            imageScanCompletedAt: Foundation.Date? = nil,
+            vulnerabilitySourceUpdatedAt: Foundation.Date? = nil
+        ) {
+            self.findingSeverityCounts = findingSeverityCounts
+            self.findings = findings
+            self.imageScanCompletedAt = imageScanCompletedAt
+            self.vulnerabilitySourceUpdatedAt = vulnerabilitySourceUpdatedAt
+        }
+    }
+}
+
+extension ECRPUBLICClientTypes {
+
+    public enum ScanStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case complete
+        case failed
+        case findingsUnavailable
+        case pending
+        case scanEligibilityExpired
+        case unsupportedImage
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ScanStatus] {
+            return [
+                .active,
+                .complete,
+                .failed,
+                .findingsUnavailable,
+                .pending,
+                .scanEligibilityExpired,
+                .unsupportedImage
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .complete: return "COMPLETE"
+            case .failed: return "FAILED"
+            case .findingsUnavailable: return "FINDINGS_UNAVAILABLE"
+            case .pending: return "PENDING"
+            case .scanEligibilityExpired: return "SCAN_ELIGIBILITY_EXPIRED"
+            case .unsupportedImage: return "UNSUPPORTED_IMAGE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ECRPUBLICClientTypes {
+
+    /// Contains the current status of an image scan and a description of that status.
+    public struct ImageScanStatus: Swift.Sendable {
+        /// The description of the image scan status.
+        public var description: Swift.String?
+        /// The current state of the image scan. Valid values:
+        ///
+        /// * ACTIVE: The scan is complete and the findings are available. Amazon ECR keeps the findings up to date as new vulnerabilities are published.
+        ///
+        /// * PENDING: The scan is in progress, and the findings aren't available yet.
+        ///
+        /// * COMPLETE: The scan completed successfully.
+        ///
+        /// * FAILED: The scan failed.
+        ///
+        /// * UNSUPPORTED_IMAGE: The image can't be scanned because its media type, operating system, or package manager isn't supported.
+        ///
+        /// * FINDINGS_UNAVAILABLE: The findings aren't available for the image.
+        ///
+        /// * SCAN_ELIGIBILITY_EXPIRED: The image is no longer eligible for scanning, so its findings aren't updated.
+        public var status: ECRPUBLICClientTypes.ScanStatus?
+
+        public init(
+            description: Swift.String? = nil,
+            status: ECRPUBLICClientTypes.ScanStatus? = nil
+        ) {
+            self.description = description
+            self.status = status
+        }
+    }
+}
+
+public struct DescribeImageScanFindingsOutput: Swift.Sendable {
+    /// The image ID that's associated with the request.
+    public var imageId: ECRPUBLICClientTypes.ImageIdentifier?
+    /// The information about the last completed image scan.
+    public var imageScanFindings: ECRPUBLICClientTypes.ImageScanFindings?
+    /// The current state of the scan.
+    /// This member is required.
+    public var imageScanStatus: ECRPUBLICClientTypes.ImageScanStatus?
+    /// The nextToken value to include in a future DescribeImageScanFindings request. When the results of a DescribeImageScanFindings request exceed maxResults, you can use this value to retrieve the next page of results. If there are no more results to return, this value is null.
+    public var nextToken: Swift.String?
+    /// The registry ID that's associated with the request.
+    public var registryId: Swift.String?
+    /// The repository name that's associated with the request.
+    public var repositoryName: Swift.String?
+
+    public init(
+        imageId: ECRPUBLICClientTypes.ImageIdentifier? = nil,
+        imageScanFindings: ECRPUBLICClientTypes.ImageScanFindings? = nil,
+        imageScanStatus: ECRPUBLICClientTypes.ImageScanStatus? = nil,
+        nextToken: Swift.String? = nil,
+        registryId: Swift.String? = nil,
+        repositoryName: Swift.String? = nil
+    ) {
+        self.imageId = imageId
+        self.imageScanFindings = imageScanFindings
+        self.imageScanStatus = imageScanStatus
+        self.nextToken = nextToken
+        self.registryId = registryId
+        self.repositoryName = repositoryName
+    }
+}
+
 public struct DescribeImageTagsInput: Swift.Sendable {
     /// The maximum number of repository results that's returned by DescribeImageTags in paginated output. When this parameter is used, DescribeImageTags only returns maxResults results in a single page along with a nextToken response element. You can see the remaining results of the initial request by sending another DescribeImageTags request with the returned nextToken value. This value can be between 1 and 1000. If this parameter isn't used, then DescribeImageTags returns up to 100 results and a nextToken value, if applicable. If you specify images with imageIds, you can't use this option.
     public var maxResults: Swift.Int?
@@ -1072,48 +2656,25 @@ public struct DescribeImageTagsInput: Swift.Sendable {
     /// The name of the repository that contains the image tag details to describe.
     /// This member is required.
     public var repositoryName: Swift.String?
+    /// The type of the repository. If you don't specify a type, Amazon ECR uses FREE. Valid values:
+    ///
+    /// * FREE: A free repository.
+    ///
+    /// * PREMIUM: A premium repository that holds paid content.
+    public var repositoryType: ECRPUBLICClientTypes.RepositoryType?
 
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         registryId: Swift.String? = nil,
-        repositoryName: Swift.String? = nil
+        repositoryName: Swift.String? = nil,
+        repositoryType: ECRPUBLICClientTypes.RepositoryType? = nil
     ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.registryId = registryId
         self.repositoryName = repositoryName
-    }
-}
-
-extension ECRPUBLICClientTypes {
-
-    /// An object that describes the image tag details that are returned by a [DescribeImageTags] action.
-    public struct ReferencedImageDetail: Swift.Sendable {
-        /// The artifact media type of the image.
-        public var artifactMediaType: Swift.String?
-        /// The sha256 digest of the image manifest.
-        public var imageDigest: Swift.String?
-        /// The media type of the image manifest.
-        public var imageManifestMediaType: Swift.String?
-        /// The date and time, expressed in standard JavaScript date format, which the current image tag was pushed to the repository at.
-        public var imagePushedAt: Foundation.Date?
-        /// The size, in bytes, of the image in the repository. If the image is a manifest list, this is the max size of all manifests in the list. Beginning with Docker version 1.9, the Docker client compresses image layers before pushing them to a V2 Docker registry. The output of the docker images command shows the uncompressed image size, so it might return a larger image size than the image sizes that are returned by [DescribeImages].
-        public var imageSizeInBytes: Swift.Int?
-
-        public init(
-            artifactMediaType: Swift.String? = nil,
-            imageDigest: Swift.String? = nil,
-            imageManifestMediaType: Swift.String? = nil,
-            imagePushedAt: Foundation.Date? = nil,
-            imageSizeInBytes: Swift.Int? = nil
-        ) {
-            self.artifactMediaType = artifactMediaType
-            self.imageDigest = imageDigest
-            self.imageManifestMediaType = imageManifestMediaType
-            self.imagePushedAt = imagePushedAt
-            self.imageSizeInBytes = imageSizeInBytes
-        }
+        self.repositoryType = repositoryType
     }
 }
 
@@ -1152,6 +2713,45 @@ public struct DescribeImageTagsOutput: Swift.Sendable {
     ) {
         self.imageTagDetails = imageTagDetails
         self.nextToken = nextToken
+    }
+}
+
+public struct DescribePremiumRepositoriesInput: Swift.Sendable {
+    /// The maximum number of results that DescribePremiumRepositories returns in paginated output. When you use this parameter, DescribePremiumRepositories returns only maxResults results in a single page along with a nextToken response element. To see the remaining results, send another DescribePremiumRepositories request with the returned nextToken value. You can specify a value between 1 and 1000. If you don't use this parameter, DescribePremiumRepositories returns up to 100 results and a nextToken value, if applicable.
+    public var maxResults: Swift.Int?
+    /// The nextToken value that's returned from a previous paginated DescribePremiumRepositories request where you used maxResults and the results exceeded the value of that parameter. Pagination continues from the end of the previous results that returned the nextToken value. If there are no more results to return, this value is null. This token should be treated as an opaque identifier that is only used to retrieve the next items in a list and not for other programmatic purposes.
+    public var nextToken: Swift.String?
+    /// The Amazon Web Services account ID that's associated with the public registry that contains the premium repositories to describe. If you do not specify a registry, the default public registry is assumed. You can specify only your own account ID. Cross-account access through a repository policy isn't supported for this operation.
+    public var registryId: Swift.String?
+    /// The names of the premium repositories to describe. If this parameter isn't specified, all premium repositories in the registry are described. If you specify repository names, you can't use maxResults or nextToken.
+    public var repositoryNames: [Swift.String]?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        registryId: Swift.String? = nil,
+        repositoryNames: [Swift.String]? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.registryId = registryId
+        self.repositoryNames = repositoryNames
+    }
+}
+
+public struct DescribePremiumRepositoriesOutput: Swift.Sendable {
+    /// The nextToken value to include in a future DescribePremiumRepositories request. When the results of a DescribePremiumRepositories request exceed maxResults, you can use this value to retrieve the next page of results. If there are no more results to return, this value is null.
+    public var nextToken: Swift.String?
+    /// A list of premium repository objects that describe the premium repositories.
+    /// This member is required.
+    public var repositories: [ECRPUBLICClientTypes.PremiumRepository]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        repositories: [ECRPUBLICClientTypes.PremiumRepository]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.repositories = repositories
     }
 }
 
@@ -1204,7 +2804,7 @@ extension ECRPUBLICClientTypes {
 
 extension ECRPUBLICClientTypes {
 
-    /// An object representing the aliases for a public registry. A public registry is given an alias when it's created. However, a custom alias can be set using the Amazon ECR console. For more information, see [Registries](https://docs.aws.amazon.com/AmazonECR/latest/userguide/Registries.html) in the Amazon Elastic Container Registry User Guide.
+    /// An object representing the aliases for a public registry. A public registry is given an alias when it's created. However, a custom alias can be set using the Amazon ECR console. For more information, see [Public registries](https://docs.aws.amazon.com/AmazonECR/latest/public/public-registries.html) in the Amazon Elastic Container Registry Public User Guide.
     public struct RegistryAlias: Swift.Sendable {
         /// Indicates whether the registry alias is the default alias for the registry. When the first public repository is created, your public registry is assigned a default registry alias.
         /// This member is required.
@@ -1235,11 +2835,44 @@ extension ECRPUBLICClientTypes {
 
 extension ECRPUBLICClientTypes {
 
+    public enum RegistryPremiumStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RegistryPremiumStatus] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ECRPUBLICClientTypes {
+
     /// The details of a public registry.
     public struct Registry: Swift.Sendable {
         /// An array of objects that represents the aliases for a public registry.
         /// This member is required.
         public var aliases: [ECRPUBLICClientTypes.RegistryAlias]?
+        /// The URI of the endpoint for the premium repositories in the registry.
+        public var premiumRegistryUri: Swift.String?
+        /// Indicates whether the registry is enabled for premium repositories.
+        public var premiumStatus: ECRPUBLICClientTypes.RegistryPremiumStatus?
         /// The Amazon Resource Name (ARN) of the public registry.
         /// This member is required.
         public var registryArn: Swift.String?
@@ -1255,12 +2888,16 @@ extension ECRPUBLICClientTypes {
 
         public init(
             aliases: [ECRPUBLICClientTypes.RegistryAlias]? = nil,
+            premiumRegistryUri: Swift.String? = nil,
+            premiumStatus: ECRPUBLICClientTypes.RegistryPremiumStatus? = nil,
             registryArn: Swift.String? = nil,
             registryId: Swift.String? = nil,
             registryUri: Swift.String? = nil,
             verified: Swift.Bool? = nil
         ) {
             self.aliases = aliases
+            self.premiumRegistryUri = premiumRegistryUri
+            self.premiumStatus = premiumStatus
             self.registryArn = registryArn
             self.registryId = registryId
             self.registryUri = registryUri
@@ -1323,6 +2960,72 @@ public struct DescribeRepositoriesOutput: Swift.Sendable {
     }
 }
 
+public struct DisassociateRepositoriesInput: Swift.Sendable {
+    /// The name of the repository to disassociate from the source repository.
+    /// This member is required.
+    public var associatedRepositoryName: Swift.String?
+    /// The type of the repository to disassociate from the source repository. Valid values:
+    ///
+    /// * FREE: A free repository.
+    ///
+    /// * PREMIUM: A premium repository that holds paid content.
+    /// This member is required.
+    public var associatedRepositoryType: ECRPUBLICClientTypes.RepositoryType?
+    /// The Amazon Web Services account ID that's associated with the public registry that contains the repositories to disassociate. If you do not specify a registry, the default public registry is assumed. You can specify only your own account ID. Cross-account access through a repository policy isn't supported for this operation.
+    public var registryId: Swift.String?
+    /// The name of the source repository.
+    /// This member is required.
+    public var repositoryName: Swift.String?
+    /// The type of the source repository. Valid values:
+    ///
+    /// * FREE: A free repository.
+    ///
+    /// * PREMIUM: A premium repository that holds paid content.
+    /// This member is required.
+    public var repositoryType: ECRPUBLICClientTypes.RepositoryType?
+
+    public init(
+        associatedRepositoryName: Swift.String? = nil,
+        associatedRepositoryType: ECRPUBLICClientTypes.RepositoryType? = nil,
+        registryId: Swift.String? = nil,
+        repositoryName: Swift.String? = nil,
+        repositoryType: ECRPUBLICClientTypes.RepositoryType? = nil
+    ) {
+        self.associatedRepositoryName = associatedRepositoryName
+        self.associatedRepositoryType = associatedRepositoryType
+        self.registryId = registryId
+        self.repositoryName = repositoryName
+        self.repositoryType = repositoryType
+    }
+}
+
+public struct DisassociateRepositoriesOutput: Swift.Sendable {
+    /// The name of the repository that was disassociated from the source repository.
+    public var associatedRepositoryName: Swift.String?
+    /// The type of the repository that was disassociated from the source repository.
+    public var associatedRepositoryType: ECRPUBLICClientTypes.RepositoryType?
+    /// The registry ID that's associated with the request.
+    public var registryId: Swift.String?
+    /// The name of the source repository.
+    public var repositoryName: Swift.String?
+    /// The type of the source repository.
+    public var repositoryType: ECRPUBLICClientTypes.RepositoryType?
+
+    public init(
+        associatedRepositoryName: Swift.String? = nil,
+        associatedRepositoryType: ECRPUBLICClientTypes.RepositoryType? = nil,
+        registryId: Swift.String? = nil,
+        repositoryName: Swift.String? = nil,
+        repositoryType: ECRPUBLICClientTypes.RepositoryType? = nil
+    ) {
+        self.associatedRepositoryName = associatedRepositoryName
+        self.associatedRepositoryType = associatedRepositoryType
+        self.registryId = registryId
+        self.repositoryName = repositoryName
+        self.repositoryType = repositoryType
+    }
+}
+
 public struct GetAuthorizationTokenInput: Swift.Sendable {
 
     public init() { }
@@ -1339,42 +3042,64 @@ public struct GetAuthorizationTokenOutput: Swift.Sendable {
     }
 }
 
-public struct GetRegistryCatalogDataInput: Swift.Sendable {
+/// The specified publisher report can't be found. Check the report ID, and use ListPublisherReports to list the available reports.
+public struct PublisherReportNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public init() { }
-}
-
-extension ECRPUBLICClientTypes {
-
-    /// The metadata for a public registry.
-    public struct RegistryCatalogData: Swift.Sendable {
-        /// The display name for a public registry. This appears on the Amazon ECR Public Gallery. Only accounts that have the verified account badge can have a registry display name.
-        public var displayName: Swift.String?
-
-        public init(
-            displayName: Swift.String? = nil
-        ) {
-            self.displayName = displayName
-        }
+    public struct Properties: Swift.Sendable {
+        /// The error message associated with the exception.
+        public internal(set) var message: Swift.String? = nil
     }
-}
 
-public struct GetRegistryCatalogDataOutput: Swift.Sendable {
-    /// The catalog metadata for the public registry.
-    /// This member is required.
-    public var registryCatalogData: ECRPUBLICClientTypes.RegistryCatalogData?
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "PublisherReportNotFoundException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
-        registryCatalogData: ECRPUBLICClientTypes.RegistryCatalogData? = nil
+        message: Swift.String? = nil
     ) {
-        self.registryCatalogData = registryCatalogData
+        self.properties.message = message
     }
 }
 
-/// The repository catalog data doesn't exist.
+public struct GetDownloadUrlForPublisherReportInput: Swift.Sendable {
+    /// The ID of the publisher report to download.
+    /// This member is required.
+    public var reportId: Swift.String?
+
+    public init(
+        reportId: Swift.String? = nil
+    ) {
+        self.reportId = reportId
+    }
+}
+
+public struct GetDownloadUrlForPublisherReportOutput: Swift.Sendable {
+    /// The URL that you can use to download the publisher report. The URL is valid for up to one hour and can expire sooner. If the download fails, call GetDownloadUrlForPublisherReport again.
+    /// This member is required.
+    public var downloadUrl: Swift.String?
+    /// The ID of the publisher report.
+    /// This member is required.
+    public var reportId: Swift.String?
+
+    public init(
+        downloadUrl: Swift.String? = nil,
+        reportId: Swift.String? = nil
+    ) {
+        self.downloadUrl = downloadUrl
+        self.reportId = reportId
+    }
+}
+
+/// The repository catalog data doesn't exist. Use PutRepositoryCatalogData or PutPremiumRepositoryCatalogData to set the catalog data for the repository.
 public struct RepositoryCatalogDataNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
+        /// The error message associated with the exception.
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1391,6 +3116,116 @@ public struct RepositoryCatalogDataNotFoundException: ClientRuntime.ModeledError
         message: Swift.String? = nil
     ) {
         self.properties.message = message
+    }
+}
+
+public struct GetPremiumRepositoryCatalogDataInput: Swift.Sendable {
+    /// The Amazon Web Services account ID that's associated with the public registry that contains the premium repository. If you do not specify a registry, the default public registry is assumed. You can specify only your own account ID. Cross-account access through a repository policy isn't supported for this operation.
+    public var registryId: Swift.String?
+    /// The name of the premium repository to retrieve the catalog data for.
+    /// This member is required.
+    public var repositoryName: Swift.String?
+
+    public init(
+        registryId: Swift.String? = nil,
+        repositoryName: Swift.String? = nil
+    ) {
+        self.registryId = registryId
+        self.repositoryName = repositoryName
+    }
+}
+
+public struct GetPremiumRepositoryCatalogDataOutput: Swift.Sendable {
+    /// The catalog data that's associated with the premium repository.
+    public var catalogData: ECRPUBLICClientTypes.RepositoryCatalogData?
+    /// The registry ID that's associated with the request.
+    public var registryId: Swift.String?
+    /// The premium repository name that's associated with the request.
+    public var repositoryName: Swift.String?
+
+    public init(
+        catalogData: ECRPUBLICClientTypes.RepositoryCatalogData? = nil,
+        registryId: Swift.String? = nil,
+        repositoryName: Swift.String? = nil
+    ) {
+        self.catalogData = catalogData
+        self.registryId = registryId
+        self.repositoryName = repositoryName
+    }
+}
+
+public struct GetPremiumRepositoryPolicyInput: Swift.Sendable {
+    /// The Amazon Web Services account ID that's associated with the public registry that contains the premium repository. If you do not specify a registry, the default public registry is assumed. You can specify only your own account ID. Cross-account access through a repository policy isn't supported for this operation.
+    public var registryId: Swift.String?
+    /// The name of the premium repository with the policy to retrieve.
+    /// This member is required.
+    public var repositoryName: Swift.String?
+
+    public init(
+        registryId: Swift.String? = nil,
+        repositoryName: Swift.String? = nil
+    ) {
+        self.registryId = registryId
+        self.repositoryName = repositoryName
+    }
+}
+
+public struct GetPremiumRepositoryPolicyOutput: Swift.Sendable {
+    /// The repository policy text that's associated with the premium repository. The policy text is in JSON format.
+    public var policyText: Swift.String?
+    /// The registry ID that's associated with the request.
+    public var registryId: Swift.String?
+    /// The premium repository name that's associated with the request.
+    public var repositoryName: Swift.String?
+
+    public init(
+        policyText: Swift.String? = nil,
+        registryId: Swift.String? = nil,
+        repositoryName: Swift.String? = nil
+    ) {
+        self.policyText = policyText
+        self.registryId = registryId
+        self.repositoryName = repositoryName
+    }
+}
+
+public struct GetRegistryCatalogDataInput: Swift.Sendable {
+
+    public init() { }
+}
+
+extension ECRPUBLICClientTypes {
+
+    /// The metadata for a public registry.
+    public struct RegistryCatalogData: Swift.Sendable {
+        /// The description of the public registry.
+        public var description: Swift.String?
+        /// The display name for a public registry. This appears on the Amazon ECR Public Gallery. Only accounts that have the verified account badge can have a registry display name.
+        public var displayName: Swift.String?
+        /// The URL of the logo for the public registry.
+        public var logoUrl: Swift.String?
+
+        public init(
+            description: Swift.String? = nil,
+            displayName: Swift.String? = nil,
+            logoUrl: Swift.String? = nil
+        ) {
+            self.description = description
+            self.displayName = displayName
+            self.logoUrl = logoUrl
+        }
+    }
+}
+
+public struct GetRegistryCatalogDataOutput: Swift.Sendable {
+    /// The catalog metadata for the public registry.
+    /// This member is required.
+    public var registryCatalogData: ECRPUBLICClientTypes.RegistryCatalogData?
+
+    public init(
+        registryCatalogData: ECRPUBLICClientTypes.RegistryCatalogData? = nil
+    ) {
+        self.registryCatalogData = registryCatalogData
     }
 }
 
@@ -1470,19 +3305,27 @@ extension ECRPUBLICClientTypes {
         public var registryId: Swift.String?
         /// The name of the repository that's associated with the image.
         public var repositoryName: Swift.String?
+        /// The type of the repository.
+        public var repositoryType: ECRPUBLICClientTypes.RepositoryType?
+        /// The digest of the manifest that this image refers to as its subject.
+        public var subjectManifestDigest: Swift.String?
 
         public init(
             imageId: ECRPUBLICClientTypes.ImageIdentifier? = nil,
             imageManifest: Swift.String? = nil,
             imageManifestMediaType: Swift.String? = nil,
             registryId: Swift.String? = nil,
-            repositoryName: Swift.String? = nil
+            repositoryName: Swift.String? = nil,
+            repositoryType: ECRPUBLICClientTypes.RepositoryType? = nil,
+            subjectManifestDigest: Swift.String? = nil
         ) {
             self.imageId = imageId
             self.imageManifest = imageManifest
             self.imageManifestMediaType = imageManifestMediaType
             self.registryId = registryId
             self.repositoryName = repositoryName
+            self.repositoryType = repositoryType
+            self.subjectManifestDigest = subjectManifestDigest
         }
     }
 }
@@ -1562,20 +3405,28 @@ public struct InitiateLayerUploadInput: Swift.Sendable {
     /// The name of the repository that you want to upload layers to.
     /// This member is required.
     public var repositoryName: Swift.String?
+    /// The type of the repository. If you don't specify a type, Amazon ECR uses FREE. Valid values:
+    ///
+    /// * FREE: A free repository.
+    ///
+    /// * PREMIUM: A premium repository that holds paid content.
+    public var repositoryType: ECRPUBLICClientTypes.RepositoryType?
 
     public init(
         registryId: Swift.String? = nil,
-        repositoryName: Swift.String? = nil
+        repositoryName: Swift.String? = nil,
+        repositoryType: ECRPUBLICClientTypes.RepositoryType? = nil
     ) {
         self.registryId = registryId
         self.repositoryName = repositoryName
+        self.repositoryType = repositoryType
     }
 }
 
 public struct InitiateLayerUploadOutput: Swift.Sendable {
     /// The size, in bytes, that Amazon ECR expects future layer part uploads to be.
     public var partSize: Swift.Int?
-    /// The upload ID for the layer upload. This parameter is passed to further [UploadLayerPart] and [CompleteLayerUpload] operations.
+    /// The upload ID for the layer upload. This parameter is passed to further UploadLayerPart and CompleteLayerUpload operations.
     public var uploadId: Swift.String?
 
     public init(
@@ -1649,6 +3500,181 @@ public struct LayersNotFoundException: ClientRuntime.ModeledError, AWSClientRunt
     }
 }
 
+extension ECRPUBLICClientTypes {
+
+    public enum PublisherReportGranularity: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case monthly
+        case weekly
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PublisherReportGranularity] {
+            return [
+                .monthly,
+                .weekly
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .monthly: return "MONTHLY"
+            case .weekly: return "WEEKLY"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ECRPUBLICClientTypes {
+
+    public enum PublisherReportType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case summary
+        case trends
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PublisherReportType] {
+            return [
+                .summary,
+                .trends
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .summary: return "SUMMARY"
+            case .trends: return "TRENDS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct ListPublisherReportsInput: Swift.Sendable {
+    /// The time period that each report covers. If you don't specify a granularity, reports of all granularities are listed. Valid values:
+    ///
+    /// * WEEKLY: Each report covers one week, from Monday to Sunday.
+    ///
+    /// * MONTHLY: Each report covers one calendar month.
+    public var granularity: ECRPUBLICClientTypes.PublisherReportGranularity?
+    /// The maximum number of results that ListPublisherReports returns in paginated output. When you use this parameter, ListPublisherReports returns only maxResults results in a single page along with a nextToken response element. To see the remaining results, send another ListPublisherReports request with the returned nextToken value. You can specify a value between 1 and 1000. If you don't use this parameter, ListPublisherReports returns up to 100 results and a nextToken value, if applicable. A page can contain fewer than maxResults reports, so use nextToken to check for more.
+    public var maxResults: Swift.Int?
+    /// The nextToken value that's returned from a previous paginated ListPublisherReports request. Pagination continues from the end of the previous results. You must specify the same reportType and granularity values as the request that returned the token; otherwise, the request fails with InvalidParameterException. This token should be treated as an opaque identifier that is only used to retrieve the next items in a list and not for other programmatic purposes.
+    public var nextToken: Swift.String?
+    /// The type of report to list. If you don't specify a type, reports of all types are listed. Valid values:
+    ///
+    /// * SUMMARY: The number of pulls and version checks for each image.
+    ///
+    /// * TRENDS: The same counts for each image, broken down by the country, cloud provider, client, domain and company of the puller.
+    public var reportType: ECRPUBLICClientTypes.PublisherReportType?
+
+    public init(
+        granularity: ECRPUBLICClientTypes.PublisherReportGranularity? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        reportType: ECRPUBLICClientTypes.PublisherReportType? = nil
+    ) {
+        self.granularity = granularity
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.reportType = reportType
+    }
+}
+
+extension ECRPUBLICClientTypes {
+
+    /// The first and last dates of the time period that a publisher report covers. Both dates are included in the period.
+    public struct PublisherReportPeriod: Swift.Sendable {
+        /// The last date of the period, in UTC, in the format YYYY-MM-DD. For example, 2026-10-31.
+        /// This member is required.
+        public var endDate: Swift.String?
+        /// The first date of the period, in UTC, in the format YYYY-MM-DD. For example, 2026-10-01.
+        /// This member is required.
+        public var startDate: Swift.String?
+
+        public init(
+            endDate: Swift.String? = nil,
+            startDate: Swift.String? = nil
+        ) {
+            self.endDate = endDate
+            self.startDate = startDate
+        }
+    }
+}
+
+extension ECRPUBLICClientTypes {
+
+    /// An object that describes a publisher report for a public registry.
+    public struct PublisherReport: Swift.Sendable {
+        /// The date and time that the report was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The time period that the report covers. Valid values:
+        ///
+        /// * WEEKLY: Each report covers one week, from Monday to Sunday.
+        ///
+        /// * MONTHLY: Each report covers one calendar month.
+        /// This member is required.
+        public var granularity: ECRPUBLICClientTypes.PublisherReportGranularity?
+        /// The first and last dates of the time period that the report covers.
+        /// This member is required.
+        public var period: ECRPUBLICClientTypes.PublisherReportPeriod?
+        /// The ID of the report. Use this ID with GetDownloadUrlForPublisherReport to download the report.
+        /// This member is required.
+        public var reportId: Swift.String?
+        /// The type of the report. Valid values:
+        ///
+        /// * SUMMARY: The number of pulls and version checks for each image.
+        ///
+        /// * TRENDS: The same counts for each image, broken down by the country, cloud provider, client, domain and company of the puller.
+        /// This member is required.
+        public var reportType: ECRPUBLICClientTypes.PublisherReportType?
+        /// The size of the compressed report file, in bytes.
+        /// This member is required.
+        public var sizeInBytes: Swift.Int?
+
+        public init(
+            createdAt: Foundation.Date? = nil,
+            granularity: ECRPUBLICClientTypes.PublisherReportGranularity? = nil,
+            period: ECRPUBLICClientTypes.PublisherReportPeriod? = nil,
+            reportId: Swift.String? = nil,
+            reportType: ECRPUBLICClientTypes.PublisherReportType? = nil,
+            sizeInBytes: Swift.Int? = nil
+        ) {
+            self.createdAt = createdAt
+            self.granularity = granularity
+            self.period = period
+            self.reportId = reportId
+            self.reportType = reportType
+            self.sizeInBytes = sizeInBytes
+        }
+    }
+}
+
+public struct ListPublisherReportsOutput: Swift.Sendable {
+    /// The nextToken value to include in a future ListPublisherReports request. When the results of a ListPublisherReports request exceed maxResults, you can use this value to retrieve the next page of results. If there are no more results to return, this value is null.
+    public var nextToken: Swift.String?
+    /// A list of publisher reports.
+    /// This member is required.
+    public var reports: [ECRPUBLICClientTypes.PublisherReport]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        reports: [ECRPUBLICClientTypes.PublisherReport]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.reports = reports
+    }
+}
+
 public struct ListTagsForResourceInput: Swift.Sendable {
     /// The Amazon Resource Name (ARN) that identifies the resource to list the tags for. Currently, the supported resource is an Amazon ECR Public repository.
     /// This member is required.
@@ -1703,13 +3729,19 @@ public struct PutImageInput: Swift.Sendable {
     public var imageManifest: Swift.String?
     /// The media type of the image manifest. If you push an image manifest that doesn't contain the mediaType field, you must specify the imageManifestMediaType in the request.
     public var imageManifestMediaType: Swift.String?
-    /// The tag to associate with the image. This parameter is required for images that use the Docker Image Manifest V2 Schema 2 or Open Container Initiative (OCI) formats.
+    /// The tag to associate with the image. This parameter is optional.
     public var imageTag: Swift.String?
     /// The Amazon Web Services account ID, or registry alias, that's associated with the public registry that contains the repository where the image is put. If you do not specify a registry, the default public registry is assumed.
     public var registryId: Swift.String?
     /// The name of the repository where the image is put.
     /// This member is required.
     public var repositoryName: Swift.String?
+    /// The type of the repository. If you don't specify a type, Amazon ECR uses FREE. Valid values:
+    ///
+    /// * FREE: A free repository.
+    ///
+    /// * PREMIUM: A premium repository that holds paid content.
+    public var repositoryType: ECRPUBLICClientTypes.RepositoryType?
 
     public init(
         imageDigest: Swift.String? = nil,
@@ -1717,7 +3749,8 @@ public struct PutImageInput: Swift.Sendable {
         imageManifestMediaType: Swift.String? = nil,
         imageTag: Swift.String? = nil,
         registryId: Swift.String? = nil,
-        repositoryName: Swift.String? = nil
+        repositoryName: Swift.String? = nil,
+        repositoryType: ECRPUBLICClientTypes.RepositoryType? = nil
     ) {
         self.imageDigest = imageDigest
         self.imageManifest = imageManifest
@@ -1725,6 +3758,7 @@ public struct PutImageInput: Swift.Sendable {
         self.imageTag = imageTag
         self.registryId = registryId
         self.repositoryName = repositoryName
+        self.repositoryType = repositoryType
     }
 }
 
@@ -1739,14 +3773,102 @@ public struct PutImageOutput: Swift.Sendable {
     }
 }
 
-public struct PutRegistryCatalogDataInput: Swift.Sendable {
-    /// The display name for a public registry. The display name is shown as the repository author in the Amazon ECR Public Gallery. The registry display name is only publicly visible in the Amazon ECR Public Gallery for verified accounts.
-    public var displayName: Swift.String?
+public struct PutPremiumRepositoryCatalogDataInput: Swift.Sendable {
+    /// An object that contains the catalog data to update for the premium repository. Fields that you leave out aren't changed. To remove the logo, specify an empty logoImageBlob.
+    /// This member is required.
+    public var catalogData: ECRPUBLICClientTypes.RepositoryCatalogDataInput?
+    /// The Amazon Web Services account ID that's associated with the public registry that contains the premium repository. If you do not specify a registry, the default public registry is assumed. You can specify only your own account ID. Cross-account access through a repository policy isn't supported for this operation.
+    public var registryId: Swift.String?
+    /// The name of the premium repository to create or update the catalog data for.
+    /// This member is required.
+    public var repositoryName: Swift.String?
 
     public init(
-        displayName: Swift.String? = nil
+        catalogData: ECRPUBLICClientTypes.RepositoryCatalogDataInput? = nil,
+        registryId: Swift.String? = nil,
+        repositoryName: Swift.String? = nil
     ) {
+        self.catalogData = catalogData
+        self.registryId = registryId
+        self.repositoryName = repositoryName
+    }
+}
+
+public struct PutPremiumRepositoryCatalogDataOutput: Swift.Sendable {
+    /// The full catalog data of the premium repository after the update.
+    public var catalogData: ECRPUBLICClientTypes.RepositoryCatalogData?
+    /// The registry ID that's associated with the request.
+    public var registryId: Swift.String?
+    /// The premium repository name that's associated with the request.
+    public var repositoryName: Swift.String?
+
+    public init(
+        catalogData: ECRPUBLICClientTypes.RepositoryCatalogData? = nil,
+        registryId: Swift.String? = nil,
+        repositoryName: Swift.String? = nil
+    ) {
+        self.catalogData = catalogData
+        self.registryId = registryId
+        self.repositoryName = repositoryName
+    }
+}
+
+public struct PutPremiumRepositoryProductsInput: Swift.Sendable {
+    /// The full list of Amazon Web Services Marketplace product IDs for the premium repository. This list replaces the existing list. You can specify from one to five product IDs. Your account must own each product, and each product must have an Amazon ECR Public Premium delivery option. You can't specify the same product ID more than once.
+    /// This member is required.
+    public var marketplaceProducts: [Swift.String]?
+    /// The Amazon Web Services account ID that's associated with the public registry that contains the premium repository. If you do not specify a registry, the default public registry is assumed. You can specify only your own account ID. Cross-account access through a repository policy isn't supported for this operation.
+    public var registryId: Swift.String?
+    /// The name of the premium repository to set the products for.
+    /// This member is required.
+    public var repositoryName: Swift.String?
+
+    public init(
+        marketplaceProducts: [Swift.String]? = nil,
+        registryId: Swift.String? = nil,
+        repositoryName: Swift.String? = nil
+    ) {
+        self.marketplaceProducts = marketplaceProducts
+        self.registryId = registryId
+        self.repositoryName = repositoryName
+    }
+}
+
+public struct PutPremiumRepositoryProductsOutput: Swift.Sendable {
+    /// The list of Amazon Web Services Marketplace product IDs that's now set on the premium repository.
+    public var marketplaceProducts: [Swift.String]?
+    /// The registry ID that's associated with the request.
+    public var registryId: Swift.String?
+    /// The premium repository name that's associated with the request.
+    public var repositoryName: Swift.String?
+
+    public init(
+        marketplaceProducts: [Swift.String]? = nil,
+        registryId: Swift.String? = nil,
+        repositoryName: Swift.String? = nil
+    ) {
+        self.marketplaceProducts = marketplaceProducts
+        self.registryId = registryId
+        self.repositoryName = repositoryName
+    }
+}
+
+public struct PutRegistryCatalogDataInput: Swift.Sendable {
+    /// A description of the public registry. This description is shown in the Amazon ECR Public Gallery.
+    public var description: Swift.String?
+    /// The display name for a public registry. The display name is shown as the repository author in the Amazon ECR Public Gallery. The registry display name is only publicly visible in the Amazon ECR Public Gallery for verified accounts.
+    public var displayName: Swift.String?
+    /// The base64-encoded logo image for the public registry. This logo is shown in the Amazon ECR Public Gallery.
+    public var logoImageBlob: Foundation.Data?
+
+    public init(
+        description: Swift.String? = nil,
+        displayName: Swift.String? = nil,
+        logoImageBlob: Foundation.Data? = nil
+    ) {
+        self.description = description
         self.displayName = displayName
+        self.logoImageBlob = logoImageBlob
     }
 }
 
@@ -1794,10 +3916,127 @@ public struct PutRepositoryCatalogDataOutput: Swift.Sendable {
     }
 }
 
-public struct SetRepositoryPolicyInput: Swift.Sendable {
-    /// If the policy that you want to set on a repository policy would prevent you from setting another policy in the future, you must force the [SetRepositoryPolicy] operation. This prevents accidental repository lockouts.
+public struct SetImageStatusInput: Swift.Sendable {
+    /// The number of days that Amazon ECR waits before it deletes the deprecated image. You can specify a value between 90 and 365. This parameter is required when you set status to DEPRECATED. Don't specify it when you set status to ACTIVE.
+    public var deprecationPeriodDays: Swift.Int?
+    /// The image ID of the image to set the status for. If you specify a tag, the tag is resolved to the digest of the image that it currently points to, and the status is set on that image.
+    /// This member is required.
+    public var imageId: ECRPUBLICClientTypes.ImageIdentifier?
+    /// The Amazon Web Services account ID that's associated with the public registry that contains the image. If you do not specify a registry, the default public registry is assumed. You can specify only your own account ID. Cross-account access through a repository policy isn't supported for this operation.
+    public var registryId: Swift.String?
+    /// The name of the repository that contains the image.
+    /// This member is required.
+    public var repositoryName: Swift.String?
+    /// The type of the repository. You can set the image status only in a PREMIUM repository.
+    /// This member is required.
+    public var repositoryType: ECRPUBLICClientTypes.RepositoryType?
+    /// The status to set on the image. Valid values:
+    ///
+    /// * ACTIVE: Cancels a pending deletion. You can do this only before the scheduled deletion time.
+    ///
+    /// * DEPRECATED: Schedules the image for deletion after the deprecation period.
+    ///
+    ///
+    /// After the scheduled deletion time, you can't change the status of the image. If the image is part of a manifest list, Amazon ECR requires that a manifest list is deleted before the images that it references. To deprecate an image that a manifest list references, deprecate the manifest list first, with a scheduled deletion time before the image's. You can't set a manifest list to ACTIVE while it references deprecated images. Requests that break these rules fail with ValidationException.
+    /// This member is required.
+    public var status: ECRPUBLICClientTypes.ImageStatus?
+
+    public init(
+        deprecationPeriodDays: Swift.Int? = nil,
+        imageId: ECRPUBLICClientTypes.ImageIdentifier? = nil,
+        registryId: Swift.String? = nil,
+        repositoryName: Swift.String? = nil,
+        repositoryType: ECRPUBLICClientTypes.RepositoryType? = nil,
+        status: ECRPUBLICClientTypes.ImageStatus? = nil
+    ) {
+        self.deprecationPeriodDays = deprecationPeriodDays
+        self.imageId = imageId
+        self.registryId = registryId
+        self.repositoryName = repositoryName
+        self.repositoryType = repositoryType
+        self.status = status
+    }
+}
+
+public struct SetImageStatusOutput: Swift.Sendable {
+    /// The image ID of the image that the status was set on.
+    public var imageId: ECRPUBLICClientTypes.ImageIdentifier?
+    /// The repository name that's associated with the request.
+    public var repositoryName: Swift.String?
+    /// The type of the repository.
+    public var repositoryType: ECRPUBLICClientTypes.RepositoryType?
+    /// The date and time that the deprecated image is scheduled for deletion. This is the time of the SetImageStatus request plus the deprecation period. Amazon ECR deletes the image within 24 hours after this time. Amazon ECR returns this value only when the image status is DEPRECATED.
+    public var scheduledDeletionAt: Foundation.Date?
+    /// The status of the image. Valid values:
+    ///
+    /// * ACTIVE: The image isn't scheduled for deletion.
+    ///
+    /// * DEPRECATED: The image is scheduled for deletion. Entitled buyers can still pull it until it's deleted.
+    public var status: ECRPUBLICClientTypes.ImageStatus?
+
+    public init(
+        imageId: ECRPUBLICClientTypes.ImageIdentifier? = nil,
+        repositoryName: Swift.String? = nil,
+        repositoryType: ECRPUBLICClientTypes.RepositoryType? = nil,
+        scheduledDeletionAt: Foundation.Date? = nil,
+        status: ECRPUBLICClientTypes.ImageStatus? = nil
+    ) {
+        self.imageId = imageId
+        self.repositoryName = repositoryName
+        self.repositoryType = repositoryType
+        self.scheduledDeletionAt = scheduledDeletionAt
+        self.status = status
+    }
+}
+
+public struct SetPremiumRepositoryPolicyInput: Swift.Sendable {
+    /// If the policy that you want to set on a premium repository policy would prevent you from setting another policy in the future, you must force the SetPremiumRepositoryPolicy operation. This prevents accidental premium repository lockouts.
     public var force: Swift.Bool?
-    /// The JSON repository policy text to apply to the repository. For more information, see [Amazon ECR Repository Policies](https://docs.aws.amazon.com/AmazonECR/latest/userguide/repository-policy-examples.html) in the Amazon Elastic Container Registry User Guide.
+    /// The JSON repository policy text to apply to the premium repository. For more information, see [Amazon ECR repository policies](https://docs.aws.amazon.com/AmazonECR/latest/public/public-repository-policies.html) in the Amazon Elastic Container Registry Public User Guide.
+    /// This member is required.
+    public var policyText: Swift.String?
+    /// The Amazon Web Services account ID that's associated with the public registry that contains the premium repository. If you do not specify a registry, the default public registry is assumed. You can specify only your own account ID. Cross-account access through a repository policy isn't supported for this operation.
+    public var registryId: Swift.String?
+    /// The name of the premium repository to receive the policy.
+    /// This member is required.
+    public var repositoryName: Swift.String?
+
+    public init(
+        force: Swift.Bool? = false,
+        policyText: Swift.String? = nil,
+        registryId: Swift.String? = nil,
+        repositoryName: Swift.String? = nil
+    ) {
+        self.force = force
+        self.policyText = policyText
+        self.registryId = registryId
+        self.repositoryName = repositoryName
+    }
+}
+
+public struct SetPremiumRepositoryPolicyOutput: Swift.Sendable {
+    /// The JSON repository policy text that's applied to the premium repository.
+    public var policyText: Swift.String?
+    /// The registry ID that's associated with the request.
+    public var registryId: Swift.String?
+    /// The premium repository name that's associated with the request.
+    public var repositoryName: Swift.String?
+
+    public init(
+        policyText: Swift.String? = nil,
+        registryId: Swift.String? = nil,
+        repositoryName: Swift.String? = nil
+    ) {
+        self.policyText = policyText
+        self.registryId = registryId
+        self.repositoryName = repositoryName
+    }
+}
+
+public struct SetRepositoryPolicyInput: Swift.Sendable {
+    /// If the policy that you want to set on a repository policy would prevent you from setting another policy in the future, you must force the SetRepositoryPolicy operation. This prevents accidental repository lockouts.
+    public var force: Swift.Bool?
+    /// The JSON repository policy text to apply to the repository. For more information, see [Amazon ECR repository policies](https://docs.aws.amazon.com/AmazonECR/latest/public/public-repository-policies.html) in the Amazon Elastic Container Registry Public User Guide.
     /// This member is required.
     public var policyText: Swift.String?
     /// The Amazon Web Services account ID that's associated with the registry that contains the repository. If you do not specify a registry, the default public registry is assumed.
@@ -1835,6 +4074,66 @@ public struct SetRepositoryPolicyOutput: Swift.Sendable {
         self.policyText = policyText
         self.registryId = registryId
         self.repositoryName = repositoryName
+    }
+}
+
+public struct SetRepositoryStateInput: Swift.Sendable {
+    /// The Amazon Web Services account ID that's associated with the public registry that contains the repository. If you do not specify a registry, the default public registry is assumed. You can specify only your own account ID. Cross-account access through a repository policy isn't supported for this operation.
+    public var registryId: Swift.String?
+    /// The name of the repository to set the state for.
+    /// This member is required.
+    public var repositoryName: Swift.String?
+    /// The type of the repository. Currently, you can set the state only for a PREMIUM repository. FREE isn't supported, and the request fails with InvalidParameterException.
+    /// This member is required.
+    public var repositoryType: ECRPUBLICClientTypes.RepositoryType?
+    /// The state to set on the repository. Valid values:
+    ///
+    /// * AVAILABLE: Entitled buyers can pull from the repository, and it's listed in the Amazon ECR Public Gallery when at least one of its Amazon Web Services Marketplace products is public.
+    ///
+    /// * HIDDEN: The repository isn't listed in the Amazon ECR Public Gallery. Buyers with an active entitlement can still pull from it.
+    ///
+    ///
+    /// A repository can move from DRAFT to AVAILABLE, and between AVAILABLE and HIDDEN. It can't return to DRAFT. Other changes fail with InvalidParameterException. If you specify the current state, the request succeeds and nothing changes.
+    /// This member is required.
+    public var state: ECRPUBLICClientTypes.RepositoryState?
+
+    public init(
+        registryId: Swift.String? = nil,
+        repositoryName: Swift.String? = nil,
+        repositoryType: ECRPUBLICClientTypes.RepositoryType? = nil,
+        state: ECRPUBLICClientTypes.RepositoryState? = nil
+    ) {
+        self.registryId = registryId
+        self.repositoryName = repositoryName
+        self.repositoryType = repositoryType
+        self.state = state
+    }
+}
+
+public struct SetRepositoryStateOutput: Swift.Sendable {
+    /// The registry ID that's associated with the request.
+    public var registryId: Swift.String?
+    /// The repository name that's associated with the request.
+    public var repositoryName: Swift.String?
+    /// The type of the repository.
+    public var repositoryType: ECRPUBLICClientTypes.RepositoryType?
+    /// The state of the repository after the update. Valid values:
+    ///
+    /// * AVAILABLE: Entitled buyers can pull from the repository, and it's listed in the Amazon ECR Public Gallery when at least one of its Amazon Web Services Marketplace products is public.
+    ///
+    /// * HIDDEN: The repository isn't listed in the Amazon ECR Public Gallery. Buyers with an active entitlement can still pull from it.
+    public var state: ECRPUBLICClientTypes.RepositoryState?
+
+    public init(
+        registryId: Swift.String? = nil,
+        repositoryName: Swift.String? = nil,
+        repositoryType: ECRPUBLICClientTypes.RepositoryType? = nil,
+        state: ECRPUBLICClientTypes.RepositoryState? = nil
+    ) {
+        self.registryId = registryId
+        self.repositoryName = repositoryName
+        self.repositoryType = repositoryType
+        self.state = state
     }
 }
 
@@ -1897,7 +4196,13 @@ public struct UploadLayerPartInput: Swift.Sendable {
     /// The name of the repository that you're uploading layer parts to.
     /// This member is required.
     public var repositoryName: Swift.String?
-    /// The upload ID from a previous [InitiateLayerUpload] operation to associate with the layer part upload.
+    /// The type of the repository. If you don't specify a type, Amazon ECR uses FREE. Valid values:
+    ///
+    /// * FREE: A free repository.
+    ///
+    /// * PREMIUM: A premium repository that holds paid content.
+    public var repositoryType: ECRPUBLICClientTypes.RepositoryType?
+    /// The upload ID from a previous InitiateLayerUpload operation to associate with the layer part upload.
     /// This member is required.
     public var uploadId: Swift.String?
 
@@ -1907,6 +4212,7 @@ public struct UploadLayerPartInput: Swift.Sendable {
         partLastByte: Swift.Int? = nil,
         registryId: Swift.String? = nil,
         repositoryName: Swift.String? = nil,
+        repositoryType: ECRPUBLICClientTypes.RepositoryType? = nil,
         uploadId: Swift.String? = nil
     ) {
         self.layerPartBlob = layerPartBlob
@@ -1914,6 +4220,7 @@ public struct UploadLayerPartInput: Swift.Sendable {
         self.partLastByte = partLastByte
         self.registryId = registryId
         self.repositoryName = repositoryName
+        self.repositoryType = repositoryType
         self.uploadId = uploadId
     }
 }
@@ -1925,6 +4232,8 @@ public struct UploadLayerPartOutput: Swift.Sendable {
     public var registryId: Swift.String?
     /// The repository name that's associated with the request.
     public var repositoryName: Swift.String?
+    /// The type of the repository.
+    public var repositoryType: ECRPUBLICClientTypes.RepositoryType?
     /// The upload ID that's associated with the request.
     public var uploadId: Swift.String?
 
@@ -1932,11 +4241,13 @@ public struct UploadLayerPartOutput: Swift.Sendable {
         lastByteReceived: Swift.Int? = nil,
         registryId: Swift.String? = nil,
         repositoryName: Swift.String? = nil,
+        repositoryType: ECRPUBLICClientTypes.RepositoryType? = nil,
         uploadId: Swift.String? = nil
     ) {
         self.lastByteReceived = lastByteReceived
         self.registryId = registryId
         self.repositoryName = repositoryName
+        self.repositoryType = repositoryType
         self.uploadId = uploadId
     }
 }

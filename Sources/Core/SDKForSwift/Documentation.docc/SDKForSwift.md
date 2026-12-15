@@ -19,11 +19,15 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 
 [SmithyAWSJSON](/sdk-for-swift/latest/api/smithyawsjson/documentation/smithyawsjson)
 
+[SmithyAWSQuery](/sdk-for-swift/latest/api/smithyawsquery/documentation/smithyawsquery)
+
 [SmithyCBOR](/sdk-for-swift/latest/api/smithycbor/documentation/smithycbor)
 
 [SmithyChecksums](/sdk-for-swift/latest/api/smithychecksums/documentation/smithychecksums)
 
 [SmithyChecksumsAPI](/sdk-for-swift/latest/api/smithychecksumsapi/documentation/smithychecksumsapi)
+
+[SmithyEC2Query](/sdk-for-swift/latest/api/smithyec2query/documentation/smithyec2query)
 
 [SmithyEventStreams](/sdk-for-swift/latest/api/smithyeventstreams/documentation/smithyeventstreams)
 
@@ -54,6 +58,8 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 [SmithyReadWrite](/sdk-for-swift/latest/api/smithyreadwrite/documentation/smithyreadwrite)
 
 [SmithyRestJSON1](/sdk-for-swift/latest/api/smithyrestjson1/documentation/smithyrestjson1)
+
+[SmithyRestXML](/sdk-for-swift/latest/api/smithyrestxml/documentation/smithyrestxml)
 
 [SmithyRetries](/sdk-for-swift/latest/api/smithyretries/documentation/smithyretries)
 
@@ -103,15 +109,23 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 
 [AWSAPIGateway](/sdk-for-swift/latest/api/awsapigateway/documentation/awsapigateway)
 
+[AWSAPIPortal](/sdk-for-swift/latest/api/awsapiportal/documentation/awsapiportal)
+
 [AWSARCRegionswitch](/sdk-for-swift/latest/api/awsarcregionswitch/documentation/awsarcregionswitch)
 
 [AWSARCZonalShift](/sdk-for-swift/latest/api/awsarczonalshift/documentation/awsarczonalshift)
+
+[AWSAbuseSignal](/sdk-for-swift/latest/api/awsabusesignal/documentation/awsabusesignal)
 
 [AWSAccessAnalyzer](/sdk-for-swift/latest/api/awsaccessanalyzer/documentation/awsaccessanalyzer)
 
 [AWSAccount](/sdk-for-swift/latest/api/awsaccount/documentation/awsaccount)
 
 [AWSAccountAccess](/sdk-for-swift/latest/api/awsaccountaccess/documentation/awsaccountaccess)
+
+[AWSAccountAccessRuntime](/sdk-for-swift/latest/api/awsaccountaccessruntime/documentation/awsaccountaccessruntime)
+
+[AWSAgentDiscovery](/sdk-for-swift/latest/api/awsagentdiscovery/documentation/awsagentdiscovery)
 
 [AWSAgentRegistry](/sdk-for-swift/latest/api/awsagentregistry/documentation/awsagentregistry)
 
@@ -123,6 +137,8 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 
 [AWSAmplifyBackend](/sdk-for-swift/latest/api/awsamplifybackend/documentation/awsamplifybackend)
 
+[AWSAmplifyGen3](/sdk-for-swift/latest/api/awsamplifygen3/documentation/awsamplifygen3)
+
 [AWSAmplifyUIBuilder](/sdk-for-swift/latest/api/awsamplifyuibuilder/documentation/awsamplifyuibuilder)
 
 [AWSApiGatewayManagementApi](/sdk-for-swift/latest/api/awsapigatewaymanagementapi/documentation/awsapigatewaymanagementapi)
@@ -131,6 +147,8 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 
 [AWSAppConfig](/sdk-for-swift/latest/api/awsappconfig/documentation/awsappconfig)
 
+[AWSAppConfigCloudExtension](/sdk-for-swift/latest/api/awsappconfigcloudextension/documentation/awsappconfigcloudextension)
+
 [AWSAppConfigData](/sdk-for-swift/latest/api/awsappconfigdata/documentation/awsappconfigdata)
 
 [AWSAppFabric](/sdk-for-swift/latest/api/awsappfabric/documentation/awsappfabric)
@@ -138,6 +156,8 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 [AWSAppIntegrations](/sdk-for-swift/latest/api/awsappintegrations/documentation/awsappintegrations)
 
 [AWSAppMesh](/sdk-for-swift/latest/api/awsappmesh/documentation/awsappmesh)
+
+[AWSAppMonetization](/sdk-for-swift/latest/api/awsappmonetization/documentation/awsappmonetization)
 
 [AWSAppRunner](/sdk-for-swift/latest/api/awsapprunner/documentation/awsapprunner)
 
@@ -159,6 +179,8 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 
 [AWSArtifact](/sdk-for-swift/latest/api/awsartifact/documentation/awsartifact)
 
+[AWSAssurance](/sdk-for-swift/latest/api/awsassurance/documentation/awsassurance)
+
 [AWSAthena](/sdk-for-swift/latest/api/awsathena/documentation/awsathena)
 
 [AWSAuditManager](/sdk-for-swift/latest/api/awsauditmanager/documentation/awsauditmanager)
@@ -178,6 +200,8 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 [AWSBCMRecommendedActions](/sdk-for-swift/latest/api/awsbcmrecommendedactions/documentation/awsbcmrecommendedactions)
 
 [AWSBackup](/sdk-for-swift/latest/api/awsbackup/documentation/awsbackup)
+
+[AWSBackupExternal](/sdk-for-swift/latest/api/awsbackupexternal/documentation/awsbackupexternal)
 
 [AWSBackupGateway](/sdk-for-swift/latest/api/awsbackupgateway/documentation/awsbackupgateway)
 
@@ -232,6 +256,8 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 [AWSCloudControl](/sdk-for-swift/latest/api/awscloudcontrol/documentation/awscloudcontrol)
 
 [AWSCloudDirectory](/sdk-for-swift/latest/api/awsclouddirectory/documentation/awsclouddirectory)
+
+[AWSCloudExtensions](/sdk-for-swift/latest/api/awscloudextensions/documentation/awscloudextensions)
 
 [AWSCloudFormation](/sdk-for-swift/latest/api/awscloudformation/documentation/awscloudformation)
 
@@ -313,6 +339,10 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 
 [AWSConnectParticipant](/sdk-for-swift/latest/api/awsconnectparticipant/documentation/awsconnectparticipant)
 
+[AWSConnectScheduling](/sdk-for-swift/latest/api/awsconnectscheduling/documentation/awsconnectscheduling)
+
+[AWSContext](/sdk-for-swift/latest/api/awscontext/documentation/awscontext)
+
 [AWSContinuum](/sdk-for-swift/latest/api/awscontinuum/documentation/awscontinuum)
 
 [AWSControlCatalog](/sdk-for-swift/latest/api/awscontrolcatalog/documentation/awscontrolcatalog)
@@ -324,6 +354,10 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 [AWSCostOptimizationHub](/sdk-for-swift/latest/api/awscostoptimizationhub/documentation/awscostoptimizationhub)
 
 [AWSCostandUsageReportService](/sdk-for-swift/latest/api/awscostandusagereportservice/documentation/awscostandusagereportservice)
+
+[AWSCredentialBroker](/sdk-for-swift/latest/api/awscredentialbroker/documentation/awscredentialbroker)
+
+[AWSCredentialBrokerControl](/sdk-for-swift/latest/api/awscredentialbrokercontrol/documentation/awscredentialbrokercontrol)
 
 [AWSCustomerProfiles](/sdk-for-swift/latest/api/awscustomerprofiles/documentation/awscustomerprofiles)
 
@@ -388,6 +422,8 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 [AWSEKS](/sdk-for-swift/latest/api/awseks/documentation/awseks)
 
 [AWSEKSAuth](/sdk-for-swift/latest/api/awseksauth/documentation/awseksauth)
+
+[AWSELBProxy](/sdk-for-swift/latest/api/awselbproxy/documentation/awselbproxy)
 
 [AWSEMR](/sdk-for-swift/latest/api/awsemr/documentation/awsemr)
 
@@ -571,8 +607,6 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 
 [AWSLocation](/sdk-for-swift/latest/api/awslocation/documentation/awslocation)
 
-[AWSLookoutEquipment](/sdk-for-swift/latest/api/awslookoutequipment/documentation/awslookoutequipment)
-
 [AWSM2](/sdk-for-swift/latest/api/awsm2/documentation/awsm2)
 
 [AWSMPA](/sdk-for-swift/latest/api/awsmpa/documentation/awsmpa)
@@ -679,6 +713,8 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 
 [AWSOpenSearch](/sdk-for-swift/latest/api/awsopensearch/documentation/awsopensearch)
 
+[AWSOpenSearchMemory](/sdk-for-swift/latest/api/awsopensearchmemory/documentation/awsopensearchmemory)
+
 [AWSOpenSearchServerless](/sdk-for-swift/latest/api/awsopensearchserverless/documentation/awsopensearchserverless)
 
 [AWSOrganizations](/sdk-for-swift/latest/api/awsorganizations/documentation/awsorganizations)
@@ -691,9 +727,13 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 
 [AWSPartnerCentralAccount](/sdk-for-swift/latest/api/awspartnercentralaccount/documentation/awspartnercentralaccount)
 
+[AWSPartnerCentralAnalytics](/sdk-for-swift/latest/api/awspartnercentralanalytics/documentation/awspartnercentralanalytics)
+
 [AWSPartnerCentralBenefits](/sdk-for-swift/latest/api/awspartnercentralbenefits/documentation/awspartnercentralbenefits)
 
 [AWSPartnerCentralChannel](/sdk-for-swift/latest/api/awspartnercentralchannel/documentation/awspartnercentralchannel)
+
+[AWSPartnerCentralMarketing](/sdk-for-swift/latest/api/awspartnercentralmarketing/documentation/awspartnercentralmarketing)
 
 [AWSPartnerCentralRevenueMeasurement](/sdk-for-swift/latest/api/awspartnercentralrevenuemeasurement/documentation/awspartnercentralrevenuemeasurement)
 
@@ -702,6 +742,8 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 [AWSPaymentCryptography](/sdk-for-swift/latest/api/awspaymentcryptography/documentation/awspaymentcryptography)
 
 [AWSPaymentCryptographyData](/sdk-for-swift/latest/api/awspaymentcryptographydata/documentation/awspaymentcryptographydata)
+
+[AWSPayments](/sdk-for-swift/latest/api/awspayments/documentation/awspayments)
 
 [AWSPcaConnectorAd](/sdk-for-swift/latest/api/awspcaconnectorad/documentation/awspcaconnectorad)
 
@@ -728,8 +770,6 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 [AWSPricing](/sdk-for-swift/latest/api/awspricing/documentation/awspricing)
 
 [AWSPricingPlanManager](/sdk-for-swift/latest/api/awspricingplanmanager/documentation/awspricingplanmanager)
-
-[AWSProton](/sdk-for-swift/latest/api/awsproton/documentation/awsproton)
 
 [AWSQApps](/sdk-for-swift/latest/api/awsqapps/documentation/awsqapps)
 
@@ -837,7 +877,11 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 
 [AWSSageMakerFeatureStoreRuntime](/sdk-for-swift/latest/api/awssagemakerfeaturestoreruntime/documentation/awssagemakerfeaturestoreruntime)
 
+[AWSSageMakerGatewayRuntime](/sdk-for-swift/latest/api/awssagemakergatewayruntime/documentation/awssagemakergatewayruntime)
+
 [AWSSageMakerGeospatial](/sdk-for-swift/latest/api/awssagemakergeospatial/documentation/awssagemakergeospatial)
+
+[AWSSageMakerInferenceRouterRuntime](/sdk-for-swift/latest/api/awssagemakerinferencerouterruntime/documentation/awssagemakerinferencerouterruntime)
 
 [AWSSageMakerMetrics](/sdk-for-swift/latest/api/awssagemakermetrics/documentation/awssagemakermetrics)
 
@@ -894,6 +938,8 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 [AWSSocialMessaging](/sdk-for-swift/latest/api/awssocialmessaging/documentation/awssocialmessaging)
 
 [AWSSsmSap](/sdk-for-swift/latest/api/awsssmsap/documentation/awsssmsap)
+
+[AWSStartups](/sdk-for-swift/latest/api/awsstartups/documentation/awsstartups)
 
 [AWSStorageGateway](/sdk-for-swift/latest/api/awsstoragegateway/documentation/awsstoragegateway)
 

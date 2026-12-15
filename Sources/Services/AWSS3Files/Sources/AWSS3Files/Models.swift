@@ -569,6 +569,115 @@ public struct CreateFileSystemOutput: Swift.Sendable {
 
 extension S3FilesClientTypes {
 
+    /// Indicates whether the client connects to the file system from within the Amazon Web Services Cloud (AWS_NETWORK). External network (EXTERNAL_NETWORK) connections are not supported.
+    public enum NetworkOrigin: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case awsNetwork
+        case externalNetwork
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [NetworkOrigin] {
+            return [
+                .awsNetwork,
+                .externalNetwork
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .awsNetwork: return "AWS_NETWORK"
+            case .externalNetwork: return "EXTERNAL_NETWORK"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct CreateMountSessionInput: Swift.Sendable {
+    /// The ID of the S3 File System for which to create the mount session.
+    /// This member is required.
+    public var fileSystemId: Swift.String?
+    /// Indicates whether the client connects to the file system from within the Amazon Web Services Cloud (AWS_NETWORK). External network (EXTERNAL_NETWORK) connections are not supported.
+    public var networkOrigin: S3FilesClientTypes.NetworkOrigin?
+    /// The ID of the Availability Zone (for example, use1-az1) in which you prefer the returned endpoints to be located. The Availability Zone must be in the same Amazon Web Services Region as the file system. This preference is best effort: if an endpoint in the preferred Availability Zone isn't available, endpoints in another Availability Zone are returned instead of failing the request. If you don't specify a value, endpoints are returned without an Availability Zone preference.
+    public var preferredAvailabilityZoneId: Swift.String?
+
+    public init(
+        fileSystemId: Swift.String? = nil,
+        networkOrigin: S3FilesClientTypes.NetworkOrigin? = nil,
+        preferredAvailabilityZoneId: Swift.String? = nil
+    ) {
+        self.fileSystemId = fileSystemId
+        self.networkOrigin = networkOrigin
+        self.preferredAvailabilityZoneId = preferredAvailabilityZoneId
+    }
+}
+
+extension S3FilesClientTypes {
+
+    /// Describes a single endpoint that a client can use to mount an S3 File System. An endpoint includes the network address, port, and mount token for the connection.
+    public struct MountSessionEndpoint: Swift.Sendable {
+        /// The ID of the Availability Zone in which the endpoint is located.
+        public var availabilityZoneId: Swift.String?
+        /// The IPv4 address to connect to for this endpoint.
+        public var ipv4Address: Swift.String?
+        /// The IPv6 address to connect to for this endpoint.
+        public var ipv6Address: Swift.String?
+        /// The time at which this endpoint was issued.
+        public var issuedAt: Foundation.Date?
+        /// An opaque token that the client presents when it connects to this endpoint to mount the file system. Treat the mount token as a credential and keep it secret.
+        public var mountToken: Swift.String?
+        /// The port to connect to for this endpoint.
+        public var port: Swift.Int?
+
+        public init(
+            availabilityZoneId: Swift.String? = nil,
+            ipv4Address: Swift.String? = nil,
+            ipv6Address: Swift.String? = nil,
+            issuedAt: Foundation.Date? = nil,
+            mountToken: Swift.String? = nil,
+            port: Swift.Int? = nil
+        ) {
+            self.availabilityZoneId = availabilityZoneId
+            self.ipv4Address = ipv4Address
+            self.ipv6Address = ipv6Address
+            self.issuedAt = issuedAt
+            self.mountToken = mountToken
+            self.port = port
+        }
+    }
+}
+
+extension S3FilesClientTypes.MountSessionEndpoint: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "MountSessionEndpoint(availabilityZoneId: \(Swift.String(describing: availabilityZoneId)), ipv4Address: \(Swift.String(describing: ipv4Address)), ipv6Address: \(Swift.String(describing: ipv6Address)), issuedAt: \(Swift.String(describing: issuedAt)), port: \(Swift.String(describing: port)), mountToken: \"CONTENT_REDACTED\")"}
+}
+
+public struct CreateMountSessionOutput: Swift.Sendable {
+    /// The endpoints that you can use to mount the file system. Each endpoint includes an IP address, a port, and a mount token.
+    public var endpoints: [S3FilesClientTypes.MountSessionEndpoint]?
+    /// The ID of the S3 File System that the mount session applies to.
+    public var fileSystemId: Swift.String?
+    /// The ID of the preferred Availability Zone that was specified in the request, if any. The Availability Zone of an individual endpoint can differ from this value.
+    public var preferredAvailabilityZoneId: Swift.String?
+
+    public init(
+        endpoints: [S3FilesClientTypes.MountSessionEndpoint]? = nil,
+        fileSystemId: Swift.String? = nil,
+        preferredAvailabilityZoneId: Swift.String? = nil
+    ) {
+        self.endpoints = endpoints
+        self.fileSystemId = fileSystemId
+        self.preferredAvailabilityZoneId = preferredAvailabilityZoneId
+    }
+}
+
+extension S3FilesClientTypes {
+
     public enum IpAddressType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case dualStack
         case ipv4Only
@@ -1542,6 +1651,16 @@ extension CreateFileSystemInput {
     }
 }
 
+extension CreateMountSessionInput {
+
+    static func urlPathProvider(_ value: CreateMountSessionInput) -> Swift.String? {
+        guard let fileSystemId = value.fileSystemId else {
+            return nil
+        }
+        return "/file-systems/\(fileSystemId.urlPercentEncoding())/mount-sessions"
+    }
+}
+
 extension CreateMountTargetInput {
 
     static func urlPathProvider(_ value: CreateMountTargetInput) -> Swift.String? {
@@ -1856,6 +1975,15 @@ extension CreateFileSystemInput {
     }
 }
 
+extension CreateMountSessionInput {
+
+    static func write(value: CreateMountSessionInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["networkOrigin"].write(value.networkOrigin)
+        try writer["preferredAvailabilityZoneId"].write(value.preferredAvailabilityZoneId)
+    }
+}
+
 extension CreateMountTargetInput {
 
     static func write(value: CreateMountTargetInput?, to writer: SmithyJSON.Writer) throws {
@@ -1944,6 +2072,20 @@ extension CreateFileSystemOutput {
         value.status = try reader["status"].readIfPresent()
         value.statusMessage = try reader["statusMessage"].readIfPresent()
         value.tags = try reader["tags"].readListIfPresent(memberReadingClosure: S3FilesClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension CreateMountSessionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateMountSessionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateMountSessionOutput()
+        value.endpoints = try reader["endpoints"].readListIfPresent(memberReadingClosure: S3FilesClientTypes.MountSessionEndpoint.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.fileSystemId = try reader["fileSystemId"].readIfPresent()
+        value.preferredAvailabilityZoneId = try reader["preferredAvailabilityZoneId"].readIfPresent()
         return value
     }
 }
@@ -2236,6 +2378,24 @@ enum CreateFileSystemOutputError {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateMountSessionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -2760,6 +2920,21 @@ extension S3FilesClientTypes.ListMountTargetsDescription {
         value.ownerId = try reader["ownerId"].readIfPresent() ?? ""
         value.subnetId = try reader["subnetId"].readIfPresent() ?? ""
         value.vpcId = try reader["vpcId"].readIfPresent()
+        return value
+    }
+}
+
+extension S3FilesClientTypes.MountSessionEndpoint {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> S3FilesClientTypes.MountSessionEndpoint {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3FilesClientTypes.MountSessionEndpoint()
+        value.availabilityZoneId = try reader["availabilityZoneId"].readIfPresent()
+        value.ipv4Address = try reader["ipv4Address"].readIfPresent()
+        value.ipv6Address = try reader["ipv6Address"].readIfPresent()
+        value.port = try reader["port"].readIfPresent()
+        value.mountToken = try reader["mountToken"].readIfPresent()
+        value.issuedAt = try reader["issuedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
     }
 }

@@ -125,6 +125,216 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
 
 extension ACMClientTypes {
 
+    /// How the account and organizational unit lists are applied. Values can be added; clients must accept values they do not know.
+    public enum AccountScopeMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Collect from every account in the organization. AccountIds and OrganizationalUnitIds must be absent or empty.
+        case allAccounts
+        /// Collect from every account except the listed accounts and organizational units.
+        case exclude
+        /// Collect only from the listed accounts and organizational units.
+        case include
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AccountScopeMode] {
+            return [
+                .allAccounts,
+                .exclude,
+                .include
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .allAccounts: return "ALL_ACCOUNTS"
+            case .exclude: return "EXCLUDE"
+            case .include: return "INCLUDE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// The accounts to collect from, selected by account ID, by organizational unit, or both. When Mode is INCLUDE or EXCLUDE, AccountIds or OrganizationalUnitIds must list at least one ID. An empty list counts as absent.
+    public struct AccountScope: Swift.Sendable {
+        /// The accounts to include or exclude.
+        public var accountIds: [Swift.String]?
+        /// How AccountIds and OrganizationalUnitIds are applied.
+        /// This member is required.
+        public var mode: ACMClientTypes.AccountScopeMode?
+        /// The organizational units to include or exclude.
+        public var organizationalUnitIds: [Swift.String]?
+
+        public init(
+            accountIds: [Swift.String]? = nil,
+            mode: ACMClientTypes.AccountScopeMode? = nil,
+            organizationalUnitIds: [Swift.String]? = nil
+        ) {
+            self.accountIds = accountIds
+            self.mode = mode
+            self.organizationalUnitIds = organizationalUnitIds
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Which certificates of an ACM certificate a search matches. Values can be added; clients must accept values they do not know.
+    public enum AcmCertificateArnMatch: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Every certificate the ACM certificate has held, including the current one and ones a renewal or reimport replaced.
+        case any
+        /// The certificate the ACM certificate holds now.
+        case current
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AcmCertificateArnMatch] {
+            return [
+                .any,
+                .current
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .any: return "ANY"
+            case .current: return "CURRENT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// An ACM certificate ARN, and which of its certificates to match. An ACM certificate holds one certificate at a time, and a renewal or reimport replaces it.
+    ///
+    /// * CURRENT matches the certificate it holds now. This is the one ListInventoryRelatedResources reports with AssociationStatus CURRENT.
+    ///
+    /// * ANY matches every certificate it has held, including the current one.
+    ///
+    ///
+    /// Both reflect the inventory as of its last update of each certificate. An ARN the inventory has not collected matches nothing.
+    public struct AcmCertificateArnPredicate: Swift.Sendable {
+        /// Which of the ACM certificate's certificates to match.
+        /// This member is required.
+        public var match: ACMClientTypes.AcmCertificateArnMatch?
+        /// The ARN of the ACM certificate.
+        /// This member is required.
+        public var value: Swift.String?
+
+        public init(
+            match: ACMClientTypes.AcmCertificateArnMatch? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.match = match
+            self.value = value
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Whether a certificate can be exported. For what each value means, see CertificateExport in the AWS Certificate Manager API Reference. Values can be added; clients must accept values they do not know.
+    public enum AcmCertificateExport: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AcmCertificateExport] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Where a certificate's key pair came from. For what each value means, see CertificateKeyPairOrigin in the AWS Certificate Manager API Reference. Values can be added; clients must accept values they do not know.
+    public enum AcmCertificateKeyPairOrigin: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case acme
+        case awsManaged
+        case customerProvided
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AcmCertificateKeyPairOrigin] {
+            return [
+                .acme,
+                .awsManaged,
+                .customerProvided
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .acme: return "ACME"
+            case .awsManaged: return "AWS_MANAGED"
+            case .customerProvided: return "CUSTOMER_PROVIDED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// The service that manages a certificate. For what each value means, see CertificateManagedBy in the AWS Certificate Manager API Reference. Values can be added; clients must accept values they do not know.
+    public enum AcmCertificateManagedBy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case cloudfront
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AcmCertificateManagedBy] {
+            return [
+                .cloudfront
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .cloudfront: return "CLOUDFRONT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
     /// The origin of the certificate's key pair.
     public enum CertificateKeyPairOrigin: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case acme
@@ -150,6 +360,40 @@ extension ACMClientTypes {
             case .acme: return "ACME"
             case .awsManaged: return "AWS_MANAGED"
             case .customerProvided: return "CUSTOMER_PROVIDED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// The Extended Key Usage profile of an Amazon N2 certificate. Valid values:
+    ///
+    /// * CLIENT_AND_SERVER_AUTH – Authenticates both the client and the server.
+    ///
+    /// * CLIENT_AUTH_ONLY – Authenticates only the client.
+    public enum CertificateUsage: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case clientAndServerAuth
+        case clientAuthOnly
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CertificateUsage] {
+            return [
+                .clientAndServerAuth,
+                .clientAuthOnly
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .clientAndServerAuth: return "CLIENT_AND_SERVER_AUTH"
+            case .clientAuthOnly: return "CLIENT_AUTH_ONLY"
             case let .sdkUnknown(s): return s
             }
         }
@@ -277,6 +521,40 @@ extension ACMClientTypes {
 
 extension ACMClientTypes {
 
+    /// The root hierarchy from which a certificate is issued. Valid values:
+    ///
+    /// * N2_AMAZON_MANAGED – An Amazon N2 certificate that chains to an Amazon N2 root.
+    ///
+    /// * N2_SFG2_AMAZON_MANAGED – An Amazon N2 certificate that chains to an Amazon N2 root cross-signed by Starfield G2.
+    public enum RootHierarchyType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case n2AmazonManaged
+        case n2Sfg2AmazonManaged
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RootHierarchyType] {
+            return [
+                .n2AmazonManaged,
+                .n2Sfg2AmazonManaged
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .n2AmazonManaged: return "N2_AMAZON_MANAGED"
+            case .n2Sfg2AmazonManaged: return "N2_SFG2_AMAZON_MANAGED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
     public enum CertificateStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case expired
         case failed
@@ -393,6 +671,8 @@ extension ACMClientTypes {
         public var acmeEndpointArn: Swift.String?
         /// The origin of the certificate's key pair.
         public var certificateKeyPairOrigin: ACMClientTypes.CertificateKeyPairOrigin?
+        /// The Extended Key Usage profile of the certificate. This value exists only for Amazon N2 certificates. If CertificateUsage was omitted from the request, this value is CLIENT_AND_SERVER_AUTH.
+        public var certificateUsage: ACMClientTypes.CertificateUsage?
         /// The time at which the certificate was requested.
         public var createdAt: Foundation.Date?
         /// Indicates whether the certificate can be exported.
@@ -413,6 +693,8 @@ extension ACMClientTypes {
         public var renewalStatus: ACMClientTypes.RenewalStatus?
         /// The time at which the certificate was revoked. This value exists only when the certificate status is REVOKED.
         public var revokedAt: Foundation.Date?
+        /// The root hierarchy from which the certificate was issued. This value exists only for Amazon N2 certificates, which have a Type of AMAZON_ISSUED.
+        public var rootHierarchyType: ACMClientTypes.RootHierarchyType?
         /// The status of the certificate. A certificate enters status PENDING_VALIDATION upon being requested, unless it fails for any of the reasons given in the troubleshooting topic [Certificate request fails](https://docs.aws.amazon.com/acm/latest/userguide/troubleshooting-failed.html). ACM makes repeated attempts to validate a certificate for 72 hours and then times out. If a certificate shows status FAILED or VALIDATION_TIMED_OUT, delete the request, correct the issue with [DNS validation](https://docs.aws.amazon.com/acm/latest/userguide/dns-validation.html) or [Email validation](https://docs.aws.amazon.com/acm/latest/userguide/email-validation.html), and try again. If validation succeeds, the certificate enters status ISSUED.
         public var status: ACMClientTypes.CertificateStatus?
         /// The source of the certificate. For certificates provided by ACM, this value is AMAZON_ISSUED. For certificates that you imported with [ImportCertificate], this value is IMPORTED. ACM does not provide [managed renewal](https://docs.aws.amazon.com/acm/latest/userguide/acm-renewal.html) for imported certificates. For more information about the differences between certificates that you import and those that ACM provides, see [Importing Certificates](https://docs.aws.amazon.com/acm/latest/userguide/import-certificate.html) in the Certificate Manager User Guide.
@@ -424,6 +706,7 @@ extension ACMClientTypes {
             acmeAccountId: Swift.String? = nil,
             acmeEndpointArn: Swift.String? = nil,
             certificateKeyPairOrigin: ACMClientTypes.CertificateKeyPairOrigin? = nil,
+            certificateUsage: ACMClientTypes.CertificateUsage? = nil,
             createdAt: Foundation.Date? = nil,
             exportOption: ACMClientTypes.CertificateExport? = nil,
             exported: Swift.Bool? = nil,
@@ -434,6 +717,7 @@ extension ACMClientTypes {
             renewalEligibility: ACMClientTypes.RenewalEligibility? = nil,
             renewalStatus: ACMClientTypes.RenewalStatus? = nil,
             revokedAt: Foundation.Date? = nil,
+            rootHierarchyType: ACMClientTypes.RootHierarchyType? = nil,
             status: ACMClientTypes.CertificateStatus? = nil,
             type: ACMClientTypes.CertificateType? = nil,
             validationMethod: ACMClientTypes.ValidationMethod? = nil
@@ -441,6 +725,7 @@ extension ACMClientTypes {
             self.acmeAccountId = acmeAccountId
             self.acmeEndpointArn = acmeEndpointArn
             self.certificateKeyPairOrigin = certificateKeyPairOrigin
+            self.certificateUsage = certificateUsage
             self.createdAt = createdAt
             self.exportOption = exportOption
             self.exported = exported
@@ -451,6 +736,7 @@ extension ACMClientTypes {
             self.renewalEligibility = renewalEligibility
             self.renewalStatus = renewalStatus
             self.revokedAt = revokedAt
+            self.rootHierarchyType = rootHierarchyType
             self.status = status
             self.type = type
             self.validationMethod = validationMethod
@@ -484,7 +770,139 @@ extension ACMClientTypes {
         case acmeendpointarn(Swift.String)
         /// Filter by ACME account identifier.
         case acmeaccountid(Swift.String)
+        /// Filter by root hierarchy type. Specify N2_AMAZON_MANAGED or N2_SFG2_AMAZON_MANAGED to return Amazon N2 certificates.
+        case roothierarchytype(ACMClientTypes.RootHierarchyType)
         case sdkUnknown(Swift.String)
+    }
+}
+
+extension ACMClientTypes {
+
+    /// How AWS Certificate Manager (ACM) validates domain ownership. For what each value means, see ValidationMethod in the AWS Certificate Manager API Reference. Values can be added; clients must accept values they do not know.
+    public enum AcmValidationMethod: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case dns
+        case email
+        case http
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AcmValidationMethod] {
+            return [
+                .dns,
+                .email,
+                .http
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .dns: return "DNS"
+            case .email: return "EMAIL"
+            case .http: return "HTTP"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// The certificate options a member operation can set: the Export and ValidationMethod options of the ACM CertificateOptions type. The ACM certificate transparency logging preference is not included. For details, see CertificateOptions in the AWS Certificate Manager API Reference.
+    public struct AcmCertificateOptions: Swift.Sendable {
+        /// Whether the certificate can be exported. ACM decides whether this value can change. For details, see CertificateOptions in the AWS Certificate Manager API Reference.
+        public var export: ACMClientTypes.AcmCertificateExport?
+        /// How ACM validates that the certificate's owner controls its domains.
+        public var validationMethod: ACMClientTypes.AcmValidationMethod?
+
+        public init(
+            export: ACMClientTypes.AcmCertificateExport? = nil,
+            validationMethod: ACMClientTypes.AcmValidationMethod? = nil
+        ) {
+            self.export = export
+            self.validationMethod = validationMethod
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Where an AWS Certificate Manager (ACM) certificate is in its lifecycle. For what each value means, see CertificateStatus in the AWS Certificate Manager API Reference. Values can be added; clients must accept values they do not know.
+    public enum AcmCertificateStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case expired
+        case failed
+        case inactive
+        case issued
+        case pendingValidation
+        case revoked
+        case validationTimedOut
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AcmCertificateStatus] {
+            return [
+                .expired,
+                .failed,
+                .inactive,
+                .issued,
+                .pendingValidation,
+                .revoked,
+                .validationTimedOut
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .expired: return "EXPIRED"
+            case .failed: return "FAILED"
+            case .inactive: return "INACTIVE"
+            case .issued: return "ISSUED"
+            case .pendingValidation: return "PENDING_VALIDATION"
+            case .revoked: return "REVOKED"
+            case .validationTimedOut: return "VALIDATION_TIMED_OUT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// How AWS Certificate Manager (ACM) holds a certificate. For what each value means, see CertificateType in the AWS Certificate Manager API Reference. Values can be added; clients must accept values they do not know.
+    public enum AcmCertificateType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case amazonIssued
+        case imported
+        case `private`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AcmCertificateType] {
+            return [
+                .amazonIssued,
+                .imported,
+                .private
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .amazonIssued: return "AMAZON_ISSUED"
+            case .imported: return "IMPORTED"
+            case .private: return "PRIVATE"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
@@ -1306,6 +1724,551 @@ extension ACMClientTypes {
     }
 }
 
+extension ACMClientTypes {
+
+    /// Why an AWS Certificate Manager (ACM) renewal failed, as ACM reports it in RenewalSummary.RenewalStatusReason. For what each value means, see FailureReason in the AWS Certificate Manager API Reference. Values can be added; clients must accept values they do not know.
+    public enum AcmFailureReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case additionalVerificationRequired
+        case caaError
+        case domainNotAllowed
+        case domainValidationDenied
+        case invalidPublicDomain
+        case noAvailableContacts
+        case other
+        case pcaAccessDenied
+        case pcaInvalidArgs
+        case pcaInvalidArn
+        case pcaInvalidDuration
+        case pcaInvalidState
+        case pcaLimitExceeded
+        case pcaNameConstraintsValidation
+        case pcaRequestFailed
+        case pcaResourceNotFound
+        case slrNotFound
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AcmFailureReason] {
+            return [
+                .additionalVerificationRequired,
+                .caaError,
+                .domainNotAllowed,
+                .domainValidationDenied,
+                .invalidPublicDomain,
+                .noAvailableContacts,
+                .other,
+                .pcaAccessDenied,
+                .pcaInvalidArgs,
+                .pcaInvalidArn,
+                .pcaInvalidDuration,
+                .pcaInvalidState,
+                .pcaLimitExceeded,
+                .pcaNameConstraintsValidation,
+                .pcaRequestFailed,
+                .pcaResourceNotFound,
+                .slrNotFound
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .additionalVerificationRequired: return "ADDITIONAL_VERIFICATION_REQUIRED"
+            case .caaError: return "CAA_ERROR"
+            case .domainNotAllowed: return "DOMAIN_NOT_ALLOWED"
+            case .domainValidationDenied: return "DOMAIN_VALIDATION_DENIED"
+            case .invalidPublicDomain: return "INVALID_PUBLIC_DOMAIN"
+            case .noAvailableContacts: return "NO_AVAILABLE_CONTACTS"
+            case .other: return "OTHER"
+            case .pcaAccessDenied: return "PCA_ACCESS_DENIED"
+            case .pcaInvalidArgs: return "PCA_INVALID_ARGS"
+            case .pcaInvalidArn: return "PCA_INVALID_ARN"
+            case .pcaInvalidDuration: return "PCA_INVALID_DURATION"
+            case .pcaInvalidState: return "PCA_INVALID_STATE"
+            case .pcaLimitExceeded: return "PCA_LIMIT_EXCEEDED"
+            case .pcaNameConstraintsValidation: return "PCA_NAME_CONSTRAINTS_VALIDATION"
+            case .pcaRequestFailed: return "PCA_REQUEST_FAILED"
+            case .pcaResourceNotFound: return "PCA_RESOURCE_NOT_FOUND"
+            case .slrNotFound: return "SLR_NOT_FOUND"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Whether a certificate can be exported. For what each value means, see CertificateExport in the AWS Certificate Manager API Reference. Values can be added; clients must accept values they do not know.
+    public enum AcmMetadataCertificateExport: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AcmMetadataCertificateExport] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// How AWS Certificate Manager (ACM) validates domain ownership. For what each value means, see ValidationMethod in the AWS Certificate Manager API Reference. Values can be added; clients must accept values they do not know.
+    public enum AcmMetadataValidationMethod: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case dns
+        case email
+        case http
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AcmMetadataValidationMethod] {
+            return [
+                .dns,
+                .email,
+                .http
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .dns: return "DNS"
+            case .email: return "EMAIL"
+            case .http: return "HTTP"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// ACM Options: the certificate's export and validation options.
+    public struct AcmMetadataCertificateOptions: Swift.Sendable {
+        /// ACM Export: whether the certificate can be exported.
+        public var export: ACMClientTypes.AcmMetadataCertificateExport?
+        /// ACM ValidationMethod: how domain ownership is validated.
+        public var validationMethod: ACMClientTypes.AcmMetadataValidationMethod?
+
+        public init(
+            export: ACMClientTypes.AcmMetadataCertificateExport? = nil,
+            validationMethod: ACMClientTypes.AcmMetadataValidationMethod? = nil
+        ) {
+            self.export = export
+            self.validationMethod = validationMethod
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Whether AWS Certificate Manager (ACM) can renew a certificate. For what each value means, see RenewalEligibility in the AWS Certificate Manager API Reference. Values can be added; clients must accept values they do not know.
+    public enum AcmRenewalEligibility: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case eligible
+        case ineligible
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AcmRenewalEligibility] {
+            return [
+                .eligible,
+                .ineligible
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .eligible: return "ELIGIBLE"
+            case .ineligible: return "INELIGIBLE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Where an AWS Certificate Manager (ACM) renewal is. For what each value means, see RenewalStatus in the AWS Certificate Manager API Reference. Values can be added; clients must accept values they do not know.
+    public enum AcmRenewalStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case failed
+        case pendingAutoRenewal
+        case pendingValidation
+        case success
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AcmRenewalStatus] {
+            return [
+                .failed,
+                .pendingAutoRenewal,
+                .pendingValidation,
+                .success
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .failed: return "FAILED"
+            case .pendingAutoRenewal: return "PENDING_AUTO_RENEWAL"
+            case .pendingValidation: return "PENDING_VALIDATION"
+            case .success: return "SUCCESS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// ACM RenewalSummary, without its domain validation details.
+    public struct AcmRenewalSummary: Swift.Sendable {
+        /// ACM RenewalStatus: where the renewal is.
+        /// This member is required.
+        public var renewalStatus: ACMClientTypes.AcmRenewalStatus?
+        /// ACM RenewalStatusReason: why the renewal failed. Present only when ACM reports one.
+        public var renewalStatusReason: ACMClientTypes.AcmFailureReason?
+        /// ACM UpdatedAt: when the renewal status last changed, as ACM reports it. This is the time ACM reports, not when the inventory read it.
+        /// This member is required.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            renewalStatus: ACMClientTypes.AcmRenewalStatus? = nil,
+            renewalStatusReason: ACMClientTypes.AcmFailureReason? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.renewalStatus = renewalStatus
+            self.renewalStatusReason = renewalStatusReason
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Why a certificate was revoked. For what each value means, see RevocationReason in the AWS Certificate Manager API Reference. Values can be added; clients must accept values they do not know.
+    public enum AcmMetadataRevocationReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case affiliationChanged
+        case aACompromise
+        case caCompromise
+        case certificateHold
+        case cessationOfOperation
+        case keyCompromise
+        case privilegeWithdrawn
+        case removeFromCrl
+        case superceded
+        case superseded
+        case unspecified
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AcmMetadataRevocationReason] {
+            return [
+                .affiliationChanged,
+                .aACompromise,
+                .caCompromise,
+                .certificateHold,
+                .cessationOfOperation,
+                .keyCompromise,
+                .privilegeWithdrawn,
+                .removeFromCrl,
+                .superceded,
+                .superseded,
+                .unspecified
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .affiliationChanged: return "AFFILIATION_CHANGED"
+            case .aACompromise: return "A_A_COMPROMISE"
+            case .caCompromise: return "CA_COMPROMISE"
+            case .certificateHold: return "CERTIFICATE_HOLD"
+            case .cessationOfOperation: return "CESSATION_OF_OPERATION"
+            case .keyCompromise: return "KEY_COMPROMISE"
+            case .privilegeWithdrawn: return "PRIVILEGE_WITHDRAWN"
+            case .removeFromCrl: return "REMOVE_FROM_CRL"
+            case .superceded: return "SUPERCEDED"
+            case .superseded: return "SUPERSEDED"
+            case .unspecified: return "UNSPECIFIED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Where an AWS Certificate Manager (ACM) update is. For what each value means, see UpdateStatus in the AWS Certificate Manager API Reference. Values can be added; clients must accept values they do not know.
+    public enum AcmUpdateStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case failed
+        case pendingDomainValidation
+        case success
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AcmUpdateStatus] {
+            return [
+                .failed,
+                .pendingDomainValidation,
+                .success
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .failed: return "FAILED"
+            case .pendingDomainValidation: return "PENDING_DOMAIN_VALIDATION"
+            case .success: return "SUCCESS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// What an AWS Certificate Manager (ACM) update changes. For what each value means, see UpdateType in the AWS Certificate Manager API Reference. Values can be added; clients must accept values they do not know.
+    public enum AcmUpdateType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case domainValidationMethod
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AcmUpdateType] {
+            return [
+                .domainValidationMethod
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .domainValidationMethod: return "DOMAIN_VALIDATION_METHOD"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// ACM UpdateSummary, without its domain validation details.
+    public struct AcmUpdateSummary: Swift.Sendable {
+        /// ACM RequestedAt: when the update was requested.
+        public var requestedAt: Foundation.Date?
+        /// ACM Status: where the update is.
+        public var status: ACMClientTypes.AcmUpdateStatus?
+        /// ACM Type: what the update changes.
+        public var type: ACMClientTypes.AcmUpdateType?
+        /// ACM UpdatedAt: when the update's status last changed, as ACM reports it. This is the time ACM reports, not when the inventory read it.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            requestedAt: Foundation.Date? = nil,
+            status: ACMClientTypes.AcmUpdateStatus? = nil,
+            type: ACMClientTypes.AcmUpdateType? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.requestedAt = requestedAt
+            self.status = status
+            self.type = type
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// What DescribeCertificate in AWS Certificate Manager (ACM) reported for an ACM certificate when the inventory read it. Members keep the names ACM uses in CertificateDetail. A member is absent when ACM did not report it in that read. Three members are named UpdatedAt. This structure's UpdatedAt is when the inventory read it. RenewalSummary.UpdatedAt and UpdateSummary.UpdatedAt are the times ACM reports for the renewal and the update.
+    public struct AcmMetadataCertificate: Swift.Sendable {
+        /// The ACME account that requested the certificate, when ACM issued it through ACME. Absent otherwise.
+        public var acmeAccountId: Swift.String?
+        /// The ACME endpoint ARN the certificate was issued through, when ACM issued it through ACME. Absent otherwise.
+        public var acmeEndpointArn: Swift.String?
+        /// ACM CertificateAuthorityArn: the AWS Private Certificate Authority (AWS Private CA) certificate authority that issued the certificate. Present only when Type is PRIVATE.
+        public var certificateAuthorityArn: Swift.String?
+        /// ACM CertificateKeyPairOrigin: where the certificate's key pair came from.
+        public var certificateKeyPairOrigin: ACMClientTypes.AcmCertificateKeyPairOrigin?
+        /// ACM CreatedAt: when the certificate was requested from ACM. Absent when ACM did not return it.
+        public var createdAt: Foundation.Date?
+        /// ACM DomainName: the certificate's primary domain name.
+        public var domainName: Swift.String?
+        /// ACM ImportedAt: when the certificate was imported. Present only when Type is IMPORTED.
+        public var importedAt: Foundation.Date?
+        /// The number of AWS resources in the InUseBy list in ACM for this certificate, when the inventory last read it (see UpdatedAt). For the resources the inventory observed, use ListInventoryUsages. The two can differ.
+        public var inUseByCount: Swift.Int?
+        /// ACM IssuedAt: when ACM issued the certificate. Present only when Type is AMAZON_ISSUED.
+        public var issuedAt: Foundation.Date?
+        /// ACM ManagedBy: the service that manages the certificate. Absent when no service manages it.
+        public var managedBy: ACMClientTypes.AcmCertificateManagedBy?
+        /// ACM NotAfter: the end of the validity period of the certificate the ACM certificate holds.
+        public var notAfter: Foundation.Date?
+        /// ACM Options: the export and validation options.
+        public var options: ACMClientTypes.AcmMetadataCertificateOptions?
+        /// ACM RenewalEligibility: whether ACM can renew the certificate.
+        public var renewalEligibility: ACMClientTypes.AcmRenewalEligibility?
+        /// ACM RenewalSummary, without its domain validation details. Present only when ACM reports a renewal.
+        public var renewalSummary: ACMClientTypes.AcmRenewalSummary?
+        /// ACM RevocationReason. Present only when Status is REVOKED.
+        public var revocationReason: ACMClientTypes.AcmMetadataRevocationReason?
+        /// ACM RevokedAt: when the certificate was revoked. Present only when Status is REVOKED.
+        public var revokedAt: Foundation.Date?
+        /// ACM Serial: the serial number of the certificate the ACM certificate holds.
+        public var serial: Swift.String?
+        /// ACM Status: where the certificate is in its lifecycle. Some values might never appear here, because the inventory records only the certificates it tracks.
+        public var status: ACMClientTypes.AcmCertificateStatus?
+        /// ACM Type: how ACM holds the certificate.
+        public var type: ACMClientTypes.AcmCertificateType?
+        /// ACM UpdateSummary, without its domain validation details. It is the last requested change to the certificate, such as a new validation method. Present only when ACM reports one.
+        public var updateSummary: ACMClientTypes.AcmUpdateSummary?
+        /// When the inventory last read this from ACM, in UTC. This is the inventory's time, not a time ACM reports. The UpdatedAt members of RenewalSummary and UpdateSummary are times ACM reports.
+        /// This member is required.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            acmeAccountId: Swift.String? = nil,
+            acmeEndpointArn: Swift.String? = nil,
+            certificateAuthorityArn: Swift.String? = nil,
+            certificateKeyPairOrigin: ACMClientTypes.AcmCertificateKeyPairOrigin? = nil,
+            createdAt: Foundation.Date? = nil,
+            domainName: Swift.String? = nil,
+            importedAt: Foundation.Date? = nil,
+            inUseByCount: Swift.Int? = nil,
+            issuedAt: Foundation.Date? = nil,
+            managedBy: ACMClientTypes.AcmCertificateManagedBy? = nil,
+            notAfter: Foundation.Date? = nil,
+            options: ACMClientTypes.AcmMetadataCertificateOptions? = nil,
+            renewalEligibility: ACMClientTypes.AcmRenewalEligibility? = nil,
+            renewalSummary: ACMClientTypes.AcmRenewalSummary? = nil,
+            revocationReason: ACMClientTypes.AcmMetadataRevocationReason? = nil,
+            revokedAt: Foundation.Date? = nil,
+            serial: Swift.String? = nil,
+            status: ACMClientTypes.AcmCertificateStatus? = nil,
+            type: ACMClientTypes.AcmCertificateType? = nil,
+            updateSummary: ACMClientTypes.AcmUpdateSummary? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.acmeAccountId = acmeAccountId
+            self.acmeEndpointArn = acmeEndpointArn
+            self.certificateAuthorityArn = certificateAuthorityArn
+            self.certificateKeyPairOrigin = certificateKeyPairOrigin
+            self.createdAt = createdAt
+            self.domainName = domainName
+            self.importedAt = importedAt
+            self.inUseByCount = inUseByCount
+            self.issuedAt = issuedAt
+            self.managedBy = managedBy
+            self.notAfter = notAfter
+            self.options = options
+            self.renewalEligibility = renewalEligibility
+            self.renewalSummary = renewalSummary
+            self.revocationReason = revocationReason
+            self.revokedAt = revokedAt
+            self.serial = serial
+            self.status = status
+            self.type = type
+            self.updateSummary = updateSummary
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Why a certificate is revoked. For what each value means, see RevocationReason in the AWS Certificate Manager API Reference. Values can be added; clients must accept values they do not know.
+    public enum AcmRevocationReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case affiliationChanged
+        case aACompromise
+        case caCompromise
+        case certificateHold
+        case cessationOfOperation
+        case keyCompromise
+        case privilegeWithdrawn
+        case removeFromCrl
+        case superceded
+        case superseded
+        case unspecified
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AcmRevocationReason] {
+            return [
+                .affiliationChanged,
+                .aACompromise,
+                .caCompromise,
+                .certificateHold,
+                .cessationOfOperation,
+                .keyCompromise,
+                .privilegeWithdrawn,
+                .removeFromCrl,
+                .superceded,
+                .superseded,
+                .unspecified
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .affiliationChanged: return "AFFILIATION_CHANGED"
+            case .aACompromise: return "A_A_COMPROMISE"
+            case .caCompromise: return "CA_COMPROMISE"
+            case .certificateHold: return "CERTIFICATE_HOLD"
+            case .cessationOfOperation: return "CESSATION_OF_OPERATION"
+            case .keyCompromise: return "KEY_COMPROMISE"
+            case .privilegeWithdrawn: return "PRIVILEGE_WITHDRAWN"
+            case .removeFromCrl: return "REMOVE_FROM_CRL"
+            case .superceded: return "SUPERCEDED"
+            case .superseded: return "SUPERSEDED"
+            case .unspecified: return "UNSPECIFIED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
 /// The requested Amazon Resource Name (ARN) does not refer to an existing resource.
 public struct InvalidArnException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
@@ -1527,6 +2490,54 @@ public struct AddTagsToCertificateInput: Swift.Sendable {
     ) {
         self.certificateArn = certificateArn
         self.tags = tags
+    }
+}
+
+extension ACMClientTypes {
+
+    /// What a provider reported about a certificate it keeps renewed.
+    public struct AgentAutomationDetail: Swift.Sendable {
+        /// The ACM certificate ARN the provider keeps renewed.
+        /// This member is required.
+        public var certificateArn: Swift.String?
+
+        public init(
+            certificateArn: Swift.String? = nil
+        ) {
+            self.certificateArn = certificateArn
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// What a provider's discovery scan observed about a served certificate.
+    public struct AgentDiscoveryDetail: Swift.Sendable {
+        /// The TCP or UDP port the certificate was observed on.
+        /// This member is required.
+        public var port: Swift.Int?
+        /// The Server Name Indication (SNI) server name the certificate was served for, when the provider reported one.
+        public var serverName: Swift.String?
+
+        public init(
+            port: Swift.Int? = nil,
+            serverName: Swift.String? = nil
+        ) {
+            self.port = port
+            self.serverName = serverName
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Detail about a usage that a provider reported. Exactly one member is set.
+    public enum AgentUsageDetail: Swift.Sendable {
+        /// A usage the provider observed while it scanned a host for served certificates.
+        case discovery(ACMClientTypes.AgentDiscoveryDetail)
+        /// A usage the provider reported while it renewed one configured certificate.
+        case automation(ACMClientTypes.AgentAutomationDetail)
+        case sdkUnknown(Swift.String)
     }
 }
 
@@ -1944,9 +2955,9 @@ extension ACMClientTypes {
 
 extension ACMClientTypes {
 
-    /// Structure that contains options for your certificate. You can use this structure to change the domain validation method or specify whether to export your certificate. All public certificates are recorded in a certificate transparency log. For general information, see [Certificate Transparency Logging](https://docs.aws.amazon.com/acm/latest/userguide/acm-concepts.html#concept-transparency). You can export public ACM certificates to use with Amazon Web Services services as well as outside Amazon Web Services Cloud. For more information, see [Certificate Manager exportable public certificate](https://docs.aws.amazon.com/acm/latest/userguide/acm-exportable-certificates.html).
+    /// Structure that contains options for your certificate. You can use this structure to change the domain validation method or specify whether to export your certificate. ACM records all public certificates other than Amazon N2 certificates in a certificate transparency log. For general information, see [Certificate Transparency Logging](https://docs.aws.amazon.com/acm/latest/userguide/acm-concepts.html#concept-transparency). You can export public ACM certificates to use with Amazon Web Services services as well as outside Amazon Web Services Cloud. For more information, see [Certificate Manager exportable public certificate](https://docs.aws.amazon.com/acm/latest/userguide/acm-exportable-certificates.html).
     public struct CertificateOptions: Swift.Sendable {
-        /// This parameter has been deprecated. Certificate transparency logging opt-out is no longer available. All public certificates are recorded in a certificate transparency log.
+        /// This parameter has been deprecated. Certificate transparency logging opt-out is no longer available. ACM records all public certificates other than Amazon N2 certificates in a certificate transparency log.
         @available(*, deprecated, message: "Certificate transparency logging opt-out is no longer available. API deprecated since 12th June 2026")
         public var certificateTransparencyLoggingPreference: ACMClientTypes.CertificateTransparencyLoggingPreference?
         /// You can opt in to allow the export of your certificates by specifying ENABLED. You cannot update the value of Export after the the certificate is created.
@@ -2192,6 +3203,8 @@ extension ACMClientTypes {
         public var certificateAuthorityArn: Swift.String?
         /// The origin of the certificate's key pair.
         public var certificateKeyPairOrigin: ACMClientTypes.CertificateKeyPairOrigin?
+        /// The Extended Key Usage profile of the certificate. This value exists only for Amazon N2 certificates. If CertificateUsage was omitted from the request, this value is CLIENT_AND_SERVER_AUTH.
+        public var certificateUsage: ACMClientTypes.CertificateUsage?
         /// The time at which the certificate was requested.
         public var createdAt: Foundation.Date?
         /// The fully qualified domain name for the certificate, such as www.example.com or example.com.
@@ -2220,7 +3233,7 @@ extension ACMClientTypes {
         public var notAfter: Foundation.Date?
         /// The time before which the certificate is not valid.
         public var notBefore: Foundation.Date?
-        /// Contains the certificate options. Certificate transparency logging opt-out is no longer available. All public certificates are recorded in a certificate transparency log.
+        /// Contains the certificate options. Certificate transparency logging opt-out is no longer available. ACM records all public certificates other than Amazon N2 certificates in a certificate transparency log.
         public var options: ACMClientTypes.CertificateOptions?
         /// Specifies whether the certificate is eligible for renewal. At this time, only exported private certificates can be renewed with the [RenewCertificate] command.
         public var renewalEligibility: ACMClientTypes.RenewalEligibility?
@@ -2230,6 +3243,8 @@ extension ACMClientTypes {
         public var revocationReason: ACMClientTypes.RevocationReason?
         /// The time at which the certificate was revoked. This value exists only when the certificate status is REVOKED.
         public var revokedAt: Foundation.Date?
+        /// The root hierarchy from which the certificate was issued. This value exists only for Amazon N2 certificates, which have a Type of AMAZON_ISSUED.
+        public var rootHierarchyType: ACMClientTypes.RootHierarchyType?
         /// The serial number of the certificate.
         public var serial: Swift.String?
         /// The algorithm that was used to sign the certificate.
@@ -2251,6 +3266,7 @@ extension ACMClientTypes {
             certificateArn: Swift.String? = nil,
             certificateAuthorityArn: Swift.String? = nil,
             certificateKeyPairOrigin: ACMClientTypes.CertificateKeyPairOrigin? = nil,
+            certificateUsage: ACMClientTypes.CertificateUsage? = nil,
             createdAt: Foundation.Date? = nil,
             domainName: Swift.String? = nil,
             domainValidationOptions: [ACMClientTypes.DomainValidation]? = nil,
@@ -2270,6 +3286,7 @@ extension ACMClientTypes {
             renewalSummary: ACMClientTypes.RenewalSummary? = nil,
             revocationReason: ACMClientTypes.RevocationReason? = nil,
             revokedAt: Foundation.Date? = nil,
+            rootHierarchyType: ACMClientTypes.RootHierarchyType? = nil,
             serial: Swift.String? = nil,
             signatureAlgorithm: Swift.String? = nil,
             status: ACMClientTypes.CertificateStatus? = nil,
@@ -2283,6 +3300,7 @@ extension ACMClientTypes {
             self.certificateArn = certificateArn
             self.certificateAuthorityArn = certificateAuthorityArn
             self.certificateKeyPairOrigin = certificateKeyPairOrigin
+            self.certificateUsage = certificateUsage
             self.createdAt = createdAt
             self.domainName = domainName
             self.domainValidationOptions = domainValidationOptions
@@ -2302,6 +3320,7 @@ extension ACMClientTypes {
             self.renewalSummary = renewalSummary
             self.revocationReason = revocationReason
             self.revokedAt = revokedAt
+            self.rootHierarchyType = rootHierarchyType
             self.serial = serial
             self.signatureAlgorithm = signatureAlgorithm
             self.status = status
@@ -2459,6 +3478,62 @@ extension ACMClientTypes {
         /// Filter by ACM certificate metadata.
         case acmcertificatemetadatafilter(ACMClientTypes.AcmCertificateMetadataFilter)
         case sdkUnknown(Swift.String)
+    }
+}
+
+extension ACMClientTypes {
+
+    /// A certificate's health. A series is the set of certificates that one ACM certificate holds across renewals and reimports. The value is the highest severity among the open findings of the series in which the certificate is a current certificate. Other values say why the certificate has no open findings, or that its findings have not been evaluated yet. Values can be added; clients must accept values they do not know.
+    public enum CertificateHealthSeverity: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The highest open finding is critical.
+        case critical
+        /// Rules apply to the certificate and it has no open findings.
+        case healthy
+        /// The highest open finding is high.
+        case high
+        /// The only open findings are informational.
+        case informational
+        /// The highest open finding is low.
+        case low
+        /// The highest open finding is medium.
+        case medium
+        /// Findings were evaluated and no rule applies to the certificate, for example because it is not current in any ACM certificate.
+        case notApplicable
+        /// No evaluation has run for this certificate yet.
+        case notEvaluated
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CertificateHealthSeverity] {
+            return [
+                .critical,
+                .healthy,
+                .high,
+                .informational,
+                .low,
+                .medium,
+                .notApplicable,
+                .notEvaluated
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .critical: return "CRITICAL"
+            case .healthy: return "HEALTHY"
+            case .high: return "HIGH"
+            case .informational: return "INFORMATIONAL"
+            case .low: return "LOW"
+            case .medium: return "MEDIUM"
+            case .notApplicable: return "NOT_APPLICABLE"
+            case .notEvaluated: return "NOT_EVALUATED"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
@@ -2810,6 +3885,44 @@ public struct DeleteCertificateInput: Swift.Sendable {
     }
 }
 
+public struct DeleteMemberCertificateInput: Swift.Sendable {
+    /// The ARN of the certificate to delete.
+    /// This member is required.
+    public var certificateArn: Swift.String?
+
+    public init(
+        certificateArn: Swift.String? = nil
+    ) {
+        self.certificateArn = certificateArn
+    }
+}
+
+public struct DeleteMemberCertificateOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteMemberCertificateAuthorityInput: Swift.Sendable {
+    /// The ARN of the certificate authority to delete.
+    /// This member is required.
+    public var certificateAuthorityArn: Swift.String?
+    /// How many days the deleted certificate authority can be restored, 7 to 30. If you omit it, AWS Private Certificate Authority (AWS Private CA) applies its default; see DeleteCertificateAuthority in the AWS Private CA API Reference.
+    public var permanentDeletionTimeInDays: Swift.Int?
+
+    public init(
+        certificateAuthorityArn: Swift.String? = nil,
+        permanentDeletionTimeInDays: Swift.Int? = nil
+    ) {
+        self.certificateAuthorityArn = certificateAuthorityArn
+        self.permanentDeletionTimeInDays = permanentDeletionTimeInDays
+    }
+}
+
+public struct DeleteMemberCertificateAuthorityOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 public struct DescribeAcmeAccountInput: Swift.Sendable {
     /// The URL of the ACME account.
     /// This member is required.
@@ -3066,6 +4179,980 @@ public struct GetCertificateOutput: Swift.Sendable {
     ) {
         self.certificate = certificate
         self.certificateChain = certificateChain
+    }
+}
+
+public struct GetInventoryConfigurationInput: Swift.Sendable {
+
+    public init() { }
+}
+
+extension ACMClientTypes {
+
+    /// Where expiry notifications are delivered. Values can be added; clients must accept values they do not know.
+    public enum InventoryNotificationChannel: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// An Amazon SNS topic.
+        case sns
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InventoryNotificationChannel] {
+            return [
+                .sns
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .sns: return "SNS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// How often a notification is sent for a certificate within LeadTimeDays. Values can be added; clients must accept values they do not know.
+    public enum InventoryNotificationFrequency: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// One notification per certificate each day.
+        case daily
+        /// One notification per certificate.
+        case once
+        /// One notification per certificate each week.
+        case weekly
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InventoryNotificationFrequency] {
+            return [
+                .daily,
+                .once,
+                .weekly
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .daily: return "DAILY"
+            case .once: return "ONCE"
+            case .weekly: return "WEEKLY"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Certificate expiry notifications for the organization. A notification is sent at the chosen Frequency for each certificate that is not expired or revoked and whose NotAfter is within LeadTimeDays. With Enabled true, the topic must be a standard (non-FIFO) Amazon SNS topic in the management account and the home Region. It must also be in the partition of the endpoint you call. PutInventoryConfiguration checks only the ARN. Each save with Enabled true verifies the topic again after the call returns. Nothing is delivered until LastDeliveryStatus is VERIFIED. Notifications are sent only while inventory Status is ENABLED. The setting is returned as saved.
+    public struct InventoryExpiryNotification: Swift.Sendable {
+        /// Where notifications are delivered. Set together with TopicArn.
+        public var channel: ACMClientTypes.InventoryNotificationChannel?
+        /// Whether notifications are sent. Defaults to false. When true, Channel and TopicArn are required.
+        public var enabled: Swift.Bool?
+        /// How often a notification is sent for a certificate within LeadTimeDays. Defaults to ONCE.
+        public var frequency: ACMClientTypes.InventoryNotificationFrequency?
+        /// Days before NotAfter that notifications start: 7, 30, 60, or 90. Defaults to 7.
+        public var leadTimeDays: Swift.Int?
+        /// The Amazon SNS topic to publish to. Set together with Channel.
+        public var topicArn: Swift.String?
+
+        public init(
+            channel: ACMClientTypes.InventoryNotificationChannel? = nil,
+            enabled: Swift.Bool? = nil,
+            frequency: ACMClientTypes.InventoryNotificationFrequency? = nil,
+            leadTimeDays: Swift.Int? = nil,
+            topicArn: Swift.String? = nil
+        ) {
+            self.channel = channel
+            self.enabled = enabled
+            self.frequency = frequency
+            self.leadTimeDays = leadTimeDays
+            self.topicArn = topicArn
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// An AWS Certificate Manager (ACM) plan. This API calls the ACM plan the inventory tier. An organization with no ACM plan has no InventoryTierConfiguration. Values can be added; clients must accept values they do not know.
+    public enum InventoryTier: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The Essentials plan.
+        case essentials
+        /// The Pro plan.
+        case pro
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InventoryTier] {
+            return [
+                .essentials,
+                .pro
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .essentials: return "ESSENTIALS"
+            case .pro: return "PRO"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// A scheduled change to the ACM plan: a move to a lower plan, or the end of the plan. A move to a higher plan takes effect immediately, so it is never scheduled.
+    public struct InventoryTierScheduledChange: Swift.Sendable {
+        /// When the change takes effect.
+        /// This member is required.
+        public var effectiveAt: Foundation.Date?
+        /// The lower plan that takes effect. Absent when the plan ends with no plan to follow.
+        public var tier: ACMClientTypes.InventoryTier?
+
+        public init(
+            effectiveAt: Foundation.Date? = nil,
+            tier: ACMClientTypes.InventoryTier? = nil
+        ) {
+            self.effectiveAt = effectiveAt
+            self.tier = tier
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Whether a requested ACM plan is in effect. Values can be added; clients must accept values they do not know.
+    public enum InventoryTierStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The plan is in effect.
+        case active
+        /// The plan was requested and is not yet in effect.
+        case pending
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InventoryTierStatus] {
+            return [
+                .active,
+                .pending
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .pending: return "PENDING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// The organization's ACM plan, whether it is in effect yet, and any scheduled change to it.
+    public struct InventoryTierConfiguration: Swift.Sendable {
+        /// A change that is scheduled but not yet in effect: a move to a lower plan, or the end of the plan. Absent when no change is scheduled.
+        public var scheduledChange: ACMClientTypes.InventoryTierScheduledChange?
+        /// PENDING while a requested plan is not yet in effect, usually for a few seconds after PutInventoryConfiguration. ACTIVE after the plan takes effect. A scheduled downgrade or end of the plan shows as ACTIVE with a ScheduledChange.
+        /// This member is required.
+        public var status: ACMClientTypes.InventoryTierStatus?
+        /// The plan in effect, or, while Status is PENDING, the plan being applied.
+        /// This member is required.
+        public var tier: ACMClientTypes.InventoryTier?
+
+        public init(
+            scheduledChange: ACMClientTypes.InventoryTierScheduledChange? = nil,
+            status: ACMClientTypes.InventoryTierStatus? = nil,
+            tier: ACMClientTypes.InventoryTier? = nil
+        ) {
+            self.scheduledChange = scheduledChange
+            self.status = status
+            self.tier = tier
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// The verification or delivery outcome for the configured topic. Values can be added; clients must accept values they do not know.
+    public enum InventoryNotificationDeliveryStatusCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The latest notification was delivered.
+        case delivered
+        /// The latest notification could not be delivered. The configuration is kept.
+        case deliveryFailed
+        /// The topic has not been verified since the latest save with Enabled true. Nothing is delivered.
+        case pendingVerification
+        /// The topic rejected the verification message, for example because its policy or key policy does not allow AWS Certificate Manager to publish. Nothing is delivered.
+        case verificationFailed
+        /// The topic accepted a verification message. Notifications are delivered.
+        case verified
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InventoryNotificationDeliveryStatusCode] {
+            return [
+                .delivered,
+                .deliveryFailed,
+                .pendingVerification,
+                .verificationFailed,
+                .verified
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .delivered: return "DELIVERED"
+            case .deliveryFailed: return "DELIVERY_FAILED"
+            case .pendingVerification: return "PENDING_VERIFICATION"
+            case .verificationFailed: return "VERIFICATION_FAILED"
+            case .verified: return "VERIFIED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// The latest verification or delivery outcome for the configured topic.
+    public struct InventoryNotificationDeliveryStatus: Swift.Sendable {
+        /// Why verification or delivery failed. Present only for VERIFICATION_FAILED and DELIVERY_FAILED.
+        public var message: Swift.String?
+        /// The latest outcome.
+        /// This member is required.
+        public var status: ACMClientTypes.InventoryNotificationDeliveryStatusCode?
+        /// When Status last changed. Can be absent while PENDING_VERIFICATION.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            message: Swift.String? = nil,
+            status: ACMClientTypes.InventoryNotificationDeliveryStatusCode? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.message = message
+            self.status = status
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// How far setup of a feature has progressed across the organization's accounts. Values can be added; clients must accept values they do not know.
+    public enum ProvisioningStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The feature is not set up.
+        case disabled
+        /// The feature is being removed from the organization's accounts.
+        case disabling
+        /// The feature is set up in every account in scope.
+        case enabled
+        /// The feature is being set up in the organization's accounts.
+        case enabling
+        /// Setup or removal stopped. ProvisioningStatusReason says why.
+        case failed
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ProvisioningStatus] {
+            return [
+                .disabled,
+                .disabling,
+                .enabled,
+                .enabling,
+                .failed
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .disabling: return "DISABLING"
+            case .enabled: return "ENABLED"
+            case .enabling: return "ENABLING"
+            case .failed: return "FAILED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// The cause of a provisioning failure. Values can be added; clients must accept values they do not know.
+    public enum ProvisioningStatusReasonCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Setup or removal stopped for a reason that has no code of its own. The message describes the cause. For example, a requested opt-in Region is not enabled in the management account or the delegated administrator account. The message then names that account and each Region that is not enabled. After the account enables those Regions, call PutInventoryConfiguration again with Status ENABLED to retry setup.
+        case internalFailure
+        /// AWS Organizations trusted access for AWS Certificate Manager is turned off.
+        case trustedAccessDisabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ProvisioningStatusReasonCode] {
+            return [
+                .internalFailure,
+                .trustedAccessDisabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .internalFailure: return "INTERNAL_FAILURE"
+            case .trustedAccessDisabled: return "TRUSTED_ACCESS_DISABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Why provisioning failed.
+    public struct ProvisioningStatusReason: Swift.Sendable {
+        /// The cause, as a code.
+        /// This member is required.
+        public var code: ACMClientTypes.ProvisioningStatusReasonCode?
+        /// The cause and what to do about it, for a person to read.
+        public var message: Swift.String?
+
+        public init(
+            code: ACMClientTypes.ProvisioningStatusReasonCode? = nil,
+            message: Swift.String? = nil
+        ) {
+            self.code = code
+            self.message = message
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Whether Certificate actions for organizations are on. Certificate actions are the operations that act on certificates and certificate authorities in the organization's member accounts, such as RenewMemberCertificate. Values can be added; clients must accept values they do not know.
+    public enum LifecycleManagementStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Certificate actions are off.
+        case disabled
+        /// Certificate actions are on.
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [LifecycleManagementStatus] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Whether Certificate actions for organizations are on, and how far their setup has progressed. Certificate actions are the operations that act on certificates and certificate authorities in the organization's member accounts, such as RenewMemberCertificate.
+    public struct LifecycleManagementConfiguration: Swift.Sendable {
+        /// How far setup of Certificate actions for organizations has progressed in the organization's member accounts.
+        /// This member is required.
+        public var provisioningStatus: ACMClientTypes.ProvisioningStatus?
+        /// Why setup failed. Present only when ProvisioningStatus is FAILED.
+        public var provisioningStatusReason: ACMClientTypes.ProvisioningStatusReason?
+        /// Whether Certificate actions for organizations are on. Certificate actions are the operations that act on certificates and certificate authorities in the organization's member accounts, such as RenewMemberCertificate. DISABLED until they are first turned on.
+        /// This member is required.
+        public var status: ACMClientTypes.LifecycleManagementStatus?
+
+        public init(
+            provisioningStatus: ACMClientTypes.ProvisioningStatus? = nil,
+            provisioningStatusReason: ACMClientTypes.ProvisioningStatusReason? = nil,
+            status: ACMClientTypes.LifecycleManagementStatus? = nil
+        ) {
+            self.provisioningStatus = provisioningStatus
+            self.provisioningStatusReason = provisioningStatusReason
+            self.status = status
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// How the Regions list is applied. Values can be added; clients must accept values they do not know.
+    public enum RegionalScopeMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Collect from every Region. Regions must be absent.
+        case allRegions
+        /// Collect from every Region except the listed ones.
+        case exclude
+        /// Collect only from the listed Regions.
+        case include
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RegionalScopeMode] {
+            return [
+                .allRegions,
+                .exclude,
+                .include
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .allRegions: return "ALL_REGIONS"
+            case .exclude: return "EXCLUDE"
+            case .include: return "INCLUDE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// The Regions to collect from.
+    public struct RegionalScope: Swift.Sendable {
+        /// How the Regions list is applied.
+        /// This member is required.
+        public var mode: ACMClientTypes.RegionalScopeMode?
+        /// The Regions to include or exclude. Required when Mode is INCLUDE or EXCLUDE, and not allowed when Mode is ALL_REGIONS.
+        public var regions: [Swift.String]?
+
+        public init(
+            mode: ACMClientTypes.RegionalScopeMode? = nil,
+            regions: [Swift.String]? = nil
+        ) {
+            self.mode = mode
+            self.regions = regions
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Whether collection is on. Values can be added; clients must accept values they do not know.
+    public enum InventoryStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Collection is off, and the configuration is kept. If the organization has an ACM plan, a DISABLED request keeps collection on until the plan ends at the end of the billing period. Status stays ENABLED until then.
+        case disabled
+        /// Collection is on.
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InventoryStatus] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// The organization's inventory configuration.
+    public struct InventoryConfiguration: Swift.Sendable {
+        /// The accounts collected from.
+        /// This member is required.
+        public var accountScope: ACMClientTypes.AccountScope?
+        /// How many days inventory data is kept.
+        /// This member is required.
+        public var dataRetentionDays: Swift.Int?
+        /// Certificate expiry notifications as stored. Until they are configured, Enabled is false, LeadTimeDays is 7, and Frequency is ONCE.
+        /// This member is required.
+        public var expiryNotification: ACMClientTypes.InventoryExpiryNotification?
+        /// The home Region: the Region where the configuration is managed. It is the Region of the first PutInventoryConfiguration call.
+        /// This member is required.
+        public var homeRegion: Swift.String?
+        /// The organization's ACM plan. Present while the organization has a plan or one is being applied, and while a scheduled change is pending. Absent when the organization has no plan. Only GetInventoryConfiguration returns it. PutInventoryConfiguration never does.
+        public var inventoryTierConfiguration: ACMClientTypes.InventoryTierConfiguration?
+        /// The latest verification or delivery outcome for ExpiryNotification. Absent while inventory Status is DISABLED or notifications are off.
+        public var lastDeliveryStatus: ACMClientTypes.InventoryNotificationDeliveryStatus?
+        /// The state of Certificate actions for organizations. Certificate actions are the operations that act on certificates and certificate authorities in the organization's member accounts, such as RenewMemberCertificate. Status is DISABLED until certificate actions are first turned on.
+        /// This member is required.
+        public var lifecycleManagement: ACMClientTypes.LifecycleManagementConfiguration?
+        /// How far setup of the current configuration has progressed in the organization's accounts.
+        /// This member is required.
+        public var provisioningStatus: ACMClientTypes.ProvisioningStatus?
+        /// Why setup failed. Present only when ProvisioningStatus is FAILED.
+        public var provisioningStatusReason: ACMClientTypes.ProvisioningStatusReason?
+        /// The Regions collected from.
+        /// This member is required.
+        public var regionalScope: ACMClientTypes.RegionalScope?
+        /// Whether collection is on. After a DISABLED request while the organization has an ACM plan, Status stays ENABLED until the plan ends at the end of the billing period.
+        /// This member is required.
+        public var status: ACMClientTypes.InventoryStatus?
+
+        public init(
+            accountScope: ACMClientTypes.AccountScope? = nil,
+            dataRetentionDays: Swift.Int? = nil,
+            expiryNotification: ACMClientTypes.InventoryExpiryNotification? = nil,
+            homeRegion: Swift.String? = nil,
+            inventoryTierConfiguration: ACMClientTypes.InventoryTierConfiguration? = nil,
+            lastDeliveryStatus: ACMClientTypes.InventoryNotificationDeliveryStatus? = nil,
+            lifecycleManagement: ACMClientTypes.LifecycleManagementConfiguration? = nil,
+            provisioningStatus: ACMClientTypes.ProvisioningStatus? = nil,
+            provisioningStatusReason: ACMClientTypes.ProvisioningStatusReason? = nil,
+            regionalScope: ACMClientTypes.RegionalScope? = nil,
+            status: ACMClientTypes.InventoryStatus? = nil
+        ) {
+            self.accountScope = accountScope
+            self.dataRetentionDays = dataRetentionDays
+            self.expiryNotification = expiryNotification
+            self.homeRegion = homeRegion
+            self.inventoryTierConfiguration = inventoryTierConfiguration
+            self.lastDeliveryStatus = lastDeliveryStatus
+            self.lifecycleManagement = lifecycleManagement
+            self.provisioningStatus = provisioningStatus
+            self.provisioningStatusReason = provisioningStatusReason
+            self.regionalScope = regionalScope
+            self.status = status
+        }
+    }
+}
+
+public struct GetInventoryConfigurationOutput: Swift.Sendable {
+    /// The organization's inventory configuration.
+    /// This member is required.
+    public var configuration: ACMClientTypes.InventoryConfiguration?
+
+    public init(
+        configuration: ACMClientTypes.InventoryConfiguration? = nil
+    ) {
+        self.configuration = configuration
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Options for the EXPIRY_WINDOW aggregate. This aggregate has no options.
+    public struct InventoryExpiryWindowOptions: Swift.Sendable {
+
+        public init() { }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// The second breakdown a HIGHEST_FINDING_SEVERITY aggregate can return. Values can be added; clients must accept values they do not know.
+    public enum InventoryHighestFindingSeverityGroupBy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Breaks the severity groups down by InventoryCertificateType.
+        case certificateType
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InventoryHighestFindingSeverityGroupBy] {
+            return [
+                .certificateType
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .certificateType: return "CERTIFICATE_TYPE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Options for the HIGHEST_FINDING_SEVERITY aggregate.
+    public struct InventoryHighestFindingSeverityOptions: Swift.Sendable {
+        /// Adds a second breakdown to the result. CERTIFICATE_TYPE returns the severity groups of each certificate type, in CertificateTypeGroups. These come from the same precomputed counts as Groups. The result is FAILED until the organization's per-type counts have first been computed. If you omit it, the result has only the severity groups.
+        public var groupBy: ACMClientTypes.InventoryHighestFindingSeverityGroupBy?
+
+        public init(
+            groupBy: ACMClientTypes.InventoryHighestFindingSeverityGroupBy? = nil
+        ) {
+            self.groupBy = groupBy
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Options for the IN_USE aggregate. This aggregate has no options.
+    public struct InventoryInUseOptions: Swift.Sendable {
+
+        public init() { }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Options for the ISSUANCE_TYPE aggregate. This aggregate has no options.
+    public struct InventoryIssuanceTypeOptions: Swift.Sendable {
+
+        public init() { }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Options for the KEY_ALGORITHM aggregate. This aggregate has no options.
+    public struct InventoryKeyAlgorithmOptions: Swift.Sendable {
+
+        public init() { }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Options for the REGION aggregate. This aggregate has no options.
+    public struct InventoryRegionOptions: Swift.Sendable {
+
+        public init() { }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Selects one aggregate and carries its options. Only HighestFindingSeverity takes options. Each member returns the InventoryAggregateResult with the matching Aggregate:
+    ///
+    /// * ExpiryWindow: EXPIRY_WINDOW
+    ///
+    /// * IssuanceType: ISSUANCE_TYPE
+    ///
+    /// * Region: REGION
+    ///
+    /// * InUse: IN_USE
+    ///
+    /// * KeyAlgorithm: KEY_ALGORITHM
+    ///
+    /// * HighestFindingSeverity: HIGHEST_FINDING_SEVERITY
+    public enum InventoryAggregateRequest: Swift.Sendable {
+        /// Requests expiry-window groups.
+        case expirywindow(ACMClientTypes.InventoryExpiryWindowOptions)
+        /// Requests issuance-type groups.
+        case issuancetype(ACMClientTypes.InventoryIssuanceTypeOptions)
+        /// Requests Region groups.
+        case region(ACMClientTypes.InventoryRegionOptions)
+        /// Requests usage-presence groups.
+        case inuse(ACMClientTypes.InventoryInUseOptions)
+        /// Requests key-algorithm groups.
+        case keyalgorithm(ACMClientTypes.InventoryKeyAlgorithmOptions)
+        /// Requests groups by the highest severity among each certificate's open findings. Certificates whose findings have not been evaluated are counted in a NOT_EVALUATED group, so the groups sum to CertificateCount.
+        case highestfindingseverity(ACMClientTypes.InventoryHighestFindingSeverityOptions)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+public struct GetInventoryInsightsInput: Swift.Sendable {
+    /// The aggregates to return, 0 to 25 entries. CertificateCount is always returned and needs no entry, so an empty list returns CertificateCount with an empty Aggregates list. Each aggregate can appear at most once. A repeated aggregate, or an aggregate the service does not support, returns ValidationException.
+    /// This member is required.
+    public var requestedAggregates: [ACMClientTypes.InventoryAggregateRequest]?
+
+    public init(
+        requestedAggregates: [ACMClientTypes.InventoryAggregateRequest]? = nil
+    ) {
+        self.requestedAggregates = requestedAggregates
+    }
+}
+
+extension ACMClientTypes {
+
+    /// The aggregates GetInventoryInsights can return. Values can be added; clients must accept values they do not know.
+    public enum InventoryAggregate: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Groups certificates by fixed expiry windows. Each window counts whole days from the result's UpdatedAt to NotAfter, rounded down. The windows are: expired, 0 to 7, 8 to 30, 31 to 60, 61 to 90, and 91 or more.
+        case expiryWindow
+        /// Groups certificates by InventoryCertificate.HighestFindingSeverity. Each group's Value is the CertificateHealthSeverity value. The NOT_EVALUATED group counts the certificates whose findings have not been evaluated yet. This is CertificateCount minus the evaluated groups. Like every ranked group, it is omitted when its count is 0.
+        case highestFindingSeverity
+        /// Groups certificates by usage presence. Value is "true" for certificates with at least one observed usage, and "false" for certificates with none.
+        case inUse
+        /// Groups certificates by X509Details.IssuanceType.
+        case issuanceType
+        /// Groups certificates by X509Details.KeyAlgorithm. A key algorithm without its own InventoryKeyAlgorithm value counts under OTHER.
+        case keyAlgorithm
+        /// Groups certificates by Region code.
+        case region
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InventoryAggregate] {
+            return [
+                .expiryWindow,
+                .highestFindingSeverity,
+                .inUse,
+                .issuanceType,
+                .keyAlgorithm,
+                .region
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .expiryWindow: return "EXPIRY_WINDOW"
+            case .highestFindingSeverity: return "HIGHEST_FINDING_SEVERITY"
+            case .inUse: return "IN_USE"
+            case .issuanceType: return "ISSUANCE_TYPE"
+            case .keyAlgorithm: return "KEY_ALGORITHM"
+            case .region: return "REGION"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// What kind of certificate a certificate is, for grouping counts. A certificate has exactly one type. If more than one type applies, the first in this order takes precedence: IMPORTED, ACME, PUBLIC_TLS, PRIVATE_TLS, then OTHER. For example, a certificate exported from ACM and imported again is IMPORTED. An ACME-managed ACM certificate is ACME, never PUBLIC_TLS. Values can be added; clients must accept values they do not know.
+    public enum InventoryCertificateType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// A certificate that ACM issued and manages through Automatic Certificate Management Environment (ACME).
+        case acme
+        /// A certificate imported into ACM.
+        case imported
+        /// Any other certificate, such as one that AWS Private CA issued outside ACM, or one that is held in neither ACM nor AWS Private CA.
+        case other
+        /// A privately trusted certificate that ACM issued from AWS Private Certificate Authority (AWS Private CA).
+        case privateTls
+        /// A publicly trusted certificate that ACM issued.
+        case publicTls
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InventoryCertificateType] {
+            return [
+                .acme,
+                .imported,
+                .other,
+                .privateTls,
+                .publicTls
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .acme: return "ACME"
+            case .imported: return "IMPORTED"
+            case .other: return "OTHER"
+            case .privateTls: return "PRIVATE_TLS"
+            case .publicTls: return "PUBLIC_TLS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// A group in an aggregate result. For EXPIRY_WINDOW, Value is absent, and MinDays and MaxDays bound the window. The expired group has MaxDays -1 and no MinDays. The 91 or more group has MinDays 91 and no MaxDays. For ranked aggregates, MinDays and MaxDays are absent.
+    public struct InventoryAggregateGroup: Swift.Sendable {
+        /// The number of certificates in the group.
+        /// This member is required.
+        public var count: Swift.Int?
+        /// Inclusive upper bound, in whole days remaining. On the expired EXPIRY_WINDOW group, it is -1. This means the certificate had already expired: its NotAfter is before the result's UpdatedAt. That group has no MinDays. -1 is the only negative value. Absent on the 91 or more group.
+        public var maxDays: Swift.Int?
+        /// Inclusive lower bound, in whole days remaining. Absent on the expired EXPIRY_WINDOW group, which has MaxDays -1.
+        public var minDays: Swift.Int?
+        /// The group key for a ranked aggregate:
+        ///
+        /// * ISSUANCE_TYPE: the IssuanceType value.
+        ///
+        /// * REGION: the Region code.
+        ///
+        /// * IN_USE: "true" or "false".
+        ///
+        /// * KEY_ALGORITHM: the InventoryKeyAlgorithm value.
+        ///
+        /// * HIGHEST_FINDING_SEVERITY: the CertificateHealthSeverity value.
+        ///
+        ///
+        /// Absent for EXPIRY_WINDOW. Clients must accept values they do not know. 1 to 256 characters.
+        public var value: Swift.String?
+
+        public init(
+            count: Swift.Int? = nil,
+            maxDays: Swift.Int? = nil,
+            minDays: Swift.Int? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.count = count
+            self.maxDays = maxDays
+            self.minDays = minDays
+            self.value = value
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// The HIGHEST_FINDING_SEVERITY groups of one certificate type. They are ranked like the aggregate's own groups. Groups with a count of 0 are omitted, and the rest are ordered by Count, descending, and then by Value, ascending. The NOT_EVALUATED group counts this type's certificates whose findings have not been evaluated yet. This is CertificateCount minus the type's evaluated groups, so the groups sum to CertificateCount.
+    public struct InventoryCertificateTypeGroup: Swift.Sendable {
+        /// The number of certificates of this type in the organization's inventory, evaluated or not. It comes from the same precomputed counts as GetInventoryInsightsOutput.CertificateCount.
+        /// This member is required.
+        public var certificateCount: Swift.Int?
+        /// The certificate type these groups count.
+        /// This member is required.
+        public var certificateType: ACMClientTypes.InventoryCertificateType?
+        /// The severity groups of this certificate type, with the CertificateHealthSeverity value as each group's Value.
+        /// This member is required.
+        public var groups: [ACMClientTypes.InventoryAggregateGroup]?
+
+        public init(
+            certificateCount: Swift.Int? = nil,
+            certificateType: ACMClientTypes.InventoryCertificateType? = nil,
+            groups: [ACMClientTypes.InventoryAggregateGroup]? = nil
+        ) {
+            self.certificateCount = certificateCount
+            self.certificateType = certificateType
+            self.groups = groups
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Whether an aggregate result holds counts. Values can be added; clients must accept values they do not know.
+    public enum InventoryAggregateStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The aggregate was computed, and Groups holds the result.
+        case complete
+        /// The precomputed data for this aggregate is not ready, so Groups and UpdatedAt are absent. For example, EXPIRY_WINDOW is FAILED before its counts are first computed, and when its latest computation is more than 48 hours old. HIGHEST_FINDING_SEVERITY with GroupBy is FAILED until the organization's per-type counts have first been computed. Other aggregates in the same response are not affected. Retry later.
+        case failed
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InventoryAggregateStatus] {
+            return [
+                .complete,
+                .failed
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .complete: return "COMPLETE"
+            case .failed: return "FAILED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// One requested aggregate and its groups. EXPIRY_WINDOW always returns its six fixed groups, including groups with a count of 0. They are ordered from expired to 91 or more days. ISSUANCE_TYPE, REGION, IN_USE, KEY_ALGORITHM, and HIGHEST_FINDING_SEVERITY are ranked aggregates. A ranked aggregate omits groups with a count of 0. It orders groups by Count, descending, and then by Value, ascending. It returns at most 100 groups, and OtherCount carries the remainder.
+    public struct InventoryAggregateResult: Swift.Sendable {
+        /// The aggregate this result reports.
+        /// This member is required.
+        public var aggregate: ACMClientTypes.InventoryAggregate?
+        /// The severity groups of each certificate type. Present only on a COMPLETE HIGHEST_FINDING_SEVERITY result requested with GroupBy CERTIFICATE_TYPE. Groups still holds the severity groups of all certificate types. A certificate type with no certificates is omitted. The rest are ordered alphabetically by CertificateType value.
+        public var certificateTypeGroups: [ACMClientTypes.InventoryCertificateTypeGroup]?
+        /// Present only when Status is COMPLETE. Can be empty for a ranked aggregate.
+        public var groups: [ACMClientTypes.InventoryAggregateGroup]?
+        /// The total count of certificates in ranked groups beyond the 100 returned. Absent when every group was returned.
+        public var otherCount: Swift.Int?
+        /// COMPLETE results include Groups; FAILED results omit them.
+        /// This member is required.
+        public var status: ACMClientTypes.InventoryAggregateStatus?
+        /// When this aggregate's counts were last recomputed, in UTC. EXPIRY_WINDOW measures days remaining from this time. Absent when Status is FAILED, or when the organization's counts have not been computed yet.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            aggregate: ACMClientTypes.InventoryAggregate? = nil,
+            certificateTypeGroups: [ACMClientTypes.InventoryCertificateTypeGroup]? = nil,
+            groups: [ACMClientTypes.InventoryAggregateGroup]? = nil,
+            otherCount: Swift.Int? = nil,
+            status: ACMClientTypes.InventoryAggregateStatus? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.aggregate = aggregate
+            self.certificateTypeGroups = certificateTypeGroups
+            self.groups = groups
+            self.otherCount = otherCount
+            self.status = status
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+public struct GetInventoryInsightsOutput: Swift.Sendable {
+    /// One result for each requested aggregate, in request order.
+    /// This member is required.
+    public var aggregates: [ACMClientTypes.InventoryAggregateResult]?
+    /// The number of certificates in the organization's inventory.
+    /// This member is required.
+    public var certificateCount: Swift.Int?
+    /// When CertificateCount was last recomputed, in UTC. Absent when the organization's counts have not been computed yet.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        aggregates: [ACMClientTypes.InventoryAggregateResult]? = nil,
+        certificateCount: Swift.Int? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.aggregates = aggregates
+        self.certificateCount = certificateCount
+        self.updatedAt = updatedAt
     }
 }
 
@@ -3527,6 +5614,8 @@ public struct ListCertificatesInput: Swift.Sendable {
     public var maxItems: Swift.Int?
     /// Use this parameter only when paginating results and only in a subsequent request after you receive a response with truncated results. Set it to the value of NextToken from the response you just received.
     public var nextToken: Swift.String?
+    /// Filter the certificate list by root hierarchy type. Specify one or more RootHierarchyType values. By default, this action does not return certificates with a RootHierarchyType of N2_AMAZON_MANAGED or N2_SFG2_AMAZON_MANAGED. To list only Amazon N2 certificates, specify one or both of these values in the RootHierarchyTypes filter.
+    public var rootHierarchyTypes: [ACMClientTypes.RootHierarchyType]?
     /// Specifies the field to sort results by. If you specify SortBy, you must also specify SortOrder.
     public var sortBy: ACMClientTypes.SortBy?
     /// Specifies the order of sorted results. If you specify SortOrder, you must also specify SortBy.
@@ -3538,6 +5627,7 @@ public struct ListCertificatesInput: Swift.Sendable {
         includes: ACMClientTypes.Filters? = nil,
         maxItems: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
+        rootHierarchyTypes: [ACMClientTypes.RootHierarchyType]? = nil,
         sortBy: ACMClientTypes.SortBy? = nil,
         sortOrder: ACMClientTypes.SortOrder? = nil
     ) {
@@ -3546,6 +5636,7 @@ public struct ListCertificatesInput: Swift.Sendable {
         self.includes = includes
         self.maxItems = maxItems
         self.nextToken = nextToken
+        self.rootHierarchyTypes = rootHierarchyTypes
         self.sortBy = sortBy
         self.sortOrder = sortOrder
     }
@@ -3559,6 +5650,8 @@ extension ACMClientTypes {
         public var certificateArn: Swift.String?
         /// The origin of the certificate's key pair.
         public var certificateKeyPairOrigin: ACMClientTypes.CertificateKeyPairOrigin?
+        /// The Extended Key Usage profile of the certificate. This value exists only for Amazon N2 certificates. If CertificateUsage was omitted from the request, this value is CLIENT_AND_SERVER_AUTH.
+        public var certificateUsage: ACMClientTypes.CertificateUsage?
         /// The time at which the certificate was requested.
         public var createdAt: Foundation.Date?
         /// Fully qualified domain name (FQDN), such as www.example.com or example.com, for the certificate.
@@ -3591,6 +5684,8 @@ extension ACMClientTypes {
         public var renewalEligibility: ACMClientTypes.RenewalEligibility?
         /// The time at which the certificate was revoked. This value exists only when the certificate status is REVOKED.
         public var revokedAt: Foundation.Date?
+        /// The root hierarchy from which the certificate was issued. This value exists only for Amazon N2 certificates, which have a Type of AMAZON_ISSUED.
+        public var rootHierarchyType: ACMClientTypes.RootHierarchyType?
         /// The status of the certificate. A certificate enters status PENDING_VALIDATION upon being requested, unless it fails for any of the reasons given in the troubleshooting topic [Certificate request fails](https://docs.aws.amazon.com/acm/latest/userguide/troubleshooting-failed.html). ACM makes repeated attempts to validate a certificate for 72 hours and then times out. If a certificate shows status FAILED or VALIDATION_TIMED_OUT, delete the request, correct the issue with [DNS validation](https://docs.aws.amazon.com/acm/latest/userguide/dns-validation.html) or [Email validation](https://docs.aws.amazon.com/acm/latest/userguide/email-validation.html), and try again. If validation succeeds, the certificate enters status ISSUED.
         public var status: ACMClientTypes.CertificateStatus?
         /// One or more domain names (subject alternative names) included in the certificate. This list contains the domain names that are bound to the public key that is contained in the certificate. The subject alternative names include the canonical domain name (CN) of the certificate and additional domain names that can be used to connect to the website. When called by [ListCertificates](https://docs.aws.amazon.com/acm/latest/APIReference/API_ListCertificates.html), this parameter will only return the first 100 subject alternative names included in the certificate. To display the full list of subject alternative names, use [DescribeCertificate](https://docs.aws.amazon.com/acm/latest/APIReference/API_DescribeCertificate.html).
@@ -3601,6 +5696,7 @@ extension ACMClientTypes {
         public init(
             certificateArn: Swift.String? = nil,
             certificateKeyPairOrigin: ACMClientTypes.CertificateKeyPairOrigin? = nil,
+            certificateUsage: ACMClientTypes.CertificateUsage? = nil,
             createdAt: Foundation.Date? = nil,
             domainName: Swift.String? = nil,
             exportOption: ACMClientTypes.CertificateExport? = nil,
@@ -3617,12 +5713,14 @@ extension ACMClientTypes {
             notBefore: Foundation.Date? = nil,
             renewalEligibility: ACMClientTypes.RenewalEligibility? = nil,
             revokedAt: Foundation.Date? = nil,
+            rootHierarchyType: ACMClientTypes.RootHierarchyType? = nil,
             status: ACMClientTypes.CertificateStatus? = nil,
             subjectAlternativeNameSummaries: [Swift.String]? = nil,
             type: ACMClientTypes.CertificateType? = nil
         ) {
             self.certificateArn = certificateArn
             self.certificateKeyPairOrigin = certificateKeyPairOrigin
+            self.certificateUsage = certificateUsage
             self.createdAt = createdAt
             self.domainName = domainName
             self.exportOption = exportOption
@@ -3639,6 +5737,7 @@ extension ACMClientTypes {
             self.notBefore = notBefore
             self.renewalEligibility = renewalEligibility
             self.revokedAt = revokedAt
+            self.rootHierarchyType = rootHierarchyType
             self.status = status
             self.subjectAlternativeNameSummaries = subjectAlternativeNameSummaries
             self.type = type
@@ -3658,6 +5757,863 @@ public struct ListCertificatesOutput: Swift.Sendable {
     ) {
         self.certificateSummaryList = certificateSummaryList
         self.nextToken = nextToken
+    }
+}
+
+extension ACMClientTypes {
+
+    /// How severe a finding is. Values can be added; clients must accept values they do not know.
+    public enum FindingSeverity: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Needs action now: the certificate is failing or about to fail.
+        case critical
+        /// Serious: the certificate fails soon unless someone acts.
+        case high
+        /// Worth knowing; no action needed.
+        case informational
+        /// Minor: worth cleaning up.
+        case low
+        /// Should be fixed: left alone, the problem can cause a failure later.
+        case medium
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FindingSeverity] {
+            return [
+                .critical,
+                .high,
+                .informational,
+                .low,
+                .medium
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .critical: return "CRITICAL"
+            case .high: return "HIGH"
+            case .informational: return "INFORMATIONAL"
+            case .low: return "LOW"
+            case .medium: return "MEDIUM"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct ListInventoryFindingsInput: Swift.Sendable {
+    /// The identifier of the certificate whose findings to list, as SearchInventory returns it.
+    /// This member is required.
+    public var certificateIdentifier: Swift.String?
+    /// The maximum number of findings to return, 1 to 100. Defaults to 25.
+    public var maxResults: Swift.Int?
+    /// The NextToken from the previous response, to read the next page.
+    public var nextToken: Swift.String?
+    /// Return only findings of this severity. Omit it to return findings of every severity.
+    public var severity: ACMClientTypes.FindingSeverity?
+
+    public init(
+        certificateIdentifier: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        severity: ACMClientTypes.FindingSeverity? = nil
+    ) {
+        self.certificateIdentifier = certificateIdentifier
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.severity = severity
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Why a rule with more than one cause fired. A series is the set of certificates that one ACM certificate holds across renewals and reimports; its current certificates are the ones it holds now. Only NO_USAGE_EVIDENCE has more than one cause. It returns USAGE_NOT_OBSERVABLE, EXPIRED_NOT_IN_USE, or NOT_IN_USE. NO_VALID_CERTIFICATE, ACM_RENEWAL_OVERDUE, EXPIRING_SOON, and EXPIRED_CERTIFICATE_IN_USE return no reason. Values can be added; clients must accept values they do not know.
+    public enum FindingReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Returned by NO_USAGE_EVIDENCE. Every current certificate in the series is expired or revoked, and none is in use.
+        case expiredNotInUse
+        /// Returned by NO_USAGE_EVIDENCE. The inventory can observe where the certificate is used, and no usage has been observed.
+        case notInUse
+        /// Returned by NO_USAGE_EVIDENCE. The certificate is imported, issued through ACME, or exported, so it might be used outside ACM-integrated services, where the inventory cannot observe its usage.
+        case usageNotObservable
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FindingReason] {
+            return [
+                .expiredNotInUse,
+                .notInUse,
+                .usageNotObservable
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .expiredNotInUse: return "EXPIRED_NOT_IN_USE"
+            case .notInUse: return "NOT_IN_USE"
+            case .usageNotObservable: return "USAGE_NOT_OBSERVABLE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// The rule that produced a finding. A series is the set of certificates that one ACM certificate holds across renewals and reimports; its current certificates are the ones it holds now. Values can be added; clients must accept values they do not know.
+    public enum FindingRuleId: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// ACM has not renewed the series, and the valid current certificate that expires first is past the point where renewal should have started.
+        case acmRenewalOverdue
+        /// A resource uses a current certificate in the series that is expired or revoked. At least one other current certificate in the series is valid. Move the resource to a valid certificate. If no current certificate in the series is valid, NO_VALID_CERTIFICATE is returned instead, so the two rules never apply to the same series.
+        case expiredCertificateInUse
+        /// ACM does not renew the series, because it was imported or issued through ACME, and the valid current certificate that expires first is within its expiry window. By default, the window is 45 days. For a certificate valid less than 141 days, the window is a third of its validity, minus 2 days. For an ACME certificate, the window is at most 25 days. The rule does not apply to a certificate valid 51 days or less.
+        case expiringSoon
+        /// No current certificate in the series has an observed usage.
+        case noUsageEvidence
+        /// Every current certificate in the series is expired or revoked, and the series is in use. If at least one current certificate is valid and a resource uses an expired or revoked one, EXPIRED_CERTIFICATE_IN_USE is returned instead.
+        case noValidCertificate
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FindingRuleId] {
+            return [
+                .acmRenewalOverdue,
+                .expiredCertificateInUse,
+                .expiringSoon,
+                .noUsageEvidence,
+                .noValidCertificate
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .acmRenewalOverdue: return "ACM_RENEWAL_OVERDUE"
+            case .expiredCertificateInUse: return "EXPIRED_CERTIFICATE_IN_USE"
+            case .expiringSoon: return "EXPIRING_SOON"
+            case .noUsageEvidence: return "NO_USAGE_EVIDENCE"
+            case .noValidCertificate: return "NO_VALID_CERTIFICATE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// The ACM certificate a finding was evaluated on.
+    public struct SeriesFindingContext: Swift.Sendable {
+        /// The account that holds the ACM certificate.
+        /// This member is required.
+        public var accountId: Swift.String?
+        /// The ARN of the ACM certificate.
+        /// This member is required.
+        public var certificateArn: Swift.String?
+        /// The Region of the ACM certificate.
+        /// This member is required.
+        public var region: Swift.String?
+
+        public init(
+            accountId: Swift.String? = nil,
+            certificateArn: Swift.String? = nil,
+            region: Swift.String? = nil
+        ) {
+            self.accountId = accountId
+            self.certificateArn = certificateArn
+            self.region = region
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// What a rule evaluated. Exactly one member is set. Members can be added; clients must accept members they do not know.
+    public enum FindingScope: Swift.Sendable {
+        /// The ACM certificate ARN, account, and Region of the series the rule evaluated. A series is the set of certificates that one ACM certificate holds across renewals and reimports.
+        case series(ACMClientTypes.SeriesFindingContext)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension ACMClientTypes {
+
+    /// One open finding: a problem a rule found in what it evaluated. Only open findings are returned, so a finding has no status.
+    public struct InventoryFinding: Swift.Sendable {
+        /// What the rule found, up to 1,024 characters. Absent when the rule does not describe it.
+        public var actual: Swift.String?
+        /// The identifier of the certificate whose findings were requested.
+        /// This member is required.
+        public var certificateIdentifier: Swift.String?
+        /// When the finding was opened or its content last changed, to the second. A change in severity counts as a change in content. Evaluating an unchanged finding again does not change this time.
+        /// This member is required.
+        public var evaluatedAt: Foundation.Date?
+        /// What the rule requires, up to 1,024 characters. Absent when the rule does not describe it.
+        public var expected: Swift.String?
+        /// Identifies the finding. It stays the same for the same rule and the same evaluated subject, across evaluations and pages. Use it to recognize a finding that is returned again. It is opaque: do not parse it or build one.
+        /// This member is required.
+        public var findingId: Swift.String?
+        /// Why the rule fired, for a rule with more than one cause. FindingReason lists which rules return which reasons. Absent for a rule with one cause.
+        public var reason: ACMClientTypes.FindingReason?
+        /// How to resolve the finding, up to 1,024 characters. Absent when the rule does not describe it.
+        public var remediation: Swift.String?
+        /// The rule that produced the finding.
+        /// This member is required.
+        public var ruleId: ACMClientTypes.FindingRuleId?
+        /// What the rule evaluated.
+        /// This member is required.
+        public var scope: ACMClientTypes.FindingScope?
+        /// How severe the finding is.
+        /// This member is required.
+        public var severity: ACMClientTypes.FindingSeverity?
+
+        public init(
+            actual: Swift.String? = nil,
+            certificateIdentifier: Swift.String? = nil,
+            evaluatedAt: Foundation.Date? = nil,
+            expected: Swift.String? = nil,
+            findingId: Swift.String? = nil,
+            reason: ACMClientTypes.FindingReason? = nil,
+            remediation: Swift.String? = nil,
+            ruleId: ACMClientTypes.FindingRuleId? = nil,
+            scope: ACMClientTypes.FindingScope? = nil,
+            severity: ACMClientTypes.FindingSeverity? = nil
+        ) {
+            self.actual = actual
+            self.certificateIdentifier = certificateIdentifier
+            self.evaluatedAt = evaluatedAt
+            self.expected = expected
+            self.findingId = findingId
+            self.reason = reason
+            self.remediation = remediation
+            self.ruleId = ruleId
+            self.scope = scope
+            self.severity = severity
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Whether a total count is exact or a lower bound. Values can be added; clients must accept values they do not know.
+    public enum TotalCountRelation: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The count is a lower bound: at least this many match.
+        case atLeast
+        /// The count is exact.
+        case exact
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TotalCountRelation] {
+            return [
+                .atLeast,
+                .exact
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .atLeast: return "AT_LEAST"
+            case .exact: return "EXACT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct ListInventoryFindingsOutput: Swift.Sendable {
+    /// The findings on this page. They are sorted by severity, highest first, then by RuleId in alphabetical order, then in an order unique to each finding. A later page can start with findings that changed since the first page was returned. A changed finding that sorts before the position the NextToken records is returned again once, with its new values.
+    /// This member is required.
+    public var findings: [ACMClientTypes.InventoryFinding]?
+    /// The certificate's health, as SearchInventory reports it. It is the highest severity among the certificate's open findings, HEALTHY, or NOT_APPLICABLE. It is NOT_EVALUATED when the certificate's findings have not been evaluated yet.
+    /// This member is required.
+    public var highestFindingSeverity: ACMClientTypes.CertificateHealthSeverity?
+    /// Pass this value as NextToken to read the next page. Absent on the last page. The token is opaque; do not parse or build one. A later page also returns any finding that changed after the first page was returned.
+    public var nextToken: Swift.String?
+    /// How many findings match in total, not only on this page. Counted when each page is read, so it can change between pages if the inventory changes.
+    /// This member is required.
+    public var totalCount: Swift.Int?
+    /// Whether TotalCount is exact or a lower bound.
+    /// This member is required.
+    public var totalCountRelation: ACMClientTypes.TotalCountRelation?
+
+    public init(
+        findings: [ACMClientTypes.InventoryFinding]? = nil,
+        highestFindingSeverity: ACMClientTypes.CertificateHealthSeverity? = nil,
+        nextToken: Swift.String? = nil,
+        totalCount: Swift.Int? = nil,
+        totalCountRelation: ACMClientTypes.TotalCountRelation? = nil
+    ) {
+        self.findings = findings
+        self.highestFindingSeverity = highestFindingSeverity
+        self.nextToken = nextToken
+        self.totalCount = totalCount
+        self.totalCountRelation = totalCountRelation
+    }
+}
+
+public struct ListInventoryRelatedResourcesInput: Swift.Sendable {
+    /// The identifier of the certificate whose related resources to list, as SearchInventory returns it.
+    /// This member is required.
+    public var certificateIdentifier: Swift.String?
+    /// The maximum number of related resources to return, 1 to 100. Defaults to 25.
+    public var maxResults: Swift.Int?
+    /// The NextToken from the previous response, to read the next page.
+    public var nextToken: Swift.String?
+
+    public init(
+        certificateIdentifier: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.certificateIdentifier = certificateIdentifier
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Whether an ACM certificate still holds a certificate. Values can be added; clients must accept values they do not know.
+    public enum InventoryAssociationStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The ACM certificate holds this certificate now.
+        case current
+        /// A renewal or reimport replaced this certificate in the ACM certificate.
+        case replaced
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InventoryAssociationStatus] {
+            return [
+                .current,
+                .replaced
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .current: return "CURRENT"
+            case .replaced: return "REPLACED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// How a certificate was issued or brought into AWS. Values can be added; clients must accept values they do not know.
+    public enum IssuanceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Issued by AWS Certificate Manager.
+        case amazonIssued
+        /// Issued elsewhere and observed in use, without being held in AWS Certificate Manager (ACM).
+        case external
+        /// Issued elsewhere and imported into AWS Certificate Manager (ACM).
+        case imported
+        /// Issued by a certificate authority in AWS Private CA without ACM, such as through the AWS Private CA IssueCertificate operation. ACM does not manage or renew it.
+        case privateCaDirect
+        /// Issued by AWS Certificate Manager (ACM) from a certificate authority in AWS Private Certificate Authority (AWS Private CA). ACM manages and renews it.
+        case privateCaIssued
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [IssuanceType] {
+            return [
+                .amazonIssued,
+                .external,
+                .imported,
+                .privateCaDirect,
+                .privateCaIssued
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .amazonIssued: return "AMAZON_ISSUED"
+            case .external: return "EXTERNAL"
+            case .imported: return "IMPORTED"
+            case .privateCaDirect: return "PRIVATE_CA_DIRECT"
+            case .privateCaIssued: return "PRIVATE_CA_ISSUED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// How a certificate authority's private key is stored. For what each value means, see KeyStorageSecurityStandard in the AWS Private Certificate Authority API Reference. Values can be added; clients must accept values they do not know.
+    public enum PrivateCaKeyStorageSecurityStandard: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case ccpcLevel1OrHigher
+        case fips1402Level2OrHigher
+        case fips1402Level3OrHigher
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PrivateCaKeyStorageSecurityStandard] {
+            return [
+                .ccpcLevel1OrHigher,
+                .fips1402Level2OrHigher,
+                .fips1402Level3OrHigher
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .ccpcLevel1OrHigher: return "CCPC_LEVEL_1_OR_HIGHER"
+            case .fips1402Level2OrHigher: return "FIPS_140_2_LEVEL_2_OR_HIGHER"
+            case .fips1402Level3OrHigher: return "FIPS_140_2_LEVEL_3_OR_HIGHER"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Where a certificate authority is in its lifecycle. For what each value means, see CertificateAuthorityStatus in the AWS Private Certificate Authority API Reference. Values can be added; clients must accept values they do not know.
+    public enum PrivateCaMetadataCertificateAuthorityStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case creating
+        case deleted
+        case disabled
+        case expired
+        case failed
+        case pendingCertificate
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PrivateCaMetadataCertificateAuthorityStatus] {
+            return [
+                .active,
+                .creating,
+                .deleted,
+                .disabled,
+                .expired,
+                .failed,
+                .pendingCertificate
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .creating: return "CREATING"
+            case .deleted: return "DELETED"
+            case .disabled: return "DISABLED"
+            case .expired: return "EXPIRED"
+            case .failed: return "FAILED"
+            case .pendingCertificate: return "PENDING_CERTIFICATE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Whether a certificate authority is a root or a subordinate. For what each value means, see CertificateAuthorityType in the AWS Private Certificate Authority API Reference. Values can be added; clients must accept values they do not know.
+    public enum PrivateCaCertificateAuthorityType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case root
+        case subordinate
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PrivateCaCertificateAuthorityType] {
+            return [
+                .root,
+                .subordinate
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .root: return "ROOT"
+            case .subordinate: return "SUBORDINATE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// What certificates a certificate authority issues. For what each value means, see CertificateAuthorityUsageMode in the AWS Private Certificate Authority API Reference. Values can be added; clients must accept values they do not know.
+    public enum PrivateCaCertificateAuthorityUsageMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case generalPurpose
+        case shortLivedCertificate
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PrivateCaCertificateAuthorityUsageMode] {
+            return [
+                .generalPurpose,
+                .shortLivedCertificate
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .generalPurpose: return "GENERAL_PURPOSE"
+            case .shortLivedCertificate: return "SHORT_LIVED_CERTIFICATE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// What AWS Private Certificate Authority (AWS Private CA) DescribeCertificateAuthority reported for a certificate authority when the inventory read it. Members keep the names AWS Private CA uses in CertificateAuthority. A member is absent when AWS Private CA did not report it in that read.
+    public struct PrivateCaMetadataCertificateAuthority: Swift.Sendable {
+        /// AWS Private CA CreatedAt: when the certificate authority was created.
+        public var createdAt: Foundation.Date?
+        /// AWS Private CA KeyStorageSecurityStandard: how the certificate authority's private key is stored.
+        public var keyStorageSecurityStandard: ACMClientTypes.PrivateCaKeyStorageSecurityStandard?
+        /// AWS Private CA LastStateChangeAt: when the certificate authority's Status last changed.
+        public var lastStateChangeAt: Foundation.Date?
+        /// AWS Private CA NotAfter: the end of the validity period of the certificate authority's certificate.
+        public var notAfter: Foundation.Date?
+        /// AWS Private CA NotBefore: the start of the validity period of the certificate authority's certificate.
+        public var notBefore: Foundation.Date?
+        /// AWS Private CA RestorableUntil: until when a deleted certificate authority can be restored. Present only when Status is DELETED.
+        public var restorableUntil: Foundation.Date?
+        /// AWS Private CA Serial: the serial number of the certificate authority's certificate, as AWS Private CA reports it.
+        public var serial: Swift.String?
+        /// AWS Private CA Status: where the certificate authority is in its lifecycle. Some values might never appear here, because the inventory records only the certificate authorities it tracks.
+        public var status: ACMClientTypes.PrivateCaMetadataCertificateAuthorityStatus?
+        /// AWS Private CA Type: root or subordinate.
+        public var type: ACMClientTypes.PrivateCaCertificateAuthorityType?
+        /// When the inventory last read this from AWS Private CA, in UTC. This is the inventory's time, not a time AWS Private CA reports.
+        /// This member is required.
+        public var updatedAt: Foundation.Date?
+        /// AWS Private CA UsageMode: what certificates the certificate authority issues.
+        public var usageMode: ACMClientTypes.PrivateCaCertificateAuthorityUsageMode?
+
+        public init(
+            createdAt: Foundation.Date? = nil,
+            keyStorageSecurityStandard: ACMClientTypes.PrivateCaKeyStorageSecurityStandard? = nil,
+            lastStateChangeAt: Foundation.Date? = nil,
+            notAfter: Foundation.Date? = nil,
+            notBefore: Foundation.Date? = nil,
+            restorableUntil: Foundation.Date? = nil,
+            serial: Swift.String? = nil,
+            status: ACMClientTypes.PrivateCaMetadataCertificateAuthorityStatus? = nil,
+            type: ACMClientTypes.PrivateCaCertificateAuthorityType? = nil,
+            updatedAt: Foundation.Date? = nil,
+            usageMode: ACMClientTypes.PrivateCaCertificateAuthorityUsageMode? = nil
+        ) {
+            self.createdAt = createdAt
+            self.keyStorageSecurityStandard = keyStorageSecurityStandard
+            self.lastStateChangeAt = lastStateChangeAt
+            self.notAfter = notAfter
+            self.notBefore = notBefore
+            self.restorableUntil = restorableUntil
+            self.serial = serial
+            self.status = status
+            self.type = type
+            self.updatedAt = updatedAt
+            self.usageMode = usageMode
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Metadata for a related resource. Exactly one member is set. The service sets the member that matches the resource's ResourceType:
+    ///
+    /// * AcmCertificate for ACM_CERTIFICATE.
+    ///
+    /// * PcaCertificateAuthority for PCA_CERTIFICATE_AUTHORITY.
+    ///
+    ///
+    /// Members can be added; clients must accept members they do not know.
+    public enum InventoryRelatedResourceMetadata: Swift.Sendable {
+        /// Metadata of an ACM_CERTIFICATE, from ACM DescribeCertificate.
+        case acmcertificate(ACMClientTypes.AcmMetadataCertificate)
+        /// Metadata of a PCA_CERTIFICATE_AUTHORITY, from AWS Private Certificate Authority (AWS Private CA) DescribeCertificateAuthority.
+        case pcacertificateauthority(ACMClientTypes.PrivateCaMetadataCertificateAuthority)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension ACMClientTypes {
+
+    /// The type of an AWS Certificate Manager (ACM) or AWS Private Certificate Authority (AWS Private CA) resource that a certificate maps to. Values can be added; clients must accept values they do not know.
+    public enum RelatedResourceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// A certificate in AWS Certificate Manager (ACM).
+        case acmCertificate
+        /// A certificate that AWS Private CA issued.
+        case pcaCertificate
+        /// A certificate authority in AWS Private CA.
+        case pcaCertificateAuthority
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RelatedResourceType] {
+            return [
+                .acmCertificate,
+                .pcaCertificate,
+                .pcaCertificateAuthority
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .acmCertificate: return "ACM_CERTIFICATE"
+            case .pcaCertificate: return "PCA_CERTIFICATE"
+            case .pcaCertificateAuthority: return "PCA_CERTIFICATE_AUTHORITY"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// An AWS Certificate Manager or AWS Private Certificate Authority (AWS Private CA) resource that a certificate maps to.
+    public struct InventoryRelatedResource: Swift.Sendable {
+        /// Whether the ACM certificate still holds this certificate. Present only for ACM_CERTIFICATE.
+        public var associationStatus: ACMClientTypes.InventoryAssociationStatus?
+        /// How AWS Certificate Manager holds the certificate. Present only for ACM_CERTIFICATE.
+        public var issuanceType: ACMClientTypes.IssuanceType?
+        /// What AWS Certificate Manager (ACM) or AWS Private Certificate Authority (AWS Private CA) reported for the resource named by ResourceArn, when the inventory last read it. The metadata's UpdatedAt says when. It describes that resource, not necessarily this certificate. After a renewal or reimport (AssociationStatus REPLACED), an ACM certificate's metadata describes the certificate it holds now. It is a stored copy, not a live read, and can be as old as the inventory's last read of the resource. Before you act on it, read ACM or AWS Private CA in the owning account. Absent when the inventory holds no read of the resource. Always absent for PCA_CERTIFICATE.
+        public var metadata: ACMClientTypes.InventoryRelatedResourceMetadata?
+        /// The resource's ARN.
+        /// This member is required.
+        public var resourceArn: Swift.String?
+        /// The type of the resource.
+        /// This member is required.
+        public var resourceType: ACMClientTypes.RelatedResourceType?
+
+        public init(
+            associationStatus: ACMClientTypes.InventoryAssociationStatus? = nil,
+            issuanceType: ACMClientTypes.IssuanceType? = nil,
+            metadata: ACMClientTypes.InventoryRelatedResourceMetadata? = nil,
+            resourceArn: Swift.String? = nil,
+            resourceType: ACMClientTypes.RelatedResourceType? = nil
+        ) {
+            self.associationStatus = associationStatus
+            self.issuanceType = issuanceType
+            self.metadata = metadata
+            self.resourceArn = resourceArn
+            self.resourceType = resourceType
+        }
+    }
+}
+
+public struct ListInventoryRelatedResourcesOutput: Swift.Sendable {
+    /// Pass this value as NextToken to read the next page. Absent on the last page.
+    public var nextToken: Swift.String?
+    /// The related resources on this page, sorted by ResourceArn in ascending order.
+    /// This member is required.
+    public var relatedResources: [ACMClientTypes.InventoryRelatedResource]?
+    /// How many related resources the certificate has in total, not only on this page. Counted when each page is read, so it can change between pages if the inventory changes.
+    /// This member is required.
+    public var totalCount: Swift.Int?
+    /// Whether TotalCount is exact or a lower bound.
+    /// This member is required.
+    public var totalCountRelation: ACMClientTypes.TotalCountRelation?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        relatedResources: [ACMClientTypes.InventoryRelatedResource]? = nil,
+        totalCount: Swift.Int? = nil,
+        totalCountRelation: ACMClientTypes.TotalCountRelation? = nil
+    ) {
+        self.nextToken = nextToken
+        self.relatedResources = relatedResources
+        self.totalCount = totalCount
+        self.totalCountRelation = totalCountRelation
+    }
+}
+
+public struct ListInventoryUsagesInput: Swift.Sendable {
+    /// The identifier of the certificate whose usages to list, as SearchInventory returns it.
+    /// This member is required.
+    public var certificateIdentifier: Swift.String?
+    /// The maximum number of usages to return, 1 to 100. Defaults to 25.
+    public var maxResults: Swift.Int?
+    /// The NextToken from the previous response, to read the next page.
+    public var nextToken: Swift.String?
+
+    public init(
+        certificateIdentifier: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.certificateIdentifier = certificateIdentifier
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension ACMClientTypes {
+
+    /// The type of a usage target that has no ARN. Values can be added; clients must accept values they do not know.
+    public enum UsageTargetResourceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// A Kubernetes pod in an Amazon EKS cluster. Value is namespace/pod-name/pod-UID.
+        case eksPod
+        /// A host, named by its host name.
+        case host
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [UsageTargetResourceType] {
+            return [
+                .eksPod,
+                .host
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .eksPod: return "EKS_POD"
+            case .host: return "HOST"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// A target without an ARN, named by its type and identifier.
+    public struct ResourceIdentifier: Swift.Sendable {
+        /// The type of the target.
+        /// This member is required.
+        public var resourceType: ACMClientTypes.UsageTargetResourceType?
+        /// The target's identifier, such as a host name.
+        /// This member is required.
+        public var value: Swift.String?
+
+        public init(
+            resourceType: ACMClientTypes.UsageTargetResourceType? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.resourceType = resourceType
+            self.value = value
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Where a certificate is used. Exactly one member is set.
+    public enum UsageTarget: Swift.Sendable {
+        /// The ARN of the resource the certificate is attached to, such as a load balancer.
+        case arn(Swift.String)
+        /// The type and identifier of a target that has no ARN.
+        case resourceidentifier(ACMClientTypes.ResourceIdentifier)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension ACMClientTypes {
+
+    /// One place where a certificate was observed in use. This is a record of what was observed, not an AWS resource.
+    public struct InventoryUsage: Swift.Sendable {
+        /// The account that holds the target. Absent when it is not known.
+        public var accountId: Swift.String?
+        /// Detail about a usage that a provider reported. Absent for a usage that AWS Certificate Manager (ACM) reports.
+        public var agentReported: ACMClientTypes.AgentUsageDetail?
+        /// The identifier of the certificate in use.
+        /// This member is required.
+        public var certificateIdentifier: Swift.String?
+        /// When the certificate was last observed at the target, to the second.
+        /// This member is required.
+        public var lastObservedAt: Foundation.Date?
+        /// The Region of the target. Absent for a global resource, such as an Amazon CloudFront distribution, and when it is not known.
+        public var region: Swift.String?
+        /// Where the certificate is used.
+        /// This member is required.
+        public var target: ACMClientTypes.UsageTarget?
+
+        public init(
+            accountId: Swift.String? = nil,
+            agentReported: ACMClientTypes.AgentUsageDetail? = nil,
+            certificateIdentifier: Swift.String? = nil,
+            lastObservedAt: Foundation.Date? = nil,
+            region: Swift.String? = nil,
+            target: ACMClientTypes.UsageTarget? = nil
+        ) {
+            self.accountId = accountId
+            self.agentReported = agentReported
+            self.certificateIdentifier = certificateIdentifier
+            self.lastObservedAt = lastObservedAt
+            self.region = region
+            self.target = target
+        }
+    }
+}
+
+public struct ListInventoryUsagesOutput: Swift.Sendable {
+    /// Pass this value as NextToken to read the next page. Absent on the last page.
+    public var nextToken: Swift.String?
+    /// How many usages the certificate has in total, not only on this page. Counted when each page is read, so it can change between pages if the inventory changes.
+    /// This member is required.
+    public var totalCount: Swift.Int?
+    /// Whether TotalCount is exact or a lower bound.
+    /// This member is required.
+    public var totalCountRelation: ACMClientTypes.TotalCountRelation?
+    /// The usages on this page, sorted by target in ascending order.
+    /// This member is required.
+    public var usages: [ACMClientTypes.InventoryUsage]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        totalCount: Swift.Int? = nil,
+        totalCountRelation: ACMClientTypes.TotalCountRelation? = nil,
+        usages: [ACMClientTypes.InventoryUsage]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.totalCount = totalCount
+        self.totalCountRelation = totalCountRelation
+        self.usages = usages
     }
 }
 
@@ -3723,6 +6679,72 @@ public struct PutAccountConfigurationInput: Swift.Sendable {
     }
 }
 
+extension ACMClientTypes {
+
+    /// Turns Certificate actions for organizations on or off. Certificate actions are the operations that act on certificates and certificate authorities in the organization's member accounts. To turn them on, inventory Status must be ENABLED. Turning them on starts setting up the access the service needs in every member account. Setup requires AWS Organizations trusted access; if it is off, setup fails and LifecycleManagement.ProvisioningStatus is FAILED.
+    public struct LifecycleManagement: Swift.Sendable {
+        /// ENABLED turns Certificate actions for organizations on. DISABLED turns them off.
+        /// This member is required.
+        public var status: ACMClientTypes.LifecycleManagementStatus?
+
+        public init(
+            status: ACMClientTypes.LifecycleManagementStatus? = nil
+        ) {
+            self.status = status
+        }
+    }
+}
+
+public struct PutInventoryConfigurationInput: Swift.Sendable {
+    /// The accounts to collect from.
+    /// This member is required.
+    public var accountScope: ACMClientTypes.AccountScope?
+    /// How many days inventory data is kept, 90 to 365. When omitted, retention is set to 90 days, even if a different value is stored.
+    public var dataRetentionDays: Swift.Int?
+    /// Certificate expiry notifications. Omit it to keep the stored setting. Set Enabled to false to turn notifications off. Members you leave out of ExpiryNotification take their defaults.
+    public var expiryNotification: ACMClientTypes.InventoryExpiryNotification?
+    /// The organization's ACM plan: Essentials or Pro. This API calls the ACM plan the inventory tier. Omit it to keep the current plan. With Status ENABLED, this is the plan to subscribe to. While the organization has no plan, such as on the first call, a call with Status ENABLED must name one. Otherwise, it returns ValidationException. With Status DISABLED, it is ignored, and the plan ends at the end of the billing period. Only the organization's management account can start, change, or end the plan. A delegated administrator call that would do so returns AccessDeniedException, even when its IAM policy allows the action. PutInventoryConfiguration never returns the plan. A template or script that always sends the same plan undoes a plan set another way. For example, it changes an upgrade made in the console back to the plan it sends. To leave the plan as it is, omit InventoryTier.
+    public var inventoryTier: ACMClientTypes.InventoryTier?
+    /// Turns Certificate actions for organizations on or off. Certificate actions are the operations that act on certificates and certificate authorities in the organization's member accounts, such as RenewMemberCertificate. Omit it to keep the stored value.
+    public var lifecycleManagement: ACMClientTypes.LifecycleManagement?
+    /// The Regions to collect from.
+    /// This member is required.
+    public var regionalScope: ACMClientTypes.RegionalScope?
+    /// ENABLED turns collection on. DISABLED turns collection off and keeps an existing configuration. If the organization has an ACM plan, DISABLED instead ends the plan at the end of the billing period. Collection stays on until then, and the configuration's Status stays ENABLED. To see when the plan ends, read InventoryTierConfiguration.ScheduledChange with GetInventoryConfiguration. Certificate actions for organizations still turn off immediately. Without a plan, DISABLED turns collection off immediately. DISABLED cannot create the organization's first configuration.
+    /// This member is required.
+    public var status: ACMClientTypes.InventoryStatus?
+
+    public init(
+        accountScope: ACMClientTypes.AccountScope? = nil,
+        dataRetentionDays: Swift.Int? = nil,
+        expiryNotification: ACMClientTypes.InventoryExpiryNotification? = nil,
+        inventoryTier: ACMClientTypes.InventoryTier? = nil,
+        lifecycleManagement: ACMClientTypes.LifecycleManagement? = nil,
+        regionalScope: ACMClientTypes.RegionalScope? = nil,
+        status: ACMClientTypes.InventoryStatus? = nil
+    ) {
+        self.accountScope = accountScope
+        self.dataRetentionDays = dataRetentionDays
+        self.expiryNotification = expiryNotification
+        self.inventoryTier = inventoryTier
+        self.lifecycleManagement = lifecycleManagement
+        self.regionalScope = regionalScope
+        self.status = status
+    }
+}
+
+public struct PutInventoryConfigurationOutput: Swift.Sendable {
+    /// The configuration as stored.
+    /// This member is required.
+    public var configuration: ACMClientTypes.InventoryConfiguration?
+
+    public init(
+        configuration: ACMClientTypes.InventoryConfiguration? = nil
+    ) {
+        self.configuration = configuration
+    }
+}
+
 public struct RemoveTagsFromCertificateInput: Swift.Sendable {
     /// String that contains the ARN of the ACM Certificate with one or more tags that you want to remove. This must be of the form: arn:aws:acm:region:123456789012:certificate/12345678-1234-1234-1234-123456789012 For more information about ARNs, see [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html).
     /// This member is required.
@@ -3750,6 +6772,23 @@ public struct RenewCertificateInput: Swift.Sendable {
     ) {
         self.certificateArn = certificateArn
     }
+}
+
+public struct RenewMemberCertificateInput: Swift.Sendable {
+    /// The ARN of the certificate to renew.
+    /// This member is required.
+    public var certificateArn: Swift.String?
+
+    public init(
+        certificateArn: Swift.String? = nil
+    ) {
+        self.certificateArn = certificateArn
+    }
+}
+
+public struct RenewMemberCertificateOutput: Swift.Sendable {
+
+    public init() { }
 }
 
 /// One or more values in the [DomainValidationOption] structure is incorrect.
@@ -3809,6 +6848,15 @@ extension ACMClientTypes {
 public struct RequestCertificateInput: Swift.Sendable {
     /// The Amazon Resource Name (ARN) of the private certificate authority (CA) that will be used to issue the certificate. If you do not provide an ARN and you are trying to request a private certificate, ACM will attempt to issue a public certificate. For more information about private CAs, see the [Amazon Web Services Private Certificate Authority](https://docs.aws.amazon.com/privateca/latest/userguide/PcaWelcome.html) user guide. The ARN must have the following form: arn:aws:acm-pca:region:account:certificate-authority/12345678-1234-1234-1234-123456789012
     public var certificateAuthorityArn: Swift.String?
+    /// The Extended Key Usage profile of the certificate. You can specify this parameter only when RootHierarchyType is N2_AMAZON_MANAGED or N2_SFG2_AMAZON_MANAGED. If you specify CertificateUsage with any other root hierarchy type, or without RootHierarchyType, the request fails with a ValidationException.
+    ///
+    /// * CLIENT_AND_SERVER_AUTH authenticates both the client and the server. Valid for both N2 root hierarchy types.
+    ///
+    /// * CLIENT_AUTH_ONLY authenticates only the client. Valid only for N2_AMAZON_MANAGED.
+    ///
+    ///
+    /// Default: CLIENT_AND_SERVER_AUTH
+    public var certificateUsage: ACMClientTypes.CertificateUsage?
     /// Fully qualified domain name (FQDN), such as www.example.com, that you want to secure with an ACM certificate. Use an asterisk (*) to create a wildcard certificate that protects several sites in the same domain. For example, *.example.com protects www.example.com, site.example.com, and images.example.com. In compliance with [RFC 5280](https://datatracker.ietf.org/doc/html/rfc5280), the length of the domain name (technically, the Common Name) that you provide cannot exceed 64 octets (characters), including periods. To add a longer domain name, specify it in the Subject Alternative Name field, which supports names up to 253 octets in length.
     /// This member is required.
     public var domainName: Swift.String?
@@ -3829,8 +6877,23 @@ public struct RequestCertificateInput: Swift.Sendable {
     public var keyAlgorithm: ACMClientTypes.KeyAlgorithm?
     /// Identifies the Amazon Web Services service that manages the certificate issued by ACM.
     public var managedBy: ACMClientTypes.CertificateManagedBy?
-    /// You can use this parameter to specify whether to export your certificate. Certificate transparency logging opt-out is no longer available. All public certificates are recorded in a certificate transparency log. For more information, see [Certificate Transparency Logging](https://docs.aws.amazon.com/acm/latest/userguide/acm-concepts.html#concept-transparency). You can export public ACM certificates to use with Amazon Web Services services as well as outside the Amazon Web Services Cloud. For more information, see [Certificate Manager exportable public certificate](https://docs.aws.amazon.com/acm/latest/userguide/acm-exportable-certificates.html).
+    /// You can use this parameter to specify whether to export your certificate. Certificate transparency logging opt-out is no longer available. ACM records all public certificates other than Amazon N2 certificates in a certificate transparency log. For more information, see [Certificate Transparency Logging](https://docs.aws.amazon.com/acm/latest/userguide/acm-concepts.html#concept-transparency). You can export public ACM certificates to use with Amazon Web Services services as well as outside the Amazon Web Services Cloud. For more information, see [Certificate Manager exportable public certificate](https://docs.aws.amazon.com/acm/latest/userguide/acm-exportable-certificates.html).
     public var options: ACMClientTypes.CertificateOptions?
+    /// The root hierarchy from which ACM issues the certificate. Specify one of the following values to request an Amazon N2 certificate:
+    ///
+    /// * N2_AMAZON_MANAGED – An Amazon N2 certificate that chains to an Amazon N2 root. The maximum validity period, which is also the default, is 395 days.
+    ///
+    /// * N2_SFG2_AMAZON_MANAGED – An Amazon N2 certificate that chains to an Amazon N2 root cross-signed by Starfield G2. The maximum validity period, which is also the default, is 98 days.
+    ///
+    ///
+    /// You cannot specify RootHierarchyType together with CertificateAuthorityArn. If you omit this parameter, ACM issues a standard public certificate. A request that specifies any value other than N2_AMAZON_MANAGED or N2_SFG2_AMAZON_MANAGED fails with a ValidationException. An Amazon N2 certificate request must specify a ValidationMethod of DNS. Amazon N2 certificates are not recorded in a certificate transparency log. A request for a validity period longer than the maximum fails with a ValidationException. Algorithms supported for an N2 certificate request include:
+    ///
+    /// * RSA_2048
+    ///
+    /// * EC_prime256v1
+    ///
+    /// * EC_secp384r1
+    public var rootHierarchyType: ACMClientTypes.RootHierarchyType?
     /// Additional FQDNs to be included in the Subject Alternative Name extension of the ACM certificate. For example, add the name www.example.net to a certificate for which the DomainName field is www.example.com if users can reach your site by using either name. The maximum number of domain names that you can add to an ACM certificate is 100. However, the initial quota is 10 domain names. If you need more than 10 names, you must request a quota increase. For more information, see [Quotas](https://docs.aws.amazon.com/acm/latest/userguide/acm-limits.html). The maximum length of a SAN DNS name is 253 octets. The name is made up of multiple labels separated by periods. No label can be longer than 63 octets. Consider the following examples:
     ///
     /// * (63 octets).(63 octets).(63 octets).(61 octets) is legal because the total length is 253 octets (63+1+63+1+63+1+61) and no label exceeds 63 octets.
@@ -3846,23 +6909,27 @@ public struct RequestCertificateInput: Swift.Sendable {
 
     public init(
         certificateAuthorityArn: Swift.String? = nil,
+        certificateUsage: ACMClientTypes.CertificateUsage? = nil,
         domainName: Swift.String? = nil,
         domainValidationOptions: [ACMClientTypes.DomainValidationOption]? = nil,
         idempotencyToken: Swift.String? = nil,
         keyAlgorithm: ACMClientTypes.KeyAlgorithm? = nil,
         managedBy: ACMClientTypes.CertificateManagedBy? = nil,
         options: ACMClientTypes.CertificateOptions? = nil,
+        rootHierarchyType: ACMClientTypes.RootHierarchyType? = nil,
         subjectAlternativeNames: [Swift.String]? = nil,
         tags: [ACMClientTypes.Tag]? = nil,
         validationMethod: ACMClientTypes.ValidationMethod? = nil
     ) {
         self.certificateAuthorityArn = certificateAuthorityArn
+        self.certificateUsage = certificateUsage
         self.domainName = domainName
         self.domainValidationOptions = domainValidationOptions
         self.idempotencyToken = idempotencyToken
         self.keyAlgorithm = keyAlgorithm
         self.managedBy = managedBy
         self.options = options
+        self.rootHierarchyType = rootHierarchyType
         self.subjectAlternativeNames = subjectAlternativeNames
         self.tags = tags
         self.validationMethod = validationMethod
@@ -3935,6 +7002,23 @@ public struct ResendValidationEmailInput: Swift.Sendable {
     }
 }
 
+public struct RestoreMemberCertificateAuthorityInput: Swift.Sendable {
+    /// The ARN of the certificate authority to restore.
+    /// This member is required.
+    public var certificateAuthorityArn: Swift.String?
+
+    public init(
+        certificateAuthorityArn: Swift.String? = nil
+    ) {
+        self.certificateAuthorityArn = certificateAuthorityArn
+    }
+}
+
+public struct RestoreMemberCertificateAuthorityOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 public struct RevokeAcmeAccountInput: Swift.Sendable {
     /// The URL of the ACME account to revoke.
     /// This member is required.
@@ -3990,6 +7074,109 @@ public struct RevokeCertificateOutput: Swift.Sendable {
     ) {
         self.certificateArn = certificateArn
     }
+}
+
+public struct RevokeMemberCertificateInput: Swift.Sendable {
+    /// The ARN of the certificate to revoke.
+    /// This member is required.
+    public var certificateArn: Swift.String?
+    /// Why the certificate is revoked.
+    /// This member is required.
+    public var revocationReason: ACMClientTypes.AcmRevocationReason?
+
+    public init(
+        certificateArn: Swift.String? = nil,
+        revocationReason: ACMClientTypes.AcmRevocationReason? = nil
+    ) {
+        self.certificateArn = certificateArn
+        self.revocationReason = revocationReason
+    }
+}
+
+public struct RevokeMemberCertificateOutput: Swift.Sendable {
+    /// The ARN of the revoked certificate, as ACM returns it.
+    public var certificateArn: Swift.String?
+
+    public init(
+        certificateArn: Swift.String? = nil
+    ) {
+        self.certificateArn = certificateArn
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Why a certificate is revoked. For what each value means, see RevocationReason in the AWS Private Certificate Authority API Reference. Values can be added; clients must accept values they do not know.
+    public enum PrivateCaRevocationReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case affiliationChanged
+        case aACompromise
+        case certificateAuthorityCompromise
+        case cessationOfOperation
+        case keyCompromise
+        case privilegeWithdrawn
+        case superseded
+        case unspecified
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PrivateCaRevocationReason] {
+            return [
+                .affiliationChanged,
+                .aACompromise,
+                .certificateAuthorityCompromise,
+                .cessationOfOperation,
+                .keyCompromise,
+                .privilegeWithdrawn,
+                .superseded,
+                .unspecified
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .affiliationChanged: return "AFFILIATION_CHANGED"
+            case .aACompromise: return "A_A_COMPROMISE"
+            case .certificateAuthorityCompromise: return "CERTIFICATE_AUTHORITY_COMPROMISE"
+            case .cessationOfOperation: return "CESSATION_OF_OPERATION"
+            case .keyCompromise: return "KEY_COMPROMISE"
+            case .privilegeWithdrawn: return "PRIVILEGE_WITHDRAWN"
+            case .superseded: return "SUPERSEDED"
+            case .unspecified: return "UNSPECIFIED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct RevokeMemberIssuedCertificateInput: Swift.Sendable {
+    /// The ARN of the certificate authority that issued the certificate.
+    /// This member is required.
+    public var certificateAuthorityArn: Swift.String?
+    /// The serial number of the certificate to revoke.
+    /// This member is required.
+    public var certificateSerial: Swift.String?
+    /// Why the certificate is revoked.
+    /// This member is required.
+    public var revocationReason: ACMClientTypes.PrivateCaRevocationReason?
+
+    public init(
+        certificateAuthorityArn: Swift.String? = nil,
+        certificateSerial: Swift.String? = nil,
+        revocationReason: ACMClientTypes.PrivateCaRevocationReason? = nil
+    ) {
+        self.certificateAuthorityArn = certificateAuthorityArn
+        self.certificateSerial = certificateSerial
+        self.revocationReason = revocationReason
+    }
+}
+
+public struct RevokeMemberIssuedCertificateOutput: Swift.Sendable {
+
+    public init() { }
 }
 
 extension ACMClientTypes {
@@ -4339,6 +7526,599 @@ public struct SearchCertificatesOutput: Swift.Sendable {
     }
 }
 
+extension ACMClientTypes {
+
+    /// How a domain name is matched. Values can be added; clients must accept values they do not know.
+    public enum DomainMatch: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Every name that contains the value anywhere. The value must be at least 3 characters.
+        case contains
+        /// The name exactly.
+        case equals
+        /// The name and every name under it.
+        case inDomain
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DomainMatch] {
+            return [
+                .contains,
+                .equals,
+                .inDomain
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .contains: return "CONTAINS"
+            case .equals: return "EQUALS"
+            case .inDomain: return "IN_DOMAIN"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// A domain name and how to match it.
+    ///
+    /// * EQUALS matches the name exactly.
+    ///
+    /// * IN_DOMAIN matches the name and every name under it, at label boundaries. For example, example.com matches www.example.com but not notexample.com.
+    ///
+    /// * CONTAINS matches every name that contains the value anywhere. For example, example matches www.example.com and notexample.org.
+    ///
+    ///
+    /// An asterisk is always matched literally. For example, *.example.com does not match www.example.com.
+    public struct DomainPredicate: Swift.Sendable {
+        /// How to match the domain name.
+        /// This member is required.
+        public var match: ACMClientTypes.DomainMatch?
+        /// The domain name, 1 to 253 characters. For CONTAINS, part of a name, 3 to 253 characters: letters, digits, hyphens, and dots, optionally after a leading *..
+        /// This member is required.
+        public var value: Swift.String?
+
+        public init(
+            match: ACMClientTypes.DomainMatch? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.match = match
+            self.value = value
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// The algorithm of a certificate's public key. Values can be added; clients must accept values they do not know.
+    public enum InventoryKeyAlgorithm: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Elliptic curve P-256 (prime256v1).
+        case ecPrime256v1
+        /// Elliptic curve P-384 (secp384r1).
+        case ecSecp384r1
+        /// Elliptic curve P-521 (secp521r1).
+        case ecSecp521r1
+        /// EdDSA with the Ed25519 curve.
+        case ed25519
+        /// EdDSA with the Ed448 curve.
+        case ed448
+        /// A key algorithm that has no value of its own in this list.
+        case other
+        /// RSA with a 1024-bit key.
+        case rsa1024
+        /// RSA with a 2048-bit key.
+        case rsa2048
+        /// RSA with a 3072-bit key.
+        case rsa3072
+        /// RSA with a 4096-bit key.
+        case rsa4096
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InventoryKeyAlgorithm] {
+            return [
+                .ecPrime256v1,
+                .ecSecp384r1,
+                .ecSecp521r1,
+                .ed25519,
+                .ed448,
+                .other,
+                .rsa1024,
+                .rsa2048,
+                .rsa3072,
+                .rsa4096
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .ecPrime256v1: return "EC_prime256v1"
+            case .ecSecp384r1: return "EC_secp384r1"
+            case .ecSecp521r1: return "EC_secp521r1"
+            case .ed25519: return "ED25519"
+            case .ed448: return "ED448"
+            case .other: return "OTHER"
+            case .rsa1024: return "RSA_1024"
+            case .rsa2048: return "RSA_2048"
+            case .rsa3072: return "RSA_3072"
+            case .rsa4096: return "RSA_4096"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// The kind of certificate material. Values can be added; clients must accept values they do not know.
+    public enum MaterialType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// An X.509 certificate.
+        case x509Certificate
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [MaterialType] {
+            return [
+                .x509Certificate
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .x509Certificate: return "X509_CERTIFICATE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// A time range that includes After and excludes Before. Set at least one of them.
+    public struct InventoryTimeRange: Swift.Sendable {
+        /// The start of the range, included.
+        public var after: Foundation.Date?
+        /// The end of the range, excluded. Must be later than After.
+        public var before: Foundation.Date?
+
+        public init(
+            after: Foundation.Date? = nil,
+            before: Foundation.Date? = nil
+        ) {
+            self.after = after
+            self.before = before
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// How a certificate relates to an AWS Private Certificate Authority (AWS Private CA) certificate authority. Values can be added; clients must accept values they do not know.
+    public enum PrivateCaCertificateAuthorityRelationship: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The certificate is the certificate authority's own certificate.
+        case caCertificate
+        /// The certificate authority issued the certificate.
+        case issuedBy
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PrivateCaCertificateAuthorityRelationship] {
+            return [
+                .caCertificate,
+                .issuedBy
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .caCertificate: return "CA_CERTIFICATE"
+            case .issuedBy: return "ISSUED_BY"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// An AWS Private Certificate Authority (AWS Private CA) certificate authority ARN and how certificates relate to it. ISSUED_BY matches the certificates the certificate authority issued. CA_CERTIFICATE matches the certificate authority's own certificate. Both reflect the inventory as of its last update of each certificate. An ARN the inventory has not collected matches nothing.
+    public struct PrivateCaCertificateAuthorityArnPredicate: Swift.Sendable {
+        /// How a matching certificate relates to the certificate authority.
+        /// This member is required.
+        public var relationship: ACMClientTypes.PrivateCaCertificateAuthorityRelationship?
+        /// The ARN of the AWS Private CA certificate authority.
+        /// This member is required.
+        public var value: Swift.String?
+
+        public init(
+            relationship: ACMClientTypes.PrivateCaCertificateAuthorityRelationship? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.relationship = relationship
+            self.value = value
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Whether a certificate was observed in use, as counted when it was last collected. Values can be added; clients must accept values they do not know.
+    public enum InventoryUsageStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Observed in use at least once.
+        case inUse
+        /// No observed usages.
+        case notInUse
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InventoryUsageStatus] {
+            return [
+                .inUse,
+                .notInUse
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .inUse: return "IN_USE"
+            case .notInUse: return "NOT_IN_USE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// One condition on a certificate. Set exactly one member.
+    public enum InventoryFilterPredicate: Swift.Sendable {
+        /// Matches one certificate by its identifier. Used alone, it looks up a single certificate.
+        case identifier(Swift.String)
+        /// Matches the certificate's material type.
+        case materialtype(ACMClientTypes.MaterialType)
+        /// Matches certificates with a related resource in this account. An account outside the organization matches nothing. When you combine it with Region, the account and the Region can come from different related resources.
+        case accountid(Swift.String)
+        /// Matches certificates with a related resource in this Region. When you combine it with AccountId, the account and the Region can come from different related resources.
+        case region(Swift.String)
+        /// Matches the certificate's X509Details.IssuanceType, not the issuance type of a related resource.
+        case issuancetype(ACMClientTypes.IssuanceType)
+        /// Matches the certificate's key algorithm.
+        case keyalgorithm(ACMClientTypes.InventoryKeyAlgorithm)
+        /// IN_USE matches certificates observed in use; NOT_IN_USE matches certificates with no observed usages.
+        case usagestatus(ACMClientTypes.InventoryUsageStatus)
+        /// Matches the certificate's X509Details.Issuer distinguished name exactly, including case. It does not match a certificate authority ARN. To match part of the name, use IssuerWords.
+        case issuer(Swift.String)
+        /// Matches the certificate's DNS subject alternative names and subject common name, without regard to case.
+        case domain(ACMClientTypes.DomainPredicate)
+        /// Matches certificates whose NotAfter falls in the range.
+        case notafter(ACMClientTypes.InventoryTimeRange)
+        /// Matches certificates with a related resource of this type. Usage targets, such as load balancers, are not related resources.
+        case relatedresourcetype(ACMClientTypes.RelatedResourceType)
+        /// Matches the certificate's HighestFindingSeverity. NOT_EVALUATED matches exactly the certificates whose findings have not been evaluated yet.
+        case highestfindingseverity(ACMClientTypes.CertificateHealthSeverity)
+        /// Matches certificates by the ARN of a related ACM certificate. It can match the certificate the ACM certificate holds now, or every certificate it has held. The ARN is compared exactly, case included, as ACM reports it.
+        case acmcertificatearn(ACMClientTypes.AcmCertificateArnPredicate)
+        /// Matches the certificate that AWS Private Certificate Authority (AWS Private CA) issued with this certificate ARN. The ARN is compared exactly, case included, as AWS Private CA reports it.
+        case pcacertificatearn(Swift.String)
+        /// Matches certificates by the ARN of a related AWS Private CA certificate authority. It can match the certificates the certificate authority issued, or its own certificate. The ARN is compared exactly, case included, as AWS Private CA reports it.
+        case pcacertificateauthorityarn(ACMClientTypes.PrivateCaCertificateAuthorityArnPredicate)
+        /// Matches certificates whose X509Details.Issuer distinguished name contains every word of the value. Words can be in any order, and case does not matter. Words are split the same way the inventory splits the issuer name: at spaces and at punctuation, such as commas, equals signs, and hyphens. Letters joined by a period, a colon, or an apostrophe stay one word, such as example.com, x:y, or l'exemple. Each Chinese, Japanese, or Korean (CJK) ideograph is a separate word. Each word must match a whole word of the name. For example, amazon rsa and O=Amazon both match CN=Amazon RSA 2048 M03,O=Amazon,C=US, but amaz does not. The value must hold at least one letter or digit, and at most 64 words. The IssuerWords values of one filter can hold at most 512 words in total. Some characters, such as emoji, symbols, and ideographs, each count as one word toward these limits. IssuerWords does not match a certificate authority ARN.
+        case issuerwords(Swift.String)
+        /// Matches the certificate's X509Details.SignatureAlgorithm, such as SHA256WITHRSA. The value is a free string, not a closed list. It is compared in uppercase as a whole value, so sha256WithRSA matches SHA256WITHRSA, but SHA256 matches nothing. Leading and trailing whitespace is ignored. A certificate with no recorded signature algorithm matches no value.
+        case signaturealgorithm(Swift.String)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension ACMClientTypes {
+
+    /// The field search results are sorted by. Values can be added; clients must accept values they do not know.
+    public enum SortField: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// HighestFindingSeverity, in severity order. Descending order is CRITICAL, HIGH, MEDIUM, LOW, INFORMATIONAL, HEALTHY, NOT_APPLICABLE, then NOT_EVALUATED. Ascending order is the reverse. NOT_EVALUATED ranks below every evaluated severity, so it sorts last when descending and first when ascending.
+        case highestFindingSeverity
+        /// The end of the validity period.
+        case notAfter
+        /// The start of the validity period.
+        case notBefore
+        /// The subject distinguished name, compared character by character as stored. Certificates without a subject sort last.
+        case subject
+        /// The number of observed usages.
+        case usageCount
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SortField] {
+            return [
+                .highestFindingSeverity,
+                .notAfter,
+                .notBefore,
+                .subject,
+                .usageCount
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .highestFindingSeverity: return "HIGHEST_FINDING_SEVERITY"
+            case .notAfter: return "NOT_AFTER"
+            case .notBefore: return "NOT_BEFORE"
+            case .subject: return "SUBJECT"
+            case .usageCount: return "USAGE_COUNT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// The direction search results are sorted in. Values can be added; clients must accept values they do not know.
+    public enum InventorySortOrder: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Smallest or earliest first.
+        case ascending
+        /// Largest or latest first.
+        case descending
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InventorySortOrder] {
+            return [
+                .ascending,
+                .descending
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .ascending: return "ASCENDING"
+            case .descending: return "DESCENDING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Counts of a certificate's open findings by severity.
+    public struct FindingCounts: Swift.Sendable {
+        /// Open findings of critical severity.
+        /// This member is required.
+        public var critical: Swift.Int?
+        /// Open findings of high severity.
+        /// This member is required.
+        public var high: Swift.Int?
+        /// Open findings of informational severity.
+        /// This member is required.
+        public var informational: Swift.Int?
+        /// Open findings of low severity.
+        /// This member is required.
+        public var low: Swift.Int?
+        /// Open findings of medium severity.
+        /// This member is required.
+        public var medium: Swift.Int?
+
+        public init(
+            critical: Swift.Int? = nil,
+            high: Swift.Int? = nil,
+            informational: Swift.Int? = nil,
+            low: Swift.Int? = nil,
+            medium: Swift.Int? = nil
+        ) {
+            self.critical = critical
+            self.high = high
+            self.informational = informational
+            self.low = low
+            self.medium = medium
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Who or what a certificate identifies.
+    public struct InventoryCertificateIdentity: Swift.Sendable {
+        /// Whether the certificate has more identifiers than are returned in Identifiers. If true, only the first 100 are returned. If false, Identifiers holds them all.
+        public var hasAdditionalIdentifiers: Swift.Bool?
+        /// The names the certificate identifies, such as its DNS subject alternative names. Holds at most the first 100 names. HasAdditionalIdentifiers says whether there are more. For every name, see SubjectAlternativeNames in the certificate's X509Details.
+        /// This member is required.
+        public var identifiers: [Swift.String]?
+        /// The subject distinguished name. Absent for a certificate without a subject.
+        public var subject: Swift.String?
+
+        public init(
+            hasAdditionalIdentifiers: Swift.Bool? = nil,
+            identifiers: [Swift.String]? = nil,
+            subject: Swift.String? = nil
+        ) {
+            self.hasAdditionalIdentifiers = hasAdditionalIdentifiers
+            self.identifiers = identifiers
+            self.subject = subject
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// When a certificate is valid.
+    public struct ValidityWindow: Swift.Sendable {
+        /// The end of the validity period.
+        /// This member is required.
+        public var notAfter: Foundation.Date?
+        /// The start of the validity period.
+        /// This member is required.
+        public var notBefore: Foundation.Date?
+
+        public init(
+            notAfter: Foundation.Date? = nil,
+            notBefore: Foundation.Date? = nil
+        ) {
+            self.notAfter = notAfter
+            self.notBefore = notBefore
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Details of an X.509 certificate.
+    public struct InventoryX509Details: Swift.Sendable {
+        /// How the certificate was issued or brought into AWS.
+        /// This member is required.
+        public var issuanceType: ACMClientTypes.IssuanceType?
+        /// The issuer distinguished name, exactly as in the certificate.
+        /// This member is required.
+        public var issuer: Swift.String?
+        /// The algorithm of the certificate's public key.
+        /// This member is required.
+        public var keyAlgorithm: ACMClientTypes.InventoryKeyAlgorithm?
+        /// The size of the public key in bits.
+        public var keySizeBits: Swift.Int?
+        /// The end of the validity period.
+        /// This member is required.
+        public var notAfter: Foundation.Date?
+        /// The start of the validity period.
+        /// This member is required.
+        public var notBefore: Foundation.Date?
+        /// The serial number. Its format is not guaranteed: compare it, but do not parse it. Its format can differ from the format ACM or AWS Private CA reports for the same certificate.
+        /// This member is required.
+        public var serialNumber: Swift.String?
+        /// The algorithm the issuer used to sign the certificate, as read from the certificate, such as SHA256WITHRSA or SHA384WITHECDSA. The values are not a closed list. Certificates from any issuer can use any signature algorithm, and new algorithms are added over time. Absent when the algorithm was not recorded.
+        public var signatureAlgorithm: Swift.String?
+        /// The subject alternative names.
+        /// This member is required.
+        public var subjectAlternativeNames: [Swift.String]?
+
+        public init(
+            issuanceType: ACMClientTypes.IssuanceType? = nil,
+            issuer: Swift.String? = nil,
+            keyAlgorithm: ACMClientTypes.InventoryKeyAlgorithm? = nil,
+            keySizeBits: Swift.Int? = nil,
+            notAfter: Foundation.Date? = nil,
+            notBefore: Foundation.Date? = nil,
+            serialNumber: Swift.String? = nil,
+            signatureAlgorithm: Swift.String? = nil,
+            subjectAlternativeNames: [Swift.String]? = nil
+        ) {
+            self.issuanceType = issuanceType
+            self.issuer = issuer
+            self.keyAlgorithm = keyAlgorithm
+            self.keySizeBits = keySizeBits
+            self.notAfter = notAfter
+            self.notBefore = notBefore
+            self.serialNumber = serialNumber
+            self.signatureAlgorithm = signatureAlgorithm
+            self.subjectAlternativeNames = subjectAlternativeNames
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// One certificate observed in the organization's accounts. This is a record of what was observed, not an AWS resource.
+    public struct InventoryCertificate: Swift.Sendable {
+        /// Counts of open findings by severity. Absent until findings have been evaluated for this certificate.
+        public var findingCounts: ACMClientTypes.FindingCounts?
+        /// The certificate's health. CRITICAL to INFORMATIONAL is the highest severity among the open findings of the series in which the certificate is a current certificate. HEALTHY means rules apply and none has an open finding. NOT_APPLICABLE means no rule applies to the certificate. NOT_EVALUATED means its findings have not been evaluated yet. SearchInventory returns it for every certificate.
+        public var highestFindingSeverity: ACMClientTypes.CertificateHealthSeverity?
+        /// The certificate's identifier in the inventory.
+        /// This member is required.
+        public var identifier: Swift.String?
+        /// Who or what the certificate identifies.
+        /// This member is required.
+        public var identity: ACMClientTypes.InventoryCertificateIdentity?
+        /// The kind of certificate.
+        /// This member is required.
+        public var materialType: ACMClientTypes.MaterialType?
+        /// How many related resources the certificate has. These are the ACM certificates, AWS Private Certificate Authority (AWS Private CA) certificates, and AWS Private CA certificate authorities that ListInventoryRelatedResources lists for it. It is a whole number, 0 or more, with no upper bound. 0 means the certificate has none. It is counted each time the inventory updates the certificate, so it can lag the TotalCount of ListInventoryRelatedResources until the next update. Absent when it has not been counted for this certificate.
+        public var relatedResourceCount: Swift.Int?
+        /// How many places the certificate was observed in use, counted when the certificate was last collected. It can lag the TotalCount of ListInventoryUsages. It can also differ from InUseByCount in a related ACM certificate's metadata. InUseByCount is the length of the InUseBy list in ACM when the inventory last read it, not what the inventory observed.
+        /// This member is required.
+        public var usageCount: Swift.Int?
+        /// When the certificate is valid.
+        /// This member is required.
+        public var validity: ACMClientTypes.ValidityWindow?
+        /// Details of an X.509 certificate. Present when MaterialType is X509_CERTIFICATE.
+        public var x509Details: ACMClientTypes.InventoryX509Details?
+
+        public init(
+            findingCounts: ACMClientTypes.FindingCounts? = nil,
+            highestFindingSeverity: ACMClientTypes.CertificateHealthSeverity? = nil,
+            identifier: Swift.String? = nil,
+            identity: ACMClientTypes.InventoryCertificateIdentity? = nil,
+            materialType: ACMClientTypes.MaterialType? = nil,
+            relatedResourceCount: Swift.Int? = nil,
+            usageCount: Swift.Int? = nil,
+            validity: ACMClientTypes.ValidityWindow? = nil,
+            x509Details: ACMClientTypes.InventoryX509Details? = nil
+        ) {
+            self.findingCounts = findingCounts
+            self.highestFindingSeverity = highestFindingSeverity
+            self.identifier = identifier
+            self.identity = identity
+            self.materialType = materialType
+            self.relatedResourceCount = relatedResourceCount
+            self.usageCount = usageCount
+            self.validity = validity
+            self.x509Details = x509Details
+        }
+    }
+}
+
+public struct SearchInventoryOutput: Swift.Sendable {
+    /// The certificates on this page, in the requested order.
+    /// This member is required.
+    public var certificates: [ACMClientTypes.InventoryCertificate]?
+    /// Pass this value as NextToken to read the next page. Absent on the last page.
+    public var nextToken: Swift.String?
+    /// How many certificates match the filter in total, not only on this page. Counted when each page is read, so it can change between pages if the inventory changes.
+    /// This member is required.
+    public var totalCount: Swift.Int?
+    /// Whether TotalCount is exact or a lower bound.
+    /// This member is required.
+    public var totalCountRelation: ACMClientTypes.TotalCountRelation?
+
+    public init(
+        certificates: [ACMClientTypes.InventoryCertificate]? = nil,
+        nextToken: Swift.String? = nil,
+        totalCount: Swift.Int? = nil,
+        totalCountRelation: ACMClientTypes.TotalCountRelation? = nil
+    ) {
+        self.certificates = certificates
+        self.nextToken = nextToken
+        self.totalCount = totalCount
+        self.totalCountRelation = totalCountRelation
+    }
+}
+
 public struct TagResourceInput: Swift.Sendable {
     /// The ARN of the ACM resource to which the tag is to be applied.
     /// This member is required.
@@ -4432,6 +8212,253 @@ public struct UpdateCertificateOptionsInput: Swift.Sendable {
 
 extension ACMClientTypes {
 
+    /// Whether issued certificates name the CRL distribution point, as in the CrlDistributionPointExtensionConfiguration type of AWS Private Certificate Authority (AWS Private CA).
+    public struct PrivateCaCrlDistributionPointExtensionConfiguration: Swift.Sendable {
+        /// When true, certificates the certificate authority issues leave out the CRL distribution point extension.
+        /// This member is required.
+        public var omitExtension: Swift.Bool?
+
+        public init(
+            omitExtension: Swift.Bool? = nil
+        ) {
+            self.omitExtension = omitExtension
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Whether a certificate authority publishes one CRL or several. For what each value means, see CrlType in the AWS Private Certificate Authority API Reference. Values can be added; clients must accept values they do not know.
+    public enum PrivateCaCrlType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case complete
+        case partitioned
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PrivateCaCrlType] {
+            return [
+                .complete,
+                .partitioned
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .complete: return "COMPLETE"
+            case .partitioned: return "PARTITIONED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// Who can read the CRL object in its Amazon S3 bucket. For what each value means, see S3ObjectAcl in the AWS Private Certificate Authority API Reference. Values can be added; clients must accept values they do not know.
+    public enum PrivateCaS3ObjectAcl: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case bucketOwnerFullControl
+        case publicRead
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PrivateCaS3ObjectAcl] {
+            return [
+                .bucketOwnerFullControl,
+                .publicRead
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .bucketOwnerFullControl: return "BUCKET_OWNER_FULL_CONTROL"
+            case .publicRead: return "PUBLIC_READ"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// A certificate authority's certificate revocation list (CRL), as in the CrlConfiguration type of AWS Private Certificate Authority (AWS Private CA). For details, see CrlConfiguration in the AWS Private CA API Reference. AWS Private CA writes CRLs to the Amazon S3 bucket named by S3BucketName in its own CrlConfiguration, which you set with AWS Private CA in the member account.
+    public struct PrivateCaCrlConfiguration: Swift.Sendable {
+        /// Whether certificates the certificate authority issues name the CRL distribution point.
+        public var crlDistributionPointExtensionConfiguration: ACMClientTypes.PrivateCaCrlDistributionPointExtensionConfiguration?
+        /// Whether the certificate authority publishes one complete CRL or partitioned CRLs.
+        public var crlType: ACMClientTypes.PrivateCaCrlType?
+        /// A DNS name that certificates name as the CRL distribution point in place of the Amazon S3 bucket's name.
+        public var customCname: Swift.String?
+        /// The path of the CRL in the Amazon S3 bucket.
+        public var customPath: Swift.String?
+        /// Whether the certificate authority publishes a CRL.
+        /// This member is required.
+        public var enabled: Swift.Bool?
+        /// How many days a published CRL is valid, 1 to 5,000.
+        public var expirationInDays: Swift.Int?
+        /// Who can read the CRL object in the Amazon S3 bucket.
+        public var s3ObjectAcl: ACMClientTypes.PrivateCaS3ObjectAcl?
+
+        public init(
+            crlDistributionPointExtensionConfiguration: ACMClientTypes.PrivateCaCrlDistributionPointExtensionConfiguration? = nil,
+            crlType: ACMClientTypes.PrivateCaCrlType? = nil,
+            customCname: Swift.String? = nil,
+            customPath: Swift.String? = nil,
+            enabled: Swift.Bool? = nil,
+            expirationInDays: Swift.Int? = nil,
+            s3ObjectAcl: ACMClientTypes.PrivateCaS3ObjectAcl? = nil
+        ) {
+            self.crlDistributionPointExtensionConfiguration = crlDistributionPointExtensionConfiguration
+            self.crlType = crlType
+            self.customCname = customCname
+            self.customPath = customPath
+            self.enabled = enabled
+            self.expirationInDays = expirationInDays
+            self.s3ObjectAcl = s3ObjectAcl
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// A certificate authority's Online Certificate Status Protocol (OCSP) support, as in the OcspConfiguration type of AWS Private Certificate Authority (AWS Private CA). For details, see OcspConfiguration in the AWS Private CA API Reference.
+    public struct PrivateCaOcspConfiguration: Swift.Sendable {
+        /// Whether the certificate authority answers OCSP requests.
+        /// This member is required.
+        public var enabled: Swift.Bool?
+        /// A DNS name that certificates name as the OCSP responder in place of the AWS Private CA endpoint.
+        public var ocspCustomCname: Swift.String?
+
+        public init(
+            enabled: Swift.Bool? = nil,
+            ocspCustomCname: Swift.String? = nil
+        ) {
+            self.enabled = enabled
+            self.ocspCustomCname = ocspCustomCname
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// How a certificate authority publishes revocation information, as in the RevocationConfiguration type of AWS Private Certificate Authority (AWS Private CA). For details, see RevocationConfiguration in the AWS Private CA API Reference.
+    public struct PrivateCaRevocationConfiguration: Swift.Sendable {
+        /// The certificate revocation list (CRL) the certificate authority maintains, if any.
+        public var crlConfiguration: ACMClientTypes.PrivateCaCrlConfiguration?
+        /// The Online Certificate Status Protocol (OCSP) support the certificate authority provides, if any.
+        public var ocspConfiguration: ACMClientTypes.PrivateCaOcspConfiguration?
+
+        public init(
+            crlConfiguration: ACMClientTypes.PrivateCaCrlConfiguration? = nil,
+            ocspConfiguration: ACMClientTypes.PrivateCaOcspConfiguration? = nil
+        ) {
+            self.crlConfiguration = crlConfiguration
+            self.ocspConfiguration = ocspConfiguration
+        }
+    }
+}
+
+extension ACMClientTypes {
+
+    /// The status of a certificate authority. For what each value means, see CertificateAuthorityStatus in the AWS Private Certificate Authority API Reference. Values can be added; clients must accept values they do not know.
+    public enum PrivateCaCertificateAuthorityStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case creating
+        case deleted
+        case disabled
+        case expired
+        case failed
+        case pendingCertificate
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PrivateCaCertificateAuthorityStatus] {
+            return [
+                .active,
+                .creating,
+                .deleted,
+                .disabled,
+                .expired,
+                .failed,
+                .pendingCertificate
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .creating: return "CREATING"
+            case .deleted: return "DELETED"
+            case .disabled: return "DISABLED"
+            case .expired: return "EXPIRED"
+            case .failed: return "FAILED"
+            case .pendingCertificate: return "PENDING_CERTIFICATE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct UpdateMemberCertificateAuthorityInput: Swift.Sendable {
+    /// The ARN of the certificate authority to update.
+    /// This member is required.
+    public var certificateAuthorityArn: Swift.String?
+    /// The revocation configuration to set. If you omit it, the configuration is unchanged.
+    public var revocationConfiguration: ACMClientTypes.PrivateCaRevocationConfiguration?
+    /// The status to set. If you omit it, the status is unchanged. AWS Private Certificate Authority (AWS Private CA) decides which values it accepts; see UpdateCertificateAuthority in the AWS Private CA API Reference.
+    public var status: ACMClientTypes.PrivateCaCertificateAuthorityStatus?
+
+    public init(
+        certificateAuthorityArn: Swift.String? = nil,
+        revocationConfiguration: ACMClientTypes.PrivateCaRevocationConfiguration? = nil,
+        status: ACMClientTypes.PrivateCaCertificateAuthorityStatus? = nil
+    ) {
+        self.certificateAuthorityArn = certificateAuthorityArn
+        self.revocationConfiguration = revocationConfiguration
+        self.status = status
+    }
+}
+
+public struct UpdateMemberCertificateAuthorityOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct UpdateMemberCertificateOptionsInput: Swift.Sendable {
+    /// The ARN of the certificate to update.
+    /// This member is required.
+    public var certificateArn: Swift.String?
+    /// The options to set. Set at least one. An option you omit is not sent to ACM, so it is unchanged.
+    /// This member is required.
+    public var options: ACMClientTypes.AcmCertificateOptions?
+
+    public init(
+        certificateArn: Swift.String? = nil,
+        options: ACMClientTypes.AcmCertificateOptions? = nil
+    ) {
+        self.certificateArn = certificateArn
+        self.options = options
+    }
+}
+
+public struct UpdateMemberCertificateOptionsOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+extension ACMClientTypes {
+
     /// A filter statement used to search for certificates. Can contain AND, OR, NOT logical operators or a single filter.
     public indirect enum CertificateFilterStatement: Swift.Sendable {
         /// A list of filter statements that must all be true.
@@ -4442,6 +8469,22 @@ extension ACMClientTypes {
         case not(ACMClientTypes.CertificateFilterStatement)
         /// A single certificate filter.
         case filter(ACMClientTypes.CertificateFilter)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension ACMClientTypes {
+
+    /// A filter: one predicate, or And, Or, or Not over other statements. Set exactly one member. An And or Or list holds 1 to 15 statements. Statements nest at most 3 levels deep, and a filter holds at most 20 predicates in total. The request's Filter is level 1. Each statement inside an And, Or, or Not is one level deeper. For example, an And of Not statements that each hold a predicate is 3 levels deep.
+    public indirect enum InventoryFilterStatement: Swift.Sendable {
+        /// Matches certificates that match every statement.
+        case and([ACMClientTypes.InventoryFilterStatement])
+        /// Matches certificates that match at least one statement.
+        case or([ACMClientTypes.InventoryFilterStatement])
+        /// Matches certificates that do not match the statement.
+        case not(ACMClientTypes.InventoryFilterStatement)
+        /// Matches certificates that match the predicate.
+        case filter(ACMClientTypes.InventoryFilterPredicate)
         case sdkUnknown(Swift.String)
     }
 }
@@ -4466,6 +8509,33 @@ public struct SearchCertificatesInput: Swift.Sendable {
         sortOrder: ACMClientTypes.SearchCertificatesSortOrder? = nil
     ) {
         self.filterStatement = filterStatement
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.sortBy = sortBy
+        self.sortOrder = sortOrder
+    }
+}
+
+public struct SearchInventoryInput: Swift.Sendable {
+    /// Which certificates to return. Omit it to return every certificate.
+    public var filter: ACMClientTypes.InventoryFilterStatement?
+    /// The maximum number of certificates to return, 1 to 100. Defaults to 25.
+    public var maxResults: Swift.Int?
+    /// The NextToken from the previous response, to read the next page.
+    public var nextToken: Swift.String?
+    /// The field to sort by. Defaults to NOT_AFTER.
+    public var sortBy: ACMClientTypes.SortField?
+    /// The sort direction. Defaults to DESCENDING.
+    public var sortOrder: ACMClientTypes.InventorySortOrder?
+
+    public init(
+        filter: ACMClientTypes.InventoryFilterStatement? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        sortBy: ACMClientTypes.SortField? = nil,
+        sortOrder: ACMClientTypes.InventorySortOrder? = nil
+    ) {
+        self.filter = filter
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.sortBy = sortBy

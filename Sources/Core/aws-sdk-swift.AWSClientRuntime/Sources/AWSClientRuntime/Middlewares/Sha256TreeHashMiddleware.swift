@@ -8,8 +8,6 @@ import class Smithy.Context
 import SmithyHTTPAPI
 
 public struct Sha256TreeHashMiddleware<OperationStackInput, OperationStackOutput> {
-    public let id: String = "Sha256TreeHash"
-
     private let X_AMZ_SHA256_TREE_HASH_HEADER_NAME = "X-Amz-Sha256-Tree-Hash"
 
     private let X_AMZ_CONTENT_SHA256_HEADER_NAME = "X-Amz-Content-Sha256"

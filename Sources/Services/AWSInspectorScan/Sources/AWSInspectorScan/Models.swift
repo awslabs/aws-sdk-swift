@@ -263,16 +263,28 @@ extension InspectorScanClientTypes {
 public struct ScanSbomInput: Swift.Sendable {
     /// The output format for the vulnerability report.
     public var outputFormat: InspectorScanClientTypes.OutputFormat?
-    /// The JSON file for the SBOM you want to scan. The SBOM must be in CycloneDX 1.5 format. This format limits you to passing 2000 components before throwing a ValidException error.
+    /// The JSON file for the SBOM you want to scan. The SBOM must be in CycloneDX 1.5 format. This format limits you to passing 5000 components before throwing a ValidException error.
     /// This member is required.
     public var sbom: Smithy.Document?
+    /// Specifies whether to scan components that the SBOM identifies as duplicates. If true, the scan includes them. If false or not set, the scan skips them.
+    public var scanDuplicates: Swift.Bool?
+    /// Specifies whether to return only the ID and affected components for each vulnerability. The default is false.
+    public var truncated: Swift.Bool?
+    /// Specifies whether to return vendor advisory IDs as vulnerabilities when available. Currently supported for Amazon Linux 2023 only. The default is false.
+    public var useVendorAdvisories: Swift.Bool?
 
     public init(
         outputFormat: InspectorScanClientTypes.OutputFormat? = nil,
-        sbom: Smithy.Document? = nil
+        sbom: Smithy.Document? = nil,
+        scanDuplicates: Swift.Bool? = nil,
+        truncated: Swift.Bool? = nil,
+        useVendorAdvisories: Swift.Bool? = nil
     ) {
         self.outputFormat = outputFormat
         self.sbom = sbom
+        self.scanDuplicates = scanDuplicates
+        self.truncated = truncated
+        self.useVendorAdvisories = useVendorAdvisories
     }
 }
 
@@ -300,6 +312,9 @@ extension ScanSbomInput {
         guard let value else { return }
         try writer["outputFormat"].write(value.outputFormat)
         try writer["sbom"].write(value.sbom)
+        try writer["scanDuplicates"].write(value.scanDuplicates)
+        try writer["truncated"].write(value.truncated)
+        try writer["useVendorAdvisories"].write(value.useVendorAdvisories)
     }
 }
 

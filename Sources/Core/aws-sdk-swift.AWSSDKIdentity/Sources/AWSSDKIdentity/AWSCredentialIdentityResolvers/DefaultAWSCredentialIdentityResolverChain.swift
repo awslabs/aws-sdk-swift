@@ -5,11 +5,9 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 
-@_spi(FileBasedConfig) import AWSSDKCommon
 import struct Foundation.Date
 import struct Smithy.Attributes
 import struct Smithy.SwiftLogger
-@_spi(SmithyIdentity) import protocol SmithyIdentity.AWSCredentialIdentityResolvedByCRT
 import protocol SmithyIdentity.AWSCredentialIdentityResolver
 
 // swiftlint:disable type_name
@@ -31,61 +29,91 @@ import protocol SmithyIdentity.AWSCredentialIdentityResolver
 /// 4. ECS (IAM roles for tasks)
 /// 5. EC2 Instance Metadata (IMDSv2)
 ///
-/// The credentials retrieved from the chain are cached for 15 minutes.
-public actor DefaultAWSCredentialIdentityResolverChain: AWSCredentialIdentityResolver {
+/// Each source caches independently: environment credentials get plain expiry caching, web identity,
+/// ECS and IMDS each get a `CredentialsCache` with the full refresh lifecycle, and the profile
+/// resolver caches each of its own sources.
+public actor DefaultAWSCredentialIdentityResolverChain: AWSCredentialIdentityResolver, IdentityInvalidator {
+
+    /// sources are the chain's credential sources in resolution order, each already wrapped in the
+    /// caching appropriate to it.
+    private let sources: [any AWSCredentialIdentityResolver]
+
+    private let logger = SwiftLogger(label: "DefaultAWSCredentialIdentityResolverChain")
+
     /// Creates a credential identity resolver that uses the default AWS credential identity resolver chain used by most AWS SDKs.
-    typealias ResolverFactory = @Sendable () throws -> (any AWSCredentialIdentityResolver)
-
-    private let resolverFactories: [ResolverFactory]
-    private var cachedCredentials: AWSCredentialIdentity?
-
-    private let logger: SwiftLogger = SwiftLogger(label: "DefaultAWSCredentialIdentityResolverChain")
-
     public init() {
-        resolverFactories = [
-            { return ( EnvironmentAWSCredentialIdentityResolver()) },
-            { return ( try STSWebIdentityAWSCredentialIdentityResolver(source: .env)) },
-            { return ( ProfileAWSCredentialIdentityResolver()) },
-            { return ( ECSAWSCredentialIdentityResolver()) },
-            { return ( try IMDSAWSCredentialIdentityResolver()) }
+        self.init(now: { Date() })
+    }
+
+    /// Creates a resolver that passes the provided clock through to the caches it creates.  Intended for testing.
+    init(now: @escaping @Sendable () -> Date) {
+        self.sources = [
+            // 1. Environment static credentials: out of scope, plain expiry caching.
+            PlainExpiryCache(source: ClosureAWSCredentialIdentityResolver { identityProperties in
+                try await EnvironmentAWSCredentialIdentityResolver()
+                    .getIdentity(identityProperties: identityProperties)
+            }, now: now),
+            // 2. Environment STS web identity: in scope.
+            CredentialsCache(source: ClosureAWSCredentialIdentityResolver { identityProperties in
+                try await STSWebIdentityAWSCredentialIdentityResolver(source: .env)
+                    .getIdentity(identityProperties: identityProperties)
+            }, now: now),
+            // 3. Profile chain: caches its own sources.
+            ProfileAWSCredentialIdentityResolver(
+                profileName: nil,
+                configFilePath: nil,
+                credentialsFilePath: nil,
+                now: now
+            ),
+            // 4. ECS (IAM roles for tasks): in scope.
+            CredentialsCache(source: ClosureAWSCredentialIdentityResolver { identityProperties in
+                try await ECSAWSCredentialIdentityResolver()
+                    .getIdentity(identityProperties: identityProperties)
+            }, now: now),
+            // 5. EC2 Instance Metadata (IMDSv2): in scope.
+            CredentialsCache(source: ClosureAWSCredentialIdentityResolver { identityProperties in
+                try await IMDSAWSCredentialIdentityResolver()
+                    .getIdentity(identityProperties: identityProperties)
+            }, now: now),
         ]
     }
 
     public func getIdentity(identityProperties: Attributes?) async throws -> AWSCredentialIdentity {
-        if let cached = cachedCredentials, !shouldRefreshCredentials(expiration: cached.expiration) {
-            return cached
-        }
+        // deferredError holds the first non-recoverable or recoverable-while-valid credential error.
+        // It is surfaced only if no later source succeeds, so a failed token refresh (e.g. an ended
+        // SSO session) reaches its cache and its re-login path while still allowing fallback to
+        // later sources such as ECS or IMDS.
+        var deferredError: Error?
 
-        for index in 0..<resolverFactories.count {
+        for source in sources {
             do {
-                let resolver = try resolverFactories[index]()
-                let credentials = try await resolver.getIdentity(identityProperties: identityProperties)
-                cachedCredentials = credentials
-                return credentials
+                return try await source.getIdentity(identityProperties: identityProperties)
+            } catch let error as NonRecoverableCredentialError {
+                deferredError = deferredError ?? error
+                logger.debug("\(error)")
+            } catch let error as RecoverableWhileCachedValidError {
+                deferredError = deferredError ?? error
+                logger.debug("\(error)")
             } catch {
-                // Log error & continue to the next resolver factory.
+                // Log error & continue to the next source.
                 logger.debug(error.localizedDescription)
             }
         }
 
-        // None of the resolvers successfully resolved credentials.
-        // Throw a descriptive error.
+        if let deferredError { throw deferredError }
+
+        // None of the sources successfully resolved credentials.
         throw AWSCredentialIdentityResolverError.failedToResolveAWSCredentials(
-            "DefaultAWSCredentialIdentityRsolverChain: "
+            "DefaultAWSCredentialIdentityResolverChain: "
             + "Failed to resolve credentials."
         )
     }
 
-    private func shouldRefreshCredentials(expiration: Date?) -> Bool {
-        guard let expiration else {
-            return false // No expiration provided, assume no refresh is needed
+    func invalidate(_ identity: AWSCredentialIdentity) async {
+        for source in sources {
+            guard let invalidator = source as? IdentityInvalidator else { continue }
+            await invalidator.invalidate(identity)
         }
-
-        let now = Date()
-        let fiveMinutesBeforeExpiration = expiration.addingTimeInterval(-300)
-
-        // Return true if now is after (expiration - 5 minutes).
-        return now >= fiveMinutesBeforeExpiration
     }
 }
 

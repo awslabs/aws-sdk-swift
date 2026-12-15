@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.deadline#Deadline",
+    "modelPath": "codegen/sdk-codegen/aws-models/deadline.json"
+}

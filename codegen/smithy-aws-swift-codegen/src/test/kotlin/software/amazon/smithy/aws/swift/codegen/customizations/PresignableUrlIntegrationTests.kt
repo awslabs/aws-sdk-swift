@@ -35,8 +35,6 @@ class PresignableUrlIntegrationTests {
         contents.shouldSyntacticSanityCheck()
         val expectedContents = """
 public struct PutObjectPresignedURLMiddleware {
-    public let id: Swift.String = "PutObjectPresignedURLMiddleware"
-
     public init() {}
 }
 extension PutObjectPresignedURLMiddleware: Smithy.RequestMessageSerializer {

@@ -10,8 +10,6 @@ import class Smithy.Context
 import SmithyHTTPAPI
 
 public struct UserAgentMiddleware<OperationStackInput, OperationStackOutput> {
-    public let id: String = "UserAgentHeader"
-
     private let USER_AGENT: String = "User-Agent"
 
     let serviceID: String

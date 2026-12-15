@@ -361,7 +361,7 @@ public struct BatchGetMemberAccountDetailsOutput: Swift.Sendable {
 }
 
 public struct CancelMembershipInput: Swift.Sendable {
-    /// Required element used in combination with CancelMembershipRequest to identify the membership ID to cancel.
+    /// The unique identifier of the membership to cancel.
     /// This member is required.
     public var membershipId: Swift.String?
 
@@ -373,7 +373,7 @@ public struct CancelMembershipInput: Swift.Sendable {
 }
 
 public struct CancelMembershipOutput: Swift.Sendable {
-    /// The response element providing responses for requests to CancelMembershipRequest.
+    /// The unique identifier of the membership that was canceled.
     /// This member is required.
     public var membershipId: Swift.String?
 
@@ -1282,12 +1282,12 @@ public struct ListCommentsOutput: Swift.Sendable {
 }
 
 public struct ListInvestigationsInput: Swift.Sendable {
-    /// Investigation performed by an agent for a security incident per caseID
+    /// Required element that specifies the unique identifier of the case for which to list investigations.
     /// This member is required.
     public var caseId: Swift.String?
-    /// Investigation performed by an agent for a security incident request, returning max results
+    /// Optional element for ListInvestigations to limit the number of responses.
     public var maxResults: Swift.Int?
-    /// Investigation performed by an agent for a security incident request
+    /// An optional string that, if supplied, must be copied from the output of a previous call to ListInvestigations. When provided in this manner, the API fetches the next page of results.
     public var nextToken: Swift.String?
 
     public init(
@@ -1332,13 +1332,13 @@ extension SecurityIRClientTypes {
 
 extension SecurityIRClientTypes {
 
-    /// Represents user feedback for an investigation result. This structure captures the user's evaluation of the investigation's quality, usefulness, and any additional comments.
+    /// Contains user feedback about an investigation action, including ratings and comments to help improve investigation quality.
     public struct InvestigationFeedback: Swift.Sendable {
-        /// Optional user comments providing additional context about the investigation feedback. This allows users to explain their rating or provide suggestions for improvement.
+        /// Optional text feedback providing additional details about the usefulness rating or suggestions for improvement.
         public var comment: Swift.String?
-        /// ISO 8601 timestamp when the feedback was submitted. This records when the user provided their assessment of the investigation results.
+        /// The timestamp when the feedback was submitted.
         public var submittedAt: Foundation.Date?
-        /// User assessment of the investigation result's quality and helpfulness. This rating indicates how valuable the investigation findings were in addressing the case.
+        /// A rating indicating how useful the investigation action was to the user.
         public var usefulness: SecurityIRClientTypes.UsefulnessRating?
 
         public init(
@@ -1396,26 +1396,26 @@ extension SecurityIRClientTypes {
 
 extension SecurityIRClientTypes {
 
-    /// Represents an investigation action performed within a case. This structure captures the details of an automated or manual investigation, including its status, results, and user feedback.
+    /// Represents a specific action or recommendation generated during a security investigation. Investigation actions provide guidance on steps to take in response to security incidents.
     public struct InvestigationAction: Swift.Sendable {
-        /// The type of investigation action being performed. This categorizes the investigation method or approach used in the case.
+        /// The type or category of the investigation action, indicating the nature of the recommended step (e.g., containment, remediation, analysis).
         /// This member is required.
         public var actionType: SecurityIRClientTypes.ActionType?
-        /// Detailed investigation results in rich markdown format. This field contains the comprehensive findings, analysis, and conclusions from the investigation.
+        /// Detailed information about the investigation action, including specific steps, context, and guidance for implementation.
         /// This member is required.
         public var content: Swift.String?
-        /// User feedback for this investigation result. This contains the user's assessment and comments about the quality and usefulness of the investigation findings.
+        /// User feedback associated with this investigation action, including usefulness ratings and comments.
         public var feedback: SecurityIRClientTypes.InvestigationFeedback?
-        /// The unique identifier for this investigation action. This ID is used to track and reference the specific investigation throughout its lifecycle.
+        /// The unique identifier of the investigation to which this action belongs.
         /// This member is required.
         public var investigationId: Swift.String?
-        /// ISO 8601 timestamp of the most recent status update. This indicates when the investigation was last modified or when its status last changed.
+        /// The timestamp when the investigation action was last modified or updated.
         /// This member is required.
         public var lastUpdated: Foundation.Date?
-        /// The current execution status of the investigation. This indicates whether the investigation is pending, in progress, completed, or failed.
+        /// The current status of the investigation action (e.g., pending, in progress, completed, dismissed).
         /// This member is required.
         public var status: SecurityIRClientTypes.ExecutionStatus?
-        /// Human-readable summary of the investigation focus. This provides a brief description of what the investigation is examining or analyzing.
+        /// A brief, descriptive title summarizing the investigation action.
         /// This member is required.
         public var title: Swift.String?
 
@@ -1440,10 +1440,10 @@ extension SecurityIRClientTypes {
 }
 
 public struct ListInvestigationsOutput: Swift.Sendable {
-    /// Investigation performed by an agent for a security incid…Unique identifier for the specific investigation>
+    /// A list of investigation actions associated with the returned investigations. Each action represents a specific step or activity performed during the investigation process.
     /// This member is required.
     public var investigationActions: [SecurityIRClientTypes.InvestigationAction]?
-    /// Investigation performed by an agent for a security incident for next Token
+    /// An optional string that, if supplied on subsequent calls to ListInvestigations, allows the API to fetch the next page of results.
     public var nextToken: Swift.String?
 
     public init(
@@ -1456,15 +1456,15 @@ public struct ListInvestigationsOutput: Swift.Sendable {
 }
 
 public struct SendFeedbackInput: Swift.Sendable {
-    /// Send feedback based on request caseID
+    /// Required element that specifies the unique identifier of the case for which to submit feedback.
     /// This member is required.
     public var caseId: Swift.String?
-    /// Send feedback based on request comments
+    /// Optional text feedback providing additional context or details about the usefulness rating. This can include specific suggestions for improvement or explanations of the rating.
     public var comment: Swift.String?
-    /// Send feedback based on request result ID
+    /// The unique identifier of the investigation result or action for which feedback is being provided.
     /// This member is required.
     public var resultId: Swift.String?
-    /// Required enum value indicating user assessment of result q.....
+    /// A rating indicating how useful the investigation result or action was. This helps improve future recommendations and investigation quality.
     /// This member is required.
     public var usefulness: SecurityIRClientTypes.UsefulnessRating?
 
@@ -1481,6 +1481,7 @@ public struct SendFeedbackInput: Swift.Sendable {
     }
 }
 
+/// The response from the SendFeedback operation.
 public struct SendFeedbackOutput: Swift.Sendable {
 
     public init() { }
@@ -1492,7 +1493,7 @@ public struct UpdateCaseInput: Swift.Sendable {
     /// Required element for UpdateCase to identify the case ID for updates.
     /// This member is required.
     public var caseId: Swift.String?
-    /// Update the case request with case metadata
+    /// Metadata entries to update for the case. This allows you to modify custom key-value pairs associated with the case for organizational and tracking purposes.
     public var caseMetadata: [SecurityIRClientTypes.CaseMetadataEntry]?
     /// Optional element for UpdateCase to provide content for the description field.
     public var description: Swift.String?
@@ -1687,7 +1688,7 @@ public struct UpdateResolverTypeInput: Swift.Sendable {
     /// Required element for UpdateResolverType to identify the case to update.
     /// This member is required.
     public var caseId: Swift.String?
-    /// Required element for UpdateResolverType to identify the new resolver.
+    /// Required element for UpdateResolverType to identify the new resolver. Valid values are AWS (for AWS-supported) or Self (for Self-managed). Note that you can only transition from Self-managed to AWS-supported. Attempting to change an AWS-supported case to Self-managed will result in an error.
     /// This member is required.
     public var resolverType: SecurityIRClientTypes.ResolverType?
 
@@ -1706,7 +1707,7 @@ public struct UpdateResolverTypeOutput: Swift.Sendable {
     public var caseId: Swift.String?
     /// Response element for UpdateResolver identifying the current status of the case.
     public var caseStatus: SecurityIRClientTypes.CaseStatus?
-    /// Response element for UpdateResolver identifying the current resolver of the case.
+    /// Response element for UpdateResolver identifying the current resolver of the case. This value will be AWS after a successful transition from Self-managed to AWS-supported.
     public var resolverType: SecurityIRClientTypes.ResolverType?
 
     public init(
@@ -1791,7 +1792,7 @@ extension SecurityIRClientTypes {
     }
 }
 
-///
+/// Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
 public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
@@ -1923,7 +1924,7 @@ public struct CreateMembershipInput: Swift.Sendable {
     /// Required element used in combination with CreateMembership to create a name for the membership.
     /// This member is required.
     public var membershipName: Swift.String?
-    /// Optional element to enable the monitoring and investigation opt-in features for the service.
+    /// A list of optional features to enable for the membership. These features provide additional capabilities beyond the standard membership functionality.
     public var optInFeatures: [SecurityIRClientTypes.OptInFeature]?
     /// Optional element for customer configured tags.
     public var tags: [Swift.String: Swift.String]?
@@ -1992,13 +1993,13 @@ extension SecurityIRClientTypes {
 }
 
 public struct GetFindingMetricsInput: Swift.Sendable {
-    /// The end of the day-aligned UTC window, inclusive.
+    /// The end of the date range to retrieve metrics for. This value is the end of a day-aligned UTC window and is inclusive.
     /// This member is required.
     public var endDate: Foundation.Date?
-    /// The membership ID to retrieve metrics for.
+    /// The unique identifier of the membership to retrieve finding-lifecycle metrics for.
     /// This member is required.
     public var membershipId: Swift.String?
-    /// The start of the day-aligned UTC window, inclusive.
+    /// The start of the date range to retrieve metrics for. This value is the beginning of a day-aligned UTC window and is inclusive.
     /// This member is required.
     public var startDate: Foundation.Date?
 
@@ -2045,9 +2046,15 @@ public struct GetFindingMetricsOutput: Swift.Sendable {
     /// The number of triaged findings that were closed as false positives during the requested date range.
     /// This member is required.
     public var findingsTriagedFalsePositive: Swift.Int?
+    /// The number of findings whose triage was in progress during the requested date range. These are findings that have been triaged but do not yet have a triage outcome: they have not been sent to investigation, classified as posture, or closed as a triage false positive. Optional (additive): older producers deployed before the Clio service change will omit it.
+    public var findingsTriagedInProgress: Swift.Int?
     /// The number of findings confirmed as true positives during the requested date range.
     /// This member is required.
     public var findingsTruePositive: Swift.Int?
+    /// The number of findings triaged as posture or low-fidelity during the requested date range. These are findings that were triaged out as posture/low-fidelity (triage result "Other") rather than progressing to an investigation. Optional (additive): older producers deployed before the Clio service change will omit it.
+    public var postureFindings: Swift.Int?
+    /// The total number of findings attached to an investigation during the requested date range, before deduplicating to origin findings. This is the wide end of the investigation flow; findingsInvestigated is the deduplicated (origin-finding) subset. Optional (additive): older producers deployed before the Clio service change will omit it.
+    public var totalFindingsInvestigated: Swift.Int?
 
     public init(
         findingsEscalated: Swift.Int? = nil,
@@ -2060,7 +2067,10 @@ public struct GetFindingMetricsOutput: Swift.Sendable {
         findingsInvestigatedInProgress: Swift.Int? = nil,
         findingsTriaged: Swift.Int? = nil,
         findingsTriagedFalsePositive: Swift.Int? = nil,
-        findingsTruePositive: Swift.Int? = nil
+        findingsTriagedInProgress: Swift.Int? = nil,
+        findingsTruePositive: Swift.Int? = nil,
+        postureFindings: Swift.Int? = nil,
+        totalFindingsInvestigated: Swift.Int? = nil
     ) {
         self.findingsEscalated = findingsEscalated
         self.findingsEscalatedFalsePositive = findingsEscalatedFalsePositive
@@ -2072,7 +2082,10 @@ public struct GetFindingMetricsOutput: Swift.Sendable {
         self.findingsInvestigatedInProgress = findingsInvestigatedInProgress
         self.findingsTriaged = findingsTriaged
         self.findingsTriagedFalsePositive = findingsTriagedFalsePositive
+        self.findingsTriagedInProgress = findingsTriagedInProgress
         self.findingsTruePositive = findingsTruePositive
+        self.postureFindings = postureFindings
+        self.totalFindingsInvestigated = totalFindingsInvestigated
     }
 }
 
@@ -2422,7 +2435,7 @@ extension SecurityIRClientTypes {
     }
 }
 
-///
+/// Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
 public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
@@ -2521,11 +2534,7 @@ public struct UpdateMembershipInput: Swift.Sendable {
     public var membershipName: Swift.String?
     /// Optional element for UpdateMembership to enable or disable opt-in features for the service.
     public var optInFeatures: [SecurityIRClientTypes.OptInFeature]?
-    /// The undoMembershipCancellation parameter is a boolean flag that indicates whether to reverse a previously requested membership cancellation. When set to true, this will revoke the cancellation request and maintain the membership status. This parameter is optional and can be used in scenarios where you need to restore a membership that was marked for cancellation but hasn't been fully terminated yet.
-    ///
-    /// * If set to true, the cancellation request will be revoked
-    ///
-    /// * If set to false the service will throw a ValidationException.
+    /// When set to true, reverses a previous membership cancellation and restores the membership to active status.
     public var undoMembershipCancellation: Swift.Bool?
 
     public init(
@@ -3322,7 +3331,10 @@ extension GetFindingMetricsOutput {
         value.findingsInvestigatedInProgress = try reader["findingsInvestigatedInProgress"].readIfPresent() ?? 0
         value.findingsTriaged = try reader["findingsTriaged"].readIfPresent() ?? 0
         value.findingsTriagedFalsePositive = try reader["findingsTriagedFalsePositive"].readIfPresent() ?? 0
+        value.findingsTriagedInProgress = try reader["findingsTriagedInProgress"].readIfPresent()
         value.findingsTruePositive = try reader["findingsTruePositive"].readIfPresent() ?? 0
+        value.postureFindings = try reader["postureFindings"].readIfPresent()
+        value.totalFindingsInvestigated = try reader["totalFindingsInvestigated"].readIfPresent()
         return value
     }
 }

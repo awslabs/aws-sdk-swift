@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.servicecatalogappregistry#AWS242AppRegistry",
+    "modelPath": "codegen/sdk-codegen/aws-models/service-catalog-appregistry.json"
+}

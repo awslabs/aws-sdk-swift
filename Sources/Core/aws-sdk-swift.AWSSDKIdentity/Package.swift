@@ -35,6 +35,7 @@ let package = Package(
                 .product(name: "SmithyIdentity", package: "smithy-swift"),
                 .product(name: "SmithyIdentityAPI", package: "smithy-swift"),
                 .product(name: "SmithyHTTPAPI", package: "smithy-swift"),
+                .product(name: "SmithyHTTPAuthAPI", package: "smithy-swift"),
                 .product(name: "AWSSDKCommon", package: "aws-sdk-swift.AWSSDKCommon"),
                 "InternalAWSCognitoIdentity",
                 "InternalAWSSSO",
@@ -139,8 +140,13 @@ let package = Package(
             name: "AWSSDKIdentityTests",
             dependencies: [
                 "AWSSDKIdentity",
+                .product(name: "ClientRuntime", package: "smithy-swift"),
                 .product(name: "Smithy", package: "smithy-swift"),
+                .product(name: "SmithyHTTPAPI", package: "smithy-swift"),
+                .product(name: "SmithyHTTPAuthAPI", package: "smithy-swift"),
                 .product(name: "SmithyIdentity", package: "smithy-swift"),
+                .product(name: "SmithyRetries", package: "smithy-swift"),
+                .product(name: "SmithyRetriesAPI", package: "smithy-swift"),
             ],
             path: "Tests/AWSSDKIdentityTests",
             resources: [.process("Resources")]

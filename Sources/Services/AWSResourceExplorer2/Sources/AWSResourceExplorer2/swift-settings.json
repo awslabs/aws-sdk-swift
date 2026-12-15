@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.resourceexplorer2#ResourceExplorer",
+    "modelPath": "codegen/sdk-codegen/aws-models/resource-explorer-2.json"
+}

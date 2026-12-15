@@ -13,8 +13,6 @@ private let AMZ_SDK_INVOCATION_ID_HEADER = "amz-sdk-invocation-id"
 
 /// Adds the amz-sdk-invocation-id header to requests.
 public struct AmzSdkInvocationIdMiddleware<InputType, OperationStackOutput> {
-    public var id: String { "AmzSdkInvocationId" }
-
     // The UUID string used to uniquely identify an API call and all of its subsequent retries.
     private let invocationId = UUID().uuidString.lowercased()
 

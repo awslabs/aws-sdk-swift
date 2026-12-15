@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.elasticloadbalancingv2#ElasticLoadBalancing_v10",
+    "modelPath": "codegen/sdk-codegen/aws-models/elastic-load-balancing-v2.json"
+}

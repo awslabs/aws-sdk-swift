@@ -10,7 +10,6 @@ import class Smithy.Context
 import SmithyHTTPAPI
 
 public struct Route53TrimHostedZoneMiddleware<Input, Output> {
-    public let id: Swift.String = "Route53TrimHostedZoneMiddleware"
     private let prefixes = ["/hostedzone/", "hostedzone/", "/hostedzone", "hostedzone"]
 
     private let hostedZoneIDKeyPath: WritableKeyPath<Input, String?>

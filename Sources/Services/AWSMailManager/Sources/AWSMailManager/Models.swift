@@ -216,11 +216,56 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, ClientR
     }
 }
 
+extension MailManagerClientTypes {
+
+    public enum ValidationExceptionReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case cannotAccessSecret
+        case cannotDecryptSecret
+        case secretHasIncorrectFormat
+        case secretNotFound
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ValidationExceptionReason] {
+            return [
+                .cannotAccessSecret,
+                .cannotDecryptSecret,
+                .secretHasIncorrectFormat,
+                .secretNotFound
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .cannotAccessSecret: return "CANNOT_ACCESS_SECRET"
+            case .cannotDecryptSecret: return "CANNOT_DECRYPT_SECRET"
+            case .secretHasIncorrectFormat: return "SECRET_HAS_INCORRECT_FORMAT"
+            case .secretNotFound: return "SECRET_NOT_FOUND"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
 /// The request validation has failed. For details, see the accompanying error message.
 public struct ValidationException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
+        /// The reason that the validation failed. This field is present only when the failure has a specific reason. Valid values:
+        ///
+        /// * SECRET_NOT_FOUND – The secret with the specified Amazon Resource Name (ARN) does not exist, or it is in a different Region.
+        ///
+        /// * CANNOT_ACCESS_SECRET – The resource policy of the secret does not allow access to the secret.
+        ///
+        /// * CANNOT_DECRYPT_SECRET – The KMS key of the secret cannot decrypt the secret.
+        ///
+        /// * SECRET_HAS_INCORRECT_FORMAT – The content of the secret is in a format that Amazon SES does not understand.
+        public internal(set) var reason: MailManagerClientTypes.ValidationExceptionReason? = nil
     }
 
     public internal(set) var properties = Properties()
@@ -233,9 +278,11 @@ public struct ValidationException: ClientRuntime.ModeledError, ClientRuntime.Ser
     public var requestID: Swift.String?
 
     public init(
-        message: Swift.String? = nil
+        message: Swift.String? = nil,
+        reason: MailManagerClientTypes.ValidationExceptionReason? = nil
     ) {
         self.properties.message = message
+        self.properties.reason = reason
     }
 }
 
@@ -711,6 +758,46 @@ public struct ListAddressListsOutput: Swift.Sendable {
 
 extension MailManagerClientTypes {
 
+    /// The Amazon Bedrock AgentCore harness that generates the reply.
+    public struct AgentCoreHarnessReplyEngine: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the AgentCore harness that generates the reply.
+        /// This member is required.
+        public var agentHarnessArn: Swift.String?
+        /// The name of the AgentCore harness endpoint. AgentCore uses DEFAULT when you omit this value.
+        public var harnessQualifier: Swift.String?
+
+        public init(
+            agentHarnessArn: Swift.String? = nil,
+            harnessQualifier: Swift.String? = nil
+        ) {
+            self.agentHarnessArn = agentHarnessArn
+            self.harnessQualifier = harnessQualifier
+        }
+    }
+}
+
+extension MailManagerClientTypes {
+
+    /// The Amazon Bedrock AgentCore Runtime that generates the reply.
+    public struct AgentCoreRuntimeReplyEngine: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the AgentCore Runtime that generates the reply.
+        /// This member is required.
+        public var agentRuntimeArn: Swift.String?
+        /// The name of the AgentCore Runtime endpoint. AgentCore uses DEFAULT when you omit this value.
+        public var runtimeQualifier: Swift.String?
+
+        public init(
+            agentRuntimeArn: Swift.String? = nil,
+            runtimeQualifier: Swift.String? = nil
+        ) {
+            self.agentRuntimeArn = agentRuntimeArn
+            self.runtimeQualifier = runtimeQualifier
+        }
+    }
+}
+
+extension MailManagerClientTypes {
+
     /// The result of an analysis can be used in conditions to trigger actions. Analyses can inspect the email content and report a certain aspect of the email.
     public struct Analysis: Swift.Sendable {
         /// The Amazon Resource Name (ARN) of an Add On.
@@ -904,6 +991,10 @@ extension MailManagerClientTypes {
         case envelopeFrom
         case envelopeTo
         case from
+        case inReplyTo
+        case messageId
+        case references
+        case replyTo
         case subject
         case to
         case sdkUnknown(Swift.String)
@@ -914,6 +1005,10 @@ extension MailManagerClientTypes {
                 .envelopeFrom,
                 .envelopeTo,
                 .from,
+                .inReplyTo,
+                .messageId,
+                .references,
+                .replyTo,
                 .subject,
                 .to
             ]
@@ -930,6 +1025,10 @@ extension MailManagerClientTypes {
             case .envelopeFrom: return "ENVELOPE_FROM"
             case .envelopeTo: return "ENVELOPE_TO"
             case .from: return "FROM"
+            case .inReplyTo: return "IN_REPLY_TO"
+            case .messageId: return "MESSAGE_ID"
+            case .references: return "REFERENCES"
+            case .replyTo: return "REPLY_TO"
             case .subject: return "SUBJECT"
             case .to: return "TO"
             case let .sdkUnknown(s): return s
@@ -1027,6 +1126,141 @@ extension MailManagerClientTypes {
         ) {
             self.include = include
             self.unless = unless
+        }
+    }
+}
+
+extension MailManagerClientTypes {
+
+    /// How a thread entry links to its parent. ParentArchivedMessageId is absent for ROOT, UNLINKED, and CONFLICT. This value lets a client tell a conversation root from an entry whose parent is not in this archive or matches more than one archived message, so it can show holes in the tree.
+    public enum ArchiveThreadLinkState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The entry has a parent, and more than one entry of the thread matches it.
+        case conflict
+        /// Exactly one entry of the thread is the parent.
+        case linked
+        /// The entry has no parent.
+        case root
+        /// The entry has a parent, and no entry of the thread is that parent.
+        case unlinked
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ArchiveThreadLinkState] {
+            return [
+                .conflict,
+                .linked,
+                .root,
+                .unlinked
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .conflict: return "CONFLICT"
+            case .linked: return "LINKED"
+            case .root: return "ROOT"
+            case .unlinked: return "UNLINKED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MailManagerClientTypes {
+
+    /// Contains information about one archived message in a thread, including its identifier, timestamp, and link state.
+    public struct ArchiveThreadMessage: Swift.Sendable {
+        /// The archived message ID of the entry. You can use this ID with GetArchiveMessage and GetArchiveMessageContent.
+        /// This member is required.
+        public var archivedMessageId: Swift.String?
+        /// How the entry relates to its parent entry in the thread. This is a logical parent-child relationship, not a hyperlink. Valid values:
+        ///
+        /// * ROOT – The entry has no parent.
+        ///
+        /// * LINKED – Exactly one entry of the thread is the parent.
+        ///
+        /// * UNLINKED – The entry has a parent, but no entry of the thread is that parent.
+        ///
+        /// * CONFLICT – The entry has a parent, and more than one entry of the thread matches it.
+        /// This member is required.
+        public var linkState: MailManagerClientTypes.ArchiveThreadLinkState?
+        /// The archived message ID of the parent entry. This member is present only when LinkState is LINKED. When the thread Status is TRUNCATED, the parent can be outside Messages.
+        public var parentArchivedMessageId: Swift.String?
+        /// The time that orders the entry in the thread.
+        /// This member is required.
+        public var receivedTimestamp: Foundation.Date?
+
+        public init(
+            archivedMessageId: Swift.String? = nil,
+            linkState: MailManagerClientTypes.ArchiveThreadLinkState? = nil,
+            parentArchivedMessageId: Swift.String? = nil,
+            receivedTimestamp: Foundation.Date? = nil
+        ) {
+            self.archivedMessageId = archivedMessageId
+            self.linkState = linkState
+            self.parentArchivedMessageId = parentArchivedMessageId
+            self.receivedTimestamp = receivedTimestamp
+        }
+    }
+}
+
+extension MailManagerClientTypes {
+
+    /// Whether a thread holds every archived message of the conversation.
+    public enum ArchiveThreadStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Messages holds every archived message of the conversation.
+        case complete
+        /// The conversation has more archived messages than Messages holds. Messages holds the entries around the requested message, or the newest entries when the requested message has no entry. Maps from the internal PARTIAL value.
+        case truncated
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ArchiveThreadStatus] {
+            return [
+                .complete,
+                .truncated
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .complete: return "COMPLETE"
+            case .truncated: return "TRUNCATED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MailManagerClientTypes {
+
+    /// Contains the archived messages that belong to one conversation in one archive, along with status information about completeness.
+    public struct ArchiveMessageThread: Swift.Sendable {
+        /// The entries of the thread, ordered by ReceivedTimestamp and then by ArchivedMessageId. When Status is TRUNCATED, this list holds at most 100 consecutive entries around the requested message.
+        /// This member is required.
+        public var messages: [MailManagerClientTypes.ArchiveThreadMessage]?
+        /// Specifies whether Messages holds every archived message of the conversation. Valid values:
+        ///
+        /// * COMPLETE – Messages holds every archived message of the conversation.
+        ///
+        /// * TRUNCATED – The conversation has more archived messages than Messages holds.
+        /// This member is required.
+        public var status: MailManagerClientTypes.ArchiveThreadStatus?
+
+        public init(
+            messages: [MailManagerClientTypes.ArchiveThreadMessage]? = nil,
+            status: MailManagerClientTypes.ArchiveThreadStatus? = nil
+        ) {
+            self.messages = messages
+            self.status = status
         }
     }
 }
@@ -2032,6 +2266,74 @@ extension MailManagerClientTypes {
 
 extension MailManagerClientTypes {
 
+    /// The Amazon Web Services Lambda function that generates the reply.
+    public struct LambdaReplyEngine: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the Lambda function to invoke.
+        /// This member is required.
+        public var functionArn: Swift.String?
+
+        public init(
+            functionArn: Swift.String? = nil
+        ) {
+            self.functionArn = functionArn
+        }
+    }
+}
+
+extension MailManagerClientTypes {
+
+    /// The engine that generates the reply. You must specify exactly one member.
+    public enum ReplyEngine: Swift.Sendable {
+        /// An Amazon Web Services Lambda function that generates the reply.
+        case lambda(MailManagerClientTypes.LambdaReplyEngine)
+        /// An Amazon Bedrock AgentCore Runtime that generates the reply.
+        case agentcoreruntime(MailManagerClientTypes.AgentCoreRuntimeReplyEngine)
+        /// An Amazon Bedrock AgentCore harness that generates the reply.
+        case agentcoreharness(MailManagerClientTypes.AgentCoreHarnessReplyEngine)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension MailManagerClientTypes {
+
+    /// The action to reply to the sender of the email. When executed, this action sends the email to the engine that you specify. The engine generates the reply, or tells the action not to send a reply. The action sends the reply with Amazon SES. The action does not send a reply if the sender of the email is not authenticated, or if the email is an automatic message, such as a bulk or auto-submitted email. A rule can have one Reply action. A rule set can have up to 10 Reply actions.
+    public struct ReplyAction: Swift.Sendable {
+        /// A policy that states what to do in the case of failure. The action will fail if there are configuration errors. For example, the engine no longer exists.
+        public var actionFailurePolicy: MailManagerClientTypes.ActionFailurePolicy?
+        /// The name of the Amazon SES configuration set to use when sending the reply.
+        public var configurationSetName: Swift.String?
+        /// The engine that generates the reply.
+        /// This member is required.
+        public var engine: MailManagerClientTypes.ReplyEngine?
+        /// The email address that the reply is sent from. You can include a display name. For example, Example Support <support@example.com>. The value can have a maximum of 998 characters and cannot contain carriage returns or line feeds.
+        /// This member is required.
+        public var fromEmailAddress: Swift.String?
+        /// The maximum time in minutes that the email processing can be retried if the reply fails. The maximum value is 2160 minutes (36 hours).
+        public var retryTimeMinutes: Swift.Int?
+        /// The Amazon Resource Name (ARN) of the IAM role to use to invoke the engine and to send the reply.
+        /// This member is required.
+        public var roleArn: Swift.String?
+
+        public init(
+            actionFailurePolicy: MailManagerClientTypes.ActionFailurePolicy? = nil,
+            configurationSetName: Swift.String? = nil,
+            engine: MailManagerClientTypes.ReplyEngine? = nil,
+            fromEmailAddress: Swift.String? = nil,
+            retryTimeMinutes: Swift.Int? = nil,
+            roleArn: Swift.String? = nil
+        ) {
+            self.actionFailurePolicy = actionFailurePolicy
+            self.configurationSetName = configurationSetName
+            self.engine = engine
+            self.fromEmailAddress = fromEmailAddress
+            self.retryTimeMinutes = retryTimeMinutes
+            self.roleArn = roleArn
+        }
+    }
+}
+
+extension MailManagerClientTypes {
+
     /// Sends the email to the internet using the ses:SendRawEmail API.
     public struct SendAction: Swift.Sendable {
         /// A policy that states what to do in the case of failure. The action will fail if there are configuration errors. For example, the caller does not have the permissions to call the sendRawEmail API.
@@ -2111,6 +2413,8 @@ extension MailManagerClientTypes {
         case bounce(MailManagerClientTypes.BounceAction)
         /// This action invokes an Amazon Web Services Lambda function to process the email.
         case invokelambda(MailManagerClientTypes.InvokeLambdaAction)
+        /// This action sends a reply to the sender of the email. An engine that you specify generates the reply. The engine is an Amazon Web Services Lambda function or an Amazon Bedrock AgentCore Runtime.
+        case reply(MailManagerClientTypes.ReplyAction)
         case sdkUnknown(Swift.String)
     }
 }
@@ -2195,7 +2499,7 @@ extension MailManagerClientTypes {
         /// The address lists that will be used for evaluation.
         /// This member is required.
         public var addressLists: [Swift.String]?
-        /// The email attribute that needs to be evaluated against the address list.
+        /// The email attribute that needs to be evaluated against the address list. RECIPIENT checks each envelope recipient separately. TO and CC check the message headers, which are the same for every recipient, so the condition is true for all recipients if any header address is on the address list.
         /// This member is required.
         public var attribute: MailManagerClientTypes.RuleAddressListEmailAttribute?
 
@@ -2877,7 +3181,7 @@ extension MailManagerClientTypes {
 
 extension MailManagerClientTypes {
 
-    /// A rule contains conditions, "unless conditions" and actions. For each envelope recipient of an email, if all conditions match and none of the "unless conditions" match, then all of the actions are executed sequentially. If no conditions are provided, the rule always applies and the actions are implicitly executed. If only "unless conditions" are provided, the rule applies if the email does not match the evaluation of the "unless conditions".
+    /// A rule contains conditions, "unless conditions" and actions. For each envelope recipient of an email, if all conditions match and none of the "unless conditions" match, then all of the actions are executed sequentially. Conditions on TO or CC check the message headers, which are the same for every recipient; use RECIPIENT to evaluate each recipient separately. If no conditions are provided, the rule always applies and the actions are implicitly executed. If only "unless conditions" are provided, the rule applies if the email does not match the evaluation of the "unless conditions".
     public struct Rule: Swift.Sendable {
         /// The list of actions to execute when the conditions match the incoming email, and none of the "unless conditions" match.
         /// This member is required.
@@ -4000,15 +4304,19 @@ public struct GetArchiveMessageOutput: Swift.Sendable {
     public var messageDownloadLink: Swift.String?
     /// The metadata about the email.
     public var metadata: MailManagerClientTypes.Metadata?
+    /// The conversation of the message in this archive. This member is absent when the message has no conversation.
+    public var thread: MailManagerClientTypes.ArchiveMessageThread?
 
     public init(
         envelope: MailManagerClientTypes.Envelope? = nil,
         messageDownloadLink: Swift.String? = nil,
-        metadata: MailManagerClientTypes.Metadata? = nil
+        metadata: MailManagerClientTypes.Metadata? = nil,
+        thread: MailManagerClientTypes.ArchiveMessageThread? = nil
     ) {
         self.envelope = envelope
         self.messageDownloadLink = messageDownloadLink
         self.metadata = metadata
+        self.thread = thread
     }
 }
 
@@ -4209,6 +4517,10 @@ extension MailManagerClientTypes {
         public var receivedHeaders: [Swift.String]?
         /// The timestamp of when the email was received.
         public var receivedTimestamp: Foundation.Date?
+        /// The message IDs in the References header. The list has at most 100 entries.
+        public var references: [Swift.String]?
+        /// The email addresses in the Reply-To header. The list has at most 100 entries.
+        public var replyTo: [Swift.String]?
         /// The name of the host from which the email was received.
         public var senderHostname: Swift.String?
         /// * Mail archived with Mail Manager: The IP address of the client that connects to the ingress endpoint.
@@ -4240,6 +4552,8 @@ extension MailManagerClientTypes {
             messageId: Swift.String? = nil,
             receivedHeaders: [Swift.String]? = nil,
             receivedTimestamp: Foundation.Date? = nil,
+            references: [Swift.String]? = nil,
+            replyTo: [Swift.String]? = nil,
             senderHostname: Swift.String? = nil,
             senderIpAddress: Swift.String? = nil,
             sourceArn: Swift.String? = nil,
@@ -4260,6 +4574,8 @@ extension MailManagerClientTypes {
             self.messageId = messageId
             self.receivedHeaders = receivedHeaders
             self.receivedTimestamp = receivedTimestamp
+            self.references = references
+            self.replyTo = replyTo
             self.senderHostname = senderHostname
             self.senderIpAddress = senderIpAddress
             self.sourceArn = sourceArn
@@ -4747,9 +5063,13 @@ extension MailManagerClientTypes {
         /// A user friendly name for the ingress endpoint resource.
         /// This member is required.
         public var ingressPointName: Swift.String?
+        /// The identifier of the rule set resource associated with the ingress endpoint.
+        public var ruleSetId: Swift.String?
         /// The status of the ingress endpoint resource.
         /// This member is required.
         public var status: MailManagerClientTypes.IngressPointStatus?
+        /// The identifier of the traffic policy resource associated with the ingress endpoint.
+        public var trafficPolicyId: Swift.String?
         /// The type of ingress endpoint resource.
         /// This member is required.
         public var type: MailManagerClientTypes.IngressPointType?
@@ -4758,13 +5078,17 @@ extension MailManagerClientTypes {
             aRecord: Swift.String? = nil,
             ingressPointId: Swift.String? = nil,
             ingressPointName: Swift.String? = nil,
+            ruleSetId: Swift.String? = nil,
             status: MailManagerClientTypes.IngressPointStatus? = nil,
+            trafficPolicyId: Swift.String? = nil,
             type: MailManagerClientTypes.IngressPointType? = nil
         ) {
             self.aRecord = aRecord
             self.ingressPointId = ingressPointId
             self.ingressPointName = ingressPointName
+            self.ruleSetId = ruleSetId
             self.status = status
+            self.trafficPolicyId = trafficPolicyId
             self.type = type
         }
     }
@@ -5114,16 +5438,46 @@ public struct ListRelaysOutput: Swift.Sendable {
     }
 }
 
+extension MailManagerClientTypes {
+
+    public enum RuleSetFilterKey: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case containsActionType
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RuleSetFilterKey] {
+            return [
+                .containsActionType
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .containsActionType: return "CONTAINS_ACTION_TYPE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
 public struct ListRuleSetsInput: Swift.Sendable {
+    /// The filters to apply to the list. Each key is a filter name and each value is a filter value. The only supported key is CONTAINS_ACTION_TYPE. For example, the key CONTAINS_ACTION_TYPE with the value REPLY returns only the rule sets that contain at least one Reply action.
+    public var filter: [Swift.String: Swift.String]?
     /// If you received a pagination token from a previous call to this API, you can provide it here to continue paginating through the next page of results.
     public var nextToken: Swift.String?
     /// The maximum number of rule set resources that are returned per call. You can use NextToken to obtain further rule sets.
     public var pageSize: Swift.Int?
 
     public init(
+        filter: [Swift.String: Swift.String]? = nil,
         nextToken: Swift.String? = nil,
         pageSize: Swift.Int? = nil
     ) {
+        self.filter = filter
         self.nextToken = nextToken
         self.pageSize = pageSize
     }

@@ -12,6 +12,11 @@ import class SmithyHTTPAPI.HTTPRequest
 import class SmithyHTTPAPI.HTTPResponse
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
+/// The AWS clock skew provider used by clients generated before clock skew correction was built into the client.
+///
+/// Clients that install a provider use the legacy behavior, where the provider alone decides the skew and whether a failed
+/// attempt is retried. Newly generated clients use ``AWSClockSkewErrorClassifier`` and do not install a provider.
+@available(*, deprecated, message: "Clock skew correction is built into the client. Use AWSClockSkewErrorClassifier.")
 public enum AWSClockSkewProvider {
     private static var absoluteThreshold: TimeInterval { 300.0 }  // clock skew of < 5 minutes is not compensated
     private static var changeThreshold: TimeInterval { 60.0 }  // changes to clock skew of < 1 minute are ignored

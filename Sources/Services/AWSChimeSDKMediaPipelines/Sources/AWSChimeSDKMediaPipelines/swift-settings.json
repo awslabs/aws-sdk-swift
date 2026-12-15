@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.chimesdkmediapipelines#ChimeSDKMediaPipelinesService",
+    "modelPath": "codegen/sdk-codegen/aws-models/chime-sdk-media-pipelines.json"
+}

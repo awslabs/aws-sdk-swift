@@ -14,6 +14,7 @@ import class SmithyHTTPAPI.HTTPResponse
 @_spi(SmithyReadWrite) import class SmithyXML.Reader
 import enum ClientRuntime.ErrorFault
 import enum SmithyReadWrite.ReaderError
+@_spi(SmithyReadWrite) import enum SmithyReadWrite.ReadingClosures
 @_spi(SmithyReadWrite) import enum SmithyReadWrite.WritingClosures
 @_spi(SmithyTimestamps) import enum SmithyTimestamps.TimestampFormat
 import protocol AWSClientRuntime.AWSServiceError
@@ -69,6 +70,29 @@ package struct ExpiredTokenException: ClientRuntime.ModeledError, AWSClientRunti
     }
 }
 
+/// The request was rejected because the context assertion that was provided is invalid. This can happen if the context assertion supplied in the ProvidedContexts parameter is malformed, has expired, or does not match a trusted context provider.
+package struct InvalidContextAssertionException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    package struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "InvalidContextAssertion" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
 /// The request was rejected because the policy document was malformed. The error message describes the specific error.
 package struct MalformedPolicyDocumentException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
@@ -92,7 +116,7 @@ package struct MalformedPolicyDocumentException: ClientRuntime.ModeledError, AWS
     }
 }
 
-/// The request was rejected because the total packed size of the session policies and session tags combined was too large. An Amazon Web Services conversion compresses the session policy document, session policy ARNs, and session tags into a packed binary format that has a separate limit. The error message indicates by percentage how close the policies and tags are to the upper size limit. For more information, see [Passing Session Tags in STS](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_session-tags.html) in the IAM User Guide. You could receive this error even though you meet other defined session policy and session tag limits. For more information, see [IAM and STS Entity Character Limits](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_iam-quotas.html#reference_iam-limits-entity-length) in the IAM User Guide.
+/// The request was rejected because the session token exceeded the maximum allowed size. The error message reports the session token size and the maximum allowed size, both in bytes. Session policies and session tags add to the session token size. For more information, see [Passing Session Tags in STS](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_session-tags.html) in the IAM User Guide. You might receive this error even though you meet the individual session policy and session tag limits. Monitor SessionTokenUtilization to track how close the session token is to the maximum allowed size. For more information, see [IAM and STS Entity Character Limits](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_iam-quotas.html#reference_iam-limits-entity-length) in the IAM User Guide.
 package struct PackedPolicyTooLargeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     package struct Properties: Swift.Sendable {
@@ -200,9 +224,9 @@ package struct AssumeRoleInput: Swift.Sendable {
     public var externalId: Swift.String?
     /// The minimum size, in bytes, of the session token that STS issues for the request. STS increases the session token to at least this size, regardless of its actual content. The value must not exceed 4,096 bytes. When set to 0 or not specified, the session token size is unchanged.
     public var minimumSessionTokenSize: Swift.Int?
-    /// An IAM policy in JSON format that you want to use as an inline session policy. This parameter is optional. Passing policies to this operation returns new temporary credentials. The resulting session's permissions are the intersection of the role's identity-based policy and the session policies. You can use the role's temporary credentials in subsequent Amazon Web Services API calls to access resources in the account that owns the role. You cannot use session policies to grant more permissions than those allowed by the identity-based policy of the role that is being assumed. For more information, see [Session Policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html#policies_session) in the IAM User Guide. The plaintext that you use for both inline and managed session policies can't exceed 2,048 characters. The JSON policy characters can be any ASCII character from the space character to the end of the valid character list (\u0020 through \u00FF). It can also include the tab (\u0009), linefeed (\u000A), and carriage return (\u000D) characters. An Amazon Web Services conversion compresses the passed inline session policy, managed policy ARNs, and session tags into a packed binary format that has a separate limit. Your request can fail for this limit even if your plaintext meets the other requirements. The PackedPolicySize response element indicates by percentage how close the policies and tags for your request are to the upper size limit. For more information about role session permissions, see [Session policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html#policies_session).
+    /// An IAM policy in JSON format that you want to use as an inline session policy. This parameter is optional. Passing policies to this operation returns new temporary credentials. The resulting session's permissions are the intersection of the role's identity-based policy and the session policies. You can use the role's temporary credentials in subsequent Amazon Web Services API calls to access resources in the account that owns the role. You cannot use session policies to grant more permissions than those allowed by the identity-based policy of the role that is being assumed. For more information, see [Session Policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html#policies_session) in the IAM User Guide. The plaintext that you use for both inline and managed session policies can't exceed 2,048 characters. The JSON policy characters can be any ASCII character from the space character to the end of the valid character list (\u0020 through \u00FF). It can also include the tab (\u0009), linefeed (\u000A), and carriage return (\u000D) characters. For more information about role session permissions, see [Session policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html#policies_session).
     public var policy: Swift.String?
-    /// The Amazon Resource Names (ARNs) of the IAM managed policies that you want to use as managed session policies. The policies must exist in the same account as the role. This parameter is optional. You can provide up to 10 managed policy ARNs. However, the plaintext that you use for both inline and managed session policies can't exceed 2,048 characters. For more information about ARNs, see [Amazon Resource Names (ARNs) and Amazon Web Services Service Namespaces](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference. An Amazon Web Services conversion compresses the passed inline session policy, managed policy ARNs, and session tags into a packed binary format that has a separate limit. Your request can fail for this limit even if your plaintext meets the other requirements. The PackedPolicySize response element indicates by percentage how close the policies and tags for your request are to the upper size limit. Passing policies to this operation returns new temporary credentials. The resulting session's permissions are the intersection of the role's identity-based policy and the session policies. You can use the role's temporary credentials in subsequent Amazon Web Services API calls to access resources in the account that owns the role. You cannot use session policies to grant more permissions than those allowed by the identity-based policy of the role that is being assumed. For more information, see [Session Policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html#policies_session) in the IAM User Guide.
+    /// The Amazon Resource Names (ARNs) of the IAM managed policies that you want to use as managed session policies. The policies must exist in the same account as the role. This parameter is optional. You can provide up to 10 managed policy ARNs. However, the plaintext that you use for both inline and managed session policies can't exceed 2,048 characters. For more information about ARNs, see [Amazon Resource Names (ARNs) and Amazon Web Services Service Namespaces](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference. Passing policies to this operation returns new temporary credentials. The resulting session's permissions are the intersection of the role's identity-based policy and the session policies. You can use the role's temporary credentials in subsequent Amazon Web Services API calls to access resources in the account that owns the role. You cannot use session policies to grant more permissions than those allowed by the identity-based policy of the role that is being assumed. For more information, see [Session Policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html#policies_session) in the IAM User Guide.
     public var policyArns: [STSClientTypes.PolicyDescriptorType]?
     /// A list of previously acquired trusted context assertions in the format of a JSON array. The trusted context assertion is signed and encrypted by Amazon Web Services STS. The following is an example of a ProvidedContext value that includes a single trusted context assertion and the ARN of the context provider from which the trusted context assertion was generated. [{"ProviderArn":"arn:aws:iam::aws:contextProvider/IdentityCenter","ContextAssertion":"trusted-context-assertion"}]
     public var providedContexts: [STSClientTypes.ProvidedContext]?
@@ -216,7 +240,7 @@ package struct AssumeRoleInput: Swift.Sendable {
     public var serialNumber: Swift.String?
     /// The source identity specified by the principal that is calling the AssumeRole operation. The source identity value persists across [chained role](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html#iam-term-role-chaining) sessions. You can require users to specify a source identity when they assume a role. You do this by using the [sts:SourceIdentity](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html#condition-keys-sourceidentity) condition key in a role trust policy. You can use source identity information in CloudTrail logs to determine who took actions with a role. You can use the aws:SourceIdentity condition key to further control access to Amazon Web Services resources based on the value of source identity. For more information about using source identity, see [Monitor and control actions taken with assumed roles](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_control-access_monitor.html) in the IAM User Guide. The regex used to validate this parameter is a string of characters consisting of upper- and lower-case alphanumeric characters with no spaces. You can also include underscores or any of the following characters: +=,.@-. You cannot use a value that begins with the text aws:. This prefix is reserved for Amazon Web Services internal use.
     public var sourceIdentity: Swift.String?
-    /// A list of session tags that you want to pass. Each session tag consists of a key name and an associated value. For more information about session tags, see [Tagging Amazon Web Services STS Sessions](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_session-tags.html) in the IAM User Guide. This parameter is optional. You can pass up to 50 session tags. The plaintext session tag keys can’t exceed 128 characters, and the values can’t exceed 256 characters. For these and additional limits, see [IAM and STS Character Limits](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_iam-limits.html#reference_iam-limits-entity-length) in the IAM User Guide. An Amazon Web Services conversion compresses the passed inline session policy, managed policy ARNs, and session tags into a packed binary format that has a separate limit. Your request can fail for this limit even if your plaintext meets the other requirements. The PackedPolicySize response element indicates by percentage how close the policies and tags for your request are to the upper size limit. You can pass a session tag with the same key as a tag that is already attached to the role. When you do, session tags override a role tag with the same key. Tag key–value pairs are not case sensitive, but case is preserved. This means that you cannot have separate Department and department tag keys. Assume that the role has the Department=Marketing tag and you pass the department=engineering session tag. Department and department are not saved as separate tags, and the session tag passed in the request takes precedence over the role tag. Additionally, if you used temporary credentials to perform this operation, the new session inherits any transitive session tags from the calling session. If you pass a session tag with the same key as an inherited tag, the operation fails. To view the inherited tags for a session, see the CloudTrail logs. For more information, see [Viewing Session Tags in CloudTrail](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_session-tags.html#id_session-tags_ctlogs) in the IAM User Guide.
+    /// A list of session tags that you want to pass. Each session tag consists of a key name and an associated value. For more information about session tags, see [Tagging Amazon Web Services STS Sessions](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_session-tags.html) in the IAM User Guide. This parameter is optional. You can pass up to 50 session tags. The plaintext session tag keys can’t exceed 128 characters, and the values can’t exceed 256 characters. For these and additional limits, see [IAM and STS Character Limits](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_iam-limits.html#reference_iam-limits-entity-length) in the IAM User Guide. You can pass a session tag with the same key as a tag that is already attached to the role. When you do, session tags override a role tag with the same key. Tag key–value pairs are not case sensitive, but case is preserved. This means that you cannot have separate Department and department tag keys. Assume that the role has the Department=Marketing tag and you pass the department=engineering session tag. Department and department are not saved as separate tags, and the session tag passed in the request takes precedence over the role tag. Additionally, if you used temporary credentials to perform this operation, the new session inherits any transitive session tags from the calling session. If you pass a session tag with the same key as an inherited tag, the operation fails. To view the inherited tags for a session, see the CloudTrail logs. For more information, see [Viewing Session Tags in CloudTrail](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_session-tags.html#id_session-tags_ctlogs) in the IAM User Guide.
     public var tags: [STSClientTypes.Tag]?
     /// The value provided by the MFA device, if the trust policy of the role being assumed requires MFA. (In other words, if the policy includes a condition that tests for MFA). If the role being assumed requires MFA and if the TokenCode value is missing or expired, the AssumeRole call returns an "access denied" error. The format for this parameter, as described by its regex pattern, is a sequence of six numeric digits.
     public var tokenCode: Swift.String?
@@ -296,7 +320,7 @@ package struct AssumeRoleOutput: Swift.Sendable {
     public var assumedRoleUser: STSClientTypes.AssumedRoleUser?
     /// The temporary security credentials, which include an access key ID, a secret access key, and a security (or session) token. The size of the security token that STS API operations return is not fixed. We strongly recommend that you make no assumptions about the maximum size.
     public var credentials: STSClientTypes.Credentials?
-    /// A percentage value that indicates the packed size of the session policies and session tags combined passed in the request. The request fails if the packed size is greater than 100 percent, which means the policies and tags exceeded the allowed space.
+    /// The percentage (0-100) of the maximum allowed session token size that the returned session token consumes. This field is deprecated. Use SessionTokenUtilization instead.
     @available(*, deprecated, message: "Deprecated. Replaced by SessionTokenUtilization. API deprecated since 2026-06-17")
     public var packedPolicySize: Swift.Int?
     /// The size, in bytes, of the session token returned in the Credentials for this response.
@@ -320,6 +344,83 @@ package struct AssumeRoleOutput: Swift.Sendable {
         self.sessionTokenSize = sessionTokenSize
         self.sessionTokenUtilization = sessionTokenUtilization
         self.sourceIdentity = sourceIdentity
+    }
+}
+
+extension STSClientTypes {
+
+    /// The session's aws:OriginIdentity/Subject, aws:OriginIdentity/SubjectType, aws:OriginIdentity/Issuer and aws:OriginIdentity/FederatedProviderArn keys. A member is absent when the session does not have the key.
+    package struct OriginIdentity: Swift.Sendable {
+        /// The value of the aws:OriginIdentity/FederatedProviderArn key: the ARN of the IAM identity provider that the request federated through.
+        public var federatedProviderArn: Swift.String?
+        /// The value of the aws:OriginIdentity/Issuer key. For AssumeRoleWithWebIdentity, this is the iss claim of the token without the https:// prefix. For AssumeRoleWithSAML, this is a hash of the key that signed the SAML assertion, not the Issuer element of the assertion.
+        public var issuer: Swift.String?
+        /// The value of the aws:OriginIdentity/Subject key: the end user's identifier, taken from the token claim that the context provider maps as the subject.
+        public var subject: Swift.String?
+        /// The value of the aws:OriginIdentity/SubjectType key, which indicates whether the end user is a person (user) or a non-human caller such as an application or service (workload).
+        public var subjectType: Swift.String?
+
+        public init(
+            federatedProviderArn: Swift.String? = nil,
+            issuer: Swift.String? = nil,
+            subject: Swift.String? = nil,
+            subjectType: Swift.String? = nil
+        ) {
+            self.federatedProviderArn = federatedProviderArn
+            self.issuer = issuer
+            self.subject = subject
+            self.subjectType = subjectType
+        }
+    }
+}
+
+extension STSClientTypes.OriginIdentity: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "OriginIdentity(federatedProviderArn: \(Swift.String(describing: federatedProviderArn)), issuer: \"CONTENT_REDACTED\", subject: \"CONTENT_REDACTED\", subjectType: \"CONTENT_REDACTED\")"}
+}
+
+extension STSClientTypes {
+
+    /// The session's aws:TransactionContext/IdentityProvider/* keys.
+    package struct TransactionContext: Swift.Sendable {
+        /// The session's aws:TransactionContext/IdentityProvider/* keys, keyed by the part of the key name after aws:TransactionContext/IdentityProvider/. Each value is up to 128 characters. The number of entries is bounded twice. IAM limits how many keys a context provider maps when you configure it on the identity provider, and Amazon Web Services STS rejects a session whose session token exceeds the maximum size with PackedPolicyTooLarge.
+        public var identityProvider: [Swift.String: Swift.String]?
+
+        public init(
+            identityProvider: [Swift.String: Swift.String]? = nil
+        ) {
+            self.identityProvider = identityProvider
+        }
+    }
+}
+
+extension STSClientTypes.TransactionContext: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "TransactionContext(identityProvider: [keys: \(Swift.String(describing: identityProvider?.keys)), values: \"CONTENT_REDACTED\"])"}
+}
+
+extension STSClientTypes {
+
+    /// The trusted identity propagation context that Amazon Web Services STS set in a session from the identity provider's token. A member is absent when the session has none of its keys.
+    package struct TrustedIdentityPropagationContext: Swift.Sendable {
+        /// The identity of the end user on whose behalf the session acts.
+        public var originIdentity: STSClientTypes.OriginIdentity?
+        /// Additional claims about the request that the identity provider asserted.
+        public var transactionContext: STSClientTypes.TransactionContext?
+
+        public init(
+            originIdentity: STSClientTypes.OriginIdentity? = nil,
+            transactionContext: STSClientTypes.TransactionContext? = nil
+        ) {
+            self.originIdentity = originIdentity
+            self.transactionContext = transactionContext
+        }
+    }
+}
+
+extension STSClientTypes.TrustedIdentityPropagationContext: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
     }
 }
 
@@ -393,21 +494,20 @@ package struct InvalidIdentityTokenException: ClientRuntime.ModeledError, AWSCli
 }
 
 package struct AssumeRoleWithWebIdentityInput: Swift.Sendable {
-    /// The duration, in seconds, of the role session. The value can range from 900 seconds (15 minutes) up to the maximum session duration setting for the role. This setting can have a value from 1 hour to 12 hours. If you specify a value higher than this setting, the operation fails. For example, if you specify a session duration of 12 hours, but your administrator set the maximum session duration to 6 hours, your operation fails. To learn how to view the maximum value for your role, see [View the Maximum Session Duration Setting for a Role](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use.html#id_roles_use_view-role-max-session) in the IAM User Guide. By default, the value is set to 3600 seconds. The DurationSeconds parameter is separate from the duration of a console session that you might request using the returned credentials. The request to the federation endpoint for a console sign-in token takes a SessionDuration parameter that specifies the maximum length of the console session. For more information, see [Creating a URL that Enables Federated Users to Access the Amazon Web Services Management Console](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_enable-console-custom-url.html) in the IAM User Guide.
+    /// The duration, in seconds, of the role session. The value can range from 900 seconds (15 minutes) up to the maximum session duration setting for the role. This setting can have a value from 1 hour to 12 hours. If you specify a value higher than this setting, the operation fails. For example, if you specify a session duration of 12 hours, but your administrator set the maximum session duration to 6 hours, your operation fails. To learn how to view the maximum value for your role, see [View the Maximum Session Duration Setting for a Role](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use.html#id_roles_use_view-role-max-session) in the IAM User Guide. By default, the value is set to 3600 seconds. Your identity provider can limit the session instead, by including the https://aws.amazon.com/session_duration claim in the identity token. When the token carries that claim, STS uses the lower of the claim and the duration the request asks for, so the session_duration claim can shorten a session but never lengthen one. Because this operation defaults to one hour, a claim above 3600 has no effect on a request that omits the DurationSeconds parameter. The session_duration claim must be a whole number of seconds from 900 seconds (15 minutes) to 43200 seconds (12 hours), supplied either as a JSON number or as a numeric string. STS returns InvalidIdentityToken when the claim falls outside that range or is not a whole number. The DurationSeconds parameter is separate from the duration of a console session that you might request using the returned credentials. The request to the federation endpoint for a console sign-in token takes a SessionDuration parameter that specifies the maximum length of the console session. For more information, see [Creating a URL that Enables Federated Users to Access the Amazon Web Services Management Console](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_enable-console-custom-url.html) in the IAM User Guide.
     public var durationSeconds: Swift.Int?
     /// The minimum size, in bytes, of the session token that STS issues for the request. STS increases the session token to at least this size, regardless of its actual content. The value must not exceed 4,096 bytes. When set to 0 or not specified, the session token size is unchanged.
     public var minimumSessionTokenSize: Swift.Int?
-    /// An IAM policy in JSON format that you want to use as an inline session policy. This parameter is optional. Passing policies to this operation returns new temporary credentials. The resulting session's permissions are the intersection of the role's identity-based policy and the session policies. You can use the role's temporary credentials in subsequent Amazon Web Services API calls to access resources in the account that owns the role. You cannot use session policies to grant more permissions than those allowed by the identity-based policy of the role that is being assumed. For more information, see [Session Policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html#policies_session) in the IAM User Guide. The plaintext that you use for both inline and managed session policies can't exceed 2,048 characters. The JSON policy characters can be any ASCII character from the space character to the end of the valid character list (\u0020 through \u00FF). It can also include the tab (\u0009), linefeed (\u000A), and carriage return (\u000D) characters. For more information about role session permissions, see [Session policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html#policies_session). An Amazon Web Services conversion compresses the passed inline session policy, managed policy ARNs, and session tags into a packed binary format that has a separate limit. Your request can fail for this limit even if your plaintext meets the other requirements. The PackedPolicySize response element indicates by percentage how close the policies and tags for your request are to the upper size limit.
+    /// An IAM policy in JSON format that you want to use as an inline session policy. This parameter is optional. Passing policies to this operation returns new temporary credentials. The resulting session's permissions are the intersection of the role's identity-based policy and the session policies. You can use the role's temporary credentials in subsequent Amazon Web Services API calls to access resources in the account that owns the role. You cannot use session policies to grant more permissions than those allowed by the identity-based policy of the role that is being assumed. For more information, see [Session Policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html#policies_session) in the IAM User Guide. The plaintext that you use for both inline and managed session policies can't exceed 2,048 characters. The JSON policy characters can be any ASCII character from the space character to the end of the valid character list (\u0020 through \u00FF). It can also include the tab (\u0009), linefeed (\u000A), and carriage return (\u000D) characters. For more information about role session permissions, see [Session policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html#policies_session).
     public var policy: Swift.String?
-    /// The Amazon Resource Names (ARNs) of the IAM managed policies that you want to use as managed session policies. The policies must exist in the same account as the role. This parameter is optional. You can provide up to 10 managed policy ARNs. However, the plaintext that you use for both inline and managed session policies can't exceed 2,048 characters. For more information about ARNs, see [Amazon Resource Names (ARNs) and Amazon Web Services Service Namespaces](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference. An Amazon Web Services conversion compresses the passed inline session policy, managed policy ARNs, and session tags into a packed binary format that has a separate limit. Your request can fail for this limit even if your plaintext meets the other requirements. The PackedPolicySize response element indicates by percentage how close the policies and tags for your request are to the upper size limit. Passing policies to this operation returns new temporary credentials. The resulting session's permissions are the intersection of the role's identity-based policy and the session policies. You can use the role's temporary credentials in subsequent Amazon Web Services API calls to access resources in the account that owns the role. You cannot use session policies to grant more permissions than those allowed by the identity-based policy of the role that is being assumed. For more information, see [Session Policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html#policies_session) in the IAM User Guide.
+    /// The Amazon Resource Names (ARNs) of the IAM managed policies that you want to use as managed session policies. The policies must exist in the same account as the role. This parameter is optional. You can provide up to 10 managed policy ARNs. However, the plaintext that you use for both inline and managed session policies can't exceed 2,048 characters. For more information about ARNs, see [Amazon Resource Names (ARNs) and Amazon Web Services Service Namespaces](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference. Passing policies to this operation returns new temporary credentials. The resulting session's permissions are the intersection of the role's identity-based policy and the session policies. You can use the role's temporary credentials in subsequent Amazon Web Services API calls to access resources in the account that owns the role. You cannot use session policies to grant more permissions than those allowed by the identity-based policy of the role that is being assumed. For more information, see [Session Policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html#policies_session) in the IAM User Guide.
     public var policyArns: [STSClientTypes.PolicyDescriptorType]?
     /// The fully qualified host component of the domain name of the OAuth 2.0 identity provider. Do not specify this value for an OpenID Connect identity provider. Currently www.amazon.com and graph.facebook.com are the only supported identity providers for OAuth 2.0 access tokens. Do not include URL schemes and port numbers. Do not specify this value for OpenID Connect ID tokens.
     public var providerId: Swift.String?
-    /// The Amazon Resource Name (ARN) of the role that the caller is assuming. Additional considerations apply to Amazon Cognito identity pools that assume [cross-account IAM roles](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies-cross-account-resource-access.html). The trust policies of these roles must accept the cognito-identity.amazonaws.com service principal and must contain the cognito-identity.amazonaws.com:aud condition key to restrict role assumption to users from your intended identity pools. A policy that trusts Amazon Cognito identity pools without this condition creates a risk that a user from an unintended identity pool can assume the role. For more information, see [ Trust policies for IAM roles in Basic (Classic) authentication ](https://docs.aws.amazon.com/cognito/latest/developerguide/iam-roles.html#trust-policies) in the Amazon Cognito Developer Guide.
+    /// The Amazon Resource Name (ARN) of the role that the caller is assuming. Your identity provider can limit which roles you can assume, by including the https://aws.amazon.com/roles claim in the identity token. When the token carries that claim, the claim's list of role ARNs must include the value of this parameter. Otherwise, STS returns InvalidIdentityToken. When the token does not carry the claim, only the role's trust policy limits which roles you can assume. When the claim authorizes the role, STS sets the [sts:RoleAuthorizedByIdp](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_iam-condition-keys.html#condition-keys-sts) condition key to true for the request. A role trust policy or a resource control policy can require that value. Requiring it means you can assume the role only when your provider named the role in the token. Additional considerations apply to Amazon Cognito identity pools that assume [cross-account IAM roles](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies-cross-account-resource-access.html). The trust policies of these roles must accept the cognito-identity.amazonaws.com service principal and must contain the cognito-identity.amazonaws.com:aud condition key to restrict role assumption to users from your intended identity pools. A policy that trusts Amazon Cognito identity pools without this condition creates a risk that a user from an unintended identity pool can assume the role. For more information, see [ Trust policies for IAM roles in Basic (Classic) authentication ](https://docs.aws.amazon.com/cognito/latest/developerguide/iam-roles.html#trust-policies) in the Amazon Cognito Developer Guide.
     /// This member is required.
     public var roleArn: Swift.String?
-    /// An identifier for the assumed role session. Typically, you pass the name or identifier that is associated with the user who is using your application. That way, the temporary security credentials that your application will use are associated with that user. This session name is included as part of the ARN and assumed role ID in the AssumedRoleUser response element. For security purposes, administrators can view this field in [CloudTrail logs](https://docs.aws.amazon.com/IAM/latest/UserGuide/cloudtrail-integration.html#cloudtrail-integration_signin-tempcreds) to help identify who performed an action in Amazon Web Services. Your administrator might require that you specify your user name as the session name when you assume the role. For more information, see [sts:RoleSessionName](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_iam-condition-keys.html#ck_rolesessionname). The regex used to validate this parameter is a string of characters consisting of upper- and lower-case alphanumeric characters with no spaces. You can also include underscores or any of the following characters: =,.@-
-    /// This member is required.
+    /// An identifier for the assumed role session. Typically, you pass the name or identifier that is associated with the user who is using your application. That way, the temporary security credentials that your application will use are associated with that user. This session name is included as part of the ARN and assumed role ID in the AssumedRoleUser response element. Your identity provider can name the session instead, by including the https://aws.amazon.com/role_session_name claim in the identity token. When the token carries that claim, its value names the session; otherwise the RoleSessionName parameter names it. You must supply one or the other, and if you supply both they must match exactly, including letter case. STS returns ValidationError when the request omits the RoleSessionName parameter and the token carries no role_session_name claim, or when the two disagree. The role_session_name claim must meet the same length and character constraints as the RoleSessionName parameter. STS returns InvalidIdentityToken when the claim falls outside them. For security purposes, administrators can view this field in [CloudTrail logs](https://docs.aws.amazon.com/IAM/latest/UserGuide/cloudtrail-integration.html#cloudtrail-integration_signin-tempcreds) to help identify who performed an action in Amazon Web Services. Your administrator might require that you specify your user name as the session name when you assume the role. For more information, see [sts:RoleSessionName](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_iam-condition-keys.html#ck_rolesessionname). The regex used to validate this parameter is a string of characters consisting of upper- and lower-case alphanumeric characters with no spaces. You can also include underscores or any of the following characters: =,.@-
     public var roleSessionName: Swift.String?
     /// The OAuth 2.0 access token or OpenID Connect ID token that is provided by the identity provider. Your application must get this token by authenticating the user who is using your application with a web identity provider before the application makes an AssumeRoleWithWebIdentity call. Timestamps in the token must be formatted as either an integer or a long integer. Tokens must be signed using either RSA keys (RS256, RS384, or RS512) or ECDSA keys (ES256, ES384, or ES512).
     /// This member is required.
@@ -447,7 +547,7 @@ package struct AssumeRoleWithWebIdentityOutput: Swift.Sendable {
     public var audience: Swift.String?
     /// The temporary security credentials, which include an access key ID, a secret access key, and a security token. The size of the security token that STS API operations return is not fixed. We strongly recommend that you make no assumptions about the maximum size.
     public var credentials: STSClientTypes.Credentials?
-    /// A percentage value that indicates the packed size of the session policies and session tags combined passed in the request. The request fails if the packed size is greater than 100 percent, which means the policies and tags exceeded the allowed space.
+    /// The percentage (0-100) of the maximum allowed session token size that the returned session token consumes. This field is deprecated. Use SessionTokenUtilization instead.
     @available(*, deprecated, message: "Deprecated. Replaced by SessionTokenUtilization. API deprecated since 2026-06-17")
     public var packedPolicySize: Swift.Int?
     /// The issuing authority of the web identity token presented. For OpenID Connect ID tokens, this contains the value of the iss field. For OAuth 2.0 access tokens, this contains the value of the ProviderId parameter that was passed in the AssumeRoleWithWebIdentity request.
@@ -460,6 +560,8 @@ package struct AssumeRoleWithWebIdentityOutput: Swift.Sendable {
     public var sourceIdentity: Swift.String?
     /// The unique user identifier that is returned by the identity provider. This identifier is associated with the WebIdentityToken that was submitted with the AssumeRoleWithWebIdentity call. The identifier is typically unique to the user and the application that acquired the WebIdentityToken (pairwise identifier). For OpenID Connect ID tokens, this field contains the value returned by the identity provider as the token's sub (Subject) claim.
     public var subjectFromWebIdentityToken: Swift.String?
+    /// The trusted identity propagation context that Amazon Web Services STS set in the session from the web identity token, through the context provider attached to the OpenID Connect identity provider. It is present only when Amazon Web Services STS set such context in the session. It contains the aws:OriginIdentity/Subject, aws:OriginIdentity/SubjectType, aws:OriginIdentity/Issuer and aws:OriginIdentity/FederatedProviderArn keys and the aws:TransactionContext/IdentityProvider/* keys that Amazon Web Services STS set in the session. Other keys in the session, such as aws:IdentityCenterInstanceArn and aws:IdentityStoreArn for an identity provider with an Identity Center instance attached, are not returned. This element contains information about the end user. Do not log it.
+    public var trustedIdentityPropagationContext: STSClientTypes.TrustedIdentityPropagationContext?
 
     public init(
         assumedRoleUser: STSClientTypes.AssumedRoleUser? = nil,
@@ -470,7 +572,8 @@ package struct AssumeRoleWithWebIdentityOutput: Swift.Sendable {
         sessionTokenSize: Swift.Int? = nil,
         sessionTokenUtilization: Swift.Int? = nil,
         sourceIdentity: Swift.String? = nil,
-        subjectFromWebIdentityToken: Swift.String? = nil
+        subjectFromWebIdentityToken: Swift.String? = nil,
+        trustedIdentityPropagationContext: STSClientTypes.TrustedIdentityPropagationContext? = nil
     ) {
         self.assumedRoleUser = assumedRoleUser
         self.audience = audience
@@ -481,7 +584,13 @@ package struct AssumeRoleWithWebIdentityOutput: Swift.Sendable {
         self.sessionTokenUtilization = sessionTokenUtilization
         self.sourceIdentity = sourceIdentity
         self.subjectFromWebIdentityToken = subjectFromWebIdentityToken
+        self.trustedIdentityPropagationContext = trustedIdentityPropagationContext
     }
+}
+
+extension AssumeRoleWithWebIdentityOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "AssumeRoleWithWebIdentityOutput(assumedRoleUser: \(Swift.String(describing: assumedRoleUser)), audience: \(Swift.String(describing: audience)), credentials: \(Swift.String(describing: credentials)), packedPolicySize: \(Swift.String(describing: packedPolicySize)), provider: \(Swift.String(describing: provider)), sessionTokenSize: \(Swift.String(describing: sessionTokenSize)), sessionTokenUtilization: \(Swift.String(describing: sessionTokenUtilization)), sourceIdentity: \(Swift.String(describing: sourceIdentity)), subjectFromWebIdentityToken: \(Swift.String(describing: subjectFromWebIdentityToken)), trustedIdentityPropagationContext: \"CONTENT_REDACTED\")"}
 }
 
 extension AssumeRoleInput {
@@ -570,6 +679,7 @@ extension AssumeRoleWithWebIdentityOutput {
         value.sessionTokenUtilization = try reader["SessionTokenUtilization"].readIfPresent()
         value.sourceIdentity = try reader["SourceIdentity"].readIfPresent()
         value.subjectFromWebIdentityToken = try reader["SubjectFromWebIdentityToken"].readIfPresent()
+        value.trustedIdentityPropagationContext = try reader["TrustedIdentityPropagationContext"].readIfPresent(with: STSClientTypes.TrustedIdentityPropagationContext.read(from:))
         return value
     }
 }
@@ -583,6 +693,7 @@ enum AssumeRoleOutputError {
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ExpiredTokenException": return try ExpiredTokenException.makeError(baseError: baseError)
+            case "InvalidContextAssertion": return try InvalidContextAssertionException.makeError(baseError: baseError)
             case "MalformedPolicyDocument": return try MalformedPolicyDocumentException.makeError(baseError: baseError)
             case "PackedPolicyTooLarge": return try PackedPolicyTooLargeException.makeError(baseError: baseError)
             case "RegionDisabledException": return try RegionDisabledException.makeError(baseError: baseError)
@@ -616,6 +727,19 @@ extension ExpiredTokenException {
     static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ExpiredTokenException {
         let reader = baseError.errorBodyReader
         var value = ExpiredTokenException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InvalidContextAssertionException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidContextAssertionException {
+        let reader = baseError.errorBodyReader
+        var value = InvalidContextAssertionException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -726,6 +850,19 @@ extension STSClientTypes.Credentials {
     }
 }
 
+extension STSClientTypes.OriginIdentity {
+
+    static func read(from reader: SmithyXML.Reader) throws -> STSClientTypes.OriginIdentity {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = STSClientTypes.OriginIdentity()
+        value.subject = try reader["Subject"].readIfPresent()
+        value.subjectType = try reader["SubjectType"].readIfPresent()
+        value.issuer = try reader["Issuer"].readIfPresent()
+        value.federatedProviderArn = try reader["FederatedProviderArn"].readIfPresent()
+        return value
+    }
+}
+
 extension STSClientTypes.PolicyDescriptorType {
 
     static func write(value: STSClientTypes.PolicyDescriptorType?, to writer: SmithyFormURL.Writer) throws {
@@ -749,6 +886,27 @@ extension STSClientTypes.Tag {
         guard let value else { return }
         try writer["Key"].write(value.key)
         try writer["Value"].write(value.value)
+    }
+}
+
+extension STSClientTypes.TransactionContext {
+
+    static func read(from reader: SmithyXML.Reader) throws -> STSClientTypes.TransactionContext {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = STSClientTypes.TransactionContext()
+        value.identityProvider = try reader["IdentityProvider"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension STSClientTypes.TrustedIdentityPropagationContext {
+
+    static func read(from reader: SmithyXML.Reader) throws -> STSClientTypes.TrustedIdentityPropagationContext {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = STSClientTypes.TrustedIdentityPropagationContext()
+        value.originIdentity = try reader["OriginIdentity"].readIfPresent(with: STSClientTypes.OriginIdentity.read(from:))
+        value.transactionContext = try reader["TransactionContext"].readIfPresent(with: STSClientTypes.TransactionContext.read(from:))
+        return value
     }
 }
 

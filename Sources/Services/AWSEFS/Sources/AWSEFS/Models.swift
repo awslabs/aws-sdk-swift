@@ -354,7 +354,7 @@ public struct AccessPointNotFound: ClientRuntime.ModeledError, AWSClientRuntime.
     }
 }
 
-/// Returned if the Availability Zone that was specified for a mount target is different from the Availability Zone that was specified for One Zone storage. For more information, see [Regional and One Zone storage redundancy](https://docs.aws.amazon.com/efs/latest/ug/availability-durability.html).
+/// Returned if the Availability Zone that was specified for the mount target is different from the file system's Availability Zone. For more information, see [Regional and One Zone storage redundancy](https://docs.aws.amazon.com/efs/latest/ug/accessing-fs).
 public struct AvailabilityZonesMismatch: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
@@ -908,7 +908,7 @@ public struct CreateFileSystemInput: Swift.Sendable {
     /// A string of up to 64 ASCII characters. Amazon EFS uses this to ensure idempotent creation.
     /// This member is required.
     public var creationToken: Swift.String?
-    /// A Boolean value that, if true, creates an encrypted file system. When creating an encrypted file system, you have the option of specifying an existing Key Management Service key (KMS key). If you don't specify a KMS key, then the default KMS key for Amazon EFS, /aws/elasticfilesystem, is used to protect the encrypted file system.
+    /// Specifies whether the file system is encrypted. Starting in December 2026, Amazon EFS encrypts all new file systems. The file system is encrypted even if you set this value to false. When creating a file system, you can specify an existing Key Management Service key (KMS key). If you don't specify a KMS key, then the default KMS key for Amazon EFS, /aws/elasticfilesystem, protects the file system.
     public var encrypted: Swift.Bool?
     /// The ID of the KMS key that you want to use to protect the encrypted file system. This parameter is required only if you want to use a non-default KMS key. If this parameter is not specified, the default KMS key for Amazon EFS is used. You can specify a KMS key ID using the following formats:
     ///
@@ -921,7 +921,7 @@ public struct CreateFileSystemInput: Swift.Sendable {
     /// * Key alias ARN - An ARN for a key alias, for example arn:aws:kms:us-west-2:444455556666:alias/projectKey1.
     ///
     ///
-    /// If you use KmsKeyId, you must set the [CreateFileSystemRequest$Encrypted] parameter to true. EFS accepts only symmetric KMS keys. You cannot use asymmetric KMS keys with Amazon EFS file systems.
+    /// EFS accepts only symmetric KMS keys. You cannot use asymmetric KMS keys with Amazon EFS file systems.
     public var kmsKeyId: Swift.String?
     /// The performance mode of the file system. We recommend generalPurpose performance mode for all file systems. File systems using the maxIO performance mode can scale to higher levels of aggregate throughput and operations per second with a tradeoff of slightly higher latencies for most file operations. The performance mode can't be changed after the file system has been created. The maxIO mode is not supported on One Zone file systems. Due to the higher per-operation latencies with Max I/O, we recommend using General Purpose performance mode for all file systems. Default is generalPurpose.
     public var performanceMode: EFSClientTypes.PerformanceMode?
@@ -1055,7 +1055,7 @@ public struct CreateFileSystemOutput: Swift.Sendable {
     /// The opaque string specified in the request.
     /// This member is required.
     public var creationToken: Swift.String?
-    /// A Boolean value that, if true, indicates that the file system is encrypted.
+    /// Specifies whether the file system is encrypted. Starting in December 2026, Amazon EFS encrypts all new file systems.
     public var encrypted: Swift.Bool?
     /// The Amazon Resource Name (ARN) for the EFS file system, in the format arn:aws:elasticfilesystem:region:account-id:file-system/file-system-id . Example with sample data: arn:aws:elasticfilesystem:us-west-2:1111333322228888:file-system/fs-01234567
     public var fileSystemArn: Swift.String?
@@ -1132,7 +1132,118 @@ public struct CreateFileSystemOutput: Swift.Sendable {
     }
 }
 
-/// Returned if the request specified an IpAddress that is already in use in the subnet.
+extension EFSClientTypes {
+
+    /// Indicates whether the client connects to the file system from within the Amazon Web Services Cloud (AWS_NETWORK). External network (EXTERNAL_NETWORK) connections are not supported.
+    public enum NetworkOrigin: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case awsNetwork
+        case externalNetwork
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [NetworkOrigin] {
+            return [
+                .awsNetwork,
+                .externalNetwork
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .awsNetwork: return "AWS_NETWORK"
+            case .externalNetwork: return "EXTERNAL_NETWORK"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+/// The parameters for creating a mount session for an Amazon EFS file system.
+public struct CreateMountSessionInput: Swift.Sendable {
+    /// The ID of the file system for which to create the mount session.
+    /// This member is required.
+    public var fileSystemId: Swift.String?
+    /// Indicates whether the client connects to the file system from within the Amazon Web Services Cloud (AWS_NETWORK). External network (EXTERNAL_NETWORK) connections are not supported.
+    public var networkOrigin: EFSClientTypes.NetworkOrigin?
+    /// The ID of the Availability Zone (for example, use1-az1) in which you prefer the returned endpoints to be located. The Availability Zone must be in the same Amazon Web Services Region as the file system. This preference is best effort: if Amazon EFS can't provide an endpoint in the preferred Availability Zone, it returns endpoints in another Availability Zone instead of failing the request. If you don't specify a value, Amazon EFS returns endpoints without an Availability Zone preference.
+    public var preferredAvailabilityZoneId: Swift.String?
+
+    public init(
+        fileSystemId: Swift.String? = nil,
+        networkOrigin: EFSClientTypes.NetworkOrigin? = nil,
+        preferredAvailabilityZoneId: Swift.String? = nil
+    ) {
+        self.fileSystemId = fileSystemId
+        self.networkOrigin = networkOrigin
+        self.preferredAvailabilityZoneId = preferredAvailabilityZoneId
+    }
+}
+
+extension EFSClientTypes {
+
+    /// Describes a single endpoint that a client can use to mount an Amazon EFS file system. An endpoint includes the network address, port, and mount token for the connection.
+    public struct MountSessionEndpoint: Swift.Sendable {
+        /// The ID of the Availability Zone in which the endpoint is located.
+        public var availabilityZoneId: Swift.String?
+        /// The IPv4 address to connect to for this endpoint.
+        public var ipv4Address: Swift.String?
+        /// The IPv6 address to connect to for this endpoint.
+        public var ipv6Address: Swift.String?
+        /// The time at which this endpoint was issued.
+        public var issuedAt: Foundation.Date?
+        /// An opaque token that the client presents when it connects to this endpoint to mount the file system. Treat the mount token as a credential and keep it secret.
+        public var mountToken: Swift.String?
+        /// The port to connect to for this endpoint.
+        public var port: Swift.Int
+
+        public init(
+            availabilityZoneId: Swift.String? = nil,
+            ipv4Address: Swift.String? = nil,
+            ipv6Address: Swift.String? = nil,
+            issuedAt: Foundation.Date? = nil,
+            mountToken: Swift.String? = nil,
+            port: Swift.Int = 0
+        ) {
+            self.availabilityZoneId = availabilityZoneId
+            self.ipv4Address = ipv4Address
+            self.ipv6Address = ipv6Address
+            self.issuedAt = issuedAt
+            self.mountToken = mountToken
+            self.port = port
+        }
+    }
+}
+
+extension EFSClientTypes.MountSessionEndpoint: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "MountSessionEndpoint(availabilityZoneId: \(Swift.String(describing: availabilityZoneId)), ipv4Address: \(Swift.String(describing: ipv4Address)), ipv6Address: \(Swift.String(describing: ipv6Address)), issuedAt: \(Swift.String(describing: issuedAt)), port: \(Swift.String(describing: port)), mountToken: \"CONTENT_REDACTED\")"}
+}
+
+/// The endpoints that you can use to mount the file system, and the file system and Availability Zone that they apply to.
+public struct CreateMountSessionOutput: Swift.Sendable {
+    /// The endpoints that you can use to mount the file system. Each endpoint includes an IP address, a port, and a mount token.
+    public var endpoints: [EFSClientTypes.MountSessionEndpoint]?
+    /// The ID of the file system that the mount session applies to.
+    public var fileSystemId: Swift.String?
+    /// The ID of the preferred Availability Zone that was specified in the request, if any. The Availability Zone of an individual endpoint can differ from this value.
+    public var preferredAvailabilityZoneId: Swift.String?
+
+    public init(
+        endpoints: [EFSClientTypes.MountSessionEndpoint]? = nil,
+        fileSystemId: Swift.String? = nil,
+        preferredAvailabilityZoneId: Swift.String? = nil
+    ) {
+        self.endpoints = endpoints
+        self.fileSystemId = fileSystemId
+        self.preferredAvailabilityZoneId = preferredAvailabilityZoneId
+    }
+}
+
+/// Returned if the request specified an IP address (IpAddress or Ipv6Address) that is already in use in the subnet.
 public struct IpAddressInUse: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
@@ -1219,7 +1330,7 @@ public struct NetworkInterfaceLimitExceeded: ClientRuntime.ModeledError, AWSClie
     }
 }
 
-/// Returned if IpAddress was not specified in the request and there are no free IP addresses in the subnet.
+/// Returned no IpAddress or Ipv6Address was provided in the request and there are no free IP addresses in the specified subnet.
 public struct NoFreeAddressesInSubnet: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
@@ -1372,24 +1483,15 @@ public struct CreateMountTargetInput: Swift.Sendable {
     /// The ID of the file system for which to create the mount target.
     /// This member is required.
     public var fileSystemId: Swift.String?
-    /// If the IP address type for the mount target is IPv4, then specify the IPv4 address within the address range of the specified subnet.
+    /// If the IpAddressType for the mount target is IPv4 ( IPV4_ONLY or DUAL_STACK), then specify the IPv4 address to use. If you do not specify an IpAddress, then Amazon EFS selects an unused IP address from the subnet specified for SubnetId.
     public var ipAddress: Swift.String?
-    /// Specify the type of IP address of the mount target you are creating. Options are IPv4, dual stack, or IPv6. If you don’t specify an IpAddressType, then IPv4 is used.
-    ///
-    /// * IPV4_ONLY – Create mount target with IPv4 only subnet or dual-stack subnet.
-    ///
-    /// * DUAL_STACK – Create mount target with dual-stack subnet.
-    ///
-    /// * IPV6_ONLY – Create mount target with IPv6 only subnet.
-    ///
-    ///
-    /// Creating IPv6 mount target only ENI in dual-stack subnet is not supported.
+    /// The IP address type for the mount target. The possible values are IPV4_ONLY (only IPv4 addresses), IPV6_ONLY (only IPv6 addresses), and DUAL_STACK (dual-stack, both IPv4 and IPv6 addresses). If you don’t specify an IpAddressType, then IPV4_ONLY is used. The IPAddressType must match the IP type of the subnet. Additionally, the IPAddressType parameter overrides the value set as the default IP address for the subnet in the VPC. For example, if the IPAddressType is IPV4_ONLY and AssignIpv6AddressOnCreation is true, then IPv4 is used for the mount target. For more information, see [Modify the IP addressing attributes of your subnet](https://docs.aws.amazon.com/vpc/latest/userguide/subnet-public-ip.html).
     public var ipAddressType: EFSClientTypes.IpAddressType?
-    /// If the IP address type for the mount target is IPv6, then specify the IPv6 address within the address range of the specified subnet.
+    /// If the IPAddressType for the mount target is IPv6 (IPV6_ONLY or DUAL_STACK), then specify the IPv6 address to use. If you do not specify an Ipv6Address, then Amazon EFS selects an unused IP address from the subnet specified for SubnetId.
     public var ipv6Address: Swift.String?
-    /// VPC security group IDs, of the form sg-xxxxxxxx. These must be for the same VPC as the subnet specified. The maximum number of security groups depends on account quota. For more information, see [Amazon VPC Quotas](https://docs.aws.amazon.com/vpc/latest/userguide/amazon-vpc-limits.html) in the Amazon VPC User Guide (see the Security Groups table).
+    /// VPC security group IDs, of the form sg-xxxxxxxx. These must be for the same VPC as the subnet specified. The maximum number of security groups depends on account quota. For more information, see [Amazon VPC Quotas](https://docs.aws.amazon.com/vpc/latest/userguide/amazon-vpc-limits.html) in the Amazon VPC User Guide (see the Security Groups table). If you don't specify a security group, then Amazon EFS uses the default security group for the subnet's VPC.
     public var securityGroups: [Swift.String]?
-    /// The ID of the subnet to add the mount target in. For One Zone file systems, use the subnet that is associated with the file system's Availability Zone.
+    /// The ID of the subnet to add the mount target in. For One Zone file systems, use the subnet that is associated with the file system's Availability Zone. The subnet type must be the same type as the IpAddressType.
     /// This member is required.
     public var subnetId: Swift.String?
 
@@ -1419,7 +1521,7 @@ public struct CreateMountTargetOutput: Swift.Sendable {
     /// The ID of the file system for which the mount target is intended.
     /// This member is required.
     public var fileSystemId: Swift.String?
-    /// Address at which the file system can be mounted by using the mount target.
+    /// The IPv4 address for the mount target.
     public var ipAddress: Swift.String?
     /// The IPv6 address for the mount target.
     public var ipv6Address: Swift.String?
@@ -1433,6 +1535,8 @@ public struct CreateMountTargetOutput: Swift.Sendable {
     public var networkInterfaceId: Swift.String?
     /// Amazon Web Services account ID that owns the resource.
     public var ownerId: Swift.String?
+    /// Message that provides details about the current lifecycle state of the mount target, such as the reason a mount target is in the error state. This field is returned only when a message is available.
+    public var statusMessage: Swift.String?
     /// The ID of the mount target's subnet.
     /// This member is required.
     public var subnetId: Swift.String?
@@ -1449,6 +1553,7 @@ public struct CreateMountTargetOutput: Swift.Sendable {
         mountTargetId: Swift.String? = nil,
         networkInterfaceId: Swift.String? = nil,
         ownerId: Swift.String? = nil,
+        statusMessage: Swift.String? = nil,
         subnetId: Swift.String? = nil,
         vpcId: Swift.String? = nil
     ) {
@@ -1461,6 +1566,7 @@ public struct CreateMountTargetOutput: Swift.Sendable {
         self.mountTargetId = mountTargetId
         self.networkInterfaceId = networkInterfaceId
         self.ownerId = ownerId
+        self.statusMessage = statusMessage
         self.subnetId = subnetId
         self.vpcId = vpcId
     }
@@ -2075,7 +2181,7 @@ public struct DescribeAccountPreferencesOutput: Swift.Sendable {
     }
 }
 
-/// Returned if no backup is specified for a One Zone EFS file system.
+/// Returned if the specified IAM policy or resource policy cannot be located or accessed. Depending on the action being performed, the error may also be returned if the default file system policy is in effect for the EFS file system or if no backup policy is specified.
 public struct PolicyNotFound: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
@@ -2191,7 +2297,7 @@ extension EFSClientTypes {
         /// The opaque string specified in the request.
         /// This member is required.
         public var creationToken: Swift.String?
-        /// A Boolean value that, if true, indicates that the file system is encrypted.
+        /// Specifies whether the file system is encrypted. Starting in December 2026, Amazon EFS encrypts all new file systems.
         public var encrypted: Swift.Bool?
         /// The Amazon Resource Name (ARN) for the EFS file system, in the format arn:aws:elasticfilesystem:region:account-id:file-system/file-system-id . Example with sample data: arn:aws:elasticfilesystem:us-west-2:1111333322228888:file-system/fs-01234567
         public var fileSystemArn: Swift.String?
@@ -2499,7 +2605,7 @@ extension EFSClientTypes {
         /// The ID of the file system for which the mount target is intended.
         /// This member is required.
         public var fileSystemId: Swift.String?
-        /// Address at which the file system can be mounted by using the mount target.
+        /// The IPv4 address for the mount target.
         public var ipAddress: Swift.String?
         /// The IPv6 address for the mount target.
         public var ipv6Address: Swift.String?
@@ -2513,6 +2619,8 @@ extension EFSClientTypes {
         public var networkInterfaceId: Swift.String?
         /// Amazon Web Services account ID that owns the resource.
         public var ownerId: Swift.String?
+        /// Message that provides details about the current lifecycle state of the mount target, such as the reason a mount target is in the error state. This field is returned only when a message is available.
+        public var statusMessage: Swift.String?
         /// The ID of the mount target's subnet.
         /// This member is required.
         public var subnetId: Swift.String?
@@ -2529,6 +2637,7 @@ extension EFSClientTypes {
             mountTargetId: Swift.String? = nil,
             networkInterfaceId: Swift.String? = nil,
             ownerId: Swift.String? = nil,
+            statusMessage: Swift.String? = nil,
             subnetId: Swift.String? = nil,
             vpcId: Swift.String? = nil
         ) {
@@ -2541,6 +2650,7 @@ extension EFSClientTypes {
             self.mountTargetId = mountTargetId
             self.networkInterfaceId = networkInterfaceId
             self.ownerId = ownerId
+            self.statusMessage = statusMessage
             self.subnetId = subnetId
             self.vpcId = vpcId
         }
@@ -3041,7 +3151,7 @@ public struct UpdateFileSystemOutput: Swift.Sendable {
     /// The opaque string specified in the request.
     /// This member is required.
     public var creationToken: Swift.String?
-    /// A Boolean value that, if true, indicates that the file system is encrypted.
+    /// Specifies whether the file system is encrypted. Starting in December 2026, Amazon EFS encrypts all new file systems.
     public var encrypted: Swift.Bool?
     /// The Amazon Resource Name (ARN) for the EFS file system, in the format arn:aws:elasticfilesystem:region:account-id:file-system/file-system-id . Example with sample data: arn:aws:elasticfilesystem:us-west-2:1111333322228888:file-system/fs-01234567
     public var fileSystemArn: Swift.String?
@@ -3206,6 +3316,16 @@ extension CreateFileSystemInput {
     }
 }
 
+extension CreateMountSessionInput {
+
+    static func urlPathProvider(_ value: CreateMountSessionInput) -> Swift.String? {
+        guard let fileSystemId = value.fileSystemId else {
+            return nil
+        }
+        return "/2015-02-01/file-systems/\(fileSystemId.urlPercentEncoding())/mount-sessions"
+    }
+}
+
 extension CreateMountTargetInput {
 
     static func urlPathProvider(_ value: CreateMountTargetInput) -> Swift.String? {
@@ -3340,6 +3460,22 @@ extension DescribeAccountPreferencesInput {
 
     static func urlPathProvider(_ value: DescribeAccountPreferencesInput) -> Swift.String? {
         return "/2015-02-01/account-preferences"
+    }
+}
+
+extension DescribeAccountPreferencesInput {
+
+    static func queryItemProvider(_ value: DescribeAccountPreferencesInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "NextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "MaxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
     }
 }
 
@@ -3659,6 +3795,15 @@ extension CreateFileSystemInput {
     }
 }
 
+extension CreateMountSessionInput {
+
+    static func write(value: CreateMountSessionInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["NetworkOrigin"].write(value.networkOrigin)
+        try writer["PreferredAvailabilityZoneId"].write(value.preferredAvailabilityZoneId)
+    }
+}
+
 extension CreateMountTargetInput {
 
     static func write(value: CreateMountTargetInput?, to writer: SmithyJSON.Writer) throws {
@@ -3693,15 +3838,6 @@ extension DeleteTagsInput {
     static func write(value: DeleteTagsInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["TagKeys"].writeList(value.tagKeys, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension DescribeAccountPreferencesInput {
-
-    static func write(value: DescribeAccountPreferencesInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["MaxResults"].write(value.maxResults)
-        try writer["NextToken"].write(value.nextToken)
     }
 }
 
@@ -3821,6 +3957,20 @@ extension CreateFileSystemOutput {
     }
 }
 
+extension CreateMountSessionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateMountSessionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateMountSessionOutput()
+        value.endpoints = try reader["Endpoints"].readListIfPresent(memberReadingClosure: EFSClientTypes.MountSessionEndpoint.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.fileSystemId = try reader["FileSystemId"].readIfPresent()
+        value.preferredAvailabilityZoneId = try reader["PreferredAvailabilityZoneId"].readIfPresent()
+        return value
+    }
+}
+
 extension CreateMountTargetOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateMountTargetOutput {
@@ -3837,6 +3987,7 @@ extension CreateMountTargetOutput {
         value.mountTargetId = try reader["MountTargetId"].readIfPresent() ?? ""
         value.networkInterfaceId = try reader["NetworkInterfaceId"].readIfPresent()
         value.ownerId = try reader["OwnerId"].readIfPresent()
+        value.statusMessage = try reader["StatusMessage"].readIfPresent()
         value.subnetId = try reader["SubnetId"].readIfPresent() ?? ""
         value.vpcId = try reader["VpcId"].readIfPresent()
         return value
@@ -4197,8 +4348,27 @@ enum CreateFileSystemOutputError {
             case "FileSystemLimitExceeded": return try FileSystemLimitExceeded.makeError(baseError: baseError)
             case "InsufficientThroughputCapacity": return try InsufficientThroughputCapacity.makeError(baseError: baseError)
             case "InternalServerError": return try InternalServerError.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ThroughputLimitExceeded": return try ThroughputLimitExceeded.makeError(baseError: baseError)
             case "UnsupportedAvailabilityZone": return try UnsupportedAvailabilityZone.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateMountSessionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequest": return try BadRequest.makeError(baseError: baseError)
+            case "FileSystemNotFound": return try FileSystemNotFound.makeError(baseError: baseError)
+            case "IncorrectFileSystemLifeCycleState": return try IncorrectFileSystemLifeCycleState.makeError(baseError: baseError)
+            case "InternalServerError": return try InternalServerError.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -4224,6 +4394,7 @@ enum CreateMountTargetOutputError {
             case "SecurityGroupLimitExceeded": return try SecurityGroupLimitExceeded.makeError(baseError: baseError)
             case "SecurityGroupNotFound": return try SecurityGroupNotFound.makeError(baseError: baseError)
             case "SubnetNotFound": return try SubnetNotFound.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "UnsupportedAvailabilityZone": return try UnsupportedAvailabilityZone.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -4332,6 +4503,7 @@ enum DeleteMountTargetOutputError {
             case "DependencyTimeout": return try DependencyTimeout.makeError(baseError: baseError)
             case "InternalServerError": return try InternalServerError.makeError(baseError: baseError)
             case "MountTargetNotFound": return try MountTargetNotFound.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -4349,6 +4521,7 @@ enum DeleteReplicationConfigurationOutputError {
             case "FileSystemNotFound": return try FileSystemNotFound.makeError(baseError: baseError)
             case "InternalServerError": return try InternalServerError.makeError(baseError: baseError)
             case "ReplicationNotFound": return try ReplicationNotFound.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -4568,6 +4741,7 @@ enum ModifyMountTargetSecurityGroupsOutputError {
             case "MountTargetNotFound": return try MountTargetNotFound.makeError(baseError: baseError)
             case "SecurityGroupLimitExceeded": return try SecurityGroupLimitExceeded.makeError(baseError: baseError)
             case "SecurityGroupNotFound": return try SecurityGroupNotFound.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -5317,6 +5491,21 @@ extension EFSClientTypes.LifecyclePolicy {
     }
 }
 
+extension EFSClientTypes.MountSessionEndpoint {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EFSClientTypes.MountSessionEndpoint {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EFSClientTypes.MountSessionEndpoint()
+        value.availabilityZoneId = try reader["AvailabilityZoneId"].readIfPresent()
+        value.ipv4Address = try reader["Ipv4Address"].readIfPresent()
+        value.ipv6Address = try reader["Ipv6Address"].readIfPresent()
+        value.port = try reader["Port"].readIfPresent() ?? 0
+        value.mountToken = try reader["MountToken"].readIfPresent()
+        value.issuedAt = try reader["IssuedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
 extension EFSClientTypes.MountTargetDescription {
 
     static func read(from reader: SmithyJSON.Reader) throws -> EFSClientTypes.MountTargetDescription {
@@ -5333,6 +5522,7 @@ extension EFSClientTypes.MountTargetDescription {
         value.availabilityZoneId = try reader["AvailabilityZoneId"].readIfPresent()
         value.availabilityZoneName = try reader["AvailabilityZoneName"].readIfPresent()
         value.vpcId = try reader["VpcId"].readIfPresent()
+        value.statusMessage = try reader["StatusMessage"].readIfPresent()
         return value
     }
 }

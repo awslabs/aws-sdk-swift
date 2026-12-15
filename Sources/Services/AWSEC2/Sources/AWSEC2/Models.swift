@@ -540,6 +540,7 @@ extension EC2ClientTypes {
         case elasticIp
         case exportImageTask
         case exportInstanceTask
+        case fcaPolicy
         case fleet
         case fpgaImage
         case hostReservation
@@ -573,6 +574,7 @@ extension EC2ClientTypes {
         case localGatewayVirtualInterface
         case localGatewayVirtualInterfaceGroup
         case macModificationTask
+        case metricCategory
         case natgateway
         case networkAcl
         case networkInsightsAccessScope
@@ -591,6 +593,8 @@ extension EC2ClientTypes {
         case routeTable
         case secondaryInterface
         case secondaryNetwork
+        case secondaryNetworkAcl
+        case secondaryNetworkAclAssociation
         case secondarySubnet
         case securityGroup
         case securityGroupRule
@@ -618,6 +622,10 @@ extension EC2ClientTypes {
         case verifiedAccessInstance
         case verifiedAccessPolicy
         case verifiedAccessTrustProvider
+        case virtualEdgeNetworkGateway
+        case virtualEdgeNetworkGatewayRouteTable
+        case virtualEdgeNetworkGatewayRouteTableAssociation
+        case virtualEdgeNetworkRouteServerPeer
         case volume
         case vpc
         case vpcBlockPublicAccessExclusion
@@ -656,6 +664,7 @@ extension EC2ClientTypes {
                 .elasticIp,
                 .exportImageTask,
                 .exportInstanceTask,
+                .fcaPolicy,
                 .fleet,
                 .fpgaImage,
                 .hostReservation,
@@ -689,6 +698,7 @@ extension EC2ClientTypes {
                 .localGatewayVirtualInterface,
                 .localGatewayVirtualInterfaceGroup,
                 .macModificationTask,
+                .metricCategory,
                 .natgateway,
                 .networkAcl,
                 .networkInsightsAccessScope,
@@ -707,6 +717,8 @@ extension EC2ClientTypes {
                 .routeTable,
                 .secondaryInterface,
                 .secondaryNetwork,
+                .secondaryNetworkAcl,
+                .secondaryNetworkAclAssociation,
                 .secondarySubnet,
                 .securityGroup,
                 .securityGroupRule,
@@ -734,6 +746,10 @@ extension EC2ClientTypes {
                 .verifiedAccessInstance,
                 .verifiedAccessPolicy,
                 .verifiedAccessTrustProvider,
+                .virtualEdgeNetworkGateway,
+                .virtualEdgeNetworkGatewayRouteTable,
+                .virtualEdgeNetworkGatewayRouteTableAssociation,
+                .virtualEdgeNetworkRouteServerPeer,
                 .volume,
                 .vpc,
                 .vpcBlockPublicAccessExclusion,
@@ -778,6 +794,7 @@ extension EC2ClientTypes {
             case .elasticIp: return "elastic-ip"
             case .exportImageTask: return "export-image-task"
             case .exportInstanceTask: return "export-instance-task"
+            case .fcaPolicy: return "fca-policy"
             case .fleet: return "fleet"
             case .fpgaImage: return "fpga-image"
             case .hostReservation: return "host-reservation"
@@ -811,6 +828,7 @@ extension EC2ClientTypes {
             case .localGatewayVirtualInterface: return "local-gateway-virtual-interface"
             case .localGatewayVirtualInterfaceGroup: return "local-gateway-virtual-interface-group"
             case .macModificationTask: return "mac-modification-task"
+            case .metricCategory: return "metric-category"
             case .natgateway: return "natgateway"
             case .networkAcl: return "network-acl"
             case .networkInsightsAccessScope: return "network-insights-access-scope"
@@ -829,6 +847,8 @@ extension EC2ClientTypes {
             case .routeTable: return "route-table"
             case .secondaryInterface: return "secondary-interface"
             case .secondaryNetwork: return "secondary-network"
+            case .secondaryNetworkAcl: return "secondary-network-acl"
+            case .secondaryNetworkAclAssociation: return "secondary-network-acl-association"
             case .secondarySubnet: return "secondary-subnet"
             case .securityGroup: return "security-group"
             case .securityGroupRule: return "security-group-rule"
@@ -856,6 +876,10 @@ extension EC2ClientTypes {
             case .verifiedAccessInstance: return "verified-access-instance"
             case .verifiedAccessPolicy: return "verified-access-policy"
             case .verifiedAccessTrustProvider: return "verified-access-trust-provider"
+            case .virtualEdgeNetworkGateway: return "virtual-edge-network-gateway"
+            case .virtualEdgeNetworkGatewayRouteTable: return "virtual-edge-network-gateway-route-table"
+            case .virtualEdgeNetworkGatewayRouteTableAssociation: return "virtual-edge-network-gateway-route-table-association"
+            case .virtualEdgeNetworkRouteServerPeer: return "virtual-edge-network-route-server-peer"
             case .volume: return "volume"
             case .vpc: return "vpc"
             case .vpcBlockPublicAccessExclusion: return "vpc-block-public-access-exclusion"
@@ -1227,6 +1251,7 @@ extension EC2ClientTypes {
         case directConnectGateway
         case networkFunction
         case peering
+        case sseConnect
         case tgwPeering
         case vpc
         case vpn
@@ -1240,6 +1265,7 @@ extension EC2ClientTypes {
                 .directConnectGateway,
                 .networkFunction,
                 .peering,
+                .sseConnect,
                 .tgwPeering,
                 .vpc,
                 .vpn,
@@ -1259,6 +1285,7 @@ extension EC2ClientTypes {
             case .directConnectGateway: return "direct-connect-gateway"
             case .networkFunction: return "network-function"
             case .peering: return "peering"
+            case .sseConnect: return "sse-connect"
             case .tgwPeering: return "tgw-peering"
             case .vpc: return "vpc"
             case .vpn: return "vpn"
@@ -1423,6 +1450,32 @@ extension EC2ClientTypes {
 
 extension EC2ClientTypes {
 
+    public enum TransitGatewayPeeringAttachmentMultipathResilienceMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case alwaysOn
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TransitGatewayPeeringAttachmentMultipathResilienceMode] {
+            return [
+                .alwaysOn
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .alwaysOn: return "always-on"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
     public enum DynamicRoutingValue: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case disable
         case enable
@@ -1452,15 +1505,73 @@ extension EC2ClientTypes {
 
 extension EC2ClientTypes {
 
+    public enum TransitGatewayPeeringAttachmentMultipathResilienceStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case pending
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TransitGatewayPeeringAttachmentMultipathResilienceStatus] {
+            return [
+                .disabled,
+                .enabled,
+                .pending
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "disabled"
+            case .enabled: return "enabled"
+            case .pending: return "pending"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
     /// Describes dynamic routing for the transit gateway peering attachment.
     public struct TransitGatewayPeeringAttachmentOptions: Swift.Sendable {
+        /// Indicates whether the accepter allows multipath resilience for the transit gateway peering attachment.
+        public var accepterAllowMultipathResilience: Swift.Bool?
+        /// The multipath resilience mode for the accepter. This value is present only when the accepter allows multipath resilience.
+        public var accepterMultipathResilienceMode: EC2ClientTypes.TransitGatewayPeeringAttachmentMultipathResilienceMode?
         /// Describes whether dynamic routing is enabled or disabled for the transit gateway peering attachment.
         public var dynamicRouting: EC2ClientTypes.DynamicRoutingValue?
+        /// The multipath resilience status of the transit gateway peering attachment. The possible values are:
+        ///
+        /// * enabled – Both the requester and the accepter allow multipath resilience.
+        ///
+        /// * pending – Either the requester or the accepter allows multipath resilience, but not both.
+        ///
+        /// * disabled – Neither the requester nor the accepter allows multipath resilience.
+        public var multipathResilienceStatus: EC2ClientTypes.TransitGatewayPeeringAttachmentMultipathResilienceStatus?
+        /// Indicates whether the requester allows multipath resilience for the transit gateway peering attachment.
+        public var requesterAllowMultipathResilience: Swift.Bool?
+        /// The multipath resilience mode for the requester. This value is present only when the requester allows multipath resilience.
+        public var requesterMultipathResilienceMode: EC2ClientTypes.TransitGatewayPeeringAttachmentMultipathResilienceMode?
 
         public init(
-            dynamicRouting: EC2ClientTypes.DynamicRoutingValue? = nil
+            accepterAllowMultipathResilience: Swift.Bool? = nil,
+            accepterMultipathResilienceMode: EC2ClientTypes.TransitGatewayPeeringAttachmentMultipathResilienceMode? = nil,
+            dynamicRouting: EC2ClientTypes.DynamicRoutingValue? = nil,
+            multipathResilienceStatus: EC2ClientTypes.TransitGatewayPeeringAttachmentMultipathResilienceStatus? = nil,
+            requesterAllowMultipathResilience: Swift.Bool? = nil,
+            requesterMultipathResilienceMode: EC2ClientTypes.TransitGatewayPeeringAttachmentMultipathResilienceMode? = nil
         ) {
+            self.accepterAllowMultipathResilience = accepterAllowMultipathResilience
+            self.accepterMultipathResilienceMode = accepterMultipathResilienceMode
             self.dynamicRouting = dynamicRouting
+            self.multipathResilienceStatus = multipathResilienceStatus
+            self.requesterAllowMultipathResilience = requesterAllowMultipathResilience
+            self.requesterMultipathResilienceMode = requesterMultipathResilienceMode
         }
     }
 }
@@ -1601,6 +1712,181 @@ public struct AcceptTransitGatewayPeeringAttachmentOutput: Swift.Sendable {
         transitGatewayPeeringAttachment: EC2ClientTypes.TransitGatewayPeeringAttachment? = nil
     ) {
         self.transitGatewayPeeringAttachment = transitGatewayPeeringAttachment
+    }
+}
+
+public struct AcceptTransitGatewaySseConnectAttachmentInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The ID of the SSE Connect attachment to accept.
+    /// This member is required.
+    public var transitGatewayAttachmentId: Swift.String?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        transitGatewayAttachmentId: Swift.String? = nil
+    ) {
+        self.dryRun = dryRun
+        self.transitGatewayAttachmentId = transitGatewayAttachmentId
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum TransitGatewayAssociationState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case associated
+        case associating
+        case disassociated
+        case disassociating
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TransitGatewayAssociationState] {
+            return [
+                .associated,
+                .associating,
+                .disassociated,
+                .disassociating
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .associated: return "associated"
+            case .associating: return "associating"
+            case .disassociated: return "disassociated"
+            case .disassociating: return "disassociating"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes an association.
+    public struct TransitGatewayAttachmentAssociation: Swift.Sendable {
+        /// The state of the association.
+        public var state: EC2ClientTypes.TransitGatewayAssociationState?
+        /// The ID of the transit gateway policy table associated with the attachment.
+        public var transitGatewayPolicyTableId: Swift.String?
+        /// The ID of the route table for the transit gateway.
+        public var transitGatewayRouteTableId: Swift.String?
+
+        public init(
+            state: EC2ClientTypes.TransitGatewayAssociationState? = nil,
+            transitGatewayPolicyTableId: Swift.String? = nil,
+            transitGatewayRouteTableId: Swift.String? = nil
+        ) {
+            self.state = state
+            self.transitGatewayPolicyTableId = transitGatewayPolicyTableId
+            self.transitGatewayRouteTableId = transitGatewayRouteTableId
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum TransitGatewayAttachmentNatGatewaySupportState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case disabling
+        case enabled
+        case enabling
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TransitGatewayAttachmentNatGatewaySupportState] {
+            return [
+                .disabled,
+                .disabling,
+                .enabled,
+                .enabling
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "disabled"
+            case .disabling: return "disabling"
+            case .enabled: return "enabled"
+            case .enabling: return "enabling"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes an attachment between a resource and a transit gateway.
+    public struct TransitGatewayAttachment: Swift.Sendable {
+        /// The association.
+        public var association: EC2ClientTypes.TransitGatewayAttachmentAssociation?
+        /// The creation time.
+        public var creationTime: Foundation.Date?
+        /// The state of NAT gateway support for the attachment. Only the owner of the transit gateway receives this parameter.
+        public var natGatewaySupport: EC2ClientTypes.TransitGatewayAttachmentNatGatewaySupportState?
+        /// The ID of the resource.
+        public var resourceId: Swift.String?
+        /// The ID of the Amazon Web Services account that owns the resource.
+        public var resourceOwnerId: Swift.String?
+        /// The resource type. Note that the tgw-peering resource type has been deprecated.
+        public var resourceType: EC2ClientTypes.TransitGatewayAttachmentResourceType?
+        /// The attachment state. Note that the initiating state has been deprecated.
+        public var state: EC2ClientTypes.TransitGatewayAttachmentState?
+        /// The tags for the attachment.
+        public var tags: [EC2ClientTypes.Tag]?
+        /// The ID of the attachment.
+        public var transitGatewayAttachmentId: Swift.String?
+        /// The ID of the transit gateway.
+        public var transitGatewayId: Swift.String?
+        /// The ID of the Amazon Web Services account that owns the transit gateway.
+        public var transitGatewayOwnerId: Swift.String?
+
+        public init(
+            association: EC2ClientTypes.TransitGatewayAttachmentAssociation? = nil,
+            creationTime: Foundation.Date? = nil,
+            natGatewaySupport: EC2ClientTypes.TransitGatewayAttachmentNatGatewaySupportState? = nil,
+            resourceId: Swift.String? = nil,
+            resourceOwnerId: Swift.String? = nil,
+            resourceType: EC2ClientTypes.TransitGatewayAttachmentResourceType? = nil,
+            state: EC2ClientTypes.TransitGatewayAttachmentState? = nil,
+            tags: [EC2ClientTypes.Tag]? = nil,
+            transitGatewayAttachmentId: Swift.String? = nil,
+            transitGatewayId: Swift.String? = nil,
+            transitGatewayOwnerId: Swift.String? = nil
+        ) {
+            self.association = association
+            self.creationTime = creationTime
+            self.natGatewaySupport = natGatewaySupport
+            self.resourceId = resourceId
+            self.resourceOwnerId = resourceOwnerId
+            self.resourceType = resourceType
+            self.state = state
+            self.tags = tags
+            self.transitGatewayAttachmentId = transitGatewayAttachmentId
+            self.transitGatewayId = transitGatewayId
+            self.transitGatewayOwnerId = transitGatewayOwnerId
+        }
+    }
+}
+
+public struct AcceptTransitGatewaySseConnectAttachmentOutput: Swift.Sendable {
+    /// The SSE Connect attachment that you accepted, including its state.
+    public var transitGatewayAttachment: EC2ClientTypes.TransitGatewayAttachment?
+
+    public init(
+        transitGatewayAttachment: EC2ClientTypes.TransitGatewayAttachment? = nil
+    ) {
+        self.transitGatewayAttachment = transitGatewayAttachment
     }
 }
 
@@ -1827,17 +2113,21 @@ public struct AcceptVpcEndpointConnectionsInput: Swift.Sendable {
     /// The ID of the VPC endpoint service.
     /// This member is required.
     public var serviceId: Swift.String?
-    /// The IDs of the interface VPC endpoints.
+    /// The IDs of the transit gateway attachments to accept. This parameter is supported only for Gateway Load Balancer endpoint services. You must specify either VpcEndpointIds or TransitGatewayAttachmentIds, but not both.
+    public var transitGatewayAttachmentIds: [Swift.String]?
+    /// The IDs of the interface VPC endpoints. You must specify either VpcEndpointIds or TransitGatewayAttachmentIds, but not both.
     /// This member is required.
     public var vpcEndpointIds: [Swift.String]?
 
     public init(
         dryRun: Swift.Bool? = nil,
         serviceId: Swift.String? = nil,
+        transitGatewayAttachmentIds: [Swift.String]? = nil,
         vpcEndpointIds: [Swift.String]? = nil
     ) {
         self.dryRun = dryRun
         self.serviceId = serviceId
+        self.transitGatewayAttachmentIds = transitGatewayAttachmentIds
         self.vpcEndpointIds = vpcEndpointIds
     }
 }
@@ -1939,6 +2229,32 @@ extension EC2ClientTypes {
 
 extension EC2ClientTypes {
 
+    public enum MultipathResilienceMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case alwaysOn
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [MultipathResilienceMode] {
+            return [
+                .alwaysOn
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .alwaysOn: return "always-on"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
     /// Describes the VPC peering connection options.
     public struct VpcPeeringConnectionOptionsDescription: Swift.Sendable {
         /// Indicates whether a local VPC can resolve public DNS hostnames to private IP addresses when queried from instances in a peer VPC.
@@ -1947,15 +2263,23 @@ extension EC2ClientTypes {
         public var allowEgressFromLocalClassicLinkToRemoteVpc: Swift.Bool?
         /// Deprecated.
         public var allowEgressFromLocalVpcToRemoteClassicLink: Swift.Bool?
+        /// Indicates whether this side of the VPC peering connection allows multipath resilience.
+        public var allowMultipathResilience: Swift.Bool?
+        /// The multipath resilience mode for this side of the VPC peering connection. This value is present only when this side allows multipath resilience.
+        public var multipathResilienceMode: EC2ClientTypes.MultipathResilienceMode?
 
         public init(
             allowDnsResolutionFromRemoteVpc: Swift.Bool? = nil,
             allowEgressFromLocalClassicLinkToRemoteVpc: Swift.Bool? = nil,
-            allowEgressFromLocalVpcToRemoteClassicLink: Swift.Bool? = nil
+            allowEgressFromLocalVpcToRemoteClassicLink: Swift.Bool? = nil,
+            allowMultipathResilience: Swift.Bool? = nil,
+            multipathResilienceMode: EC2ClientTypes.MultipathResilienceMode? = nil
         ) {
             self.allowDnsResolutionFromRemoteVpc = allowDnsResolutionFromRemoteVpc
             self.allowEgressFromLocalClassicLinkToRemoteVpc = allowEgressFromLocalClassicLinkToRemoteVpc
             self.allowEgressFromLocalVpcToRemoteClassicLink = allowEgressFromLocalVpcToRemoteClassicLink
+            self.allowMultipathResilience = allowMultipathResilience
+            self.multipathResilienceMode = multipathResilienceMode
         }
     }
 }
@@ -1995,6 +2319,38 @@ extension EC2ClientTypes {
             self.peeringOptions = peeringOptions
             self.region = region
             self.vpcId = vpcId
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum MultipathResilienceStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case pending
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [MultipathResilienceStatus] {
+            return [
+                .disabled,
+                .enabled,
+                .pending
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "disabled"
+            case .enabled: return "enabled"
+            case .pending: return "pending"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
@@ -2076,6 +2432,14 @@ extension EC2ClientTypes {
         public var accepterVpcInfo: EC2ClientTypes.VpcPeeringConnectionVpcInfo?
         /// The time that an unaccepted VPC peering connection will expire.
         public var expirationTime: Foundation.Date?
+        /// The multipath resilience status of the VPC peering connection. The possible values are:
+        ///
+        /// * enabled – Both the requester and the accepter allow multipath resilience.
+        ///
+        /// * pending – Either the requester or the accepter allows multipath resilience, but not both.
+        ///
+        /// * disabled – Neither the requester nor the accepter allows multipath resilience.
+        public var multipathResilienceStatus: EC2ClientTypes.MultipathResilienceStatus?
         /// Information about the requester VPC. CIDR block information is only returned when describing an active VPC peering connection.
         public var requesterVpcInfo: EC2ClientTypes.VpcPeeringConnectionVpcInfo?
         /// The status of the VPC peering connection.
@@ -2088,6 +2452,7 @@ extension EC2ClientTypes {
         public init(
             accepterVpcInfo: EC2ClientTypes.VpcPeeringConnectionVpcInfo? = nil,
             expirationTime: Foundation.Date? = nil,
+            multipathResilienceStatus: EC2ClientTypes.MultipathResilienceStatus? = nil,
             requesterVpcInfo: EC2ClientTypes.VpcPeeringConnectionVpcInfo? = nil,
             status: EC2ClientTypes.VpcPeeringConnectionStateReason? = nil,
             tags: [EC2ClientTypes.Tag]? = nil,
@@ -2095,6 +2460,7 @@ extension EC2ClientTypes {
         ) {
             self.accepterVpcInfo = accepterVpcInfo
             self.expirationTime = expirationTime
+            self.multipathResilienceStatus = multipathResilienceStatus
             self.requesterVpcInfo = requesterVpcInfo
             self.status = status
             self.tags = tags
@@ -3378,10 +3744,14 @@ extension EC2ClientTypes {
 
     /// Describes the exclusion configurations for the various resource types in the account-level VPC Encryption Control configuration. For more information, see [Enforce VPC encryption in transit](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-encryption-controls.html) in the Amazon VPC User Guide.
     public struct AccountVpcEncryptionControlExclusions: Swift.Sendable {
+        /// The exclusion configuration for Amazon API Gateway V2.
+        public var apiGatewayV2: EC2ClientTypes.VpcEncryptionControlExclusionState?
         /// The exclusion configuration for egress-only internet gateway resource.
         public var egressOnlyInternetGateway: EC2ClientTypes.VpcEncryptionControlExclusionState?
         /// The exclusion configuration for Elastic File System service.
         public var elasticFileSystem: EC2ClientTypes.VpcEncryptionControlExclusionState?
+        /// The exclusion configuration for Amazon Web Services Global Accelerator.
+        public var globalAccelerator: EC2ClientTypes.VpcEncryptionControlExclusionState?
         /// The exclusion configuration for internet gateway resource.
         public var internetGateway: EC2ClientTypes.VpcEncryptionControlExclusionState?
         /// The exclusion configuration for Lambda service.
@@ -3396,8 +3766,10 @@ extension EC2ClientTypes {
         public var vpcPeering: EC2ClientTypes.VpcEncryptionControlExclusionState?
 
         public init(
+            apiGatewayV2: EC2ClientTypes.VpcEncryptionControlExclusionState? = nil,
             egressOnlyInternetGateway: EC2ClientTypes.VpcEncryptionControlExclusionState? = nil,
             elasticFileSystem: EC2ClientTypes.VpcEncryptionControlExclusionState? = nil,
+            globalAccelerator: EC2ClientTypes.VpcEncryptionControlExclusionState? = nil,
             internetGateway: EC2ClientTypes.VpcEncryptionControlExclusionState? = nil,
             lambda: EC2ClientTypes.VpcEncryptionControlExclusionState? = nil,
             natGateway: EC2ClientTypes.VpcEncryptionControlExclusionState? = nil,
@@ -3405,8 +3777,10 @@ extension EC2ClientTypes {
             vpcLattice: EC2ClientTypes.VpcEncryptionControlExclusionState? = nil,
             vpcPeering: EC2ClientTypes.VpcEncryptionControlExclusionState? = nil
         ) {
+            self.apiGatewayV2 = apiGatewayV2
             self.egressOnlyInternetGateway = egressOnlyInternetGateway
             self.elasticFileSystem = elasticFileSystem
+            self.globalAccelerator = globalAccelerator
             self.internetGateway = internetGateway
             self.lambda = lambda
             self.natGateway = natGateway
@@ -3549,6 +3923,25 @@ extension EC2ClientTypes {
 
 extension EC2ClientTypes {
 
+    /// Describes an additional key exchange round negotiated for an active VPN tunnel.
+    public struct ActiveVpnTunnelAdditionalKeyExchange: Swift.Sendable {
+        /// The additional key exchange round number.
+        public var additionalKeyExchangeRound: Swift.Int?
+        /// The key exchange method number negotiated for this round.
+        public var keyExchangeMethod: Swift.Int?
+
+        public init(
+            additionalKeyExchangeRound: Swift.Int? = nil,
+            keyExchangeMethod: Swift.Int? = nil
+        ) {
+            self.additionalKeyExchangeRound = additionalKeyExchangeRound
+            self.keyExchangeMethod = keyExchangeMethod
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
     public enum InstanceHealthStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case healthyStatus
         case unhealthyStatus
@@ -3641,12 +4034,16 @@ extension EC2ClientTypes {
     public struct ActiveVpnTunnelStatus: Swift.Sendable {
         /// The version of the Internet Key Exchange (IKE) protocol being used.
         public var ikeVersion: Swift.String?
+        /// The additional key exchanges negotiated in Phase 1 IKE negotiations.
+        public var phase1AdditionalKeyExchanges: [EC2ClientTypes.ActiveVpnTunnelAdditionalKeyExchange]?
         /// The Diffie-Hellman group number being used in Phase 1 IKE negotiations.
         public var phase1DHGroup: Swift.Int?
         /// The encryption algorithm negotiated in Phase 1 IKE negotiations.
         public var phase1EncryptionAlgorithm: Swift.String?
         /// The integrity algorithm negotiated in Phase 1 IKE negotiations.
         public var phase1IntegrityAlgorithm: Swift.String?
+        /// The additional key exchanges negotiated in Phase 2 IKE negotiations.
+        public var phase2AdditionalKeyExchanges: [EC2ClientTypes.ActiveVpnTunnelAdditionalKeyExchange]?
         /// The Diffie-Hellman group number being used in Phase 2 IKE negotiations.
         public var phase2DHGroup: Swift.Int?
         /// The encryption algorithm negotiated in Phase 2 IKE negotiations.
@@ -3660,9 +4057,11 @@ extension EC2ClientTypes {
 
         public init(
             ikeVersion: Swift.String? = nil,
+            phase1AdditionalKeyExchanges: [EC2ClientTypes.ActiveVpnTunnelAdditionalKeyExchange]? = nil,
             phase1DHGroup: Swift.Int? = nil,
             phase1EncryptionAlgorithm: Swift.String? = nil,
             phase1IntegrityAlgorithm: Swift.String? = nil,
+            phase2AdditionalKeyExchanges: [EC2ClientTypes.ActiveVpnTunnelAdditionalKeyExchange]? = nil,
             phase2DHGroup: Swift.Int? = nil,
             phase2EncryptionAlgorithm: Swift.String? = nil,
             phase2IntegrityAlgorithm: Swift.String? = nil,
@@ -3670,9 +4069,11 @@ extension EC2ClientTypes {
             provisioningStatusReason: Swift.String? = nil
         ) {
             self.ikeVersion = ikeVersion
+            self.phase1AdditionalKeyExchanges = phase1AdditionalKeyExchanges
             self.phase1DHGroup = phase1DHGroup
             self.phase1EncryptionAlgorithm = phase1EncryptionAlgorithm
             self.phase1IntegrityAlgorithm = phase1IntegrityAlgorithm
+            self.phase2AdditionalKeyExchanges = phase2AdditionalKeyExchanges
             self.phase2DHGroup = phase2DHGroup
             self.phase2EncryptionAlgorithm = phase2EncryptionAlgorithm
             self.phase2IntegrityAlgorithm = phase2IntegrityAlgorithm
@@ -3711,6 +4112,35 @@ extension EC2ClientTypes {
             case .fulfilled: return "fulfilled"
             case .pendingFulfillment: return "pending_fulfillment"
             case .pendingTermination: return "pending_termination"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum PermissionType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case transitgatewayattachment
+        case vpcendpoint
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PermissionType] {
+            return [
+                .transitgatewayattachment,
+                .vpcendpoint
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .transitgatewayattachment: return "transit-gateway-attachment"
+            case .vpcendpoint: return "vpc-endpoint"
             case let .sdkUnknown(s): return s
             }
         }
@@ -3762,6 +4192,8 @@ extension EC2ClientTypes {
 
     /// Describes a principal.
     public struct AddedPrincipal: Swift.Sendable {
+        /// The type of permission granted to the principal.
+        public var permissionType: EC2ClientTypes.PermissionType?
         /// The Amazon Resource Name (ARN) of the principal.
         public var principal: Swift.String?
         /// The type of principal.
@@ -3772,11 +4204,13 @@ extension EC2ClientTypes {
         public var servicePermissionId: Swift.String?
 
         public init(
+            permissionType: EC2ClientTypes.PermissionType? = nil,
             principal: Swift.String? = nil,
             principalType: EC2ClientTypes.PrincipalType? = nil,
             serviceId: Swift.String? = nil,
             servicePermissionId: Swift.String? = nil
         ) {
+            self.permissionType = permissionType
             self.principal = principal
             self.principalType = principalType
             self.serviceId = serviceId
@@ -3840,6 +4274,112 @@ extension EC2ClientTypes {
 
 extension EC2ClientTypes {
 
+    /// The key exchange method number that is permitted for an additional key exchange round.
+    public struct AdditionalKeyExchangeMethodsListValue: Swift.Sendable {
+        /// The key exchange method number.
+        public var value: Swift.Int?
+
+        public init(
+            value: Swift.Int? = nil
+        ) {
+            self.value = value
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Specifies a key exchange method number that is permitted for an additional key exchange round.
+    public struct AdditionalKeyExchangeMethodsRequestListValue: Swift.Sendable {
+        /// The key exchange method number.
+        public var value: Swift.Int?
+
+        public init(
+            value: Swift.Int? = nil
+        ) {
+            self.value = value
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum AdditionalKeyExchangeRequirement: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case `optional`
+        case `required`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AdditionalKeyExchangeRequirement] {
+            return [
+                .optional,
+                .required
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .optional: return "optional"
+            case .required: return "required"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes an additional key exchange round that is permitted for the VPN tunnel.
+    public struct VpnAdditionalKeyExchange: Swift.Sendable {
+        /// The additional key exchange round number.
+        public var additionalKeyExchangeRound: Swift.Int?
+        /// The key exchange method numbers permitted for this round.
+        public var keyExchangeMethods: [EC2ClientTypes.AdditionalKeyExchangeMethodsListValue]?
+        /// Indicates whether this round is mandatory.
+        public var requirement: EC2ClientTypes.AdditionalKeyExchangeRequirement?
+
+        public init(
+            additionalKeyExchangeRound: Swift.Int? = nil,
+            keyExchangeMethods: [EC2ClientTypes.AdditionalKeyExchangeMethodsListValue]? = nil,
+            requirement: EC2ClientTypes.AdditionalKeyExchangeRequirement? = nil
+        ) {
+            self.additionalKeyExchangeRound = additionalKeyExchangeRound
+            self.keyExchangeMethods = keyExchangeMethods
+            self.requirement = requirement
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Specifies an additional key exchange round for the VPN tunnel, as defined in RFC 9370.
+    public struct VpnAdditionalKeyExchangeRequest: Swift.Sendable {
+        /// The additional key exchange round number. Valid range: Minimum value of 1. Maximum value of 7.
+        /// This member is required.
+        public var additionalKeyExchangeRound: Swift.Int?
+        /// The key exchange method numbers that are permitted for this round. The method numbers are the IANA IKEv2 key exchange method transform IDs. A required round must specify at least one method. An optional round can omit this parameter or specify an empty list. If omitted or empty for an optional round, the round is disabled. IKEv2 requires that the initial Diffie-Hellman exchange and each required round use a different key exchange method. The permitted methods must allow a distinct method to be selected for each of them. Valid values: 2 | 5 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 35 | 36 | 37
+        public var keyExchangeMethods: [EC2ClientTypes.AdditionalKeyExchangeMethodsRequestListValue]?
+        /// Indicates whether this round is mandatory. If required, the tunnel isn't established unless the customer gateway device negotiates this round. If optional, the round is negotiated only if the customer gateway device supports it. Valid values: required | optional Default: required
+        public var requirement: EC2ClientTypes.AdditionalKeyExchangeRequirement?
+
+        public init(
+            additionalKeyExchangeRound: Swift.Int? = nil,
+            keyExchangeMethods: [EC2ClientTypes.AdditionalKeyExchangeMethodsRequestListValue]? = nil,
+            requirement: EC2ClientTypes.AdditionalKeyExchangeRequirement? = nil
+        ) {
+            self.additionalKeyExchangeRound = additionalKeyExchangeRound
+            self.keyExchangeMethods = keyExchangeMethods
+            self.requirement = requirement
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
     /// An entry for a prefix list.
     public struct AddPrefixListEntry: Swift.Sendable {
         /// The CIDR block.
@@ -3891,6 +4431,8 @@ extension EC2ClientTypes {
 
     public enum ServiceManaged: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case alb
+        case igwFirewall
+        case lambdaNetworkConnector
         case nlb
         case rds
         case rnat
@@ -3899,6 +4441,8 @@ extension EC2ClientTypes {
         public static var allCases: [ServiceManaged] {
             return [
                 .alb,
+                .igwFirewall,
+                .lambdaNetworkConnector,
                 .nlb,
                 .rds,
                 .rnat
@@ -3913,6 +4457,8 @@ extension EC2ClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .alb: return "alb"
+            case .igwFirewall: return "igw-firewall"
+            case .lambdaNetworkConnector: return "lambda-network-connector"
             case .nlb: return "nlb"
             case .rds: return "rds"
             case .rnat: return "rnat"
@@ -3952,7 +4498,7 @@ extension EC2ClientTypes {
         public var publicIp: Swift.String?
         /// The ID of an address pool.
         public var publicIpv4Pool: Swift.String?
-        /// The service that manages the elastic IP address. The only option supported today is alb.
+        /// The service that manages the elastic IP address.
         public var serviceManaged: EC2ClientTypes.ServiceManaged?
         /// The ID of the subnet where the IP address is allocated.
         public var subnetId: Swift.String?
@@ -4759,6 +5305,7 @@ extension EC2ClientTypes {
         case eip
         case ipamPool
         case subnet
+        case virtualEdgeNetworkGatewayAllowedAdvertisement
         case vpc
         case sdkUnknown(Swift.String)
 
@@ -4770,6 +5317,7 @@ extension EC2ClientTypes {
                 .eip,
                 .ipamPool,
                 .subnet,
+                .virtualEdgeNetworkGatewayAllowedAdvertisement,
                 .vpc
             ]
         }
@@ -4787,6 +5335,7 @@ extension EC2ClientTypes {
             case .eip: return "eip"
             case .ipamPool: return "ipam-pool"
             case .subnet: return "subnet"
+            case .virtualEdgeNetworkGatewayAllowedAdvertisement: return "virtual-edge-network-gateway-allowed-advertisement"
             case .vpc: return "vpc"
             case let .sdkUnknown(s): return s
             }
@@ -5021,6 +5570,8 @@ extension EC2ClientTypes {
 
     /// Describes a principal.
     public struct AllowedPrincipal: Swift.Sendable {
+        /// The type of permission granted to the principal.
+        public var permissionType: EC2ClientTypes.PermissionType?
         /// The Amazon Resource Name (ARN) of the principal.
         public var principal: Swift.String?
         /// The type of principal.
@@ -5033,12 +5584,14 @@ extension EC2ClientTypes {
         public var tags: [EC2ClientTypes.Tag]?
 
         public init(
+            permissionType: EC2ClientTypes.PermissionType? = nil,
             principal: Swift.String? = nil,
             principalType: EC2ClientTypes.PrincipalType? = nil,
             serviceId: Swift.String? = nil,
             servicePermissionId: Swift.String? = nil,
             tags: [EC2ClientTypes.Tag]? = nil
         ) {
+            self.permissionType = permissionType
             self.principal = principal
             self.principalType = principalType
             self.serviceId = serviceId
@@ -6331,6 +6884,37 @@ public struct AssociateIpamResourceDiscoveryOutput: Swift.Sendable {
     }
 }
 
+public struct AssociateKmsKeyIdInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The ID, alias, or ARN of the KMS key to associate with the snapshot. You can specify a key ID, key alias, key ARN, or alias ARN.
+    /// This member is required.
+    public var kmsKeyId: Swift.String?
+    /// The ID of the Amazon EBS snapshot.
+    public var snapshotId: Swift.String?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        kmsKeyId: Swift.String? = nil,
+        snapshotId: Swift.String? = nil
+    ) {
+        self.dryRun = dryRun
+        self.kmsKeyId = kmsKeyId
+        self.snapshotId = snapshotId
+    }
+}
+
+public struct AssociateKmsKeyIdOutput: Swift.Sendable {
+    /// Returns true if the request succeeds; otherwise, it returns an error.
+    public var `return`: Swift.Bool?
+
+    public init(
+        `return`: Swift.Bool? = nil
+    ) {
+        self.`return` = `return`
+    }
+}
+
 public struct AssociateNatGatewayAddressInput: Swift.Sendable {
     /// The allocation IDs of EIPs that you want to associate with your NAT gateway.
     /// This member is required.
@@ -6376,6 +6960,221 @@ public struct AssociateNatGatewayAddressOutput: Swift.Sendable {
     ) {
         self.natGatewayAddresses = natGatewayAddresses
         self.natGatewayId = natGatewayId
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// The type of scope used for a scope-based policy association. Valid values are account, vpc, and subnet.
+    public enum FlexCostAllocationNetworkResourceScopeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case account
+        case subnet
+        case vpc
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FlexCostAllocationNetworkResourceScopeType] {
+            return [
+                .account,
+                .subnet,
+                .vpc
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .account: return "account"
+            case .subnet: return "subnet"
+            case .vpc: return "vpc"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Specifies a scope of network resources for a scope-based policy association.
+    public struct FlexCostAllocationNetworkResourceScope: Swift.Sendable {
+        /// The IDs of the resources owned by you that define the scope. You can specify from 1 to 20 IDs. This parameter is required.
+        /// This member is required.
+        public var resourceIds: [Swift.String]?
+        /// The type of scope. This parameter is required. Valid values are account, vpc, and subnet.
+        /// This member is required.
+        public var resourceType: EC2ClientTypes.FlexCostAllocationNetworkResourceScopeType?
+
+        public init(
+            resourceIds: [Swift.String]? = nil,
+            resourceType: EC2ClientTypes.FlexCostAllocationNetworkResourceScopeType? = nil
+        ) {
+            self.resourceIds = resourceIds
+            self.resourceType = resourceType
+        }
+    }
+}
+
+public struct AssociateNetworkingFlexCostAllocationPolicyInput: Swift.Sendable {
+    /// Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see [Ensuring idempotency](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html).
+    public var clientToken: Swift.String?
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The ID of the flex cost allocation policy to associate. This parameter is required.
+    /// This member is required.
+    public var fcaPolicyId: Swift.String?
+    /// The IDs of the network resources to associate with the policy. You can specify from 1 to 20 resource IDs. You must specify NetworkResourceIds, NetworkResourceScope, or both. A request can include at most 20 distinct resources in total.
+    public var networkResourceIds: [Swift.String]?
+    /// The scope of network resources to associate with the policy. Use a scope to associate the policy with the resources in an account, Amazon VPC, or subnet. You must specify NetworkResourceScope, NetworkResourceIds, or both.
+    public var networkResourceScope: EC2ClientTypes.FlexCostAllocationNetworkResourceScope?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        dryRun: Swift.Bool? = nil,
+        fcaPolicyId: Swift.String? = nil,
+        networkResourceIds: [Swift.String]? = nil,
+        networkResourceScope: EC2ClientTypes.FlexCostAllocationNetworkResourceScope? = nil
+    ) {
+        self.clientToken = clientToken
+        self.dryRun = dryRun
+        self.fcaPolicyId = fcaPolicyId
+        self.networkResourceIds = networkResourceIds
+        self.networkResourceScope = networkResourceScope
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes a policy, association, or network resource that a Networking Flexible Cost Allocation operation failed to process.
+    public struct FlexCostAllocationOperationFailure: Swift.Sendable {
+        /// The code that identifies the type of failure. Possible values are:
+        ///
+        /// * ResourceNotFound - (DeleteNetworkingFlexCostAllocationPolicies) The policy doesn't exist or isn't owned by your account.
+        ///
+        /// * InvalidResourceState - (DeleteNetworkingFlexCostAllocationPolicies) The policy has active associations.
+        ///
+        /// * InvalidResource - (AssociateNetworkingFlexCostAllocationPolicy) The resource ID is malformed, the resource type doesn't match the policy, or the scope is an account other than yours. (DisassociateNetworkingFlexCostAllocationPolicy) The association doesn't exist or was already removed.
+        ///
+        /// * ResourceAlreadyAssociated - (AssociateNetworkingFlexCostAllocationPolicy) The resource already has an active association.
+        ///
+        /// * InternalError - An internal error occurred. Retry the request.
+        public var failureCode: Swift.String?
+        /// The reason for the failure.
+        public var failureReason: Swift.String?
+        /// The ID of the resource that could not be processed.
+        public var resourceId: Swift.String?
+
+        public init(
+            failureCode: Swift.String? = nil,
+            failureReason: Swift.String? = nil,
+            resourceId: Swift.String? = nil
+        ) {
+            self.failureCode = failureCode
+            self.failureReason = failureReason
+            self.resourceId = resourceId
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// The mode of a policy association. Valid values:
+    ///
+    /// * direct - The policy is associated with specific resources by resource ID.
+    ///
+    /// * scope - The policy is associated with a scope of resources.
+    public enum FlexCostAllocationAssociationMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case direct
+        case scope
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FlexCostAllocationAssociationMode] {
+            return [
+                .direct,
+                .scope
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .direct: return "direct"
+            case .scope: return "scope"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes an association between a flex cost allocation policy and a network resource.
+    public struct FlexCostAllocationPolicyAssociationDescription: Swift.Sendable {
+        /// The date and time when the association was created.
+        public var associatedAt: Foundation.Date?
+        /// The mode of the association. Valid values:
+        ///
+        /// * direct - The policy is associated with specific resources by resource ID.
+        ///
+        /// * scope - The policy is associated with a scope of resources in an account, Amazon VPC, or subnet.
+        public var associationMode: EC2ClientTypes.FlexCostAllocationAssociationMode?
+        /// The date and time when the association is expected to apply to network traffic.
+        public var expectedEffectiveAt: Foundation.Date?
+        /// The ID of the policy association.
+        public var fcaPolicyAssociationId: Swift.String?
+        /// The ID of the policy.
+        public var fcaPolicyId: Swift.String?
+        /// The entity that manages the association. Valid values are:
+        ///
+        /// * account - The account that owns the association created it.
+        ///
+        /// * declarative-policy - An Amazon Web Services Organizations declarative policy created the association. You can't remove the association.
+        public var managedBy: EC2ClientTypes.ManagedBy?
+        /// The ID of the associated network resource.
+        public var networkResourceId: Swift.String?
+        /// The ID of the account that owns the association.
+        public var ownerAccount: Swift.String?
+
+        public init(
+            associatedAt: Foundation.Date? = nil,
+            associationMode: EC2ClientTypes.FlexCostAllocationAssociationMode? = nil,
+            expectedEffectiveAt: Foundation.Date? = nil,
+            fcaPolicyAssociationId: Swift.String? = nil,
+            fcaPolicyId: Swift.String? = nil,
+            managedBy: EC2ClientTypes.ManagedBy? = nil,
+            networkResourceId: Swift.String? = nil,
+            ownerAccount: Swift.String? = nil
+        ) {
+            self.associatedAt = associatedAt
+            self.associationMode = associationMode
+            self.expectedEffectiveAt = expectedEffectiveAt
+            self.fcaPolicyAssociationId = fcaPolicyAssociationId
+            self.fcaPolicyId = fcaPolicyId
+            self.managedBy = managedBy
+            self.networkResourceId = networkResourceId
+            self.ownerAccount = ownerAccount
+        }
+    }
+}
+
+public struct AssociateNetworkingFlexCostAllocationPolicyOutput: Swift.Sendable {
+    /// Information about the network resources that could not be associated with the policy.
+    public var fcaPolicyAssociationFailures: [EC2ClientTypes.FlexCostAllocationOperationFailure]?
+    /// Information about the policy associations that were created.
+    public var fcaPolicyAssociations: [EC2ClientTypes.FlexCostAllocationPolicyAssociationDescription]?
+
+    public init(
+        fcaPolicyAssociationFailures: [EC2ClientTypes.FlexCostAllocationOperationFailure]? = nil,
+        fcaPolicyAssociations: [EC2ClientTypes.FlexCostAllocationPolicyAssociationDescription]? = nil
+    ) {
+        self.fcaPolicyAssociationFailures = fcaPolicyAssociationFailures
+        self.fcaPolicyAssociations = fcaPolicyAssociations
     }
 }
 
@@ -6885,41 +7684,6 @@ public struct AssociateTransitGatewayPolicyTableInput: Swift.Sendable {
         self.dryRun = dryRun
         self.transitGatewayAttachmentId = transitGatewayAttachmentId
         self.transitGatewayPolicyTableId = transitGatewayPolicyTableId
-    }
-}
-
-extension EC2ClientTypes {
-
-    public enum TransitGatewayAssociationState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case associated
-        case associating
-        case disassociated
-        case disassociating
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [TransitGatewayAssociationState] {
-            return [
-                .associated,
-                .associating,
-                .disassociated,
-                .disassociating
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .associated: return "associated"
-            case .associating: return "associating"
-            case .disassociated: return "disassociated"
-            case .disassociating: return "disassociating"
-            case let .sdkUnknown(s): return s
-            }
-        }
     }
 }
 
@@ -7987,12 +8751,45 @@ extension EC2ClientTypes {
     }
 }
 
+extension EC2ClientTypes {
+
+    public enum TrimState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TrimState] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "disabled"
+            case .enabled: return "enabled"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
 /// Describes volume attachment details.
 public struct AttachVolumeOutput: Swift.Sendable {
     /// The ARN of the Amazon Web Services-managed resource to which the volume is attached.
     public var associatedResource: Swift.String?
     /// The time stamp when the attachment initiated.
     public var attachTime: Foundation.Date?
+    /// The name of the Availability Zone of the attachment. For a Multi-Availability Zone volume, compare this value with the volume's AvailabilityZone (the active Availability Zone) and the standby Availability Zone in its MultiAvailabilityZoneConfiguration to determine whether the instance is in the active or the standby Availability Zone.
+    public var availabilityZone: Swift.String?
+    /// The ID of the Availability Zone of the attachment. For a Multi-Availability Zone volume, compare this value with the volume's AvailabilityZoneId (the active Availability Zone) and the standby Availability Zone ID in its MultiAvailabilityZoneConfiguration to determine whether the instance is in the active or the standby Availability Zone.
+    public var availabilityZoneId: Swift.String?
     /// Indicates whether the EBS volume is deleted on instance termination.
     public var deleteOnTermination: Swift.Bool?
     /// The device name. If the volume is attached to an Amazon Web Services-managed resource, this parameter returns null.
@@ -8005,28 +8802,40 @@ public struct AttachVolumeOutput: Swift.Sendable {
     public var instanceOwningService: Swift.String?
     /// The attachment state of the volume.
     public var state: EC2ClientTypes.VolumeAttachmentState?
+    /// A read-only value that indicates whether the volume is reporting TRIM support to the operating system for this attachment. Amazon EBS sets this value from the volume's TrimOnAttach setting when the volume attaches, and the value doesn't change for the life of the attachment. You can't set TrimState directly. To change it, modify TrimOnAttach, then detach and reattach the volume. For volumes with Multi-Attach enabled, each attachment has its own TrimState. This value isn't returned for unattached volumes. Valid values:
+    ///
+    /// * enabled: The volume reports TRIM support to the operating system.
+    ///
+    /// * disabled: The volume does not report TRIM support to the operating system.
+    public var trimState: EC2ClientTypes.TrimState?
     /// The ID of the volume.
     public var volumeId: Swift.String?
 
     public init(
         associatedResource: Swift.String? = nil,
         attachTime: Foundation.Date? = nil,
+        availabilityZone: Swift.String? = nil,
+        availabilityZoneId: Swift.String? = nil,
         deleteOnTermination: Swift.Bool? = nil,
         device: Swift.String? = nil,
         ebsCardIndex: Swift.Int? = nil,
         instanceId: Swift.String? = nil,
         instanceOwningService: Swift.String? = nil,
         state: EC2ClientTypes.VolumeAttachmentState? = nil,
+        trimState: EC2ClientTypes.TrimState? = nil,
         volumeId: Swift.String? = nil
     ) {
         self.associatedResource = associatedResource
         self.attachTime = attachTime
+        self.availabilityZone = availabilityZone
+        self.availabilityZoneId = availabilityZoneId
         self.deleteOnTermination = deleteOnTermination
         self.device = device
         self.ebsCardIndex = ebsCardIndex
         self.instanceId = instanceId
         self.instanceOwningService = instanceOwningService
         self.state = state
+        self.trimState = trimState
         self.volumeId = volumeId
     }
 }
@@ -9905,7 +10714,7 @@ public struct CopySnapshotInput: Swift.Sendable {
     public var destinationAvailabilityZone: Swift.String?
     /// The Amazon Resource Name (ARN) of the Outpost to which to copy the snapshot. Only supported when copying a snapshot to an Outpost. For more information, see [ Copy snapshots from an Amazon Web Services Region to an Outpost](https://docs.aws.amazon.com/ebs/latest/userguide/snapshots-outposts.html#copy-snapshots) in the Amazon EBS User Guide.
     public var destinationOutpostArn: Swift.String?
-    /// The destination Region to use in the PresignedUrl parameter of a snapshot copy operation. This parameter is only valid for specifying the destination Region in a PresignedUrl parameter, where it is required. The snapshot copy is sent to the regional endpoint that you sent the HTTP request to (for example, ec2.us-east-1.amazonaws.com). With the CLI, this is specified using the --region parameter or the default Region in your Amazon Web Services configuration file.
+    /// Deprecated.
     public var destinationRegion: Swift.String?
     /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
     public var dryRun: Swift.Bool?
@@ -9924,7 +10733,7 @@ public struct CopySnapshotInput: Swift.Sendable {
     ///
     /// Amazon Web Services authenticates the KMS key asynchronously. Therefore, if you specify an ID, alias, or ARN that is not valid, the action can appear to complete, but eventually fails.
     public var kmsKeyId: Swift.String?
-    /// When you copy an encrypted source snapshot using the Amazon EC2 Query API, you must supply a pre-signed URL. This parameter is optional for unencrypted snapshots. For more information, see [Query requests](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/Query-Requests.html). The PresignedUrl should use the snapshot source endpoint, the CopySnapshot action, and include the SourceRegion, SourceSnapshotId, and DestinationRegion parameters. The PresignedUrl must be signed using Amazon Web Services Signature Version 4. Because EBS snapshots are stored in Amazon S3, the signing algorithm for this parameter uses the same logic that is described in [ Authenticating Requests: Using Query Parameters (Amazon Web Services Signature Version 4)](https://docs.aws.amazon.com/AmazonS3/latest/API/sigv4-query-string-auth.html) in the Amazon S3 API Reference. An invalid or improperly signed PresignedUrl will cause the copy operation to fail asynchronously, and the snapshot will move to an error state.
+    /// Deprecated.
     public var presignedUrl: Swift.String?
     /// The ID of the Region that contains the snapshot to be copied.
     /// This member is required.
@@ -9989,8 +10798,10 @@ extension EC2ClientTypes {
     public enum VolumeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case gp2
         case gp3
+        case gp3a
         case io1
         case io2
+        case io2a
         case sc1
         case st1
         case standard
@@ -10000,8 +10811,10 @@ extension EC2ClientTypes {
             return [
                 .gp2,
                 .gp3,
+                .gp3a,
                 .io1,
                 .io2,
+                .io2a,
                 .sc1,
                 .st1,
                 .standard
@@ -10017,8 +10830,10 @@ extension EC2ClientTypes {
             switch self {
             case .gp2: return "gp2"
             case .gp3: return "gp3"
+            case .gp3a: return "gp3a"
             case .io1: return "io1"
             case .io2: return "io2"
+            case .io2a: return "io2a"
             case .sc1: return "sc1"
             case .st1: return "st1"
             case .standard: return "standard"
@@ -10035,20 +10850,24 @@ public struct CopyVolumesInput: Swift.Sendable {
     public var dryRun: Swift.Bool?
     /// Indicates whether to encrypt the volume copy. If the source volume is encrypted, the service always encrypts the copy regardless of this value. Set to true to encrypt a copy of an unencrypted source volume during the copy operation. If you set Encrypted to true but do not specify KmsKeyId, the service uses the default KMS key for EBS encryption in your account.
     public var encrypted: Swift.Bool?
-    /// The number of I/O operations per second (IOPS) to provision for the volume copy. Required for io1 and io2 volumes. Optional for gp3 volumes. Omit for all other volume types. Full provisioned IOPS performance can be achieved only once the volume copy is fully initialized. Valid ranges:
+    /// The number of I/O operations per second (IOPS) to provision for the volume copy. Required for io1, io2, and io2a volumes. Optional for gp3 and gp3a volumes. Omit for all other volume types. Full provisioned IOPS performance can be achieved only once the volume copy is fully initialized. Valid ranges:
     ///
     /// * gp3: 3,000 (default) - 80,000 IOPS
+    ///
+    /// * gp3a: 1,000 - 80,000 IOPS. Default: 3,000
     ///
     /// * io1: 100 - 64,000 IOPS
     ///
     /// * io2: 100 - 256,000 IOPS
+    ///
+    /// * io2a: 100 - 256,000 IOPS
     ///
     ///
     /// [Instances built on the Nitro System](https://docs.aws.amazon.com/ec2/latest/instancetypes/ec2-nitro-instances.html) can support up to 256,000 IOPS. Other instances can support up to 32,000 IOPS.
     public var iops: Swift.Int?
     /// The identifier of the KMS key to use for encryption of the volume copy. Specify a symmetric encryption KMS key. You can specify a KMS key using the key ID, key ARN, alias name, or alias ARN. If you set Encrypted to true but do not specify this parameter, the service uses the default KMS key for EBS encryption in your account. For cross-account volume copies, this must be a KMS key in the calling account.
     public var kmsKeyId: Swift.String?
-    /// Indicates whether to enable Amazon EBS Multi-Attach for the volume copy. If you enable Multi-Attach, you can attach the volume to up to 16 Nitro instances in the same Availability Zone simultaneously. Supported with io1 and io2 volumes only. For more information, see [ Amazon EBS Multi-Attach](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes-multi.html).
+    /// Indicates whether to enable Amazon EBS Multi-Attach for the volume copy. If you enable Multi-Attach, you can attach the volume to up to 16 Nitro instances in the same Availability Zone simultaneously. Supported with io1, io2, and io2a volumes only. For more information, see [ Amazon EBS Multi-Attach](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes-multi.html).
     public var multiAttachEnabled: Swift.Bool?
     /// The size of the volume copy, in GiBs. The size must be equal to or greater than the size of the source volume. If not specified, the size defaults to the size of the source volume. Maximum supported sizes:
     ///
@@ -10056,9 +10875,13 @@ public struct CopyVolumesInput: Swift.Sendable {
     ///
     /// * gp3: 65,536 GiB
     ///
+    /// * gp3a: 65,536 GiB
+    ///
     /// * io1: 16,384 GiB
     ///
     /// * io2: 65,536 GiB
+    ///
+    /// * io2a: 65,536 GiB
     ///
     /// * st1 and sc1: 16,384 GiB
     ///
@@ -10069,7 +10892,7 @@ public struct CopyVolumesInput: Swift.Sendable {
     public var sourceVolumeId: Swift.String?
     /// The tags to apply to the volume copy during creation.
     public var tagSpecifications: [EC2ClientTypes.TagSpecification]?
-    /// The throughput to provision for the volume copy, in MiB/s. Supported for gp3 volumes only. Omit for all other volume types. Full provisioned throughput performance can be achieved only once the volume copy is fully initialized. Valid Range: 125 - 2000 MiB/s
+    /// The throughput to provision for the volume copy, in MiB/s. Supported for gp3 and gp3a volumes only. Omit for all other volume types. Full provisioned throughput performance can be achieved only once the volume copy is fully initialized. Valid Range: 125 - 2000 MiB/s
     public var throughput: Swift.Int?
     /// The volume type for the volume copy. If not specified, the volume type defaults to gp2.
     public var volumeType: EC2ClientTypes.VolumeType?
@@ -10109,6 +10932,10 @@ extension EC2ClientTypes {
         public var associatedResource: Swift.String?
         /// The time stamp when the attachment initiated.
         public var attachTime: Foundation.Date?
+        /// The name of the Availability Zone of the attachment. For a Multi-Availability Zone volume, compare this value with the volume's AvailabilityZone (the active Availability Zone) and the standby Availability Zone in its MultiAvailabilityZoneConfiguration to determine whether the instance is in the active or the standby Availability Zone.
+        public var availabilityZone: Swift.String?
+        /// The ID of the Availability Zone of the attachment. For a Multi-Availability Zone volume, compare this value with the volume's AvailabilityZoneId (the active Availability Zone) and the standby Availability Zone ID in its MultiAvailabilityZoneConfiguration to determine whether the instance is in the active or the standby Availability Zone.
+        public var availabilityZoneId: Swift.String?
         /// Indicates whether the EBS volume is deleted on instance termination.
         public var deleteOnTermination: Swift.Bool?
         /// The device name. If the volume is attached to an Amazon Web Services-managed resource, this parameter returns null.
@@ -10121,29 +10948,105 @@ extension EC2ClientTypes {
         public var instanceOwningService: Swift.String?
         /// The attachment state of the volume.
         public var state: EC2ClientTypes.VolumeAttachmentState?
+        /// A read-only value that indicates whether the volume is reporting TRIM support to the operating system for this attachment. Amazon EBS sets this value from the volume's TrimOnAttach setting when the volume attaches, and the value doesn't change for the life of the attachment. You can't set TrimState directly. To change it, modify TrimOnAttach, then detach and reattach the volume. For volumes with Multi-Attach enabled, each attachment has its own TrimState. This value isn't returned for unattached volumes. Valid values:
+        ///
+        /// * enabled: The volume reports TRIM support to the operating system.
+        ///
+        /// * disabled: The volume does not report TRIM support to the operating system.
+        public var trimState: EC2ClientTypes.TrimState?
         /// The ID of the volume.
         public var volumeId: Swift.String?
 
         public init(
             associatedResource: Swift.String? = nil,
             attachTime: Foundation.Date? = nil,
+            availabilityZone: Swift.String? = nil,
+            availabilityZoneId: Swift.String? = nil,
             deleteOnTermination: Swift.Bool? = nil,
             device: Swift.String? = nil,
             ebsCardIndex: Swift.Int? = nil,
             instanceId: Swift.String? = nil,
             instanceOwningService: Swift.String? = nil,
             state: EC2ClientTypes.VolumeAttachmentState? = nil,
+            trimState: EC2ClientTypes.TrimState? = nil,
             volumeId: Swift.String? = nil
         ) {
             self.associatedResource = associatedResource
             self.attachTime = attachTime
+            self.availabilityZone = availabilityZone
+            self.availabilityZoneId = availabilityZoneId
             self.deleteOnTermination = deleteOnTermination
             self.device = device
             self.ebsCardIndex = ebsCardIndex
             self.instanceId = instanceId
             self.instanceOwningService = instanceOwningService
             self.state = state
+            self.trimState = trimState
             self.volumeId = volumeId
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum MultiAzConfigurationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case multiAz1
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [MultiAzConfigurationType] {
+            return [
+                .multiAz1
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .multiAz1: return "multi-az-1"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// A standby Availability Zone of a Multi-Availability Zone volume.
+    public struct StandbyVolumeAvailabilityZone: Swift.Sendable {
+        /// The name of the standby Availability Zone.
+        public var availabilityZone: Swift.String?
+        /// The ID of the standby Availability Zone.
+        public var availabilityZoneId: Swift.String?
+
+        public init(
+            availabilityZone: Swift.String? = nil,
+            availabilityZoneId: Swift.String? = nil
+        ) {
+            self.availabilityZone = availabilityZone
+            self.availabilityZoneId = availabilityZoneId
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// The Multi-Availability Zone configuration of a volume.
+    public struct MultiAvailabilityZoneVolumeConfiguration: Swift.Sendable {
+        /// The type of Multi-Availability Zone configuration for the volume. Valid values: multi-az-1. For this configuration, the volume is synchronously replicated to a standby replica in a second Availability Zone.
+        public var configurationType: EC2ClientTypes.MultiAzConfigurationType?
+        /// The standby Availability Zone of the Multi-Availability Zone volume.
+        public var standbyAvailabilityZones: [EC2ClientTypes.StandbyVolumeAvailabilityZone]?
+
+        public init(
+            configurationType: EC2ClientTypes.MultiAzConfigurationType? = nil,
+            standbyAvailabilityZones: [EC2ClientTypes.StandbyVolumeAvailabilityZone]? = nil
+        ) {
+            self.configurationType = configurationType
+            self.standbyAvailabilityZones = standbyAvailabilityZones
         }
     }
 }
@@ -10246,6 +11149,54 @@ extension EC2ClientTypes {
 
 extension EC2ClientTypes {
 
+    public enum TrimOnAttach: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TrimOnAttach] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "disabled"
+            case .enabled: return "enabled"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Reserved for future use.
+    public struct VolumePlacementResponse: Swift.Sendable {
+        /// Reserved for future use.
+        public var groupId: Swift.String?
+        /// Reserved for future use.
+        public var partitionNumber: Swift.Int?
+
+        public init(
+            groupId: Swift.String? = nil,
+            partitionNumber: Swift.Int? = nil
+        ) {
+            self.groupId = groupId
+            self.partitionNumber = partitionNumber
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
     /// Describes a volume.
     public struct Volume: Swift.Sendable {
         /// This parameter is not returned by CreateVolume. Information about the volume attachments.
@@ -10260,12 +11211,14 @@ extension EC2ClientTypes {
         public var encrypted: Swift.Bool?
         /// This parameter is not returned by CreateVolume. Indicates whether the volume was created using fast snapshot restore.
         public var fastRestored: Swift.Bool?
-        /// The number of I/O operations per second (IOPS). For gp3, io1, and io2 volumes, this represents the number of IOPS that are provisioned for the volume. For gp2 volumes, this represents the baseline performance of the volume and the rate at which the volume accumulates I/O credits for bursting.
+        /// The number of I/O operations per second (IOPS). For gp3, gp3a, io1, io2, and io2a volumes, this represents the number of IOPS that are provisioned for the volume. For gp2 volumes, this represents the baseline performance of the volume and the rate at which the volume accumulates I/O credits for bursting.
         public var iops: Swift.Int?
         /// The Amazon Resource Name (ARN) of the KMS key that was used to protect the volume encryption key for the volume.
         public var kmsKeyId: Swift.String?
         /// Indicates whether Amazon EBS Multi-Attach is enabled.
         public var multiAttachEnabled: Swift.Bool?
+        /// The Multi-Availability Zone configuration of the volume. Returned only for Multi-Availability Zone volumes.
+        public var multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration?
         /// The service provider that manages the volume.
         public var `operator`: EC2ClientTypes.OperatorResponse?
         /// The Amazon Resource Name (ARN) of the Outpost.
@@ -10286,12 +11239,20 @@ extension EC2ClientTypes {
         public var tags: [EC2ClientTypes.Tag]?
         /// The throughput that the volume supports, in MiB/s.
         public var throughput: Swift.Int?
+        /// Specifies whether the volume reports TRIM support to the operating system when the volume is attached to an EC2 instance. Amazon EBS applies this intent only when the volume attaches to an EC2 instance, and TRIM support on the volume stays the same for the life of the attachment. To check whether an attached volume is reporting TRIM support, use TrimState in the attachments of the volume. Volumes created from a snapshot don't inherit the source volume's setting. For more information, see [Amazon EBS TRIM](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-trim.html) in the Amazon EBS User Guide. Valid values:
+        ///
+        /// * enabled: The volume reports TRIM support to the operating system.
+        ///
+        /// * disabled: The volume does not report TRIM support to the operating system.
+        public var trimOnAttach: EC2ClientTypes.TrimOnAttach?
         /// The Amazon Resource Name (ARN) of the volume.
         public var volumeArn: Swift.String?
         /// The ID of the volume.
         public var volumeId: Swift.String?
         /// The Amazon EBS Provisioned Rate for Volume Initialization (volume initialization rate) specified for the volume during creation, in MiB/s. If no volume initialization rate was specified, the value is null.
         public var volumeInitializationRate: Swift.Int?
+        /// Reserved for future use.
+        public var volumePlacement: EC2ClientTypes.VolumePlacementResponse?
         /// The volume type.
         public var volumeType: EC2ClientTypes.VolumeType?
 
@@ -10305,6 +11266,7 @@ extension EC2ClientTypes {
             iops: Swift.Int? = nil,
             kmsKeyId: Swift.String? = nil,
             multiAttachEnabled: Swift.Bool? = nil,
+            multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration? = nil,
             `operator`: EC2ClientTypes.OperatorResponse? = nil,
             outpostArn: Swift.String? = nil,
             ownerId: Swift.String? = nil,
@@ -10315,9 +11277,11 @@ extension EC2ClientTypes {
             state: EC2ClientTypes.VolumeState? = nil,
             tags: [EC2ClientTypes.Tag]? = nil,
             throughput: Swift.Int? = nil,
+            trimOnAttach: EC2ClientTypes.TrimOnAttach? = nil,
             volumeArn: Swift.String? = nil,
             volumeId: Swift.String? = nil,
             volumeInitializationRate: Swift.Int? = nil,
+            volumePlacement: EC2ClientTypes.VolumePlacementResponse? = nil,
             volumeType: EC2ClientTypes.VolumeType? = nil
         ) {
             self.attachments = attachments
@@ -10329,6 +11293,7 @@ extension EC2ClientTypes {
             self.iops = iops
             self.kmsKeyId = kmsKeyId
             self.multiAttachEnabled = multiAttachEnabled
+            self.multiAvailabilityZoneConfiguration = multiAvailabilityZoneConfiguration
             self.`operator` = `operator`
             self.outpostArn = outpostArn
             self.ownerId = ownerId
@@ -10339,9 +11304,11 @@ extension EC2ClientTypes {
             self.state = state
             self.tags = tags
             self.throughput = throughput
+            self.trimOnAttach = trimOnAttach
             self.volumeArn = volumeArn
             self.volumeId = volumeId
             self.volumeInitializationRate = volumeInitializationRate
+            self.volumePlacement = volumePlacement
             self.volumeType = volumeType
         }
     }
@@ -12184,6 +13151,628 @@ extension EC2ClientTypes {
             case .open: return "open"
             case let .sdkUnknown(s): return s
             }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum BareMetal: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case excluded
+        case included
+        case `required`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [BareMetal] {
+            return [
+                .excluded,
+                .included,
+                .required
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .excluded: return "excluded"
+            case .included: return "included"
+            case .required: return "required"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// The minimum and maximum baseline bandwidth to Amazon EBS, in Mbps. For more information, see [Amazon EBS–optimized instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ebs-optimized.html) in the Amazon EC2 User Guide.
+    public struct BaselineEbsBandwidthMbpsRequest: Swift.Sendable {
+        /// The maximum baseline bandwidth, in Mbps. To specify no maximum limit, omit this parameter.
+        public var max: Swift.Int?
+        /// The minimum baseline bandwidth, in Mbps. To specify no minimum limit, omit this parameter.
+        public var min: Swift.Int?
+
+        public init(
+            max: Swift.Int? = nil,
+            min: Swift.Int? = nil
+        ) {
+            self.max = max
+            self.min = min
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Specify an instance family to use as the baseline reference for CPU performance. All instance types that match your specified attributes will be compared against the CPU performance of the referenced instance family, regardless of CPU manufacturer or architecture. Currently, only one instance family can be specified in the list.
+    public struct PerformanceFactorReferenceRequest: Swift.Sendable {
+        /// The instance family to use as a baseline reference. Ensure that you specify the correct value for the instance family. The instance family is everything before the period (.) in the instance type name. For example, in the instance type c6i.large, the instance family is c6i, not c6. For more information, see [Amazon EC2 instance type naming conventions](https://docs.aws.amazon.com/ec2/latest/instancetypes/instance-type-names.html) in Amazon EC2 Instance Types. The following instance families are not supported for performance protection:
+        ///
+        /// * c1
+        ///
+        /// * g3 | g3s
+        ///
+        /// * hpc7g
+        ///
+        /// * m1 | m2
+        ///
+        /// * mac1 | mac2 | mac2-m1ultra | mac2-m2 | mac2-m2pro
+        ///
+        /// * p3dn | p4d | p5
+        ///
+        /// * t1
+        ///
+        /// * u-12tb1 | u-18tb1 | u-24tb1 | u-3tb1 | u-6tb1 | u-9tb1 | u7i-12tb | u7in-16tb | u7in-24tb | u7in-32tb
+        ///
+        ///
+        /// If you enable performance protection by specifying a supported instance family, the returned instance types will exclude the above unsupported instance families. If you specify an unsupported instance family as a value for baseline performance, the API returns an empty response for [GetInstanceTypesFromInstanceRequirements](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_GetInstanceTypesFromInstanceRequirements) and an exception for [CreateFleet](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateFleet), [RequestSpotFleet](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_RequestSpotFleet), [ModifyFleet](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_ModifyFleet), and [ModifySpotFleetRequest](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_ModifySpotFleetRequest).
+        public var instanceFamily: Swift.String?
+
+        public init(
+            instanceFamily: Swift.String? = nil
+        ) {
+            self.instanceFamily = instanceFamily
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// The CPU performance to consider, using an instance family as the baseline reference.
+    public struct CpuPerformanceFactorRequest: Swift.Sendable {
+        /// Specify an instance family to use as the baseline reference for CPU performance. All instance types that match your specified attributes will be compared against the CPU performance of the referenced instance family, regardless of CPU manufacturer or architecture differences. Currently, only one instance family can be specified in the list.
+        public var references: [EC2ClientTypes.PerformanceFactorReferenceRequest]?
+
+        public init(
+            references: [EC2ClientTypes.PerformanceFactorReferenceRequest]? = nil
+        ) {
+            self.references = references
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// The baseline performance to consider, using an instance family as a baseline reference. The instance family establishes the lowest acceptable level of performance. Amazon EC2 uses this baseline to guide instance type selection, but there is no guarantee that the selected instance types will always exceed the baseline for every application. Currently, this parameter only supports CPU performance as a baseline performance factor. For example, specifying c6i would use the CPU performance of the c6i family as the baseline reference.
+    public struct BaselinePerformanceFactorsRequest: Swift.Sendable {
+        /// The CPU performance to consider, using an instance family as the baseline reference.
+        public var cpu: EC2ClientTypes.CpuPerformanceFactorRequest?
+
+        public init(
+            cpu: EC2ClientTypes.CpuPerformanceFactorRequest? = nil
+        ) {
+            self.cpu = cpu
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum BurstablePerformance: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case excluded
+        case included
+        case `required`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [BurstablePerformance] {
+            return [
+                .excluded,
+                .included,
+                .required
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .excluded: return "excluded"
+            case .included: return "included"
+            case .required: return "required"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum CpuManufacturer: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case amazonWebServices
+        case amd
+        case apple
+        case intel
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CpuManufacturer] {
+            return [
+                .amazonWebServices,
+                .amd,
+                .apple,
+                .intel
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .amazonWebServices: return "amazon-web-services"
+            case .amd: return "amd"
+            case .apple: return "apple"
+            case .intel: return "intel"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum InstanceGeneration: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case current
+        case previous
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InstanceGeneration] {
+            return [
+                .current,
+                .previous
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .current: return "current"
+            case .previous: return "previous"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum LocalStorage: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case excluded
+        case included
+        case `required`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [LocalStorage] {
+            return [
+                .excluded,
+                .included,
+                .required
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .excluded: return "excluded"
+            case .included: return "included"
+            case .required: return "required"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum LocalStorageType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case hdd
+        case ssd
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [LocalStorageType] {
+            return [
+                .hdd,
+                .ssd
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .hdd: return "hdd"
+            case .ssd: return "ssd"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// The minimum and maximum amount of memory per vCPU, in GiB.
+    public struct MemoryGiBPerVCpuRequest: Swift.Sendable {
+        /// The maximum amount of memory per vCPU, in GiB. To specify no maximum limit, omit this parameter.
+        public var max: Swift.Double?
+        /// The minimum amount of memory per vCPU, in GiB. To specify no minimum limit, omit this parameter.
+        public var min: Swift.Double?
+
+        public init(
+            max: Swift.Double? = nil,
+            min: Swift.Double? = nil
+        ) {
+            self.max = max
+            self.min = min
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// The minimum and maximum amount of memory, in MiB.
+    public struct MemoryMiBRequest: Swift.Sendable {
+        /// The maximum amount of memory, in MiB. To specify no maximum limit, omit this parameter.
+        public var max: Swift.Int?
+        /// The minimum amount of memory, in MiB. To specify no minimum limit, specify 0.
+        /// This member is required.
+        public var min: Swift.Int?
+
+        public init(
+            max: Swift.Int? = nil,
+            min: Swift.Int? = nil
+        ) {
+            self.max = max
+            self.min = min
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// The minimum and maximum amount of network bandwidth, in gigabits per second (Gbps). Setting the minimum bandwidth does not guarantee that your instance will achieve the minimum bandwidth. Amazon EC2 will identify instance types that support the specified minimum bandwidth, but the actual bandwidth of your instance might go below the specified minimum at times. For more information, see [Available instance bandwidth](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-network-bandwidth.html#available-instance-bandwidth) in the Amazon EC2 User Guide.
+    public struct NetworkBandwidthGbpsRequest: Swift.Sendable {
+        /// The maximum amount of network bandwidth, in Gbps. To specify no maximum limit, omit this parameter.
+        public var max: Swift.Double?
+        /// The minimum amount of network bandwidth, in Gbps. To specify no minimum limit, omit this parameter.
+        public var min: Swift.Double?
+
+        public init(
+            max: Swift.Double? = nil,
+            min: Swift.Double? = nil
+        ) {
+            self.max = max
+            self.min = min
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// The minimum and maximum number of network interfaces.
+    public struct NetworkInterfaceCountRequest: Swift.Sendable {
+        /// The maximum number of network interfaces. To specify no maximum limit, omit this parameter.
+        public var max: Swift.Int?
+        /// The minimum number of network interfaces. To specify no minimum limit, omit this parameter.
+        public var min: Swift.Int?
+
+        public init(
+            max: Swift.Int? = nil,
+            min: Swift.Int? = nil
+        ) {
+            self.max = max
+            self.min = min
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// The minimum and maximum amount of total local storage, in GB.
+    public struct TotalLocalStorageGBRequest: Swift.Sendable {
+        /// The maximum amount of total local storage, in GB. To specify no maximum limit, omit this parameter.
+        public var max: Swift.Double?
+        /// The minimum amount of total local storage, in GB. To specify no minimum limit, omit this parameter.
+        public var min: Swift.Double?
+
+        public init(
+            max: Swift.Double? = nil,
+            min: Swift.Double? = nil
+        ) {
+            self.max = max
+            self.min = min
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// The minimum and maximum number of vCPUs.
+    public struct VCpuCountRangeRequest: Swift.Sendable {
+        /// The maximum number of vCPUs. To specify no maximum limit, omit this parameter.
+        public var max: Swift.Int?
+        /// The minimum number of vCPUs. To specify no minimum limit, specify 0.
+        /// This member is required.
+        public var min: Swift.Int?
+
+        public init(
+            max: Swift.Int? = nil,
+            min: Swift.Int? = nil
+        ) {
+            self.max = max
+            self.min = min
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// The attributes for the instance types. When you specify instance attributes, Amazon EC2 will identify instance types with these attributes. You must specify VCpuCount and MemoryMiB. All other attributes are optional. Any unspecified optional attribute is set to its default. When you specify multiple attributes, you get instance types that satisfy all of the specified attributes. If you specify multiple values for an attribute, you get instance types that satisfy any of the specified values. To limit the list of instance types from which Amazon EC2 can identify matching instance types, you can use one of the following parameters, but not both in the same request:
+    ///
+    /// * AllowedInstanceTypes - The instance types to include in the list. All other instance types are ignored, even if they match your specified attributes.
+    ///
+    /// * ExcludedInstanceTypes - The instance types to exclude from the list, even if they match your specified attributes.
+    ///
+    ///
+    /// If you specify InstanceRequirements, you can't specify InstanceType. Attribute-based instance type selection is only supported when using Auto Scaling groups, EC2 Fleet, and Spot Fleet to launch instances. If you plan to use the launch template in the [launch instance wizard](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-launch-instance-wizard.html), or with the [RunInstances](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_RunInstances.html) API or [AWS::EC2::Instance](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-ec2-instance.html) Amazon Web Services CloudFormation resource, you can't specify InstanceRequirements. For more information, see [Specify attributes for instance type selection for EC2 Fleet or Spot Fleet](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-fleet-attribute-based-instance-type-selection.html) and [Spot placement score](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-placement-score.html) in the Amazon EC2 User Guide.
+    public struct InstanceRequirementsRequest: Swift.Sendable {
+        /// The minimum and maximum number of accelerators (GPUs, FPGAs, or Amazon Web Services Inferentia chips) on an instance. To exclude accelerator-enabled instance types, set Max to 0. Default: No minimum or maximum limits
+        public var acceleratorCount: EC2ClientTypes.AcceleratorCountRequest?
+        /// Indicates whether instance types must have accelerators by specific manufacturers.
+        ///
+        /// * For instance types with Amazon Web Services devices, specify amazon-web-services.
+        ///
+        /// * For instance types with AMD devices, specify amd.
+        ///
+        /// * For instance types with Habana devices, specify habana.
+        ///
+        /// * For instance types with NVIDIA devices, specify nvidia.
+        ///
+        /// * For instance types with Xilinx devices, specify xilinx.
+        ///
+        ///
+        /// Default: Any manufacturer
+        public var acceleratorManufacturers: [EC2ClientTypes.AcceleratorManufacturer]?
+        /// The accelerators that must be on the instance type.
+        ///
+        /// * For instance types with NVIDIA A10G GPUs, specify a10g.
+        ///
+        /// * For instance types with NVIDIA A100 GPUs, specify a100.
+        ///
+        /// * For instance types with NVIDIA H100 GPUs, specify h100.
+        ///
+        /// * For instance types with Amazon Web Services Inferentia chips, specify inferentia.
+        ///
+        /// * For instance types with Amazon Web Services Inferentia2 chips, specify inferentia2.
+        ///
+        /// * For instance types with Habana Gaudi HL-205 GPUs, specify gaudi-hl-205.
+        ///
+        /// * For instance types with NVIDIA GRID K520 GPUs, specify k520.
+        ///
+        /// * For instance types with NVIDIA K80 GPUs, specify k80.
+        ///
+        /// * For instance types with NVIDIA L4 GPUs, specify l4.
+        ///
+        /// * For instance types with NVIDIA L40S GPUs, specify l40s.
+        ///
+        /// * For instance types with NVIDIA M60 GPUs, specify m60.
+        ///
+        /// * For instance types with AMD Radeon Pro V520 GPUs, specify radeon-pro-v520.
+        ///
+        /// * For instance types with Amazon Web Services Trainium chips, specify trainium.
+        ///
+        /// * For instance types with Amazon Web Services Trainium2 chips, specify trainium2.
+        ///
+        /// * For instance types with NVIDIA T4 GPUs, specify t4.
+        ///
+        /// * For instance types with NVIDIA T4G GPUs, specify t4g.
+        ///
+        /// * For instance types with Xilinx U30 cards, specify u30.
+        ///
+        /// * For instance types with Xilinx VU9P FPGAs, specify vu9p.
+        ///
+        /// * For instance types with NVIDIA V100 GPUs, specify v100.
+        ///
+        ///
+        /// Default: Any accelerator
+        public var acceleratorNames: [EC2ClientTypes.AcceleratorName]?
+        /// The minimum and maximum amount of total accelerator memory, in MiB. Default: No minimum or maximum limits
+        public var acceleratorTotalMemoryMiB: EC2ClientTypes.AcceleratorTotalMemoryMiBRequest?
+        /// The accelerator types that must be on the instance type.
+        ///
+        /// * For instance types with FPGA accelerators, specify fpga.
+        ///
+        /// * For instance types with GPU accelerators, specify gpu.
+        ///
+        /// * For instance types with Inference accelerators, specify inference.
+        ///
+        /// * For instance types with Media accelerators, specify media.
+        ///
+        ///
+        /// Default: Any accelerator type
+        public var acceleratorTypes: [EC2ClientTypes.AcceleratorType]?
+        /// The instance types to apply your specified attributes against. All other instance types are ignored, even if they match your specified attributes. You can use strings with one or more wild cards, represented by an asterisk (*), to allow an instance type, size, or generation. The following are examples: m5.8xlarge, c5*.*, m5a.*, r*, *3*. For example, if you specify c5*,Amazon EC2 will allow the entire C5 instance family, which includes all C5a and C5n instance types. If you specify m5a.*, Amazon EC2 will allow all the M5a instance types, but not the M5n instance types. If you specify AllowedInstanceTypes, you can't specify ExcludedInstanceTypes. Default: All instance types
+        public var allowedInstanceTypes: [Swift.String]?
+        /// Indicates whether bare metal instance types must be included, excluded, or required.
+        ///
+        /// * To include bare metal instance types, specify included.
+        ///
+        /// * To require only bare metal instance types, specify required.
+        ///
+        /// * To exclude bare metal instance types, specify excluded.
+        ///
+        ///
+        /// Default: excluded
+        public var bareMetal: EC2ClientTypes.BareMetal?
+        /// The minimum and maximum baseline bandwidth to Amazon EBS, in Mbps. For more information, see [Amazon EBS–optimized instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ebs-optimized.html) in the Amazon EC2 User Guide. Default: No minimum or maximum limits
+        public var baselineEbsBandwidthMbps: EC2ClientTypes.BaselineEbsBandwidthMbpsRequest?
+        /// The baseline performance to consider, using an instance family as a baseline reference. The instance family establishes the lowest acceptable level of performance. Amazon EC2 uses this baseline to guide instance type selection, but there is no guarantee that the selected instance types will always exceed the baseline for every application. Currently, this parameter only supports CPU performance as a baseline performance factor. For more information, see [Performance protection](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-fleet-attribute-based-instance-type-selection.html#ec2fleet-abis-performance-protection) in the Amazon EC2 User Guide.
+        public var baselinePerformanceFactors: EC2ClientTypes.BaselinePerformanceFactorsRequest?
+        /// Indicates whether burstable performance T instance types are included, excluded, or required. For more information, see [Burstable performance instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-performance-instances.html).
+        ///
+        /// * To include burstable performance instance types, specify included.
+        ///
+        /// * To require only burstable performance instance types, specify required.
+        ///
+        /// * To exclude burstable performance instance types, specify excluded.
+        ///
+        ///
+        /// Default: excluded
+        public var burstablePerformance: EC2ClientTypes.BurstablePerformance?
+        /// The CPU manufacturers to include.
+        ///
+        /// * For instance types with Intel CPUs, specify intel.
+        ///
+        /// * For instance types with AMD CPUs, specify amd.
+        ///
+        /// * For instance types with Amazon Web Services CPUs, specify amazon-web-services.
+        ///
+        /// * For instance types with Apple CPUs, specify apple.
+        ///
+        ///
+        /// Don't confuse the CPU manufacturer with the CPU architecture. Instances will be launched with a compatible CPU architecture based on the Amazon Machine Image (AMI) that you specify in your launch template. Default: Any manufacturer
+        public var cpuManufacturers: [EC2ClientTypes.CpuManufacturer]?
+        /// The instance types to exclude. You can use strings with one or more wild cards, represented by an asterisk (*), to exclude an instance family, type, size, or generation. The following are examples: m5.8xlarge, c5*.*, m5a.*, r*, *3*. For example, if you specify c5*,Amazon EC2 will exclude the entire C5 instance family, which includes all C5a and C5n instance types. If you specify m5a.*, Amazon EC2 will exclude all the M5a instance types, but not the M5n instance types. If you specify ExcludedInstanceTypes, you can't specify AllowedInstanceTypes. Default: No excluded instance types
+        public var excludedInstanceTypes: [Swift.String]?
+        /// Indicates whether current or previous generation instance types are included. The current generation instance types are recommended for use. Current generation instance types are typically the latest two to three generations in each instance family. For more information, see [Instance types](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html) in the Amazon EC2 User Guide. For current generation instance types, specify current. For previous generation instance types, specify previous. Default: Current and previous generation instance types
+        public var instanceGenerations: [EC2ClientTypes.InstanceGeneration]?
+        /// Indicates whether instance types with instance store volumes are included, excluded, or required. For more information, [Amazon EC2 instance store](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/InstanceStorage.html) in the Amazon EC2 User Guide.
+        ///
+        /// * To include instance types with instance store volumes, specify included.
+        ///
+        /// * To require only instance types with instance store volumes, specify required.
+        ///
+        /// * To exclude instance types with instance store volumes, specify excluded.
+        ///
+        ///
+        /// Default: included
+        public var localStorage: EC2ClientTypes.LocalStorage?
+        /// The type of local storage that is required.
+        ///
+        /// * For instance types with hard disk drive (HDD) storage, specify hdd.
+        ///
+        /// * For instance types with solid state drive (SSD) storage, specify ssd.
+        ///
+        ///
+        /// Default: hdd and ssd
+        public var localStorageTypes: [EC2ClientTypes.LocalStorageType]?
+        /// [Price protection] The price protection threshold for Spot Instances, as a percentage of an identified On-Demand price. The identified On-Demand price is the price of the lowest priced current generation C, M, or R instance type with your specified attributes. If no current generation C, M, or R instance type matches your attributes, then the identified price is from the lowest priced current generation instance types, and failing that, from the lowest priced previous generation instance types that match your attributes. When Amazon EC2 selects instance types with your attributes, it will exclude instance types whose price exceeds your specified threshold. The parameter accepts an integer, which Amazon EC2 interprets as a percentage. If you set TargetCapacityUnitType to vcpu or memory-mib, the price protection threshold is based on the per vCPU or per memory price instead of the per instance price. Only one of SpotMaxPricePercentageOverLowestPrice or MaxSpotPriceAsPercentageOfOptimalOnDemandPrice can be specified. If you don't specify either, Amazon EC2 will automatically apply optimal price protection to consistently select from a wide range of instance types. To indicate no price protection threshold for Spot Instances, meaning you want to consider all instance types that match your attributes, include one of these parameters and specify a high value, such as 999999.
+        public var maxSpotPriceAsPercentageOfOptimalOnDemandPrice: Swift.Int?
+        /// The minimum and maximum amount of memory per vCPU, in GiB. Default: No minimum or maximum limits
+        public var memoryGiBPerVCpu: EC2ClientTypes.MemoryGiBPerVCpuRequest?
+        /// The minimum and maximum amount of memory, in MiB.
+        /// This member is required.
+        public var memoryMiB: EC2ClientTypes.MemoryMiBRequest?
+        /// The minimum and maximum amount of baseline network bandwidth, in gigabits per second (Gbps). For more information, see [Amazon EC2 instance network bandwidth](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-network-bandwidth.html) in the Amazon EC2 User Guide. Default: No minimum or maximum limits
+        public var networkBandwidthGbps: EC2ClientTypes.NetworkBandwidthGbpsRequest?
+        /// The minimum and maximum number of network interfaces. Default: No minimum or maximum limits
+        public var networkInterfaceCount: EC2ClientTypes.NetworkInterfaceCountRequest?
+        /// [Price protection] The price protection threshold for On-Demand Instances, as a percentage higher than an identified On-Demand price. The identified On-Demand price is the price of the lowest priced current generation C, M, or R instance type with your specified attributes. When Amazon EC2 selects instance types with your attributes, it will exclude instance types whose price exceeds your specified threshold. The parameter accepts an integer, which Amazon EC2 interprets as a percentage. To indicate no price protection threshold, specify a high value, such as 999999. This parameter is not supported for [GetSpotPlacementScores](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_GetSpotPlacementScores.html) and [GetInstanceTypesFromInstanceRequirements](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_GetInstanceTypesFromInstanceRequirements.html). If you set TargetCapacityUnitType to vcpu or memory-mib, the price protection threshold is applied based on the per-vCPU or per-memory price instead of the per-instance price. Default: 20
+        public var onDemandMaxPricePercentageOverLowestPrice: Swift.Int?
+        /// Specifies whether instance types must support encrypting in-transit traffic between instances. For more information, including the supported instance types, see [Encryption in transit](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/data-protection.html#encryption-transit) in the Amazon EC2 User Guide. Default: false
+        public var requireEncryptionInTransit: Swift.Bool?
+        /// Indicates whether instance types must support hibernation for On-Demand Instances. This parameter is not supported for [GetSpotPlacementScores](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_GetSpotPlacementScores.html). Default: false
+        public var requireHibernateSupport: Swift.Bool?
+        /// [Price protection] The price protection threshold for Spot Instances, as a percentage higher than an identified Spot price. The identified Spot price is the Spot price of the lowest priced current generation C, M, or R instance type with your specified attributes. If no current generation C, M, or R instance type matches your attributes, then the identified Spot price is from the lowest priced current generation instance types, and failing that, from the lowest priced previous generation instance types that match your attributes. When Amazon EC2 selects instance types with your attributes, it will exclude instance types whose Spot price exceeds your specified threshold. The parameter accepts an integer, which Amazon EC2 interprets as a percentage. If you set TargetCapacityUnitType to vcpu or memory-mib, the price protection threshold is applied based on the per-vCPU or per-memory price instead of the per-instance price. This parameter is not supported for [GetSpotPlacementScores](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_GetSpotPlacementScores.html) and [GetInstanceTypesFromInstanceRequirements](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_GetInstanceTypesFromInstanceRequirements.html). Only one of SpotMaxPricePercentageOverLowestPrice or MaxSpotPriceAsPercentageOfOptimalOnDemandPrice can be specified. If you don't specify either, Amazon EC2 will automatically apply optimal price protection to consistently select from a wide range of instance types. To indicate no price protection threshold for Spot Instances, meaning you want to consider all instance types that match your attributes, include one of these parameters and specify a high value, such as 999999. Default: 100
+        public var spotMaxPricePercentageOverLowestPrice: Swift.Int?
+        /// The minimum and maximum amount of total local storage, in GB. Default: No minimum or maximum limits
+        public var totalLocalStorageGB: EC2ClientTypes.TotalLocalStorageGBRequest?
+        /// The minimum and maximum number of vCPUs.
+        /// This member is required.
+        public var vCpuCount: EC2ClientTypes.VCpuCountRangeRequest?
+
+        public init(
+            acceleratorCount: EC2ClientTypes.AcceleratorCountRequest? = nil,
+            acceleratorManufacturers: [EC2ClientTypes.AcceleratorManufacturer]? = nil,
+            acceleratorNames: [EC2ClientTypes.AcceleratorName]? = nil,
+            acceleratorTotalMemoryMiB: EC2ClientTypes.AcceleratorTotalMemoryMiBRequest? = nil,
+            acceleratorTypes: [EC2ClientTypes.AcceleratorType]? = nil,
+            allowedInstanceTypes: [Swift.String]? = nil,
+            bareMetal: EC2ClientTypes.BareMetal? = nil,
+            baselineEbsBandwidthMbps: EC2ClientTypes.BaselineEbsBandwidthMbpsRequest? = nil,
+            baselinePerformanceFactors: EC2ClientTypes.BaselinePerformanceFactorsRequest? = nil,
+            burstablePerformance: EC2ClientTypes.BurstablePerformance? = nil,
+            cpuManufacturers: [EC2ClientTypes.CpuManufacturer]? = nil,
+            excludedInstanceTypes: [Swift.String]? = nil,
+            instanceGenerations: [EC2ClientTypes.InstanceGeneration]? = nil,
+            localStorage: EC2ClientTypes.LocalStorage? = nil,
+            localStorageTypes: [EC2ClientTypes.LocalStorageType]? = nil,
+            maxSpotPriceAsPercentageOfOptimalOnDemandPrice: Swift.Int? = nil,
+            memoryGiBPerVCpu: EC2ClientTypes.MemoryGiBPerVCpuRequest? = nil,
+            memoryMiB: EC2ClientTypes.MemoryMiBRequest? = nil,
+            networkBandwidthGbps: EC2ClientTypes.NetworkBandwidthGbpsRequest? = nil,
+            networkInterfaceCount: EC2ClientTypes.NetworkInterfaceCountRequest? = nil,
+            onDemandMaxPricePercentageOverLowestPrice: Swift.Int? = nil,
+            requireEncryptionInTransit: Swift.Bool? = nil,
+            requireHibernateSupport: Swift.Bool? = nil,
+            spotMaxPricePercentageOverLowestPrice: Swift.Int? = nil,
+            totalLocalStorageGB: EC2ClientTypes.TotalLocalStorageGBRequest? = nil,
+            vCpuCount: EC2ClientTypes.VCpuCountRangeRequest? = nil
+        ) {
+            self.acceleratorCount = acceleratorCount
+            self.acceleratorManufacturers = acceleratorManufacturers
+            self.acceleratorNames = acceleratorNames
+            self.acceleratorTotalMemoryMiB = acceleratorTotalMemoryMiB
+            self.acceleratorTypes = acceleratorTypes
+            self.allowedInstanceTypes = allowedInstanceTypes
+            self.bareMetal = bareMetal
+            self.baselineEbsBandwidthMbps = baselineEbsBandwidthMbps
+            self.baselinePerformanceFactors = baselinePerformanceFactors
+            self.burstablePerformance = burstablePerformance
+            self.cpuManufacturers = cpuManufacturers
+            self.excludedInstanceTypes = excludedInstanceTypes
+            self.instanceGenerations = instanceGenerations
+            self.localStorage = localStorage
+            self.localStorageTypes = localStorageTypes
+            self.maxSpotPriceAsPercentageOfOptimalOnDemandPrice = maxSpotPriceAsPercentageOfOptimalOnDemandPrice
+            self.memoryGiBPerVCpu = memoryGiBPerVCpu
+            self.memoryMiB = memoryMiB
+            self.networkBandwidthGbps = networkBandwidthGbps
+            self.networkInterfaceCount = networkInterfaceCount
+            self.onDemandMaxPricePercentageOverLowestPrice = onDemandMaxPricePercentageOverLowestPrice
+            self.requireEncryptionInTransit = requireEncryptionInTransit
+            self.requireHibernateSupport = requireHibernateSupport
+            self.spotMaxPricePercentageOverLowestPrice = spotMaxPricePercentageOverLowestPrice
+            self.totalLocalStorageGB = totalLocalStorageGB
+            self.vCpuCount = vCpuCount
         }
     }
 }
@@ -16590,6 +18179,10 @@ extension EC2ClientTypes {
 public struct CreateCapacityReservationFleetInput: Swift.Sendable {
     /// The strategy used by the Capacity Reservation Fleet to determine which of the specified instance types to use. Currently, only the prioritized allocation strategy is supported. For more information, see [ Allocation strategy](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/crfleet-concepts.html#allocation-strategy) in the Amazon EC2 User Guide. Valid values: prioritized
     public var allocationStrategy: Swift.String?
+    /// Reserved for internal use.
+    public var availabilityZone: Swift.String?
+    /// Reserved for internal use.
+    public var availabilityZoneId: Swift.String?
     /// Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see [Ensure Idempotency](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/Run_Instance_Idempotency.html).
     public var clientToken: Swift.String?
     /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
@@ -16598,6 +18191,8 @@ public struct CreateCapacityReservationFleetInput: Swift.Sendable {
     public var endDate: Foundation.Date?
     /// Indicates the type of instance launches that the Capacity Reservation Fleet accepts. All Capacity Reservations in the Fleet inherit this instance matching criteria. Currently, Capacity Reservation Fleets support open instance matching criteria only. This means that instances that have matching attributes (instance type, platform, and Availability Zone) run in the Capacity Reservations automatically. Instances do not need to explicitly target a Capacity Reservation Fleet to use its reserved capacity.
     public var instanceMatchCriteria: EC2ClientTypes.FleetInstanceMatchCriteria?
+    /// Reserved for internal use.
+    public var instanceRequirements: EC2ClientTypes.InstanceRequirementsRequest?
     /// Information about the instance types for which to reserve the capacity.
     public var instanceTypeSpecifications: [EC2ClientTypes.ReservationFleetInstanceSpecification]?
     /// The tags to assign to the Capacity Reservation Fleet. The tags are automatically assigned to the Capacity Reservations in the Fleet.
@@ -16614,20 +18209,26 @@ public struct CreateCapacityReservationFleetInput: Swift.Sendable {
 
     public init(
         allocationStrategy: Swift.String? = nil,
+        availabilityZone: Swift.String? = nil,
+        availabilityZoneId: Swift.String? = nil,
         clientToken: Swift.String? = nil,
         dryRun: Swift.Bool? = nil,
         endDate: Foundation.Date? = nil,
         instanceMatchCriteria: EC2ClientTypes.FleetInstanceMatchCriteria? = nil,
+        instanceRequirements: EC2ClientTypes.InstanceRequirementsRequest? = nil,
         instanceTypeSpecifications: [EC2ClientTypes.ReservationFleetInstanceSpecification]? = nil,
         tagSpecifications: [EC2ClientTypes.TagSpecification]? = nil,
         tenancy: EC2ClientTypes.FleetCapacityReservationTenancy? = nil,
         totalTargetCapacity: Swift.Int? = nil
     ) {
         self.allocationStrategy = allocationStrategy
+        self.availabilityZone = availabilityZone
+        self.availabilityZoneId = availabilityZoneId
         self.clientToken = clientToken
         self.dryRun = dryRun
         self.endDate = endDate
         self.instanceMatchCriteria = instanceMatchCriteria
+        self.instanceRequirements = instanceRequirements
         self.instanceTypeSpecifications = instanceTypeSpecifications
         self.tagSpecifications = tagSpecifications
         self.tenancy = tenancy
@@ -17886,6 +19487,44 @@ extension EC2ClientTypes {
 
 extension EC2ClientTypes {
 
+    public enum NetworkFirewallConnectivityType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case azUnsupported
+        case bidirectional
+        case exclude
+        case flexible
+        case outboundOnly
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [NetworkFirewallConnectivityType] {
+            return [
+                .azUnsupported,
+                .bidirectional,
+                .exclude,
+                .flexible,
+                .outboundOnly
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .azUnsupported: return "az-unsupported"
+            case .bidirectional: return "bidirectional"
+            case .exclude: return "exclude"
+            case .flexible: return "flexible"
+            case .outboundOnly: return "outbound-only"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
     public enum HostnameType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case ipName
         case resourceName
@@ -18006,6 +19645,18 @@ extension EC2ClientTypes {
         public var mapCustomerOwnedIpOnLaunch: Swift.Bool?
         /// Indicates whether instances launched in this subnet receive a public IPv4 address. Amazon Web Services charges for all public IPv4 addresses, including public IPv4 addresses associated with running instances and Elastic IP addresses. For more information, see the Public IPv4 Address tab on the [Amazon VPC pricing page](http://aws.amazon.com/vpc/pricing/).
         public var mapPublicIpOnLaunch: Swift.Bool?
+        /// The internet connectivity treatment that the Automated Internet Firewall applies to the subnet. The response includes this value only if the subnet is in a VPC that has a firewall. Possible values:
+        ///
+        /// * az-unsupported: The firewall doesn't support the subnet's Availability Zone, so it doesn't inspect traffic for the subnet.
+        ///
+        /// * bidirectional: Provides bidirectional internet connectivity to every network interface that has a public IP association. Any network interface without a public IP cannot communicate with the internet unless a NAT device is explicitly inserted in the path. All inbound and outbound traffic is inspected against your firewall rules.
+        ///
+        /// * exclude: The firewall doesn't inspect traffic for the subnet. The subnet bypasses the firewall, and its traffic passes directly through the internet gateway.
+        ///
+        /// * flexible: Sets the connectivity for each network interface in the subnet based on whether it is associated with a public IP address. A network interface with a public IP address gets bidirectional internet connectivity. A network interface without a public IP address gets outbound-only connectivity. All traffic is inspected against your firewall rules.
+        ///
+        /// * outbound-only: Provides egress-only connectivity for all network interfaces in the subnet. All outbound traffic and inbound responses are inspected against your firewall rules. Unsolicited inbound connections are dropped. For IPv4 traffic, the firewall performs NAT.
+        public var networkFirewallConnectivityType: EC2ClientTypes.NetworkFirewallConnectivityType?
         /// The Amazon Resource Name (ARN) of the Outpost.
         public var outpostArn: Swift.String?
         /// The ID of the Amazon Web Services account that owns the subnet.
@@ -18044,6 +19695,7 @@ extension EC2ClientTypes {
             ipv6Native: Swift.Bool? = nil,
             mapCustomerOwnedIpOnLaunch: Swift.Bool? = nil,
             mapPublicIpOnLaunch: Swift.Bool? = nil,
+            networkFirewallConnectivityType: EC2ClientTypes.NetworkFirewallConnectivityType? = nil,
             outpostArn: Swift.String? = nil,
             ownerId: Swift.String? = nil,
             privateDnsNameOptionsOnLaunch: EC2ClientTypes.PrivateDnsNameOptionsOnLaunch? = nil,
@@ -18068,6 +19720,7 @@ extension EC2ClientTypes {
             self.ipv6Native = ipv6Native
             self.mapCustomerOwnedIpOnLaunch = mapCustomerOwnedIpOnLaunch
             self.mapPublicIpOnLaunch = mapPublicIpOnLaunch
+            self.networkFirewallConnectivityType = networkFirewallConnectivityType
             self.outpostArn = outpostArn
             self.ownerId = ownerId
             self.privateDnsNameOptionsOnLaunch = privateDnsNameOptionsOnLaunch
@@ -18155,10 +19808,14 @@ extension EC2ClientTypes {
 
     /// Describes the exclusion configurations for various resource types in VPC Encryption Control. For more information, see [Enforce VPC encryption in transit](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-encryption-controls.html) in the Amazon VPC User Guide.
     public struct VpcEncryptionControlExclusions: Swift.Sendable {
+        /// The exclusion configuration for Amazon API Gateway V2 traffic.
+        public var apiGatewayV2: EC2ClientTypes.VpcEncryptionControlExclusion?
         /// The exclusion configuration for egress-only internet gateway traffic.
         public var egressOnlyInternetGateway: EC2ClientTypes.VpcEncryptionControlExclusion?
         /// The exclusion configuration for Elastic File System traffic.
         public var elasticFileSystem: EC2ClientTypes.VpcEncryptionControlExclusion?
+        /// The exclusion configuration for Amazon Web Services Global Accelerator traffic.
+        public var globalAccelerator: EC2ClientTypes.VpcEncryptionControlExclusion?
         /// The exclusion configuration for internet gateway traffic.
         public var internetGateway: EC2ClientTypes.VpcEncryptionControlExclusion?
         /// The exclusion configuration for Lambda function traffic.
@@ -18173,8 +19830,10 @@ extension EC2ClientTypes {
         public var vpcPeering: EC2ClientTypes.VpcEncryptionControlExclusion?
 
         public init(
+            apiGatewayV2: EC2ClientTypes.VpcEncryptionControlExclusion? = nil,
             egressOnlyInternetGateway: EC2ClientTypes.VpcEncryptionControlExclusion? = nil,
             elasticFileSystem: EC2ClientTypes.VpcEncryptionControlExclusion? = nil,
+            globalAccelerator: EC2ClientTypes.VpcEncryptionControlExclusion? = nil,
             internetGateway: EC2ClientTypes.VpcEncryptionControlExclusion? = nil,
             lambda: EC2ClientTypes.VpcEncryptionControlExclusion? = nil,
             natGateway: EC2ClientTypes.VpcEncryptionControlExclusion? = nil,
@@ -18182,8 +19841,10 @@ extension EC2ClientTypes {
             vpcLattice: EC2ClientTypes.VpcEncryptionControlExclusion? = nil,
             vpcPeering: EC2ClientTypes.VpcEncryptionControlExclusion? = nil
         ) {
+            self.apiGatewayV2 = apiGatewayV2
             self.egressOnlyInternetGateway = egressOnlyInternetGateway
             self.elasticFileSystem = elasticFileSystem
+            self.globalAccelerator = globalAccelerator
             self.internetGateway = internetGateway
             self.lambda = lambda
             self.natGateway = natGateway
@@ -18317,6 +19978,100 @@ extension EC2ClientTypes {
 
 extension EC2ClientTypes {
 
+    public enum FirewallMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case enforce
+        case monitor
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FirewallMode] {
+            return [
+                .enforce,
+                .monitor
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .enforce: return "enforce"
+            case .monitor: return "monitor"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum FirewallOnboardingStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case disabling
+        case pending
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FirewallOnboardingStatus] {
+            return [
+                .active,
+                .disabling,
+                .pending
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "active"
+            case .disabling: return "disabling"
+            case .pending: return "pending"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes an Automated Internet Firewall that inspects traffic between a VPC and its internet gateway or egress-only internet gateway.
+    public struct NetworkFirewallAssociation: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the firewall.
+        public var firewallArn: Swift.String?
+        /// The mode of the firewall. Possible values:
+        ///
+        /// * enforce: The firewall applies its policy to traffic.
+        ///
+        /// * monitor: The firewall logs traffic that its policy would act on, but doesn't block it.
+        public var firewallMode: EC2ClientTypes.FirewallMode?
+        /// The status of the firewall for the VPC. Possible values:
+        ///
+        /// * active: The firewall inspects traffic for the VPC.
+        ///
+        /// * disabling: Amazon Web Services is removing the firewall from the VPC.
+        ///
+        /// * pending: Amazon Web Services is setting up the firewall for the VPC. The firewall might not inspect traffic yet.
+        public var firewallOnboardingStatus: EC2ClientTypes.FirewallOnboardingStatus?
+
+        public init(
+            firewallArn: Swift.String? = nil,
+            firewallMode: EC2ClientTypes.FirewallMode? = nil,
+            firewallOnboardingStatus: EC2ClientTypes.FirewallOnboardingStatus? = nil
+        ) {
+            self.firewallArn = firewallArn
+            self.firewallMode = firewallMode
+            self.firewallOnboardingStatus = firewallOnboardingStatus
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
     public enum VpcState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case available
         case deleting
@@ -18367,6 +20122,8 @@ extension EC2ClientTypes {
         public var ipv6CidrBlockAssociationSet: [EC2ClientTypes.VpcIpv6CidrBlockAssociation]?
         /// Indicates whether the VPC is the default VPC.
         public var isDefault: Swift.Bool?
+        /// Information about the firewall associations for the VPC. Automated Internet Firewall, a feature of Amazon Virtual Private Cloud (Amazon VPC), inspects traffic between the VPC and its internet gateway or egress-only internet gateway. This list is empty if the VPC doesn't have a firewall.
+        public var networkFirewallAssociations: [EC2ClientTypes.NetworkFirewallAssociation]?
         /// The ID of the Amazon Web Services account that owns the VPC.
         public var ownerId: Swift.String?
         /// The current state of the VPC.
@@ -18385,6 +20142,7 @@ extension EC2ClientTypes {
             instanceTenancy: EC2ClientTypes.Tenancy? = nil,
             ipv6CidrBlockAssociationSet: [EC2ClientTypes.VpcIpv6CidrBlockAssociation]? = nil,
             isDefault: Swift.Bool? = nil,
+            networkFirewallAssociations: [EC2ClientTypes.NetworkFirewallAssociation]? = nil,
             ownerId: Swift.String? = nil,
             state: EC2ClientTypes.VpcState? = nil,
             tags: [EC2ClientTypes.Tag]? = nil,
@@ -18398,6 +20156,7 @@ extension EC2ClientTypes {
             self.instanceTenancy = instanceTenancy
             self.ipv6CidrBlockAssociationSet = ipv6CidrBlockAssociationSet
             self.isDefault = isDefault
+            self.networkFirewallAssociations = networkFirewallAssociations
             self.ownerId = ownerId
             self.state = state
             self.tags = tags
@@ -18913,6 +20672,44 @@ extension EC2ClientTypes.FleetLaunchTemplateSpecificationRequest: Swift.CustomDe
 
 extension EC2ClientTypes {
 
+    /// A standby Availability Zone for a Multi-Availability Zone volume.
+    public struct StandbyVolumeAvailabilityZoneRequest: Swift.Sendable {
+        /// The name of the standby Availability Zone. For example, us-east-1a. Either AvailabilityZone or AvailabilityZoneId must be specified, but not both.
+        public var availabilityZone: Swift.String?
+        /// The ID of the standby Availability Zone. For example, use1-az1. Either AvailabilityZone or AvailabilityZoneId must be specified, but not both.
+        public var availabilityZoneId: Swift.String?
+
+        public init(
+            availabilityZone: Swift.String? = nil,
+            availabilityZoneId: Swift.String? = nil
+        ) {
+            self.availabilityZone = availabilityZone
+            self.availabilityZoneId = availabilityZoneId
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// The Multi-Availability Zone configuration to apply to a volume.
+    public struct MultiAvailabilityZoneVolumeConfigurationRequest: Swift.Sendable {
+        /// The type of Multi-Availability Zone configuration for the volume. Valid values: multi-az-1. For this configuration, the volume is synchronously replicated to a standby replica in a second Availability Zone.
+        public var configurationType: EC2ClientTypes.MultiAzConfigurationType?
+        /// The standby Availability Zone for the Multi-Availability Zone volume. You must specify exactly one.
+        public var standbyAvailabilityZones: [EC2ClientTypes.StandbyVolumeAvailabilityZoneRequest]?
+
+        public init(
+            configurationType: EC2ClientTypes.MultiAzConfigurationType? = nil,
+            standbyAvailabilityZones: [EC2ClientTypes.StandbyVolumeAvailabilityZoneRequest]? = nil
+        ) {
+            self.configurationType = configurationType
+            self.standbyAvailabilityZones = standbyAvailabilityZones
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
     /// Describes a block device for an EBS volume.
     public struct FleetEbsBlockDeviceRequest: Swift.Sendable {
         /// Indicates whether the EBS volume is deleted on instance termination. For more information, see [Preserve data when an instance is terminated](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/preserving-volumes-on-termination.html) in the Amazon EC2 User Guide.
@@ -18927,22 +20724,28 @@ extension EC2ClientTypes {
         ///
         /// * If you are creating a block device mapping from an existing encrypted volume, you can include this parameter, and specify either true or false. However, if you specify false, the parameter is ignored and the block device mapping is always encrypted. In this case, we recommend that you omit the parameter.
         public var encrypted: Swift.Bool?
-        /// The number of I/O operations per second (IOPS). For gp3, io1, and io2 volumes, this represents the number of IOPS that are provisioned for the volume. For gp2 volumes, this represents the baseline performance of the volume and the rate at which the volume accumulates I/O credits for bursting. The following are the supported values for each volume type:
+        /// The number of I/O operations per second (IOPS). For gp3, gp3a, io1, io2, and io2a volumes, this represents the number of IOPS that are provisioned for the volume. For gp2 volumes, this represents the baseline performance of the volume and the rate at which the volume accumulates I/O credits for bursting. The following are the supported values for each volume type:
         ///
         /// * gp3: 3,000 - 80,000 IOPS
+        ///
+        /// * gp3a: 1,000 - 80,000 IOPS
         ///
         /// * io1: 100 - 64,000 IOPS
         ///
         /// * io2: 100 - 256,000 IOPS
         ///
+        /// * io2a: 100 - 256,000 IOPS
         ///
-        /// For io2 volumes, you can achieve up to 256,000 IOPS on [instances built on the Nitro System](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html#ec2-nitro-instances). On other instances, you can achieve performance up to 32,000 IOPS. This parameter is required for io1 and io2 volumes. The default for gp3 volumes is 3,000 IOPS.
+        ///
+        /// For io2 and io2a volumes, you can achieve up to 256,000 IOPS on [instances built on the Nitro System](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html#ec2-nitro-instances). On other instances, you can achieve performance up to 32,000 IOPS. This parameter is required for io1, io2, and io2a volumes. The default for gp3 and gp3a volumes is 3,000 IOPS.
         public var iops: Swift.Int?
         /// Identifier (key ID, key alias, key ARN, or alias ARN) of the customer managed KMS key to use for EBS encryption. This parameter is only supported on BlockDeviceMapping objects called by [CreateFleet](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateFleet.html), [RequestSpotInstances](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_RequestSpotInstances.html), and [RunInstances](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_RunInstances.html).
         public var kmsKeyId: Swift.String?
+        /// The Multi-Availability Zone configuration for the volume. To create a Multi-Availability Zone volume, specify the configuration type and the standby Availability Zone.
+        public var multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfigurationRequest?
         /// The ID of the snapshot.
         public var snapshotId: Swift.String?
-        /// The throughput that the volume supports, in MiB/s. This parameter is valid only for gp3 volumes. Valid Range: Minimum value of 125. Maximum value of 2,000.
+        /// The throughput that the volume supports, in MiB/s. This parameter is valid only for gp3 and gp3a volumes. Valid Range: Minimum value of 125. Maximum value of 2,000.
         public var throughput: Swift.Int?
         /// The size of the volume, in GiBs. You must specify either a snapshot ID or a volume size. If you specify a snapshot, the default is the snapshot size. You can specify a volume size that is equal to or larger than the snapshot size. The following are the supported sizes for each volume type:
         ///
@@ -18950,9 +20753,13 @@ extension EC2ClientTypes {
         ///
         /// * gp3: 1 - 65,536 GiB
         ///
+        /// * gp3a: 1 - 65,536 GiB
+        ///
         /// * io1: 4 - 16,384 GiB
         ///
         /// * io2: 4 - 65,536 GiB
+        ///
+        /// * io2a: 4 - 65,536 GiB
         ///
         /// * st1 and sc1: 125 - 16,384 GiB
         ///
@@ -18966,6 +20773,7 @@ extension EC2ClientTypes {
             encrypted: Swift.Bool? = nil,
             iops: Swift.Int? = nil,
             kmsKeyId: Swift.String? = nil,
+            multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfigurationRequest? = nil,
             snapshotId: Swift.String? = nil,
             throughput: Swift.Int? = nil,
             volumeSize: Swift.Int? = nil,
@@ -18975,6 +20783,7 @@ extension EC2ClientTypes {
             self.encrypted = encrypted
             self.iops = iops
             self.kmsKeyId = kmsKeyId
+            self.multiAvailabilityZoneConfiguration = multiAvailabilityZoneConfiguration
             self.snapshotId = snapshotId
             self.throughput = throughput
             self.volumeSize = volumeSize
@@ -19038,628 +20847,6 @@ extension EC2ClientTypes {
         ) {
             self.arn = arn
             self.name = name
-        }
-    }
-}
-
-extension EC2ClientTypes {
-
-    public enum BareMetal: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case excluded
-        case included
-        case `required`
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [BareMetal] {
-            return [
-                .excluded,
-                .included,
-                .required
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .excluded: return "excluded"
-            case .included: return "included"
-            case .required: return "required"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-extension EC2ClientTypes {
-
-    /// The minimum and maximum baseline bandwidth to Amazon EBS, in Mbps. For more information, see [Amazon EBS–optimized instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ebs-optimized.html) in the Amazon EC2 User Guide.
-    public struct BaselineEbsBandwidthMbpsRequest: Swift.Sendable {
-        /// The maximum baseline bandwidth, in Mbps. To specify no maximum limit, omit this parameter.
-        public var max: Swift.Int?
-        /// The minimum baseline bandwidth, in Mbps. To specify no minimum limit, omit this parameter.
-        public var min: Swift.Int?
-
-        public init(
-            max: Swift.Int? = nil,
-            min: Swift.Int? = nil
-        ) {
-            self.max = max
-            self.min = min
-        }
-    }
-}
-
-extension EC2ClientTypes {
-
-    /// Specify an instance family to use as the baseline reference for CPU performance. All instance types that match your specified attributes will be compared against the CPU performance of the referenced instance family, regardless of CPU manufacturer or architecture. Currently, only one instance family can be specified in the list.
-    public struct PerformanceFactorReferenceRequest: Swift.Sendable {
-        /// The instance family to use as a baseline reference. Ensure that you specify the correct value for the instance family. The instance family is everything before the period (.) in the instance type name. For example, in the instance type c6i.large, the instance family is c6i, not c6. For more information, see [Amazon EC2 instance type naming conventions](https://docs.aws.amazon.com/ec2/latest/instancetypes/instance-type-names.html) in Amazon EC2 Instance Types. The following instance families are not supported for performance protection:
-        ///
-        /// * c1
-        ///
-        /// * g3 | g3s
-        ///
-        /// * hpc7g
-        ///
-        /// * m1 | m2
-        ///
-        /// * mac1 | mac2 | mac2-m1ultra | mac2-m2 | mac2-m2pro
-        ///
-        /// * p3dn | p4d | p5
-        ///
-        /// * t1
-        ///
-        /// * u-12tb1 | u-18tb1 | u-24tb1 | u-3tb1 | u-6tb1 | u-9tb1 | u7i-12tb | u7in-16tb | u7in-24tb | u7in-32tb
-        ///
-        ///
-        /// If you enable performance protection by specifying a supported instance family, the returned instance types will exclude the above unsupported instance families. If you specify an unsupported instance family as a value for baseline performance, the API returns an empty response for [GetInstanceTypesFromInstanceRequirements](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_GetInstanceTypesFromInstanceRequirements) and an exception for [CreateFleet](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateFleet), [RequestSpotFleet](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_RequestSpotFleet), [ModifyFleet](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_ModifyFleet), and [ModifySpotFleetRequest](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_ModifySpotFleetRequest).
-        public var instanceFamily: Swift.String?
-
-        public init(
-            instanceFamily: Swift.String? = nil
-        ) {
-            self.instanceFamily = instanceFamily
-        }
-    }
-}
-
-extension EC2ClientTypes {
-
-    /// The CPU performance to consider, using an instance family as the baseline reference.
-    public struct CpuPerformanceFactorRequest: Swift.Sendable {
-        /// Specify an instance family to use as the baseline reference for CPU performance. All instance types that match your specified attributes will be compared against the CPU performance of the referenced instance family, regardless of CPU manufacturer or architecture differences. Currently, only one instance family can be specified in the list.
-        public var references: [EC2ClientTypes.PerformanceFactorReferenceRequest]?
-
-        public init(
-            references: [EC2ClientTypes.PerformanceFactorReferenceRequest]? = nil
-        ) {
-            self.references = references
-        }
-    }
-}
-
-extension EC2ClientTypes {
-
-    /// The baseline performance to consider, using an instance family as a baseline reference. The instance family establishes the lowest acceptable level of performance. Amazon EC2 uses this baseline to guide instance type selection, but there is no guarantee that the selected instance types will always exceed the baseline for every application. Currently, this parameter only supports CPU performance as a baseline performance factor. For example, specifying c6i would use the CPU performance of the c6i family as the baseline reference.
-    public struct BaselinePerformanceFactorsRequest: Swift.Sendable {
-        /// The CPU performance to consider, using an instance family as the baseline reference.
-        public var cpu: EC2ClientTypes.CpuPerformanceFactorRequest?
-
-        public init(
-            cpu: EC2ClientTypes.CpuPerformanceFactorRequest? = nil
-        ) {
-            self.cpu = cpu
-        }
-    }
-}
-
-extension EC2ClientTypes {
-
-    public enum BurstablePerformance: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case excluded
-        case included
-        case `required`
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [BurstablePerformance] {
-            return [
-                .excluded,
-                .included,
-                .required
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .excluded: return "excluded"
-            case .included: return "included"
-            case .required: return "required"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-extension EC2ClientTypes {
-
-    public enum CpuManufacturer: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case amazonWebServices
-        case amd
-        case apple
-        case intel
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [CpuManufacturer] {
-            return [
-                .amazonWebServices,
-                .amd,
-                .apple,
-                .intel
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .amazonWebServices: return "amazon-web-services"
-            case .amd: return "amd"
-            case .apple: return "apple"
-            case .intel: return "intel"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-extension EC2ClientTypes {
-
-    public enum InstanceGeneration: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case current
-        case previous
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [InstanceGeneration] {
-            return [
-                .current,
-                .previous
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .current: return "current"
-            case .previous: return "previous"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-extension EC2ClientTypes {
-
-    public enum LocalStorage: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case excluded
-        case included
-        case `required`
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [LocalStorage] {
-            return [
-                .excluded,
-                .included,
-                .required
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .excluded: return "excluded"
-            case .included: return "included"
-            case .required: return "required"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-extension EC2ClientTypes {
-
-    public enum LocalStorageType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case hdd
-        case ssd
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [LocalStorageType] {
-            return [
-                .hdd,
-                .ssd
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .hdd: return "hdd"
-            case .ssd: return "ssd"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-extension EC2ClientTypes {
-
-    /// The minimum and maximum amount of memory per vCPU, in GiB.
-    public struct MemoryGiBPerVCpuRequest: Swift.Sendable {
-        /// The maximum amount of memory per vCPU, in GiB. To specify no maximum limit, omit this parameter.
-        public var max: Swift.Double?
-        /// The minimum amount of memory per vCPU, in GiB. To specify no minimum limit, omit this parameter.
-        public var min: Swift.Double?
-
-        public init(
-            max: Swift.Double? = nil,
-            min: Swift.Double? = nil
-        ) {
-            self.max = max
-            self.min = min
-        }
-    }
-}
-
-extension EC2ClientTypes {
-
-    /// The minimum and maximum amount of memory, in MiB.
-    public struct MemoryMiBRequest: Swift.Sendable {
-        /// The maximum amount of memory, in MiB. To specify no maximum limit, omit this parameter.
-        public var max: Swift.Int?
-        /// The minimum amount of memory, in MiB. To specify no minimum limit, specify 0.
-        /// This member is required.
-        public var min: Swift.Int?
-
-        public init(
-            max: Swift.Int? = nil,
-            min: Swift.Int? = nil
-        ) {
-            self.max = max
-            self.min = min
-        }
-    }
-}
-
-extension EC2ClientTypes {
-
-    /// The minimum and maximum amount of network bandwidth, in gigabits per second (Gbps). Setting the minimum bandwidth does not guarantee that your instance will achieve the minimum bandwidth. Amazon EC2 will identify instance types that support the specified minimum bandwidth, but the actual bandwidth of your instance might go below the specified minimum at times. For more information, see [Available instance bandwidth](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-network-bandwidth.html#available-instance-bandwidth) in the Amazon EC2 User Guide.
-    public struct NetworkBandwidthGbpsRequest: Swift.Sendable {
-        /// The maximum amount of network bandwidth, in Gbps. To specify no maximum limit, omit this parameter.
-        public var max: Swift.Double?
-        /// The minimum amount of network bandwidth, in Gbps. To specify no minimum limit, omit this parameter.
-        public var min: Swift.Double?
-
-        public init(
-            max: Swift.Double? = nil,
-            min: Swift.Double? = nil
-        ) {
-            self.max = max
-            self.min = min
-        }
-    }
-}
-
-extension EC2ClientTypes {
-
-    /// The minimum and maximum number of network interfaces.
-    public struct NetworkInterfaceCountRequest: Swift.Sendable {
-        /// The maximum number of network interfaces. To specify no maximum limit, omit this parameter.
-        public var max: Swift.Int?
-        /// The minimum number of network interfaces. To specify no minimum limit, omit this parameter.
-        public var min: Swift.Int?
-
-        public init(
-            max: Swift.Int? = nil,
-            min: Swift.Int? = nil
-        ) {
-            self.max = max
-            self.min = min
-        }
-    }
-}
-
-extension EC2ClientTypes {
-
-    /// The minimum and maximum amount of total local storage, in GB.
-    public struct TotalLocalStorageGBRequest: Swift.Sendable {
-        /// The maximum amount of total local storage, in GB. To specify no maximum limit, omit this parameter.
-        public var max: Swift.Double?
-        /// The minimum amount of total local storage, in GB. To specify no minimum limit, omit this parameter.
-        public var min: Swift.Double?
-
-        public init(
-            max: Swift.Double? = nil,
-            min: Swift.Double? = nil
-        ) {
-            self.max = max
-            self.min = min
-        }
-    }
-}
-
-extension EC2ClientTypes {
-
-    /// The minimum and maximum number of vCPUs.
-    public struct VCpuCountRangeRequest: Swift.Sendable {
-        /// The maximum number of vCPUs. To specify no maximum limit, omit this parameter.
-        public var max: Swift.Int?
-        /// The minimum number of vCPUs. To specify no minimum limit, specify 0.
-        /// This member is required.
-        public var min: Swift.Int?
-
-        public init(
-            max: Swift.Int? = nil,
-            min: Swift.Int? = nil
-        ) {
-            self.max = max
-            self.min = min
-        }
-    }
-}
-
-extension EC2ClientTypes {
-
-    /// The attributes for the instance types. When you specify instance attributes, Amazon EC2 will identify instance types with these attributes. You must specify VCpuCount and MemoryMiB. All other attributes are optional. Any unspecified optional attribute is set to its default. When you specify multiple attributes, you get instance types that satisfy all of the specified attributes. If you specify multiple values for an attribute, you get instance types that satisfy any of the specified values. To limit the list of instance types from which Amazon EC2 can identify matching instance types, you can use one of the following parameters, but not both in the same request:
-    ///
-    /// * AllowedInstanceTypes - The instance types to include in the list. All other instance types are ignored, even if they match your specified attributes.
-    ///
-    /// * ExcludedInstanceTypes - The instance types to exclude from the list, even if they match your specified attributes.
-    ///
-    ///
-    /// If you specify InstanceRequirements, you can't specify InstanceType. Attribute-based instance type selection is only supported when using Auto Scaling groups, EC2 Fleet, and Spot Fleet to launch instances. If you plan to use the launch template in the [launch instance wizard](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-launch-instance-wizard.html), or with the [RunInstances](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_RunInstances.html) API or [AWS::EC2::Instance](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-ec2-instance.html) Amazon Web Services CloudFormation resource, you can't specify InstanceRequirements. For more information, see [Specify attributes for instance type selection for EC2 Fleet or Spot Fleet](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-fleet-attribute-based-instance-type-selection.html) and [Spot placement score](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-placement-score.html) in the Amazon EC2 User Guide.
-    public struct InstanceRequirementsRequest: Swift.Sendable {
-        /// The minimum and maximum number of accelerators (GPUs, FPGAs, or Amazon Web Services Inferentia chips) on an instance. To exclude accelerator-enabled instance types, set Max to 0. Default: No minimum or maximum limits
-        public var acceleratorCount: EC2ClientTypes.AcceleratorCountRequest?
-        /// Indicates whether instance types must have accelerators by specific manufacturers.
-        ///
-        /// * For instance types with Amazon Web Services devices, specify amazon-web-services.
-        ///
-        /// * For instance types with AMD devices, specify amd.
-        ///
-        /// * For instance types with Habana devices, specify habana.
-        ///
-        /// * For instance types with NVIDIA devices, specify nvidia.
-        ///
-        /// * For instance types with Xilinx devices, specify xilinx.
-        ///
-        ///
-        /// Default: Any manufacturer
-        public var acceleratorManufacturers: [EC2ClientTypes.AcceleratorManufacturer]?
-        /// The accelerators that must be on the instance type.
-        ///
-        /// * For instance types with NVIDIA A10G GPUs, specify a10g.
-        ///
-        /// * For instance types with NVIDIA A100 GPUs, specify a100.
-        ///
-        /// * For instance types with NVIDIA H100 GPUs, specify h100.
-        ///
-        /// * For instance types with Amazon Web Services Inferentia chips, specify inferentia.
-        ///
-        /// * For instance types with Amazon Web Services Inferentia2 chips, specify inferentia2.
-        ///
-        /// * For instance types with Habana Gaudi HL-205 GPUs, specify gaudi-hl-205.
-        ///
-        /// * For instance types with NVIDIA GRID K520 GPUs, specify k520.
-        ///
-        /// * For instance types with NVIDIA K80 GPUs, specify k80.
-        ///
-        /// * For instance types with NVIDIA L4 GPUs, specify l4.
-        ///
-        /// * For instance types with NVIDIA L40S GPUs, specify l40s.
-        ///
-        /// * For instance types with NVIDIA M60 GPUs, specify m60.
-        ///
-        /// * For instance types with AMD Radeon Pro V520 GPUs, specify radeon-pro-v520.
-        ///
-        /// * For instance types with Amazon Web Services Trainium chips, specify trainium.
-        ///
-        /// * For instance types with Amazon Web Services Trainium2 chips, specify trainium2.
-        ///
-        /// * For instance types with NVIDIA T4 GPUs, specify t4.
-        ///
-        /// * For instance types with NVIDIA T4G GPUs, specify t4g.
-        ///
-        /// * For instance types with Xilinx U30 cards, specify u30.
-        ///
-        /// * For instance types with Xilinx VU9P FPGAs, specify vu9p.
-        ///
-        /// * For instance types with NVIDIA V100 GPUs, specify v100.
-        ///
-        ///
-        /// Default: Any accelerator
-        public var acceleratorNames: [EC2ClientTypes.AcceleratorName]?
-        /// The minimum and maximum amount of total accelerator memory, in MiB. Default: No minimum or maximum limits
-        public var acceleratorTotalMemoryMiB: EC2ClientTypes.AcceleratorTotalMemoryMiBRequest?
-        /// The accelerator types that must be on the instance type.
-        ///
-        /// * For instance types with FPGA accelerators, specify fpga.
-        ///
-        /// * For instance types with GPU accelerators, specify gpu.
-        ///
-        /// * For instance types with Inference accelerators, specify inference.
-        ///
-        /// * For instance types with Media accelerators, specify media.
-        ///
-        ///
-        /// Default: Any accelerator type
-        public var acceleratorTypes: [EC2ClientTypes.AcceleratorType]?
-        /// The instance types to apply your specified attributes against. All other instance types are ignored, even if they match your specified attributes. You can use strings with one or more wild cards, represented by an asterisk (*), to allow an instance type, size, or generation. The following are examples: m5.8xlarge, c5*.*, m5a.*, r*, *3*. For example, if you specify c5*,Amazon EC2 will allow the entire C5 instance family, which includes all C5a and C5n instance types. If you specify m5a.*, Amazon EC2 will allow all the M5a instance types, but not the M5n instance types. If you specify AllowedInstanceTypes, you can't specify ExcludedInstanceTypes. Default: All instance types
-        public var allowedInstanceTypes: [Swift.String]?
-        /// Indicates whether bare metal instance types must be included, excluded, or required.
-        ///
-        /// * To include bare metal instance types, specify included.
-        ///
-        /// * To require only bare metal instance types, specify required.
-        ///
-        /// * To exclude bare metal instance types, specify excluded.
-        ///
-        ///
-        /// Default: excluded
-        public var bareMetal: EC2ClientTypes.BareMetal?
-        /// The minimum and maximum baseline bandwidth to Amazon EBS, in Mbps. For more information, see [Amazon EBS–optimized instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ebs-optimized.html) in the Amazon EC2 User Guide. Default: No minimum or maximum limits
-        public var baselineEbsBandwidthMbps: EC2ClientTypes.BaselineEbsBandwidthMbpsRequest?
-        /// The baseline performance to consider, using an instance family as a baseline reference. The instance family establishes the lowest acceptable level of performance. Amazon EC2 uses this baseline to guide instance type selection, but there is no guarantee that the selected instance types will always exceed the baseline for every application. Currently, this parameter only supports CPU performance as a baseline performance factor. For more information, see [Performance protection](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-fleet-attribute-based-instance-type-selection.html#ec2fleet-abis-performance-protection) in the Amazon EC2 User Guide.
-        public var baselinePerformanceFactors: EC2ClientTypes.BaselinePerformanceFactorsRequest?
-        /// Indicates whether burstable performance T instance types are included, excluded, or required. For more information, see [Burstable performance instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-performance-instances.html).
-        ///
-        /// * To include burstable performance instance types, specify included.
-        ///
-        /// * To require only burstable performance instance types, specify required.
-        ///
-        /// * To exclude burstable performance instance types, specify excluded.
-        ///
-        ///
-        /// Default: excluded
-        public var burstablePerformance: EC2ClientTypes.BurstablePerformance?
-        /// The CPU manufacturers to include.
-        ///
-        /// * For instance types with Intel CPUs, specify intel.
-        ///
-        /// * For instance types with AMD CPUs, specify amd.
-        ///
-        /// * For instance types with Amazon Web Services CPUs, specify amazon-web-services.
-        ///
-        /// * For instance types with Apple CPUs, specify apple.
-        ///
-        ///
-        /// Don't confuse the CPU manufacturer with the CPU architecture. Instances will be launched with a compatible CPU architecture based on the Amazon Machine Image (AMI) that you specify in your launch template. Default: Any manufacturer
-        public var cpuManufacturers: [EC2ClientTypes.CpuManufacturer]?
-        /// The instance types to exclude. You can use strings with one or more wild cards, represented by an asterisk (*), to exclude an instance family, type, size, or generation. The following are examples: m5.8xlarge, c5*.*, m5a.*, r*, *3*. For example, if you specify c5*,Amazon EC2 will exclude the entire C5 instance family, which includes all C5a and C5n instance types. If you specify m5a.*, Amazon EC2 will exclude all the M5a instance types, but not the M5n instance types. If you specify ExcludedInstanceTypes, you can't specify AllowedInstanceTypes. Default: No excluded instance types
-        public var excludedInstanceTypes: [Swift.String]?
-        /// Indicates whether current or previous generation instance types are included. The current generation instance types are recommended for use. Current generation instance types are typically the latest two to three generations in each instance family. For more information, see [Instance types](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html) in the Amazon EC2 User Guide. For current generation instance types, specify current. For previous generation instance types, specify previous. Default: Current and previous generation instance types
-        public var instanceGenerations: [EC2ClientTypes.InstanceGeneration]?
-        /// Indicates whether instance types with instance store volumes are included, excluded, or required. For more information, [Amazon EC2 instance store](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/InstanceStorage.html) in the Amazon EC2 User Guide.
-        ///
-        /// * To include instance types with instance store volumes, specify included.
-        ///
-        /// * To require only instance types with instance store volumes, specify required.
-        ///
-        /// * To exclude instance types with instance store volumes, specify excluded.
-        ///
-        ///
-        /// Default: included
-        public var localStorage: EC2ClientTypes.LocalStorage?
-        /// The type of local storage that is required.
-        ///
-        /// * For instance types with hard disk drive (HDD) storage, specify hdd.
-        ///
-        /// * For instance types with solid state drive (SSD) storage, specify ssd.
-        ///
-        ///
-        /// Default: hdd and ssd
-        public var localStorageTypes: [EC2ClientTypes.LocalStorageType]?
-        /// [Price protection] The price protection threshold for Spot Instances, as a percentage of an identified On-Demand price. The identified On-Demand price is the price of the lowest priced current generation C, M, or R instance type with your specified attributes. If no current generation C, M, or R instance type matches your attributes, then the identified price is from the lowest priced current generation instance types, and failing that, from the lowest priced previous generation instance types that match your attributes. When Amazon EC2 selects instance types with your attributes, it will exclude instance types whose price exceeds your specified threshold. The parameter accepts an integer, which Amazon EC2 interprets as a percentage. If you set TargetCapacityUnitType to vcpu or memory-mib, the price protection threshold is based on the per vCPU or per memory price instead of the per instance price. Only one of SpotMaxPricePercentageOverLowestPrice or MaxSpotPriceAsPercentageOfOptimalOnDemandPrice can be specified. If you don't specify either, Amazon EC2 will automatically apply optimal price protection to consistently select from a wide range of instance types. To indicate no price protection threshold for Spot Instances, meaning you want to consider all instance types that match your attributes, include one of these parameters and specify a high value, such as 999999.
-        public var maxSpotPriceAsPercentageOfOptimalOnDemandPrice: Swift.Int?
-        /// The minimum and maximum amount of memory per vCPU, in GiB. Default: No minimum or maximum limits
-        public var memoryGiBPerVCpu: EC2ClientTypes.MemoryGiBPerVCpuRequest?
-        /// The minimum and maximum amount of memory, in MiB.
-        /// This member is required.
-        public var memoryMiB: EC2ClientTypes.MemoryMiBRequest?
-        /// The minimum and maximum amount of baseline network bandwidth, in gigabits per second (Gbps). For more information, see [Amazon EC2 instance network bandwidth](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-network-bandwidth.html) in the Amazon EC2 User Guide. Default: No minimum or maximum limits
-        public var networkBandwidthGbps: EC2ClientTypes.NetworkBandwidthGbpsRequest?
-        /// The minimum and maximum number of network interfaces. Default: No minimum or maximum limits
-        public var networkInterfaceCount: EC2ClientTypes.NetworkInterfaceCountRequest?
-        /// [Price protection] The price protection threshold for On-Demand Instances, as a percentage higher than an identified On-Demand price. The identified On-Demand price is the price of the lowest priced current generation C, M, or R instance type with your specified attributes. When Amazon EC2 selects instance types with your attributes, it will exclude instance types whose price exceeds your specified threshold. The parameter accepts an integer, which Amazon EC2 interprets as a percentage. To indicate no price protection threshold, specify a high value, such as 999999. This parameter is not supported for [GetSpotPlacementScores](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_GetSpotPlacementScores.html) and [GetInstanceTypesFromInstanceRequirements](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_GetInstanceTypesFromInstanceRequirements.html). If you set TargetCapacityUnitType to vcpu or memory-mib, the price protection threshold is applied based on the per-vCPU or per-memory price instead of the per-instance price. Default: 20
-        public var onDemandMaxPricePercentageOverLowestPrice: Swift.Int?
-        /// Specifies whether instance types must support encrypting in-transit traffic between instances. For more information, including the supported instance types, see [Encryption in transit](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/data-protection.html#encryption-transit) in the Amazon EC2 User Guide. Default: false
-        public var requireEncryptionInTransit: Swift.Bool?
-        /// Indicates whether instance types must support hibernation for On-Demand Instances. This parameter is not supported for [GetSpotPlacementScores](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_GetSpotPlacementScores.html). Default: false
-        public var requireHibernateSupport: Swift.Bool?
-        /// [Price protection] The price protection threshold for Spot Instances, as a percentage higher than an identified Spot price. The identified Spot price is the Spot price of the lowest priced current generation C, M, or R instance type with your specified attributes. If no current generation C, M, or R instance type matches your attributes, then the identified Spot price is from the lowest priced current generation instance types, and failing that, from the lowest priced previous generation instance types that match your attributes. When Amazon EC2 selects instance types with your attributes, it will exclude instance types whose Spot price exceeds your specified threshold. The parameter accepts an integer, which Amazon EC2 interprets as a percentage. If you set TargetCapacityUnitType to vcpu or memory-mib, the price protection threshold is applied based on the per-vCPU or per-memory price instead of the per-instance price. This parameter is not supported for [GetSpotPlacementScores](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_GetSpotPlacementScores.html) and [GetInstanceTypesFromInstanceRequirements](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_GetInstanceTypesFromInstanceRequirements.html). Only one of SpotMaxPricePercentageOverLowestPrice or MaxSpotPriceAsPercentageOfOptimalOnDemandPrice can be specified. If you don't specify either, Amazon EC2 will automatically apply optimal price protection to consistently select from a wide range of instance types. To indicate no price protection threshold for Spot Instances, meaning you want to consider all instance types that match your attributes, include one of these parameters and specify a high value, such as 999999. Default: 100
-        public var spotMaxPricePercentageOverLowestPrice: Swift.Int?
-        /// The minimum and maximum amount of total local storage, in GB. Default: No minimum or maximum limits
-        public var totalLocalStorageGB: EC2ClientTypes.TotalLocalStorageGBRequest?
-        /// The minimum and maximum number of vCPUs.
-        /// This member is required.
-        public var vCpuCount: EC2ClientTypes.VCpuCountRangeRequest?
-
-        public init(
-            acceleratorCount: EC2ClientTypes.AcceleratorCountRequest? = nil,
-            acceleratorManufacturers: [EC2ClientTypes.AcceleratorManufacturer]? = nil,
-            acceleratorNames: [EC2ClientTypes.AcceleratorName]? = nil,
-            acceleratorTotalMemoryMiB: EC2ClientTypes.AcceleratorTotalMemoryMiBRequest? = nil,
-            acceleratorTypes: [EC2ClientTypes.AcceleratorType]? = nil,
-            allowedInstanceTypes: [Swift.String]? = nil,
-            bareMetal: EC2ClientTypes.BareMetal? = nil,
-            baselineEbsBandwidthMbps: EC2ClientTypes.BaselineEbsBandwidthMbpsRequest? = nil,
-            baselinePerformanceFactors: EC2ClientTypes.BaselinePerformanceFactorsRequest? = nil,
-            burstablePerformance: EC2ClientTypes.BurstablePerformance? = nil,
-            cpuManufacturers: [EC2ClientTypes.CpuManufacturer]? = nil,
-            excludedInstanceTypes: [Swift.String]? = nil,
-            instanceGenerations: [EC2ClientTypes.InstanceGeneration]? = nil,
-            localStorage: EC2ClientTypes.LocalStorage? = nil,
-            localStorageTypes: [EC2ClientTypes.LocalStorageType]? = nil,
-            maxSpotPriceAsPercentageOfOptimalOnDemandPrice: Swift.Int? = nil,
-            memoryGiBPerVCpu: EC2ClientTypes.MemoryGiBPerVCpuRequest? = nil,
-            memoryMiB: EC2ClientTypes.MemoryMiBRequest? = nil,
-            networkBandwidthGbps: EC2ClientTypes.NetworkBandwidthGbpsRequest? = nil,
-            networkInterfaceCount: EC2ClientTypes.NetworkInterfaceCountRequest? = nil,
-            onDemandMaxPricePercentageOverLowestPrice: Swift.Int? = nil,
-            requireEncryptionInTransit: Swift.Bool? = nil,
-            requireHibernateSupport: Swift.Bool? = nil,
-            spotMaxPricePercentageOverLowestPrice: Swift.Int? = nil,
-            totalLocalStorageGB: EC2ClientTypes.TotalLocalStorageGBRequest? = nil,
-            vCpuCount: EC2ClientTypes.VCpuCountRangeRequest? = nil
-        ) {
-            self.acceleratorCount = acceleratorCount
-            self.acceleratorManufacturers = acceleratorManufacturers
-            self.acceleratorNames = acceleratorNames
-            self.acceleratorTotalMemoryMiB = acceleratorTotalMemoryMiB
-            self.acceleratorTypes = acceleratorTypes
-            self.allowedInstanceTypes = allowedInstanceTypes
-            self.bareMetal = bareMetal
-            self.baselineEbsBandwidthMbps = baselineEbsBandwidthMbps
-            self.baselinePerformanceFactors = baselinePerformanceFactors
-            self.burstablePerformance = burstablePerformance
-            self.cpuManufacturers = cpuManufacturers
-            self.excludedInstanceTypes = excludedInstanceTypes
-            self.instanceGenerations = instanceGenerations
-            self.localStorage = localStorage
-            self.localStorageTypes = localStorageTypes
-            self.maxSpotPriceAsPercentageOfOptimalOnDemandPrice = maxSpotPriceAsPercentageOfOptimalOnDemandPrice
-            self.memoryGiBPerVCpu = memoryGiBPerVCpu
-            self.memoryMiB = memoryMiB
-            self.networkBandwidthGbps = networkBandwidthGbps
-            self.networkInterfaceCount = networkInterfaceCount
-            self.onDemandMaxPricePercentageOverLowestPrice = onDemandMaxPricePercentageOverLowestPrice
-            self.requireEncryptionInTransit = requireEncryptionInTransit
-            self.requireHibernateSupport = requireHibernateSupport
-            self.spotMaxPricePercentageOverLowestPrice = spotMaxPricePercentageOverLowestPrice
-            self.totalLocalStorageGB = totalLocalStorageGB
-            self.vCpuCount = vCpuCount
         }
     }
 }
@@ -20579,10 +21766,12 @@ extension EC2ClientTypes {
         public var deleteOnTermination: Swift.Bool?
         /// Indicates whether the volume is encrypted.
         public var encrypted: Swift.Bool?
-        /// The number of I/O operations per second (IOPS). For gp3, io1, and io2 volumes, this represents the number of IOPS that are provisioned for the volume. For gp2 volumes, this represents the baseline performance of the volume and the rate at which the volume accumulates I/O credits for bursting.
+        /// The number of I/O operations per second (IOPS). For gp3, gp3a, io1, io2, and io2a volumes, this represents the number of IOPS that are provisioned for the volume. For gp2 volumes, this represents the baseline performance of the volume and the rate at which the volume accumulates I/O credits for bursting.
         public var iops: Swift.Int?
         /// Identifier (key ID, key alias, key ARN, or alias ARN) of the customer managed KMS key to use for EBS encryption.
         public var kmsKeyId: Swift.String?
+        /// The Multi-Availability Zone configuration of the volume. Returned only for Multi-Availability Zone volumes.
+        public var multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration?
         /// The ID of the snapshot.
         public var snapshotId: Swift.String?
         /// The throughput that the volume supports, in MiB/s.
@@ -20597,6 +21786,7 @@ extension EC2ClientTypes {
             encrypted: Swift.Bool? = nil,
             iops: Swift.Int? = nil,
             kmsKeyId: Swift.String? = nil,
+            multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration? = nil,
             snapshotId: Swift.String? = nil,
             throughput: Swift.Int? = nil,
             volumeSize: Swift.Int? = nil,
@@ -20606,6 +21796,7 @@ extension EC2ClientTypes {
             self.encrypted = encrypted
             self.iops = iops
             self.kmsKeyId = kmsKeyId
+            self.multiAvailabilityZoneConfiguration = multiAvailabilityZoneConfiguration
             self.snapshotId = snapshotId
             self.throughput = throughput
             self.volumeSize = volumeSize
@@ -21419,6 +22610,9 @@ extension EC2ClientTypes {
 extension EC2ClientTypes {
 
     public enum FlowLogsResourceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case corenetwork
+        case corenetworkattachment
+        case corenetworkedge
         case networkinterface
         case regionalnatgateway
         case subnet
@@ -21429,6 +22623,9 @@ extension EC2ClientTypes {
 
         public static var allCases: [FlowLogsResourceType] {
             return [
+                .corenetwork,
+                .corenetworkattachment,
+                .corenetworkedge,
                 .networkinterface,
                 .regionalnatgateway,
                 .subnet,
@@ -21445,6 +22642,9 @@ extension EC2ClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .corenetwork: return "CoreNetwork"
+            case .corenetworkattachment: return "CoreNetworkAttachment"
+            case .corenetworkedge: return "CoreNetworkEdge"
             case .networkinterface: return "NetworkInterface"
             case .regionalnatgateway: return "RegionalNatGateway"
             case .subnet: return "Subnet"
@@ -21561,11 +22761,11 @@ public struct CreateFlowLogsInput: Swift.Sendable {
     public var logDestination: Swift.String?
     /// The type of destination for the flow log data. Default: cloud-watch-logs
     public var logDestinationType: EC2ClientTypes.LogDestinationType?
-    /// The fields to include in the flow log record. List the fields in the order in which they should appear. If you omit this parameter, the flow log is created using the default format. If you specify this parameter, you must include at least one field. For more information about the available fields, see [Flow log records](https://docs.aws.amazon.com/vpc/latest/userguide/flow-log-records.html) in the Amazon VPC User Guide or [Transit Gateway Flow Log records](https://docs.aws.amazon.com/vpc/latest/tgw/tgw-flow-logs.html#flow-log-records) in the Amazon Web Services Transit Gateway Guide. Specify the fields using the ${field-id} format, separated by spaces.
+    /// The fields to include in the flow log record. List the fields in the order in which they should appear. If you omit this parameter, the flow log is created using the default format. If you specify this parameter, you must include at least one field. For more information about the available fields, see [Flow log records](https://docs.aws.amazon.com/vpc/latest/userguide/flow-log-records.html) in the Amazon VPC User Guide, [Transit Gateway Flow Log records](https://docs.aws.amazon.com/vpc/latest/tgw/tgw-flow-logs.html#flow-log-records) in the Amazon Web Services Transit Gateway Guide, or [Cloud WAN Flow Log records](https://docs.aws.amazon.com/network-manager/latest/cloudwan/cwan-flow-logs.html) in the Amazon Web Services Cloud WAN User Guide. Specify the fields using the ${field-id} format, separated by spaces.
     public var logFormat: Swift.String?
     /// The name of a new or existing CloudWatch Logs log group where Amazon EC2 publishes your flow logs. This parameter is valid only if the destination type is cloud-watch-logs.
     public var logGroupName: Swift.String?
-    /// The maximum interval of time during which a flow of packets is captured and aggregated into a flow log record. The possible values are 60 seconds (1 minute) or 600 seconds (10 minutes). This parameter must be 60 seconds for transit gateway resource types. When a network interface is attached to a [Nitro-based instance](https://docs.aws.amazon.com/ec2/latest/instancetypes/ec2-nitro-instances.html), the aggregation interval is always 60 seconds or less, regardless of the value that you specify. Default: 600
+    /// The maximum interval of time during which a flow of packets is captured and aggregated into a flow log record. The possible values are 60 seconds (1 minute) or 600 seconds (10 minutes). This parameter must be 60 seconds for transit gateway and Cloud WAN resource types. When a network interface is attached to a [Nitro-based instance](https://docs.aws.amazon.com/ec2/latest/instancetypes/ec2-nitro-instances.html), the aggregation interval is always 60 seconds or less, regardless of the value that you specify. Default: 600
     public var maxAggregationInterval: Swift.Int?
     /// The IDs of the resources to monitor. For example, if the resource type is VPC, specify the IDs of the VPCs. Constraints: Maximum of 25 for transit gateway resource types. Maximum of 300 for the other resource types.
     /// This member is required.
@@ -21577,7 +22777,7 @@ public struct CreateFlowLogsInput: Swift.Sendable {
     public var tagFieldSpecifications: [EC2ClientTypes.TagFieldSpecificationRequest]?
     /// The tags to apply to the flow logs.
     public var tagSpecifications: [EC2ClientTypes.TagSpecification]?
-    /// The type of traffic to monitor (accepted traffic, rejected traffic, or all traffic). This parameter is not supported for transit gateway resource types. It is required for the other resource types.
+    /// The type of traffic to monitor (accepted traffic, rejected traffic, or all traffic). This parameter is not supported for transit gateway or Cloud WAN resource types. It is required for the other resource types.
     public var trafficType: EC2ClientTypes.TrafficType?
 
     public init(
@@ -21706,6 +22906,25 @@ public struct CreateFpgaImageOutput: Swift.Sendable {
 
 extension EC2ClientTypes {
 
+    /// Reserved for future use.
+    public struct VolumePlacement: Swift.Sendable {
+        /// Reserved for future use.
+        public var groupId: Swift.String?
+        /// Reserved for future use.
+        public var partitionNumber: Swift.Int?
+
+        public init(
+            groupId: Swift.String? = nil,
+            partitionNumber: Swift.Int? = nil
+        ) {
+            self.groupId = groupId
+            self.partitionNumber = partitionNumber
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
     /// Describes a block device for an EBS volume.
     public struct EbsBlockDevice: Swift.Sendable {
         /// The Availability Zone where the EBS volume will be created (for example, us-east-1a). Either AvailabilityZone or AvailabilityZoneId can be specified, but not both. If neither is specified, Amazon EC2 automatically selects an Availability Zone within the Region. This parameter is not supported when using [CreateFleet](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateFleet.html), [CreateImage](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateImage.html), [DescribeImages](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_DescribeImages.html), [RequestSpotFleet](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_RequestSpotFleet.html), [RequestSpotInstances](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_RequestSpotInstances.html), and [RunInstances](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_RunInstances.html).
@@ -21726,24 +22945,30 @@ extension EC2ClientTypes {
         ///
         /// * If you are creating a block device mapping from an existing encrypted volume, you can include this parameter, and specify either true or false. However, if you specify false, the parameter is ignored and the block device mapping is always encrypted. In this case, we recommend that you omit the parameter.
         public var encrypted: Swift.Bool?
-        /// The number of I/O operations per second (IOPS). For gp3, io1, and io2 volumes, this represents the number of IOPS that are provisioned for the volume. For gp2 volumes, this represents the baseline performance of the volume and the rate at which the volume accumulates I/O credits for bursting. The following are the supported values for each volume type:
+        /// The number of I/O operations per second (IOPS). For gp3, gp3a, io1, io2, and io2a volumes, this represents the number of IOPS that are provisioned for the volume. For gp2 volumes, this represents the baseline performance of the volume and the rate at which the volume accumulates I/O credits for bursting. The following are the supported values for each volume type:
         ///
         /// * gp3: 3,000 - 80,000 IOPS
+        ///
+        /// * gp3a: 1,000 - 80,000 IOPS
         ///
         /// * io1: 100 - 64,000 IOPS
         ///
         /// * io2: 100 - 256,000 IOPS
         ///
+        /// * io2a: 100 - 256,000 IOPS
         ///
-        /// For io2 volumes, you can achieve up to 256,000 IOPS on [instances built on the Nitro System](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html#ec2-nitro-instances). On other instances, you can achieve performance up to 32,000 IOPS. This parameter is required for io1 and io2 volumes. The default for gp3 volumes is 3,000 IOPS.
+        ///
+        /// For io2 and io2a volumes, you can achieve up to 256,000 IOPS on [instances built on the Nitro System](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html#ec2-nitro-instances). On other instances, you can achieve performance up to 32,000 IOPS. This parameter is required for io1, io2, and io2a volumes. The default for gp3 and gp3a volumes is 3,000 IOPS.
         public var iops: Swift.Int?
         /// Identifier (key ID, key alias, key ARN, or alias ARN) of the customer managed KMS key to use for EBS encryption. This parameter is only supported on BlockDeviceMapping objects called by [RunInstances](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_RunInstances.html), [RequestSpotFleet](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_RequestSpotFleet.html), and [RequestSpotInstances](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_RequestSpotInstances.html).
         public var kmsKeyId: Swift.String?
+        /// The Multi-Availability Zone configuration for the volume. To create a Multi-Availability Zone volume, specify the configuration type and the standby Availability Zone.
+        public var multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration?
         /// The ARN of the Outpost on which the snapshot is stored. This parameter is not supported when using [CreateImage](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateImage.html).
         public var outpostArn: Swift.String?
         /// The ID of the snapshot.
         public var snapshotId: Swift.String?
-        /// The throughput that the volume supports, in MiB/s. This parameter is valid only for gp3 volumes. Valid Range: Minimum value of 125. Maximum value of 2,000.
+        /// The throughput that the volume supports, in MiB/s. This parameter is valid only for gp3 and gp3a volumes. Valid Range: Minimum value of 125. Maximum value of 2,000.
         public var throughput: Swift.Int?
         /// Specifies the Amazon EBS Provisioned Rate for Volume Initialization (volume initialization rate), in MiB/s, at which to download the snapshot blocks from Amazon S3 to the volume. This is also known as volume initialization. Specifying a volume initialization rate ensures that the volume is initialized at a predictable and consistent rate after creation. For more information, see [Initialize Amazon EBS volumes](https://docs.aws.amazon.com/ebs/latest/userguide/initalize-volume.html) in the Amazon EC2 User Guide. This parameter is supported only for volumes created from snapshots. Omit this parameter if:
         ///
@@ -21754,15 +22979,21 @@ extension EC2ClientTypes {
         ///
         /// This parameter is not supported when using [CreateImage](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateImage.html) and [DescribeImages](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_DescribeImages.html). Valid range: 100 - 300 MiB/s
         public var volumeInitializationRate: Swift.Int?
+        /// Reserved for future use.
+        public var volumePlacement: EC2ClientTypes.VolumePlacement?
         /// The size of the volume, in GiBs. You must specify either a snapshot ID or a volume size. If you specify a snapshot, the default is the snapshot size. You can specify a volume size that is equal to or larger than the snapshot size. The following are the supported sizes for each volume type:
         ///
         /// * gp2: 1 - 16,384 GiB
         ///
         /// * gp3: 1 - 65,536 GiB
         ///
+        /// * gp3a: 1 - 65,536 GiB
+        ///
         /// * io1: 4 - 16,384 GiB
         ///
         /// * io2: 4 - 65,536 GiB
+        ///
+        /// * io2a: 4 - 65,536 GiB
         ///
         /// * st1 and sc1: 125 - 16,384 GiB
         ///
@@ -21779,10 +23010,12 @@ extension EC2ClientTypes {
             encrypted: Swift.Bool? = nil,
             iops: Swift.Int? = nil,
             kmsKeyId: Swift.String? = nil,
+            multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration? = nil,
             outpostArn: Swift.String? = nil,
             snapshotId: Swift.String? = nil,
             throughput: Swift.Int? = nil,
             volumeInitializationRate: Swift.Int? = nil,
+            volumePlacement: EC2ClientTypes.VolumePlacement? = nil,
             volumeSize: Swift.Int? = nil,
             volumeType: EC2ClientTypes.VolumeType? = nil
         ) {
@@ -21793,10 +23026,12 @@ extension EC2ClientTypes {
             self.encrypted = encrypted
             self.iops = iops
             self.kmsKeyId = kmsKeyId
+            self.multiAvailabilityZoneConfiguration = multiAvailabilityZoneConfiguration
             self.outpostArn = outpostArn
             self.snapshotId = snapshotId
             self.throughput = throughput
             self.volumeInitializationRate = volumeInitializationRate
+            self.volumePlacement = volumePlacement
             self.volumeSize = volumeSize
             self.volumeType = volumeType
         }
@@ -21991,7 +23226,7 @@ extension EC2ClientTypes {
 
     /// A resource type to include in the report. Associated options can also be specified if the resource type is a launch template.
     public struct ImageUsageResourceTypeRequest: Swift.Sendable {
-        /// The resource type. Valid values: ec2:Instance | ec2:LaunchTemplate
+        /// The resource type. Valid values: ec2:Instance | ec2:LaunchTemplate | imagebuilder:ImageRecipe | imagebuilder:ContainerRecipe
         public var resourceType: Swift.String?
         /// The options that affect the scope of the report. Valid only when ResourceType is ec2:LaunchTemplate.
         public var resourceTypeOptions: [EC2ClientTypes.ImageUsageResourceTypeOptionRequest]?
@@ -23279,7 +24514,7 @@ public struct CreateIpamInternetRegistryAssociationInput: Swift.Sendable {
     /// The organization handle at the internet registry (for example, a RIPE NCC organization ID or ARIN Org ID).
     /// This member is required.
     public var organizationHandle: Swift.String?
-    /// The Regional Internet Registry to associate with. Possible values:
+    /// The internet registry to associate with. Possible values:
     ///
     /// * ripe - RIPE NCC (Europe, the Middle East, and Central Asia).
     ///
@@ -23288,6 +24523,8 @@ public struct CreateIpamInternetRegistryAssociationInput: Swift.Sendable {
     /// * arin - ARIN (North America).
     ///
     /// * lacnic - LACNIC (Latin America and the Caribbean).
+    ///
+    /// * nicbr - NIC.br (Brazil).
     /// This member is required.
     public var rir: EC2ClientTypes.Rir?
     /// The tags to assign to the internet registry association.
@@ -23392,7 +24629,7 @@ extension EC2ClientTypes {
         public var organizationHandle: Swift.String?
         /// The ID of the Amazon Web Services account that owns the internet registry association.
         public var ownerId: Swift.String?
-        /// The Regional Internet Registry. Possible values:
+        /// The internet registry. Possible values:
         ///
         /// * ripe - RIPE NCC (Europe, the Middle East, and Central Asia).
         ///
@@ -23401,8 +24638,10 @@ extension EC2ClientTypes {
         /// * arin - ARIN (North America).
         ///
         /// * lacnic - LACNIC (Latin America and the Caribbean).
+        ///
+        /// * nicbr - NIC.br (Brazil).
         public var rir: EC2ClientTypes.Rir?
-        /// The state of the internet registry association. Valid values: pending-activation | pending-enable | create-in-progress | create-failed | enable-in-progress | enable-complete | enable-failed | delete-in-progress | delete-complete | delete-failed.
+        /// The state of the internet registry association. Valid values: pending-enable | create-in-progress | create-failed | enable-in-progress | enable-complete | enable-failed | disable-in-progress | disable-complete | disable-failed | delete-in-progress | delete-complete | delete-failed.
         public var state: EC2ClientTypes.IpamInternetRegistryAssociationState?
         /// A message describing the current state of the internet registry association, including additional details such as the reason for a failure.
         public var stateMessage: Swift.String?
@@ -23611,12 +24850,14 @@ extension EC2ClientTypes {
     public enum IpamPoolAwsService: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case ec2
         case globalServices
+        case virtualEdgeNetwork
         case sdkUnknown(Swift.String)
 
         public static var allCases: [IpamPoolAwsService] {
             return [
                 .ec2,
-                .globalServices
+                .globalServices,
+                .virtualEdgeNetwork
             ]
         }
 
@@ -23629,6 +24870,7 @@ extension EC2ClientTypes {
             switch self {
             case .ec2: return "ec2"
             case .globalServices: return "global-services"
+            case .virtualEdgeNetwork: return "virtual-edge-network"
             case let .sdkUnknown(s): return s
             }
         }
@@ -25323,22 +26565,28 @@ extension EC2ClientTypes {
         public var ebsCardIndex: Swift.Int?
         /// Indicates whether the EBS volume is encrypted. Encrypted volumes can only be attached to instances that support Amazon EBS encryption. If you are creating a volume from a snapshot, you can't specify an encryption value.
         public var encrypted: Swift.Bool?
-        /// The number of I/O operations per second (IOPS). For gp3, io1, and io2 volumes, this represents the number of IOPS that are provisioned for the volume. For gp2 volumes, this represents the baseline performance of the volume and the rate at which the volume accumulates I/O credits for bursting. The following are the supported values for each volume type:
+        /// The number of I/O operations per second (IOPS). For gp3, gp3a, io1, io2, and io2a volumes, this represents the number of IOPS that are provisioned for the volume. For gp2 volumes, this represents the baseline performance of the volume and the rate at which the volume accumulates I/O credits for bursting. The following are the supported values for each volume type:
         ///
         /// * gp3: 3,000 - 80,000 IOPS
+        ///
+        /// * gp3a: 1,000 - 80,000 IOPS
         ///
         /// * io1: 100 - 64,000 IOPS
         ///
         /// * io2: 100 - 256,000 IOPS
         ///
+        /// * io2a: 100 - 256,000 IOPS
         ///
-        /// For io2 volumes, you can achieve up to 256,000 IOPS on [instances built on the Nitro System](https://docs.aws.amazon.com/ec2/latest/instancetypes/ec2-nitro-instances.html). On other instances, you can achieve performance up to 32,000 IOPS. This parameter is supported for io1, io2, and gp3 volumes only.
+        ///
+        /// For io2 and io2a volumes, you can achieve up to 256,000 IOPS on [instances built on the Nitro System](https://docs.aws.amazon.com/ec2/latest/instancetypes/ec2-nitro-instances.html). On other instances, you can achieve performance up to 32,000 IOPS. This parameter is supported for io1, io2, io2a, gp3, and gp3a volumes only.
         public var iops: Swift.Int?
         /// Identifier (key ID, key alias, key ARN, or alias ARN) of the customer managed KMS key to use for EBS encryption.
         public var kmsKeyId: Swift.String?
+        /// The Multi-Availability Zone configuration for the volume. To create a Multi-Availability Zone volume, specify the configuration type and the standby Availability Zone.
+        public var multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfigurationRequest?
         /// The ID of the snapshot.
         public var snapshotId: Swift.String?
-        /// The throughput to provision for a gp3 volume, with a maximum of 2,000 MiB/s. Valid Range: Minimum value of 125. Maximum value of 2,000.
+        /// The throughput to provision for a gp3 or gp3a volume, with a maximum of 2,000 MiB/s. Valid Range: Minimum value of 125. Maximum value of 2,000.
         public var throughput: Swift.Int?
         /// Specifies the Amazon EBS Provisioned Rate for Volume Initialization (volume initialization rate), in MiB/s, at which to download the snapshot blocks from Amazon S3 to the volume. This is also known as volume initialization. Specifying a volume initialization rate ensures that the volume is initialized at a predictable and consistent rate after creation. This parameter is supported only for volumes created from snapshots. Omit this parameter if:
         ///
@@ -25355,9 +26603,13 @@ extension EC2ClientTypes {
         ///
         /// * gp3: 1 - 65,536 GiB
         ///
+        /// * gp3a: 1 - 65,536 GiB
+        ///
         /// * io1: 4 - 16,384 GiB
         ///
         /// * io2: 4 - 65,536 GiB
+        ///
+        /// * io2a: 4 - 65,536 GiB
         ///
         /// * st1 and sc1: 125 - 16,384 GiB
         ///
@@ -25372,6 +26624,7 @@ extension EC2ClientTypes {
             encrypted: Swift.Bool? = nil,
             iops: Swift.Int? = nil,
             kmsKeyId: Swift.String? = nil,
+            multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfigurationRequest? = nil,
             snapshotId: Swift.String? = nil,
             throughput: Swift.Int? = nil,
             volumeInitializationRate: Swift.Int? = nil,
@@ -25383,6 +26636,7 @@ extension EC2ClientTypes {
             self.encrypted = encrypted
             self.iops = iops
             self.kmsKeyId = kmsKeyId
+            self.multiAvailabilityZoneConfiguration = multiAvailabilityZoneConfiguration
             self.snapshotId = snapshotId
             self.throughput = throughput
             self.volumeInitializationRate = volumeInitializationRate
@@ -26046,11 +27300,15 @@ extension EC2ClientTypes {
     public struct LaunchTemplatesMonitoringRequest: Swift.Sendable {
         /// Specify true to enable detailed monitoring. Otherwise, basic monitoring is enabled.
         public var enabled: Swift.Bool?
+        /// The IDs of the metric categories to associate with the instance. To specify metric categories, you must also enable detailed monitoring.
+        public var metricCategoryIds: [Swift.String]?
 
         public init(
-            enabled: Swift.Bool? = nil
+            enabled: Swift.Bool? = nil,
+            metricCategoryIds: [Swift.String]? = nil
         ) {
             self.enabled = enabled
+            self.metricCategoryIds = metricCategoryIds
         }
     }
 }
@@ -26443,6 +27701,21 @@ extension EC2ClientTypes {
 
 extension EC2ClientTypes {
 
+    /// Describes an IPv6 address to assign to a secondary interface in a launch template.
+    public struct LaunchTemplateSecondaryInterfaceIpv6AddressRequest: Swift.Sendable {
+        /// The IPv6 address.
+        public var ipv6Address: Swift.String?
+
+        public init(
+            ipv6Address: Swift.String? = nil
+        ) {
+            self.ipv6Address = ipv6Address
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
     /// Describes a private IPv4 address specification for a secondary interface request.
     public struct SecondaryInterfacePrivateIpAddressSpecificationRequest: Swift.Sendable {
         /// The private IPv4 address.
@@ -26458,14 +27731,46 @@ extension EC2ClientTypes {
 
 extension EC2ClientTypes {
 
+    public enum SecondaryInterfaceVlanMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case access
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SecondaryInterfaceVlanMode] {
+            return [
+                .access
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .access: return "access"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
     /// Describes a secondary interface specification for a launch template request.
     public struct LaunchTemplateInstanceSecondaryInterfaceSpecificationRequest: Swift.Sendable {
         /// Indicates whether the secondary interface is deleted when the instance is terminated. The only supported value for this field is true.
         public var deleteOnTermination: Swift.Bool?
         /// The device index for the secondary interface attachment.
         public var deviceIndex: Swift.Int?
+        /// The number of ENA queues to create for the secondary interface. When you launch an instance from the launch template, the same rules apply as for EnaQueueCount in [InstanceSecondaryInterfaceSpecificationRequest].
+        public var enaQueueCount: Swift.Int?
         /// The type of secondary interface.
         public var interfaceType: EC2ClientTypes.SecondaryInterfaceType?
+        /// The number of IPv6 addresses to assign to the secondary interface. When you launch an instance from the launch template, the same rules apply as for Ipv6AddressCount in [InstanceSecondaryInterfaceSpecificationRequest].
+        public var ipv6AddressCount: Swift.Int?
+        /// The IPv6 addresses to assign to the secondary interface. When you launch an instance from the launch template, the same rules apply as for Ipv6Addresses in [InstanceSecondaryInterfaceSpecificationRequest].
+        public var ipv6Addresses: [EC2ClientTypes.LaunchTemplateSecondaryInterfaceIpv6AddressRequest]?
         /// The index of the network card.
         public var networkCardIndex: Swift.Int?
         /// The number of private IPv4 addresses to assign to the secondary interface.
@@ -26474,23 +27779,33 @@ extension EC2ClientTypes {
         public var privateIpAddresses: [EC2ClientTypes.SecondaryInterfacePrivateIpAddressSpecificationRequest]?
         /// The ID of the secondary subnet.
         public var secondarySubnetId: Swift.String?
+        /// The VLAN mode of the secondary interface. When you launch an instance from the launch template, the same rules apply as for VlanMode in [InstanceSecondaryInterfaceSpecificationRequest].
+        public var vlanMode: EC2ClientTypes.SecondaryInterfaceVlanMode?
 
         public init(
             deleteOnTermination: Swift.Bool? = nil,
             deviceIndex: Swift.Int? = nil,
+            enaQueueCount: Swift.Int? = nil,
             interfaceType: EC2ClientTypes.SecondaryInterfaceType? = nil,
+            ipv6AddressCount: Swift.Int? = nil,
+            ipv6Addresses: [EC2ClientTypes.LaunchTemplateSecondaryInterfaceIpv6AddressRequest]? = nil,
             networkCardIndex: Swift.Int? = nil,
             privateIpAddressCount: Swift.Int? = nil,
             privateIpAddresses: [EC2ClientTypes.SecondaryInterfacePrivateIpAddressSpecificationRequest]? = nil,
-            secondarySubnetId: Swift.String? = nil
+            secondarySubnetId: Swift.String? = nil,
+            vlanMode: EC2ClientTypes.SecondaryInterfaceVlanMode? = nil
         ) {
             self.deleteOnTermination = deleteOnTermination
             self.deviceIndex = deviceIndex
+            self.enaQueueCount = enaQueueCount
             self.interfaceType = interfaceType
+            self.ipv6AddressCount = ipv6AddressCount
+            self.ipv6Addresses = ipv6Addresses
             self.networkCardIndex = networkCardIndex
             self.privateIpAddressCount = privateIpAddressCount
             self.privateIpAddresses = privateIpAddresses
             self.secondarySubnetId = secondarySubnetId
+            self.vlanMode = vlanMode
         }
     }
 }
@@ -26875,6 +28190,8 @@ extension EC2ClientTypes {
         public var iops: Swift.Int?
         /// Identifier (key ID, key alias, key ARN, or alias ARN) of the customer managed KMS key to use for EBS encryption.
         public var kmsKeyId: Swift.String?
+        /// The Multi-Availability Zone configuration of the volume. Returned only for Multi-Availability Zone volumes.
+        public var multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration?
         /// The ID of the snapshot.
         public var snapshotId: Swift.String?
         /// The throughput that the volume supports, in MiB/s.
@@ -26892,6 +28209,7 @@ extension EC2ClientTypes {
             encrypted: Swift.Bool? = nil,
             iops: Swift.Int? = nil,
             kmsKeyId: Swift.String? = nil,
+            multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration? = nil,
             snapshotId: Swift.String? = nil,
             throughput: Swift.Int? = nil,
             volumeInitializationRate: Swift.Int? = nil,
@@ -26903,6 +28221,7 @@ extension EC2ClientTypes {
             self.encrypted = encrypted
             self.iops = iops
             self.kmsKeyId = kmsKeyId
+            self.multiAvailabilityZoneConfiguration = multiAvailabilityZoneConfiguration
             self.snapshotId = snapshotId
             self.throughput = throughput
             self.volumeInitializationRate = volumeInitializationRate
@@ -27260,11 +28579,15 @@ extension EC2ClientTypes {
     public struct LaunchTemplatesMonitoring: Swift.Sendable {
         /// Indicates whether detailed monitoring is enabled. Otherwise, basic monitoring is enabled.
         public var enabled: Swift.Bool?
+        /// The IDs of the metric categories to associate with the instance.
+        public var metricCategoryIds: [Swift.String]?
 
         public init(
-            enabled: Swift.Bool? = nil
+            enabled: Swift.Bool? = nil,
+            metricCategoryIds: [Swift.String]? = nil
         ) {
             self.enabled = enabled
+            self.metricCategoryIds = metricCategoryIds
         }
     }
 }
@@ -27569,6 +28892,21 @@ extension EC2ClientTypes {
 
 extension EC2ClientTypes {
 
+    /// Describes an IPv6 address assigned to a secondary interface in a launch template.
+    public struct LaunchTemplateSecondaryInterfaceIpv6Address: Swift.Sendable {
+        /// The IPv6 address.
+        public var ipv6Address: Swift.String?
+
+        public init(
+            ipv6Address: Swift.String? = nil
+        ) {
+            self.ipv6Address = ipv6Address
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
     /// Describes a private IPv4 address specification for a secondary interface.
     public struct SecondaryInterfacePrivateIpAddressSpecification: Swift.Sendable {
         /// The private IPv4 address.
@@ -27590,8 +28928,14 @@ extension EC2ClientTypes {
         public var deleteOnTermination: Swift.Bool?
         /// The device index for the secondary interface attachment.
         public var deviceIndex: Swift.Int?
+        /// The number of ENA queues to create for the secondary interface. This value is returned only for secondary interfaces in virtual-edge secondary networks.
+        public var enaQueueCount: Swift.Int?
         /// The type of secondary interface.
         public var interfaceType: EC2ClientTypes.SecondaryInterfaceType?
+        /// The number of IPv6 addresses to assign to the secondary interface. This value is returned only for secondary interfaces in virtual-edge secondary networks.
+        public var ipv6AddressCount: Swift.Int?
+        /// The IPv6 addresses to assign to the secondary interface. This value is returned only for secondary interfaces in virtual-edge secondary networks.
+        public var ipv6Addresses: [EC2ClientTypes.LaunchTemplateSecondaryInterfaceIpv6Address]?
         /// The index of the network card.
         public var networkCardIndex: Swift.Int?
         /// The number of private IPv4 addresses to assign to the secondary interface. If you specify privateIpAddressCount you cannot specify privateIpAddresses
@@ -27600,23 +28944,33 @@ extension EC2ClientTypes {
         public var privateIpAddresses: [EC2ClientTypes.SecondaryInterfacePrivateIpAddressSpecification]?
         /// The ID of the secondary subnet.
         public var secondarySubnetId: Swift.String?
+        /// The VLAN mode of the secondary interface. This value is returned only for secondary interfaces in virtual-edge secondary networks.
+        public var vlanMode: EC2ClientTypes.SecondaryInterfaceVlanMode?
 
         public init(
             deleteOnTermination: Swift.Bool? = nil,
             deviceIndex: Swift.Int? = nil,
+            enaQueueCount: Swift.Int? = nil,
             interfaceType: EC2ClientTypes.SecondaryInterfaceType? = nil,
+            ipv6AddressCount: Swift.Int? = nil,
+            ipv6Addresses: [EC2ClientTypes.LaunchTemplateSecondaryInterfaceIpv6Address]? = nil,
             networkCardIndex: Swift.Int? = nil,
             privateIpAddressCount: Swift.Int? = nil,
             privateIpAddresses: [EC2ClientTypes.SecondaryInterfacePrivateIpAddressSpecification]? = nil,
-            secondarySubnetId: Swift.String? = nil
+            secondarySubnetId: Swift.String? = nil,
+            vlanMode: EC2ClientTypes.SecondaryInterfaceVlanMode? = nil
         ) {
             self.deleteOnTermination = deleteOnTermination
             self.deviceIndex = deviceIndex
+            self.enaQueueCount = enaQueueCount
             self.interfaceType = interfaceType
+            self.ipv6AddressCount = ipv6AddressCount
+            self.ipv6Addresses = ipv6Addresses
             self.networkCardIndex = networkCardIndex
             self.privateIpAddressCount = privateIpAddressCount
             self.privateIpAddresses = privateIpAddresses
             self.secondarySubnetId = secondarySubnetId
+            self.vlanMode = vlanMode
         }
     }
 }
@@ -28905,6 +30259,64 @@ public struct CreateManagedPrefixListOutput: Swift.Sendable {
     }
 }
 
+public struct CreateMetricCategoryInput: Swift.Sendable {
+    /// Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see [Ensure Idempotency](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/Run_Instance_Idempotency.html).
+    public var clientToken: Swift.String?
+    /// Checks whether you have the required permissions for the operation, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The names of the metrics to include in the metric category. Specify each metric by its Amazon CloudWatch metric name or its OpenTelemetry metric name. The two names for a measurement are separate entries, and you can include both. In Regions where Amazon CloudWatch OpenTelemetry metrics aren't available, you can't specify OpenTelemetry metric names.
+    /// This member is required.
+    public var metrics: [Swift.String]?
+    /// The tags to apply to the metric category during creation.
+    public var tagSpecifications: [EC2ClientTypes.TagSpecification]?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        dryRun: Swift.Bool? = nil,
+        metrics: [Swift.String]? = nil,
+        tagSpecifications: [EC2ClientTypes.TagSpecification]? = nil
+    ) {
+        self.clientToken = clientToken
+        self.dryRun = dryRun
+        self.metrics = metrics
+        self.tagSpecifications = tagSpecifications
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes a metric category. A metric category is a set of additional metrics that you can associate with an instance that has detailed monitoring enabled.
+    public struct MetricCategory: Swift.Sendable {
+        /// The ID of the metric category.
+        public var metricCategoryId: Swift.String?
+        /// The names of the metrics in the metric category.
+        public var metrics: [Swift.String]?
+        /// Any tags assigned to the metric category.
+        public var tags: [EC2ClientTypes.Tag]?
+
+        public init(
+            metricCategoryId: Swift.String? = nil,
+            metrics: [Swift.String]? = nil,
+            tags: [EC2ClientTypes.Tag]? = nil
+        ) {
+            self.metricCategoryId = metricCategoryId
+            self.metrics = metrics
+            self.tags = tags
+        }
+    }
+}
+
+public struct CreateMetricCategoryOutput: Swift.Sendable {
+    /// Information about the metric category.
+    public var metricCategory: EC2ClientTypes.MetricCategory?
+
+    public init(
+        metricCategory: EC2ClientTypes.MetricCategory? = nil
+    ) {
+        self.metricCategory = metricCategory
+    }
+}
+
 extension EC2ClientTypes {
 
     public enum AvailabilityMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
@@ -29667,6 +31079,298 @@ public struct CreateNetworkAclEntryInput: Swift.Sendable {
         self.`protocol` = `protocol`
         self.ruleAction = ruleAction
         self.ruleNumber = ruleNumber
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Maps a CIDR range to a label for cost allocation reporting.
+    public struct FlexCostAllocationCidrMapping: Swift.Sendable {
+        /// The label to assign to the CIDR range. The label can be up to 64 characters long. It can contain letters, numbers, hyphens (-), and underscores (_), and must start with a letter or a number. This parameter is required.
+        /// This member is required.
+        public var cidrLabel: Swift.String?
+        /// The CIDR range. This parameter is required.
+        /// This member is required.
+        public var cidrRange: Swift.String?
+
+        public init(
+            cidrLabel: Swift.String? = nil,
+            cidrRange: Swift.String? = nil
+        ) {
+            self.cidrLabel = cidrLabel
+            self.cidrRange = cidrRange
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Specifies the CIDR ranges and labels to use for cost allocation when the reporting granularity is cidr.
+    public struct FlexCostAllocationCidrRangeSpecifications: Swift.Sendable {
+        /// The CIDR range to label mappings. You can specify from 1 to 100 mappings. This parameter is required.
+        /// This member is required.
+        public var prefixes: [EC2ClientTypes.FlexCostAllocationCidrMapping]?
+        /// The type of prefixes to use. This parameter is required. Valid values are source-prefixes and destination-prefixes.
+        /// This member is required.
+        public var prefixesType: Swift.String?
+
+        public init(
+            prefixes: [EC2ClientTypes.FlexCostAllocationCidrMapping]? = nil,
+            prefixesType: Swift.String? = nil
+        ) {
+            self.prefixes = prefixes
+            self.prefixesType = prefixesType
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// A cost dimension used for allocation. Valid values are data-transfer and data-processing. data-processing is valid only in a NatFcaPolicyDocument.
+    public enum FlexCostAllocationCostDimension: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case dataProcessing
+        case dataTransfer
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FlexCostAllocationCostDimension] {
+            return [
+                .dataProcessing,
+                .dataTransfer
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .dataProcessing: return "data-processing"
+            case .dataTransfer: return "data-transfer"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// The resource granularity level at which networking costs are allocated. Valid values are eni, ec2, subnet, vpc, account, peering-id, and cidr. Which values you can use depends on the policy document. peering-id is valid only in a PcxFcaPolicyDocument.
+    public enum FlexCostAllocationReportingGranularity: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case account
+        case cidr
+        case ec2
+        case eni
+        case peeringId
+        case subnet
+        case vpc
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FlexCostAllocationReportingGranularity] {
+            return [
+                .account,
+                .cidr,
+                .ec2,
+                .eni,
+                .peeringId,
+                .subnet,
+                .vpc
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .account: return "account"
+            case .cidr: return "cidr"
+            case .ec2: return "ec2"
+            case .eni: return "eni"
+            case .peeringId: return "peering-id"
+            case .subnet: return "subnet"
+            case .vpc: return "vpc"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes the cost allocation policy document for EC2 instances.
+    public struct InstanceFlexCostAllocationPolicyDocument: Swift.Sendable {
+        /// The CIDR range mappings to use for cost allocation. Specify this value when ReportingGranularity is cidr, and omit it otherwise.
+        public var cidrRangeSpecifications: EC2ClientTypes.FlexCostAllocationCidrRangeSpecifications?
+        /// The cost dimensions to report. This parameter is required. The only valid value is data-transfer.
+        /// This member is required.
+        public var dimensions: [EC2ClientTypes.FlexCostAllocationCostDimension]?
+        /// The resource granularity level at which networking costs are allocated. This parameter is required. Specify exactly one value. Valid values are eni, ec2, subnet, vpc, account, and cidr.
+        /// This member is required.
+        public var reportingGranularity: [EC2ClientTypes.FlexCostAllocationReportingGranularity]?
+
+        public init(
+            cidrRangeSpecifications: EC2ClientTypes.FlexCostAllocationCidrRangeSpecifications? = nil,
+            dimensions: [EC2ClientTypes.FlexCostAllocationCostDimension]? = nil,
+            reportingGranularity: [EC2ClientTypes.FlexCostAllocationReportingGranularity]? = nil
+        ) {
+            self.cidrRangeSpecifications = cidrRangeSpecifications
+            self.dimensions = dimensions
+            self.reportingGranularity = reportingGranularity
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes the cost allocation policy document for NAT gateways.
+    public struct NatFlexCostAllocationPolicyDocument: Swift.Sendable {
+        /// The CIDR range mappings to use for cost allocation. Specify this value when ReportingGranularity is cidr, and omit it otherwise.
+        public var cidrRangeSpecifications: EC2ClientTypes.FlexCostAllocationCidrRangeSpecifications?
+        /// The cost dimensions to report. This parameter is required. Valid values are data-transfer and data-processing.
+        /// This member is required.
+        public var dimensions: [EC2ClientTypes.FlexCostAllocationCostDimension]?
+        /// The resource granularity level at which networking costs are allocated. This parameter is required. Specify exactly one value. Valid values are eni, ec2, subnet, vpc, account, and cidr.
+        /// This member is required.
+        public var reportingGranularity: [EC2ClientTypes.FlexCostAllocationReportingGranularity]?
+
+        public init(
+            cidrRangeSpecifications: EC2ClientTypes.FlexCostAllocationCidrRangeSpecifications? = nil,
+            dimensions: [EC2ClientTypes.FlexCostAllocationCostDimension]? = nil,
+            reportingGranularity: [EC2ClientTypes.FlexCostAllocationReportingGranularity]? = nil
+        ) {
+            self.cidrRangeSpecifications = cidrRangeSpecifications
+            self.dimensions = dimensions
+            self.reportingGranularity = reportingGranularity
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// The type of network resource that a flex cost allocation policy applies to. Valid values are natgw (NAT gateway), pcx (Amazon VPC peering connection), and ec2 (EC2 instance).
+    public enum FlexCostAllocationNetworkResourceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case ec2
+        case natgw
+        case pcx
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FlexCostAllocationNetworkResourceType] {
+            return [
+                .ec2,
+                .natgw,
+                .pcx
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .ec2: return "ec2"
+            case .natgw: return "natgw"
+            case .pcx: return "pcx"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes the cost allocation policy document for Amazon VPC peering connections.
+    public struct PcxFlexCostAllocationPolicyDocument: Swift.Sendable {
+        /// The CIDR range mappings to use for cost allocation. Specify this value when ReportingGranularity is cidr, and omit it otherwise.
+        public var cidrRangeSpecifications: EC2ClientTypes.FlexCostAllocationCidrRangeSpecifications?
+        /// The cost dimensions to report. This parameter is required. The only valid value is data-transfer.
+        /// This member is required.
+        public var dimensions: [EC2ClientTypes.FlexCostAllocationCostDimension]?
+        /// The resource granularity level at which networking costs are allocated. This parameter is required. Specify exactly one value. Valid values are eni, ec2, subnet, vpc, account, peering-id, and cidr.
+        /// This member is required.
+        public var reportingGranularity: [EC2ClientTypes.FlexCostAllocationReportingGranularity]?
+
+        public init(
+            cidrRangeSpecifications: EC2ClientTypes.FlexCostAllocationCidrRangeSpecifications? = nil,
+            dimensions: [EC2ClientTypes.FlexCostAllocationCostDimension]? = nil,
+            reportingGranularity: [EC2ClientTypes.FlexCostAllocationReportingGranularity]? = nil
+        ) {
+            self.cidrRangeSpecifications = cidrRangeSpecifications
+            self.dimensions = dimensions
+            self.reportingGranularity = reportingGranularity
+        }
+    }
+}
+
+public struct CreateNetworkingFlexCostAllocationPolicyInput: Swift.Sendable {
+    /// Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see [Ensuring idempotency](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html).
+    public var clientToken: Swift.String?
+    /// A description for the policy. The description can be up to 1024 characters long.
+    public var description: Swift.String?
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The policy document that defines cost allocation for EC2 instances. Provide this document when NetworkResourceType is ec2.
+    public var instanceFcaPolicyDocument: EC2ClientTypes.InstanceFlexCostAllocationPolicyDocument?
+    /// The policy document that defines cost allocation for NAT gateways. Provide this document when NetworkResourceType is natgw.
+    public var natFcaPolicyDocument: EC2ClientTypes.NatFlexCostAllocationPolicyDocument?
+    /// The type of network resource that the policy applies to. This parameter is required. Valid values are natgw (NAT gateway), pcx (Amazon VPC peering connection), and ec2 (EC2 instance). Specify the policy document that matches the resource type: NatFcaPolicyDocument for natgw, InstanceFcaPolicyDocument for ec2, or PcxFcaPolicyDocument for pcx. Don't specify a policy document for a different resource type.
+    /// This member is required.
+    public var networkResourceType: EC2ClientTypes.FlexCostAllocationNetworkResourceType?
+    /// The policy document that defines cost allocation for Amazon VPC peering connections. Provide this document when NetworkResourceType is pcx.
+    public var pcxFcaPolicyDocument: EC2ClientTypes.PcxFlexCostAllocationPolicyDocument?
+    /// Specifies whether showback reporting is enabled for the policy. Default: true
+    public var showBackEnabled: Swift.Bool?
+    /// The tags to assign to the policy.
+    public var tagSpecifications: [EC2ClientTypes.TagSpecification]?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        description: Swift.String? = nil,
+        dryRun: Swift.Bool? = nil,
+        instanceFcaPolicyDocument: EC2ClientTypes.InstanceFlexCostAllocationPolicyDocument? = nil,
+        natFcaPolicyDocument: EC2ClientTypes.NatFlexCostAllocationPolicyDocument? = nil,
+        networkResourceType: EC2ClientTypes.FlexCostAllocationNetworkResourceType? = nil,
+        pcxFcaPolicyDocument: EC2ClientTypes.PcxFlexCostAllocationPolicyDocument? = nil,
+        showBackEnabled: Swift.Bool? = nil,
+        tagSpecifications: [EC2ClientTypes.TagSpecification]? = nil
+    ) {
+        self.clientToken = clientToken
+        self.description = description
+        self.dryRun = dryRun
+        self.instanceFcaPolicyDocument = instanceFcaPolicyDocument
+        self.natFcaPolicyDocument = natFcaPolicyDocument
+        self.networkResourceType = networkResourceType
+        self.pcxFcaPolicyDocument = pcxFcaPolicyDocument
+        self.showBackEnabled = showBackEnabled
+        self.tagSpecifications = tagSpecifications
+    }
+}
+
+public struct CreateNetworkingFlexCostAllocationPolicyOutput: Swift.Sendable {
+    /// The date and time when the policy was created.
+    public var createdAt: Foundation.Date?
+    /// The date and time when the policy is expected to apply to network traffic.
+    public var expectedEffectiveAt: Foundation.Date?
+    /// The Amazon Resource Name (ARN) of the flex cost allocation policy.
+    public var fcaPolicyArn: Swift.String?
+    /// The ID of the flex cost allocation policy.
+    public var fcaPolicyId: Swift.String?
+
+    public init(
+        createdAt: Foundation.Date? = nil,
+        expectedEffectiveAt: Foundation.Date? = nil,
+        fcaPolicyArn: Swift.String? = nil,
+        fcaPolicyId: Swift.String? = nil
+    ) {
+        self.createdAt = createdAt
+        self.expectedEffectiveAt = expectedEffectiveAt
+        self.fcaPolicyArn = fcaPolicyArn
+        self.fcaPolicyId = fcaPolicyId
     }
 }
 
@@ -32143,6 +33847,25 @@ extension EC2ClientTypes {
 
 extension EC2ClientTypes {
 
+    /// Describes the Automated Internet Firewall that inspects traffic for an internet gateway or egress-only internet gateway route.
+    public struct IgwFirewall: Swift.Sendable {
+        /// The ARN of the firewall that inspects traffic for this route.
+        public var firewallArn: Swift.String?
+        /// The status of the firewall that inspects traffic for this route. Uses the same values as NetworkFirewallAssociation$firewallOnboardingStatus: active, disabling, or pending.
+        public var status: EC2ClientTypes.FirewallOnboardingStatus?
+
+        public init(
+            firewallArn: Swift.String? = nil,
+            status: EC2ClientTypes.FirewallOnboardingStatus? = nil
+        ) {
+            self.firewallArn = firewallArn
+            self.status = status
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
     public enum RouteOrigin: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case advertisement
         case createroute
@@ -32226,6 +33949,8 @@ extension EC2ClientTypes {
         public var egressOnlyInternetGatewayId: Swift.String?
         /// The ID of a gateway attached to your VPC.
         public var gatewayId: Swift.String?
+        /// Information about the Automated Internet Firewall that inspects traffic for this route. The response includes this value only for routes that target an internet gateway or egress-only internet gateway in a VPC that has a firewall. The route target remains the internet gateway or egress-only internet gateway.
+        public var igwFirewall: EC2ClientTypes.IgwFirewall?
         /// The ID of a NAT instance in your VPC.
         public var instanceId: Swift.String?
         /// The ID of Amazon Web Services account that owns the instance.
@@ -32265,6 +33990,7 @@ extension EC2ClientTypes {
             destinationPrefixListId: Swift.String? = nil,
             egressOnlyInternetGatewayId: Swift.String? = nil,
             gatewayId: Swift.String? = nil,
+            igwFirewall: EC2ClientTypes.IgwFirewall? = nil,
             instanceId: Swift.String? = nil,
             instanceOwnerId: Swift.String? = nil,
             ipAddress: Swift.String? = nil,
@@ -32284,6 +34010,7 @@ extension EC2ClientTypes {
             self.destinationPrefixListId = destinationPrefixListId
             self.egressOnlyInternetGatewayId = egressOnlyInternetGatewayId
             self.gatewayId = gatewayId
+            self.igwFirewall = igwFirewall
             self.instanceId = instanceId
             self.instanceOwnerId = instanceOwnerId
             self.ipAddress = ipAddress
@@ -32357,11 +34084,13 @@ extension EC2ClientTypes {
 
     public enum SecondaryNetworkType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case rdma
+        case virtualEdge
         case sdkUnknown(Swift.String)
 
         public static var allCases: [SecondaryNetworkType] {
             return [
-                .rdma
+                .rdma,
+                .virtualEdge
             ]
         }
 
@@ -32373,6 +34102,33 @@ extension EC2ClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .rdma: return "rdma"
+            case .virtualEdge: return "virtual-edge"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum SecondaryNetworkVlanMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case access
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SecondaryNetworkVlanMode] {
+            return [
+                .access
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .access: return "access"
             case let .sdkUnknown(s): return s
             }
         }
@@ -32380,31 +34136,46 @@ extension EC2ClientTypes {
 }
 
 public struct CreateSecondaryNetworkInput: Swift.Sendable {
+    /// The Availability Zone or Local Zone where you run the secondary network. You must specify either AvailabilityZone or AvailabilityZoneId, but not both. Supported only for virtual-edge secondary networks.
+    public var availabilityZone: Swift.String?
+    /// The ID of the Availability Zone or Local Zone where you run the secondary network. You must specify either AvailabilityZone or AvailabilityZoneId, but not both. This option is preferred over AvailabilityZone because it provides a consistent identifier across Amazon Web Services accounts. Supported only for virtual-edge secondary networks.
+    public var availabilityZoneId: Swift.String?
     /// Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see [Ensure Idempotency](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html).
     public var clientToken: Swift.String?
+    /// The default native VLAN ID for the secondary network. Secondary subnets that you create in the secondary network use this VLAN. Valid values are from 1 to 4094. The default is 1. Supported only for virtual-edge secondary networks.
+    public var defaultNativeVlan: Swift.Int?
     /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
     public var dryRun: Swift.Bool?
-    /// The IPv4 CIDR block for the secondary network. The CIDR block size must be between /12 and /28.
-    /// This member is required.
+    /// The IPv4 CIDR block for the secondary network. The allowed size for the CIDR block is between /28 netmask (16 IP addresses) and /12 netmask (1,048,576 IP addresses). Required for rdma secondary networks, and not supported for virtual-edge secondary networks.
     public var ipv4CidrBlock: Swift.String?
-    /// The type of secondary network.
+    /// The type of secondary network. To create a virtual edge network, specify virtual-edge.
     /// This member is required.
     public var networkType: EC2ClientTypes.SecondaryNetworkType?
     /// The tags to assign to the secondary network.
     public var tagSpecifications: [EC2ClientTypes.TagSpecification]?
+    /// The VLAN mode of the secondary network. Required for virtual-edge secondary networks, and not supported for rdma secondary networks.
+    public var vlanMode: EC2ClientTypes.SecondaryNetworkVlanMode?
 
     public init(
+        availabilityZone: Swift.String? = nil,
+        availabilityZoneId: Swift.String? = nil,
         clientToken: Swift.String? = nil,
+        defaultNativeVlan: Swift.Int? = nil,
         dryRun: Swift.Bool? = nil,
         ipv4CidrBlock: Swift.String? = nil,
         networkType: EC2ClientTypes.SecondaryNetworkType? = nil,
-        tagSpecifications: [EC2ClientTypes.TagSpecification]? = nil
+        tagSpecifications: [EC2ClientTypes.TagSpecification]? = nil,
+        vlanMode: EC2ClientTypes.SecondaryNetworkVlanMode? = nil
     ) {
+        self.availabilityZone = availabilityZone
+        self.availabilityZoneId = availabilityZoneId
         self.clientToken = clientToken
+        self.defaultNativeVlan = defaultNativeVlan
         self.dryRun = dryRun
         self.ipv4CidrBlock = ipv4CidrBlock
         self.networkType = networkType
         self.tagSpecifications = tagSpecifications
+        self.vlanMode = vlanMode
     }
 }
 
@@ -32521,7 +34292,13 @@ extension EC2ClientTypes {
 
     /// Describes a secondary network.
     public struct SecondaryNetwork: Swift.Sendable {
-        /// Information about the IPv4 CIDR blocks associated with the secondary network.
+        /// The Availability Zone of the secondary network. This value is returned only for virtual-edge secondary networks.
+        public var availabilityZone: Swift.String?
+        /// The ID of the Availability Zone of the secondary network. This value is returned only for virtual-edge secondary networks.
+        public var availabilityZoneId: Swift.String?
+        /// The default native VLAN ID for the secondary network. This value is returned only for virtual-edge secondary networks.
+        public var defaultNativeVlan: Swift.Int?
+        /// Information about the IPv4 CIDR blocks associated with the secondary network. This value is returned only for rdma secondary networks.
         public var ipv4CidrBlockAssociations: [EC2ClientTypes.SecondaryNetworkIpv4CidrBlockAssociation]?
         /// The ID of the Amazon Web Services account that owns the secondary network.
         public var ownerId: Swift.String?
@@ -32537,8 +34314,13 @@ extension EC2ClientTypes {
         public var tags: [EC2ClientTypes.Tag]?
         /// The type of the secondary network.
         public var type: EC2ClientTypes.SecondaryNetworkType?
+        /// The VLAN mode of the secondary network. This value is returned only for virtual-edge secondary networks.
+        public var vlanMode: EC2ClientTypes.SecondaryNetworkVlanMode?
 
         public init(
+            availabilityZone: Swift.String? = nil,
+            availabilityZoneId: Swift.String? = nil,
+            defaultNativeVlan: Swift.Int? = nil,
             ipv4CidrBlockAssociations: [EC2ClientTypes.SecondaryNetworkIpv4CidrBlockAssociation]? = nil,
             ownerId: Swift.String? = nil,
             secondaryNetworkArn: Swift.String? = nil,
@@ -32546,8 +34328,12 @@ extension EC2ClientTypes {
             state: EC2ClientTypes.SecondaryNetworkState? = nil,
             stateReason: Swift.String? = nil,
             tags: [EC2ClientTypes.Tag]? = nil,
-            type: EC2ClientTypes.SecondaryNetworkType? = nil
+            type: EC2ClientTypes.SecondaryNetworkType? = nil,
+            vlanMode: EC2ClientTypes.SecondaryNetworkVlanMode? = nil
         ) {
+            self.availabilityZone = availabilityZone
+            self.availabilityZoneId = availabilityZoneId
+            self.defaultNativeVlan = defaultNativeVlan
             self.ipv4CidrBlockAssociations = ipv4CidrBlockAssociations
             self.ownerId = ownerId
             self.secondaryNetworkArn = secondaryNetworkArn
@@ -32556,6 +34342,7 @@ extension EC2ClientTypes {
             self.stateReason = stateReason
             self.tags = tags
             self.type = type
+            self.vlanMode = vlanMode
         }
     }
 }
@@ -32575,18 +34362,597 @@ public struct CreateSecondaryNetworkOutput: Swift.Sendable {
     }
 }
 
+extension EC2ClientTypes {
+
+    public enum SecondaryNetworkAclAddressType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case ipv4
+        case ipv6
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SecondaryNetworkAclAddressType] {
+            return [
+                .ipv4,
+                .ipv6
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .ipv4: return "ipv4"
+            case .ipv6: return "ipv6"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct CreateSecondaryNetworkAclInput: Swift.Sendable {
+    /// The address family of the secondary network ACL.
+    public var addressType: EC2ClientTypes.SecondaryNetworkAclAddressType?
+    /// Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see [Ensure Idempotency](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html).
+    public var clientToken: Swift.String?
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The ID of the secondary network in which to create the secondary network ACL.
+    /// This member is required.
+    public var secondaryNetworkId: Swift.String?
+    /// The tags to assign to the secondary network ACL.
+    public var tagSpecifications: [EC2ClientTypes.TagSpecification]?
+
+    public init(
+        addressType: EC2ClientTypes.SecondaryNetworkAclAddressType? = nil,
+        clientToken: Swift.String? = nil,
+        dryRun: Swift.Bool? = nil,
+        secondaryNetworkId: Swift.String? = nil,
+        tagSpecifications: [EC2ClientTypes.TagSpecification]? = nil
+    ) {
+        self.addressType = addressType
+        self.clientToken = clientToken
+        self.dryRun = dryRun
+        self.secondaryNetworkId = secondaryNetworkId
+        self.tagSpecifications = tagSpecifications
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum SecondaryNetworkAclState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case createComplete
+        case createFailed
+        case createInProgress
+        case deleteComplete
+        case deleteFailed
+        case deleteInProgress
+        case updateComplete
+        case updateFailed
+        case updateInProgress
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SecondaryNetworkAclState] {
+            return [
+                .createComplete,
+                .createFailed,
+                .createInProgress,
+                .deleteComplete,
+                .deleteFailed,
+                .deleteInProgress,
+                .updateComplete,
+                .updateFailed,
+                .updateInProgress
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .createComplete: return "create-complete"
+            case .createFailed: return "create-failed"
+            case .createInProgress: return "create-in-progress"
+            case .deleteComplete: return "delete-complete"
+            case .deleteFailed: return "delete-failed"
+            case .deleteInProgress: return "delete-in-progress"
+            case .updateComplete: return "update-complete"
+            case .updateFailed: return "update-failed"
+            case .updateInProgress: return "update-in-progress"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes a secondary network ACL.
+    public struct SecondaryNetworkAcl: Swift.Sendable {
+        /// The address family of the secondary network ACL.
+        public var addressType: EC2ClientTypes.SecondaryNetworkAclAddressType?
+        /// The Availability Zone of the secondary network ACL.
+        public var availabilityZone: Swift.String?
+        /// The ID of the Availability Zone of the secondary network ACL.
+        public var availabilityZoneId: Swift.String?
+        /// The ID of the Amazon Web Services account that owns the secondary network ACL.
+        public var ownerId: Swift.String?
+        /// The Amazon Resource Name (ARN) of the secondary network ACL.
+        public var secondaryNetworkAclArn: Swift.String?
+        /// The ID of the secondary network ACL.
+        public var secondaryNetworkAclId: Swift.String?
+        /// The ID of the secondary network that contains the secondary network ACL.
+        public var secondaryNetworkId: Swift.String?
+        /// The state of the secondary network ACL.
+        public var state: EC2ClientTypes.SecondaryNetworkAclState?
+        /// The reason for the current state of the secondary network ACL.
+        public var stateReason: Swift.String?
+        /// The tags assigned to the secondary network ACL.
+        public var tags: [EC2ClientTypes.Tag]?
+
+        public init(
+            addressType: EC2ClientTypes.SecondaryNetworkAclAddressType? = nil,
+            availabilityZone: Swift.String? = nil,
+            availabilityZoneId: Swift.String? = nil,
+            ownerId: Swift.String? = nil,
+            secondaryNetworkAclArn: Swift.String? = nil,
+            secondaryNetworkAclId: Swift.String? = nil,
+            secondaryNetworkId: Swift.String? = nil,
+            state: EC2ClientTypes.SecondaryNetworkAclState? = nil,
+            stateReason: Swift.String? = nil,
+            tags: [EC2ClientTypes.Tag]? = nil
+        ) {
+            self.addressType = addressType
+            self.availabilityZone = availabilityZone
+            self.availabilityZoneId = availabilityZoneId
+            self.ownerId = ownerId
+            self.secondaryNetworkAclArn = secondaryNetworkAclArn
+            self.secondaryNetworkAclId = secondaryNetworkAclId
+            self.secondaryNetworkId = secondaryNetworkId
+            self.state = state
+            self.stateReason = stateReason
+            self.tags = tags
+        }
+    }
+}
+
+public struct CreateSecondaryNetworkAclOutput: Swift.Sendable {
+    /// Unique, case-sensitive identifier to ensure the idempotency of the request. Only returned if a client token was provided in the request.
+    public var clientToken: Swift.String?
+    /// Information about the secondary network ACL.
+    public var secondaryNetworkAcl: EC2ClientTypes.SecondaryNetworkAcl?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        secondaryNetworkAcl: EC2ClientTypes.SecondaryNetworkAcl? = nil
+    ) {
+        self.clientToken = clientToken
+        self.secondaryNetworkAcl = secondaryNetworkAcl
+    }
+}
+
+public struct CreateSecondaryNetworkAclAssociationInput: Swift.Sendable {
+    /// Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see [Ensure Idempotency](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html).
+    public var clientToken: Swift.String?
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The ID of the secondary network ACL.
+    /// This member is required.
+    public var secondaryNetworkAclId: Swift.String?
+    /// The ID of the secondary subnet.
+    /// This member is required.
+    public var secondarySubnetId: Swift.String?
+    /// The tags to assign to the secondary network ACL association.
+    public var tagSpecifications: [EC2ClientTypes.TagSpecification]?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        dryRun: Swift.Bool? = nil,
+        secondaryNetworkAclId: Swift.String? = nil,
+        secondarySubnetId: Swift.String? = nil,
+        tagSpecifications: [EC2ClientTypes.TagSpecification]? = nil
+    ) {
+        self.clientToken = clientToken
+        self.dryRun = dryRun
+        self.secondaryNetworkAclId = secondaryNetworkAclId
+        self.secondarySubnetId = secondarySubnetId
+        self.tagSpecifications = tagSpecifications
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum SecondaryNetworkAclAssociationState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case createComplete
+        case createFailed
+        case createInProgress
+        case deleteComplete
+        case deleteFailed
+        case deleteInProgress
+        case updateComplete
+        case updateFailed
+        case updateInProgress
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SecondaryNetworkAclAssociationState] {
+            return [
+                .createComplete,
+                .createFailed,
+                .createInProgress,
+                .deleteComplete,
+                .deleteFailed,
+                .deleteInProgress,
+                .updateComplete,
+                .updateFailed,
+                .updateInProgress
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .createComplete: return "create-complete"
+            case .createFailed: return "create-failed"
+            case .createInProgress: return "create-in-progress"
+            case .deleteComplete: return "delete-complete"
+            case .deleteFailed: return "delete-failed"
+            case .deleteInProgress: return "delete-in-progress"
+            case .updateComplete: return "update-complete"
+            case .updateFailed: return "update-failed"
+            case .updateInProgress: return "update-in-progress"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes an association between a secondary network ACL and a secondary subnet.
+    public struct SecondaryNetworkAclAssociation: Swift.Sendable {
+        /// The Availability Zone of the association.
+        public var availabilityZone: Swift.String?
+        /// The ID of the Availability Zone of the association.
+        public var availabilityZoneId: Swift.String?
+        /// The ID of the Amazon Web Services account that owns the association.
+        public var ownerId: Swift.String?
+        /// The Amazon Resource Name (ARN) of the association.
+        public var secondaryNetworkAclAssociationArn: Swift.String?
+        /// The ID of the association.
+        public var secondaryNetworkAclAssociationId: Swift.String?
+        /// The ID of the secondary network ACL.
+        public var secondaryNetworkAclId: Swift.String?
+        /// The ID of the secondary subnet.
+        public var secondarySubnetId: Swift.String?
+        /// The state of the association.
+        public var state: EC2ClientTypes.SecondaryNetworkAclAssociationState?
+        /// The reason for the current state of the association.
+        public var stateReason: Swift.String?
+        /// The tags assigned to the association.
+        public var tags: [EC2ClientTypes.Tag]?
+
+        public init(
+            availabilityZone: Swift.String? = nil,
+            availabilityZoneId: Swift.String? = nil,
+            ownerId: Swift.String? = nil,
+            secondaryNetworkAclAssociationArn: Swift.String? = nil,
+            secondaryNetworkAclAssociationId: Swift.String? = nil,
+            secondaryNetworkAclId: Swift.String? = nil,
+            secondarySubnetId: Swift.String? = nil,
+            state: EC2ClientTypes.SecondaryNetworkAclAssociationState? = nil,
+            stateReason: Swift.String? = nil,
+            tags: [EC2ClientTypes.Tag]? = nil
+        ) {
+            self.availabilityZone = availabilityZone
+            self.availabilityZoneId = availabilityZoneId
+            self.ownerId = ownerId
+            self.secondaryNetworkAclAssociationArn = secondaryNetworkAclAssociationArn
+            self.secondaryNetworkAclAssociationId = secondaryNetworkAclAssociationId
+            self.secondaryNetworkAclId = secondaryNetworkAclId
+            self.secondarySubnetId = secondarySubnetId
+            self.state = state
+            self.stateReason = stateReason
+            self.tags = tags
+        }
+    }
+}
+
+public struct CreateSecondaryNetworkAclAssociationOutput: Swift.Sendable {
+    /// Unique, case-sensitive identifier to ensure the idempotency of the request. Only returned if a client token was provided in the request.
+    public var clientToken: Swift.String?
+    /// Information about the secondary network ACL association.
+    public var secondaryNetworkAclAssociation: EC2ClientTypes.SecondaryNetworkAclAssociation?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        secondaryNetworkAclAssociation: EC2ClientTypes.SecondaryNetworkAclAssociation? = nil
+    ) {
+        self.clientToken = clientToken
+        self.secondaryNetworkAclAssociation = secondaryNetworkAclAssociation
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum SecondaryNetworkAclEntryAction: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case allow
+        case deny
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SecondaryNetworkAclEntryAction] {
+            return [
+                .allow,
+                .deny
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .allow: return "allow"
+            case .deny: return "deny"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum SecondaryNetworkAclEntryDirection: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case egress
+        case ingress
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SecondaryNetworkAclEntryDirection] {
+            return [
+                .egress,
+                .ingress
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .egress: return "egress"
+            case .ingress: return "ingress"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes the ICMP type and code that a secondary network ACL entry applies to.
+    public struct SecondaryNetworkAclEntryIcmpTypeCodeRequest: Swift.Sendable {
+        /// The ICMP code. Specify -1 for all codes for the ICMP type, or a code from 0 to 255. Code is required when you specify IcmpTypeCode.
+        public var code: Swift.Int?
+        /// The ICMP type. Specify -1 for all types, or a type from 0 to 255. Type is required when you specify IcmpTypeCode.
+        public var type: Swift.Int?
+
+        public init(
+            code: Swift.Int? = nil,
+            type: Swift.Int? = nil
+        ) {
+            self.code = code
+            self.type = type
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes a range of ports for a secondary network ACL entry.
+    public struct SecondaryNetworkAclEntryPortRangeRequest: Swift.Sendable {
+        /// The first port in the range. Valid values are from 0 to 65535. The value must be less than or equal to To.
+        public var from: Swift.Int?
+        /// The last port in the range. Valid values are from 0 to 65535.
+        public var to: Swift.Int?
+
+        public init(
+            from: Swift.Int? = nil,
+            to: Swift.Int? = nil
+        ) {
+            self.from = from
+            self.to = to
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes an entry to add to a secondary network ACL.
+    public struct SecondaryNetworkAclEntryRequest: Swift.Sendable {
+        /// The action to take on traffic that matches the entry.
+        public var action: EC2ClientTypes.SecondaryNetworkAclEntryAction?
+        /// The direction of traffic that the entry applies to.
+        public var direction: EC2ClientTypes.SecondaryNetworkAclEntryDirection?
+        /// The ICMP type and code that the entry applies to. An ICMP type and code is required for ICMP (protocol 1) and ICMPv6 (protocol 58), and isn't accepted for any other protocol.
+        public var icmpTypeCode: EC2ClientTypes.SecondaryNetworkAclEntryIcmpTypeCodeRequest?
+        /// The IPv4 CIDR block that the entry matches. You must specify either Ipv4CidrBlock or Ipv6CidrBlock, but not both, and it must match the address family of the secondary network ACL.
+        public var ipv4CidrBlock: Swift.String?
+        /// The IPv6 CIDR block that the entry matches. You must specify either Ipv4CidrBlock or Ipv6CidrBlock, but not both, and it must match the address family of the secondary network ACL.
+        public var ipv6CidrBlock: Swift.String?
+        /// The range of ports that the entry applies to. A port range is required for TCP (protocol 6) and UDP (protocol 17), and isn't accepted for any other protocol.
+        public var portRange: EC2ClientTypes.SecondaryNetworkAclEntryPortRangeRequest?
+        /// The protocol number that the entry applies to. Specify -1 for all protocols, or a protocol number from 0 to 255.
+        public var `protocol`: Swift.Int?
+        /// The rule number of the entry. Entries are evaluated in order, starting with the lowest rule number. Constraints: Positive integer from 1 to 32766.
+        public var ruleNumber: Swift.Int?
+
+        public init(
+            action: EC2ClientTypes.SecondaryNetworkAclEntryAction? = nil,
+            direction: EC2ClientTypes.SecondaryNetworkAclEntryDirection? = nil,
+            icmpTypeCode: EC2ClientTypes.SecondaryNetworkAclEntryIcmpTypeCodeRequest? = nil,
+            ipv4CidrBlock: Swift.String? = nil,
+            ipv6CidrBlock: Swift.String? = nil,
+            portRange: EC2ClientTypes.SecondaryNetworkAclEntryPortRangeRequest? = nil,
+            `protocol`: Swift.Int? = nil,
+            ruleNumber: Swift.Int? = nil
+        ) {
+            self.action = action
+            self.direction = direction
+            self.icmpTypeCode = icmpTypeCode
+            self.ipv4CidrBlock = ipv4CidrBlock
+            self.ipv6CidrBlock = ipv6CidrBlock
+            self.portRange = portRange
+            self.`protocol` = `protocol`
+            self.ruleNumber = ruleNumber
+        }
+    }
+}
+
+public struct CreateSecondaryNetworkAclEntriesInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The entries to create.
+    /// This member is required.
+    public var entries: [EC2ClientTypes.SecondaryNetworkAclEntryRequest]?
+    /// The ID of the secondary network ACL.
+    /// This member is required.
+    public var secondaryNetworkAclId: Swift.String?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        entries: [EC2ClientTypes.SecondaryNetworkAclEntryRequest]? = nil,
+        secondaryNetworkAclId: Swift.String? = nil
+    ) {
+        self.dryRun = dryRun
+        self.entries = entries
+        self.secondaryNetworkAclId = secondaryNetworkAclId
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes the ICMP type and code that a secondary network ACL entry applies to.
+    public struct SecondaryNetworkAclEntryIcmpTypeCode: Swift.Sendable {
+        /// The ICMP code. -1 indicates all codes for the ICMP type.
+        public var code: Swift.Int?
+        /// The ICMP type. -1 indicates all types.
+        public var type: Swift.Int?
+
+        public init(
+            code: Swift.Int? = nil,
+            type: Swift.Int? = nil
+        ) {
+            self.code = code
+            self.type = type
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes a range of ports for a secondary network ACL entry.
+    public struct SecondaryNetworkAclEntryPortRange: Swift.Sendable {
+        /// The first port in the range, or -1 (all ports) for a protocol other than TCP (protocol 6) or UDP (protocol 17).
+        public var from: Swift.Int?
+        /// The last port in the range, or -1 (all ports) for a protocol other than TCP (protocol 6) or UDP (protocol 17).
+        public var to: Swift.Int?
+
+        public init(
+            from: Swift.Int? = nil,
+            to: Swift.Int? = nil
+        ) {
+            self.from = from
+            self.to = to
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes an entry in a secondary network ACL.
+    public struct SecondaryNetworkAclEntry: Swift.Sendable {
+        /// The action to take on traffic that matches the entry.
+        public var action: EC2ClientTypes.SecondaryNetworkAclEntryAction?
+        /// The direction of traffic that the entry applies to.
+        public var direction: EC2ClientTypes.SecondaryNetworkAclEntryDirection?
+        /// The ICMP type and code that the entry applies to. Returned only for entries that specify the ICMP (protocol 1) or ICMPv6 (protocol 58) protocol.
+        public var icmpTypeCode: EC2ClientTypes.SecondaryNetworkAclEntryIcmpTypeCode?
+        /// The IPv4 CIDR block that the entry matches.
+        public var ipv4CidrBlock: Swift.String?
+        /// The IPv6 CIDR block that the entry matches.
+        public var ipv6CidrBlock: Swift.String?
+        /// The ID of the Amazon Web Services account that owns the secondary network ACL.
+        public var ownerId: Swift.String?
+        /// The range of ports that the entry applies to. For a protocol other than TCP (protocol 6) or UDP (protocol 17), from and to are both -1.
+        public var portRange: EC2ClientTypes.SecondaryNetworkAclEntryPortRange?
+        /// The protocol number that the entry applies to.
+        public var `protocol`: Swift.Int?
+        /// The rule number of the entry. Entries are evaluated in order, starting with the lowest rule number.
+        public var ruleNumber: Swift.Int?
+        /// The ID of the secondary network ACL.
+        public var secondaryNetworkAclId: Swift.String?
+
+        public init(
+            action: EC2ClientTypes.SecondaryNetworkAclEntryAction? = nil,
+            direction: EC2ClientTypes.SecondaryNetworkAclEntryDirection? = nil,
+            icmpTypeCode: EC2ClientTypes.SecondaryNetworkAclEntryIcmpTypeCode? = nil,
+            ipv4CidrBlock: Swift.String? = nil,
+            ipv6CidrBlock: Swift.String? = nil,
+            ownerId: Swift.String? = nil,
+            portRange: EC2ClientTypes.SecondaryNetworkAclEntryPortRange? = nil,
+            `protocol`: Swift.Int? = nil,
+            ruleNumber: Swift.Int? = nil,
+            secondaryNetworkAclId: Swift.String? = nil
+        ) {
+            self.action = action
+            self.direction = direction
+            self.icmpTypeCode = icmpTypeCode
+            self.ipv4CidrBlock = ipv4CidrBlock
+            self.ipv6CidrBlock = ipv6CidrBlock
+            self.ownerId = ownerId
+            self.portRange = portRange
+            self.`protocol` = `protocol`
+            self.ruleNumber = ruleNumber
+            self.secondaryNetworkAclId = secondaryNetworkAclId
+        }
+    }
+}
+
+public struct CreateSecondaryNetworkAclEntriesOutput: Swift.Sendable {
+    /// Information about the entries that were created.
+    public var secondaryNetworkAclEntries: [EC2ClientTypes.SecondaryNetworkAclEntry]?
+
+    public init(
+        secondaryNetworkAclEntries: [EC2ClientTypes.SecondaryNetworkAclEntry]? = nil
+    ) {
+        self.secondaryNetworkAclEntries = secondaryNetworkAclEntries
+    }
+}
+
 public struct CreateSecondarySubnetInput: Swift.Sendable {
-    /// The Availability Zone for the secondary subnet. You cannot specify both AvailabilityZone and AvailabilityZoneId in the same request.
+    /// The Availability Zone for the secondary subnet. You must specify either AvailabilityZone or AvailabilityZoneId, but not both. For a secondary subnet in a virtual-edge secondary network, specify the Availability Zone that you specified when you created the secondary network.
     public var availabilityZone: Swift.String?
-    /// The ID of the Availability Zone for the secondary subnet. This option is preferred over AvailabilityZone as it provides a consistent identifier across Amazon Web Services accounts. You cannot specify both AvailabilityZone and AvailabilityZoneId in the same request.
+    /// The ID of the Availability Zone for the secondary subnet. You must specify either AvailabilityZone or AvailabilityZoneId, but not both. For a secondary subnet in a virtual-edge secondary network, specify the Availability Zone that you specified when you created the secondary network. This option is preferred over AvailabilityZone because it provides a consistent identifier across Amazon Web Services accounts.
     public var availabilityZoneId: Swift.String?
     /// Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see [Ensure Idempotency](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html).
     public var clientToken: Swift.String?
     /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
     public var dryRun: Swift.Bool?
-    /// The IPv4 CIDR block for the secondary subnet. The CIDR block size must be between /12 and /28.
-    /// This member is required.
+    /// The IPv4 CIDR block for the secondary subnet. The allowed size for the CIDR block is between /28 netmask and /12 netmask.
     public var ipv4CidrBlock: Swift.String?
+    /// The IPv6 CIDR block for the secondary subnet. The CIDR block size must be between /44 and /64. Supported only for virtual-edge secondary networks.
+    public var ipv6CidrBlock: Swift.String?
     /// The ID of the secondary network in which to create the secondary subnet.
     /// This member is required.
     public var secondaryNetworkId: Swift.String?
@@ -32599,6 +34965,7 @@ public struct CreateSecondarySubnetInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         dryRun: Swift.Bool? = nil,
         ipv4CidrBlock: Swift.String? = nil,
+        ipv6CidrBlock: Swift.String? = nil,
         secondaryNetworkId: Swift.String? = nil,
         tagSpecifications: [EC2ClientTypes.TagSpecification]? = nil
     ) {
@@ -32607,6 +34974,7 @@ public struct CreateSecondarySubnetInput: Swift.Sendable {
         self.clientToken = clientToken
         self.dryRun = dryRun
         self.ipv4CidrBlock = ipv4CidrBlock
+        self.ipv6CidrBlock = ipv6CidrBlock
         self.secondaryNetworkId = secondaryNetworkId
         self.tagSpecifications = tagSpecifications
     }
@@ -32682,6 +35050,33 @@ extension EC2ClientTypes {
 
 extension EC2ClientTypes {
 
+    /// Describes an IPv6 CIDR block associated with a secondary subnet.
+    public struct SecondarySubnetIpv6CidrBlockAssociation: Swift.Sendable {
+        /// The association ID for the IPv6 CIDR block.
+        public var associationId: Swift.String?
+        /// The IPv6 CIDR block.
+        public var ipv6CidrBlock: Swift.String?
+        /// The state of the CIDR block association.
+        public var state: EC2ClientTypes.SecondarySubnetCidrBlockAssociationState?
+        /// The reason for the current state of the CIDR block association.
+        public var stateReason: Swift.String?
+
+        public init(
+            associationId: Swift.String? = nil,
+            ipv6CidrBlock: Swift.String? = nil,
+            state: EC2ClientTypes.SecondarySubnetCidrBlockAssociationState? = nil,
+            stateReason: Swift.String? = nil
+        ) {
+            self.associationId = associationId
+            self.ipv6CidrBlock = ipv6CidrBlock
+            self.state = state
+            self.stateReason = stateReason
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
     public enum SecondarySubnetState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case createComplete
         case createFailed
@@ -32731,6 +35126,8 @@ extension EC2ClientTypes {
         public var availabilityZoneId: Swift.String?
         /// Information about the IPv4 CIDR blocks associated with the secondary subnet.
         public var ipv4CidrBlockAssociations: [EC2ClientTypes.SecondarySubnetIpv4CidrBlockAssociation]?
+        /// Information about the IPv6 CIDR blocks associated with the secondary subnet. This value is returned only for secondary subnets in virtual-edge secondary networks.
+        public var ipv6CidrBlockAssociations: [EC2ClientTypes.SecondarySubnetIpv6CidrBlockAssociation]?
         /// The ID of the Amazon Web Services account that owns the secondary subnet.
         public var ownerId: Swift.String?
         /// The ID of the secondary network.
@@ -32752,6 +35149,7 @@ extension EC2ClientTypes {
             availabilityZone: Swift.String? = nil,
             availabilityZoneId: Swift.String? = nil,
             ipv4CidrBlockAssociations: [EC2ClientTypes.SecondarySubnetIpv4CidrBlockAssociation]? = nil,
+            ipv6CidrBlockAssociations: [EC2ClientTypes.SecondarySubnetIpv6CidrBlockAssociation]? = nil,
             ownerId: Swift.String? = nil,
             secondaryNetworkId: Swift.String? = nil,
             secondaryNetworkType: EC2ClientTypes.SecondaryNetworkType? = nil,
@@ -32764,6 +35162,7 @@ extension EC2ClientTypes {
             self.availabilityZone = availabilityZone
             self.availabilityZoneId = availabilityZoneId
             self.ipv4CidrBlockAssociations = ipv4CidrBlockAssociations
+            self.ipv6CidrBlockAssociations = ipv6CidrBlockAssociations
             self.ownerId = ownerId
             self.secondaryNetworkId = secondaryNetworkId
             self.secondaryNetworkType = secondaryNetworkType
@@ -32887,6 +35286,21 @@ public struct CreateSnapshotInput: Swift.Sendable {
 
 extension EC2ClientTypes {
 
+    /// Describes an KMS key that is associated with an Amazon EBS snapshot, in addition to the key the snapshot is encrypted under. An associated key provides a second way to access the snapshot's data for cross-account sharing and copying.
+    public struct AssociatedKmsKey: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the associated KMS key.
+        public var kmsKeyId: Swift.String?
+
+        public init(
+            kmsKeyId: Swift.String? = nil
+        ) {
+            self.kmsKeyId = kmsKeyId
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
     public enum SnapshotState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case completed
         case error
@@ -32983,6 +35397,8 @@ extension EC2ClientTypes {
 
 /// Describes a snapshot.
 public struct CreateSnapshotOutput: Swift.Sendable {
+    /// The additional KMS keys that are associated with the snapshot.
+    public var associatedKmsKeys: [EC2ClientTypes.AssociatedKmsKey]?
     /// The Availability Zone or Local Zone of the snapshot. For example, us-west-1a (Availability Zone) or us-west-2-lax-1a (Local Zone).
     public var availabilityZone: Swift.String?
     /// Only for snapshot copies created with time-based snapshot copy operations. The completion duration requested for the time-based snapshot copy operation.
@@ -33035,6 +35451,7 @@ public struct CreateSnapshotOutput: Swift.Sendable {
     public var volumeSize: Swift.Int?
 
     public init(
+        associatedKmsKeys: [EC2ClientTypes.AssociatedKmsKey]? = nil,
         availabilityZone: Swift.String? = nil,
         completionDurationMinutes: Swift.Int? = nil,
         completionTime: Foundation.Date? = nil,
@@ -33059,6 +35476,7 @@ public struct CreateSnapshotOutput: Swift.Sendable {
         volumeId: Swift.String? = nil,
         volumeSize: Swift.Int? = nil
     ) {
+        self.associatedKmsKeys = associatedKmsKeys
         self.availabilityZone = availabilityZone
         self.completionDurationMinutes = completionDurationMinutes
         self.completionTime = completionTime
@@ -35558,17 +37976,125 @@ public struct CreateTransitGatewayMulticastDomainOutput: Swift.Sendable {
     }
 }
 
+public struct CreateTransitGatewayNetworkFunctionAttachmentInput: Swift.Sendable {
+    /// The IDs of the Availability Zones for the attachment. You must specify at least one Availability Zone, using this parameter, AvailabilityZones, or both. Each Availability Zone must be supported by both the transit gateway and the endpoint service.
+    public var availabilityZoneIds: [Swift.String]?
+    /// The names of the Availability Zones for the attachment. You must specify at least one Availability Zone, using this parameter, AvailabilityZoneIds, or both. Each Availability Zone must be supported by both the transit gateway and the endpoint service.
+    public var availabilityZones: [Swift.String]?
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The name of the Gateway Load Balancer endpoint service.
+    /// This member is required.
+    public var serviceName: Swift.String?
+    /// The tags to apply to the network function attachment.
+    public var tagSpecifications: [EC2ClientTypes.TagSpecification]?
+    /// The ID of the transit gateway. The transit gateway must be in the available state.
+    /// This member is required.
+    public var transitGatewayId: Swift.String?
+
+    public init(
+        availabilityZoneIds: [Swift.String]? = nil,
+        availabilityZones: [Swift.String]? = nil,
+        dryRun: Swift.Bool? = nil,
+        serviceName: Swift.String? = nil,
+        tagSpecifications: [EC2ClientTypes.TagSpecification]? = nil,
+        transitGatewayId: Swift.String? = nil
+    ) {
+        self.availabilityZoneIds = availabilityZoneIds
+        self.availabilityZones = availabilityZones
+        self.dryRun = dryRun
+        self.serviceName = serviceName
+        self.tagSpecifications = tagSpecifications
+        self.transitGatewayId = transitGatewayId
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Contains information about a transit gateway network function attachment, including the attachment ID, the transit gateway, the endpoint service, the Availability Zones, and the state of the attachment.
+    public struct TransitGatewayNetworkFunctionAttachment: Swift.Sendable {
+        /// The IDs of the Availability Zones for the attachment.
+        public var availabilityZoneIds: [Swift.String]?
+        /// The names of the Availability Zones for the attachment.
+        public var availabilityZones: [Swift.String]?
+        /// The date and time the attachment was created.
+        public var creationTime: Foundation.Date?
+        /// The name of the Gateway Load Balancer endpoint service.
+        public var resourceId: Swift.String?
+        /// The ID of the Amazon Web Services account that owns the attachment.
+        public var resourceOwnerId: Swift.String?
+        /// The state of the attachment.
+        public var state: EC2ClientTypes.TransitGatewayAttachmentState?
+        /// The tags for the attachment.
+        public var tags: [EC2ClientTypes.Tag]?
+        /// The ID of the attachment.
+        public var transitGatewayAttachmentId: Swift.String?
+        /// The ID of the transit gateway.
+        public var transitGatewayId: Swift.String?
+        /// The ID of the Amazon Web Services account that owns the transit gateway.
+        public var transitGatewayOwnerId: Swift.String?
+
+        public init(
+            availabilityZoneIds: [Swift.String]? = nil,
+            availabilityZones: [Swift.String]? = nil,
+            creationTime: Foundation.Date? = nil,
+            resourceId: Swift.String? = nil,
+            resourceOwnerId: Swift.String? = nil,
+            state: EC2ClientTypes.TransitGatewayAttachmentState? = nil,
+            tags: [EC2ClientTypes.Tag]? = nil,
+            transitGatewayAttachmentId: Swift.String? = nil,
+            transitGatewayId: Swift.String? = nil,
+            transitGatewayOwnerId: Swift.String? = nil
+        ) {
+            self.availabilityZoneIds = availabilityZoneIds
+            self.availabilityZones = availabilityZones
+            self.creationTime = creationTime
+            self.resourceId = resourceId
+            self.resourceOwnerId = resourceOwnerId
+            self.state = state
+            self.tags = tags
+            self.transitGatewayAttachmentId = transitGatewayAttachmentId
+            self.transitGatewayId = transitGatewayId
+            self.transitGatewayOwnerId = transitGatewayOwnerId
+        }
+    }
+}
+
+public struct CreateTransitGatewayNetworkFunctionAttachmentOutput: Swift.Sendable {
+    /// Information about the network function attachment.
+    public var transitGatewayNetworkFunctionAttachment: EC2ClientTypes.TransitGatewayNetworkFunctionAttachment?
+
+    public init(
+        transitGatewayNetworkFunctionAttachment: EC2ClientTypes.TransitGatewayNetworkFunctionAttachment? = nil
+    ) {
+        self.transitGatewayNetworkFunctionAttachment = transitGatewayNetworkFunctionAttachment
+    }
+}
+
 extension EC2ClientTypes {
 
     /// Describes whether dynamic routing is enabled or disabled for the transit gateway peering request.
     public struct CreateTransitGatewayPeeringAttachmentRequestOptions: Swift.Sendable {
+        /// Specifies whether you allow multipath resilience for the requester side of the transit gateway peering attachment. Multipath resilience is supported only for inter-Region transit gateway peering attachments between supported Regions. It takes effect only when both the requester and the accepter allow it. If you don't specify this parameter, the default is false.
+        public var allowMultipathResilience: Swift.Bool?
         /// Indicates whether dynamic routing is enabled or disabled.
         public var dynamicRouting: EC2ClientTypes.DynamicRoutingValue?
+        /// The multipath resilience mode. You can specify this parameter only if AllowMultipathResilience is true. The following value is valid:
+        ///
+        /// * always-on – Replicates traffic across multiple network paths while multipath resilience is in effect.
+        ///
+        ///
+        /// If AllowMultipathResilience is true and you don't specify a mode, the default is always-on.
+        public var multipathResilienceMode: EC2ClientTypes.TransitGatewayPeeringAttachmentMultipathResilienceMode?
 
         public init(
-            dynamicRouting: EC2ClientTypes.DynamicRoutingValue? = nil
+            allowMultipathResilience: Swift.Bool? = nil,
+            dynamicRouting: EC2ClientTypes.DynamicRoutingValue? = nil,
+            multipathResilienceMode: EC2ClientTypes.TransitGatewayPeeringAttachmentMultipathResilienceMode? = nil
         ) {
+            self.allowMultipathResilience = allowMultipathResilience
             self.dynamicRouting = dynamicRouting
+            self.multipathResilienceMode = multipathResilienceMode
         }
     }
 }
@@ -37522,8 +40048,1271 @@ public struct CreateVerifiedAccessTrustProviderOutput: Swift.Sendable {
     }
 }
 
+public struct CreateVirtualEdgeNetworkGatewayInput: Swift.Sendable {
+    /// Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see [Ensure Idempotency](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html).
+    public var clientToken: Swift.String?
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The ID of the secondary network in which to create the virtual edge network gateway.
+    /// This member is required.
+    public var secondaryNetworkId: Swift.String?
+    /// The tags to assign to the virtual edge network gateway.
+    public var tagSpecifications: [EC2ClientTypes.TagSpecification]?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        dryRun: Swift.Bool? = nil,
+        secondaryNetworkId: Swift.String? = nil,
+        tagSpecifications: [EC2ClientTypes.TagSpecification]? = nil
+    ) {
+        self.clientToken = clientToken
+        self.dryRun = dryRun
+        self.secondaryNetworkId = secondaryNetworkId
+        self.tagSpecifications = tagSpecifications
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum VirtualEdgeNetworkGatewayState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case createComplete
+        case createFailed
+        case createInProgress
+        case deleteComplete
+        case deleteFailed
+        case deleteInProgress
+        case updateComplete
+        case updateFailed
+        case updateInProgress
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [VirtualEdgeNetworkGatewayState] {
+            return [
+                .createComplete,
+                .createFailed,
+                .createInProgress,
+                .deleteComplete,
+                .deleteFailed,
+                .deleteInProgress,
+                .updateComplete,
+                .updateFailed,
+                .updateInProgress
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .createComplete: return "create-complete"
+            case .createFailed: return "create-failed"
+            case .createInProgress: return "create-in-progress"
+            case .deleteComplete: return "delete-complete"
+            case .deleteFailed: return "delete-failed"
+            case .deleteInProgress: return "delete-in-progress"
+            case .updateComplete: return "update-complete"
+            case .updateFailed: return "update-failed"
+            case .updateInProgress: return "update-in-progress"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes a virtual edge network gateway.
+    public struct VirtualEdgeNetworkGateway: Swift.Sendable {
+        /// The Availability Zone of the virtual edge network gateway.
+        public var availabilityZone: Swift.String?
+        /// The ID of the Availability Zone of the virtual edge network gateway.
+        public var availabilityZoneId: Swift.String?
+        /// The ID of the Amazon Web Services account that owns the virtual edge network gateway.
+        public var ownerId: Swift.String?
+        /// The ID of the secondary network that contains the virtual edge network gateway.
+        public var secondaryNetworkId: Swift.String?
+        /// The state of the virtual edge network gateway.
+        public var state: EC2ClientTypes.VirtualEdgeNetworkGatewayState?
+        /// The reason for the current state of the virtual edge network gateway.
+        public var stateReason: Swift.String?
+        /// The tags assigned to the virtual edge network gateway.
+        public var tags: [EC2ClientTypes.Tag]?
+        /// The Amazon Resource Name (ARN) of the virtual edge network gateway.
+        public var virtualEdgeNetworkGatewayArn: Swift.String?
+        /// The ID of the virtual edge network gateway.
+        public var virtualEdgeNetworkGatewayId: Swift.String?
+
+        public init(
+            availabilityZone: Swift.String? = nil,
+            availabilityZoneId: Swift.String? = nil,
+            ownerId: Swift.String? = nil,
+            secondaryNetworkId: Swift.String? = nil,
+            state: EC2ClientTypes.VirtualEdgeNetworkGatewayState? = nil,
+            stateReason: Swift.String? = nil,
+            tags: [EC2ClientTypes.Tag]? = nil,
+            virtualEdgeNetworkGatewayArn: Swift.String? = nil,
+            virtualEdgeNetworkGatewayId: Swift.String? = nil
+        ) {
+            self.availabilityZone = availabilityZone
+            self.availabilityZoneId = availabilityZoneId
+            self.ownerId = ownerId
+            self.secondaryNetworkId = secondaryNetworkId
+            self.state = state
+            self.stateReason = stateReason
+            self.tags = tags
+            self.virtualEdgeNetworkGatewayArn = virtualEdgeNetworkGatewayArn
+            self.virtualEdgeNetworkGatewayId = virtualEdgeNetworkGatewayId
+        }
+    }
+}
+
+public struct CreateVirtualEdgeNetworkGatewayOutput: Swift.Sendable {
+    /// Unique, case-sensitive identifier to ensure the idempotency of the request. Only returned if a client token was provided in the request.
+    public var clientToken: Swift.String?
+    /// Information about the virtual edge network gateway.
+    public var virtualEdgeNetworkGateway: EC2ClientTypes.VirtualEdgeNetworkGateway?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        virtualEdgeNetworkGateway: EC2ClientTypes.VirtualEdgeNetworkGateway? = nil
+    ) {
+        self.clientToken = clientToken
+        self.virtualEdgeNetworkGateway = virtualEdgeNetworkGateway
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum VirtualEdgeNetworkGatewayAllowedAdvertisementType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case awsGlobalNetwork
+        case internet
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [VirtualEdgeNetworkGatewayAllowedAdvertisementType] {
+            return [
+                .awsGlobalNetwork,
+                .internet
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .awsGlobalNetwork: return "aws-global-network"
+            case .internet: return "internet"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct CreateVirtualEdgeNetworkGatewayAllowedAdvertisementInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The ID of the IPAM pool that manages the CIDR block to advertise. If you specify IpamPoolId, you must also specify Ipv4CidrBlock or Ipv6CidrBlock.
+    public var ipamPoolId: Swift.String?
+    /// The IPv4 CIDR block that the virtual edge network gateway is allowed to advertise. The CIDR block must be within a CIDR provisioned to the IPAM pool that you specify in IpamPoolId, and its prefix length must be /24 or shorter. The CIDR block must not overlap with an existing allowed advertisement from the same IPAM pool in the same Availability Zone.
+    public var ipv4CidrBlock: Swift.String?
+    /// The netmask length of the IPv4 CIDR block for Amazon to allocate. Valid values are from 28 to 30. You can't specify Ipv4NetmaskLength with IpamPoolId or a CIDR block. When you specify a netmask length, the only supported type is internet.
+    public var ipv4NetmaskLength: Swift.Int?
+    /// The IPv6 CIDR block that the virtual edge network gateway is allowed to advertise. The CIDR block must be within a CIDR provisioned to the IPAM pool that you specify in IpamPoolId, and its prefix length must be /48 or shorter. The CIDR block must not overlap with an existing allowed advertisement from the same IPAM pool in the same Availability Zone.
+    public var ipv6CidrBlock: Swift.String?
+    /// The netmask length of the IPv6 CIDR block for Amazon to allocate. Valid values are from 52 to 64. You can't specify Ipv6NetmaskLength with IpamPoolId or a CIDR block. When you specify a netmask length, the only supported type is internet.
+    public var ipv6NetmaskLength: Swift.Int?
+    /// The locations where the CIDR block can be advertised. internet also includes aws-global-network, so you can't specify both. If you specify a netmask length instead of an IPAM pool and CIDR block, the only supported type is internet. The type defaults to internet if you omit this parameter. Otherwise, you must specify at least one type.
+    public var types: [EC2ClientTypes.VirtualEdgeNetworkGatewayAllowedAdvertisementType]?
+    /// The ID of the virtual edge network gateway.
+    /// This member is required.
+    public var virtualEdgeNetworkGatewayId: Swift.String?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        ipamPoolId: Swift.String? = nil,
+        ipv4CidrBlock: Swift.String? = nil,
+        ipv4NetmaskLength: Swift.Int? = nil,
+        ipv6CidrBlock: Swift.String? = nil,
+        ipv6NetmaskLength: Swift.Int? = nil,
+        types: [EC2ClientTypes.VirtualEdgeNetworkGatewayAllowedAdvertisementType]? = nil,
+        virtualEdgeNetworkGatewayId: Swift.String? = nil
+    ) {
+        self.dryRun = dryRun
+        self.ipamPoolId = ipamPoolId
+        self.ipv4CidrBlock = ipv4CidrBlock
+        self.ipv4NetmaskLength = ipv4NetmaskLength
+        self.ipv6CidrBlock = ipv6CidrBlock
+        self.ipv6NetmaskLength = ipv6NetmaskLength
+        self.types = types
+        self.virtualEdgeNetworkGatewayId = virtualEdgeNetworkGatewayId
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum VirtualEdgeNetworkGatewayAllowedAdvertisementState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case createComplete
+        case createFailed
+        case createInProgress
+        case deleteComplete
+        case deleteFailed
+        case deleteInProgress
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [VirtualEdgeNetworkGatewayAllowedAdvertisementState] {
+            return [
+                .createComplete,
+                .createFailed,
+                .createInProgress,
+                .deleteComplete,
+                .deleteFailed,
+                .deleteInProgress
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .createComplete: return "create-complete"
+            case .createFailed: return "create-failed"
+            case .createInProgress: return "create-in-progress"
+            case .deleteComplete: return "delete-complete"
+            case .deleteFailed: return "delete-failed"
+            case .deleteInProgress: return "delete-in-progress"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes an allowed advertisement for a virtual edge network gateway.
+    public struct VirtualEdgeNetworkGatewayAllowedAdvertisement: Swift.Sendable {
+        /// The ID of the IPAM pool that manages the CIDR block.
+        public var ipamPoolId: Swift.String?
+        /// The IPv4 CIDR block that the virtual edge network gateway is allowed to advertise.
+        public var ipv4CidrBlock: Swift.String?
+        /// The IPv6 CIDR block that the virtual edge network gateway is allowed to advertise.
+        public var ipv6CidrBlock: Swift.String?
+        /// The ID of the Amazon Web Services account that owns the allowed advertisement.
+        public var ownerId: Swift.String?
+        /// The state of the allowed advertisement.
+        public var state: EC2ClientTypes.VirtualEdgeNetworkGatewayAllowedAdvertisementState?
+        /// The reason for the current state of the allowed advertisement.
+        public var stateReason: Swift.String?
+        /// The locations where the CIDR block can be advertised.
+        public var types: [EC2ClientTypes.VirtualEdgeNetworkGatewayAllowedAdvertisementType]?
+        /// The ID of the virtual edge network gateway.
+        public var virtualEdgeNetworkGatewayId: Swift.String?
+
+        public init(
+            ipamPoolId: Swift.String? = nil,
+            ipv4CidrBlock: Swift.String? = nil,
+            ipv6CidrBlock: Swift.String? = nil,
+            ownerId: Swift.String? = nil,
+            state: EC2ClientTypes.VirtualEdgeNetworkGatewayAllowedAdvertisementState? = nil,
+            stateReason: Swift.String? = nil,
+            types: [EC2ClientTypes.VirtualEdgeNetworkGatewayAllowedAdvertisementType]? = nil,
+            virtualEdgeNetworkGatewayId: Swift.String? = nil
+        ) {
+            self.ipamPoolId = ipamPoolId
+            self.ipv4CidrBlock = ipv4CidrBlock
+            self.ipv6CidrBlock = ipv6CidrBlock
+            self.ownerId = ownerId
+            self.state = state
+            self.stateReason = stateReason
+            self.types = types
+            self.virtualEdgeNetworkGatewayId = virtualEdgeNetworkGatewayId
+        }
+    }
+}
+
+public struct CreateVirtualEdgeNetworkGatewayAllowedAdvertisementOutput: Swift.Sendable {
+    /// Information about the allowed advertisement.
+    public var virtualEdgeNetworkGatewayAllowedAdvertisement: EC2ClientTypes.VirtualEdgeNetworkGatewayAllowedAdvertisement?
+
+    public init(
+        virtualEdgeNetworkGatewayAllowedAdvertisement: EC2ClientTypes.VirtualEdgeNetworkGatewayAllowedAdvertisement? = nil
+    ) {
+        self.virtualEdgeNetworkGatewayAllowedAdvertisement = virtualEdgeNetworkGatewayAllowedAdvertisement
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum VirtualEdgeNetworkGatewayRouteReachabilityScope: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case awsGlobalNetwork
+        case internet
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [VirtualEdgeNetworkGatewayRouteReachabilityScope] {
+            return [
+                .awsGlobalNetwork,
+                .internet
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .awsGlobalNetwork: return "aws-global-network"
+            case .internet: return "internet"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes a target of a virtual edge network gateway route.
+    public struct VirtualEdgeNetworkGatewayRouteTargetRequest: Swift.Sendable {
+        /// The IPv4 address of the target.
+        public var ipv4Address: Swift.String?
+        /// The IPv6 address of the target.
+        public var ipv6Address: Swift.String?
+        /// The ID of the secondary interface.
+        public var secondaryInterfaceId: Swift.String?
+        /// The ID of the secondary subnet.
+        public var secondarySubnetId: Swift.String?
+        /// The weight of the target. A weight of 1 sends traffic to the target. A weight of 0 stops sending traffic to the target. The default is 1.
+        public var weight: Swift.Int?
+
+        public init(
+            ipv4Address: Swift.String? = nil,
+            ipv6Address: Swift.String? = nil,
+            secondaryInterfaceId: Swift.String? = nil,
+            secondarySubnetId: Swift.String? = nil,
+            weight: Swift.Int? = nil
+        ) {
+            self.ipv4Address = ipv4Address
+            self.ipv6Address = ipv6Address
+            self.secondaryInterfaceId = secondaryInterfaceId
+            self.secondarySubnetId = secondarySubnetId
+            self.weight = weight
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum VirtualEdgeNetworkGatewayRouteTargetType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case blackhole
+        case internet
+        case subnet
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [VirtualEdgeNetworkGatewayRouteTargetType] {
+            return [
+                .blackhole,
+                .internet,
+                .subnet
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .blackhole: return "blackhole"
+            case .internet: return "internet"
+            case .subnet: return "subnet"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes a static route to create in a virtual edge network gateway route table.
+    public struct VirtualEdgeNetworkGatewayRouteRequest: Swift.Sendable {
+        /// The IPv4 CIDR block used for the destination match. You must specify either Ipv4DestinationCidrBlock or Ipv6DestinationCidrBlock, but not both, and it must match the address family of the route table.
+        public var ipv4DestinationCidrBlock: Swift.String?
+        /// The IPv6 CIDR block used for the destination match. You must specify either Ipv4DestinationCidrBlock or Ipv6DestinationCidrBlock, but not both, and it must match the address family of the route table.
+        public var ipv6DestinationCidrBlock: Swift.String?
+        /// The reachability scopes of the route, which determine where the route is advertised. You can specify reachability scopes only for routes with the target type subnet. If you don't specify a reachability scope, the route isn't advertised.
+        public var reachabilityScopes: [EC2ClientTypes.VirtualEdgeNetworkGatewayRouteReachabilityScope]?
+        /// The route preference. The gateway uses the most specific route that matches a destination. When routes for the same destination conflict, the route with the lowest route preference takes precedence. Valid values are from 0 to 255. The default is 1.
+        public var routePreference: Swift.Int?
+        /// The type of target for the route, which determines where the gateway forwards matching traffic. Valid values:
+        ///
+        /// * blackhole – Drops matching traffic.
+        ///
+        /// * internet – Forwards matching traffic to the internet.
+        ///
+        /// * subnet – Forwards matching traffic to a secondary subnet.
+        public var targetType: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTargetType?
+        /// The targets of the route. For the target type subnet, you must specify at least one target. For the target types blackhole and internet, you can't specify targets.
+        public var targets: [EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTargetRequest]?
+
+        public init(
+            ipv4DestinationCidrBlock: Swift.String? = nil,
+            ipv6DestinationCidrBlock: Swift.String? = nil,
+            reachabilityScopes: [EC2ClientTypes.VirtualEdgeNetworkGatewayRouteReachabilityScope]? = nil,
+            routePreference: Swift.Int? = nil,
+            targetType: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTargetType? = nil,
+            targets: [EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTargetRequest]? = nil
+        ) {
+            self.ipv4DestinationCidrBlock = ipv4DestinationCidrBlock
+            self.ipv6DestinationCidrBlock = ipv6DestinationCidrBlock
+            self.reachabilityScopes = reachabilityScopes
+            self.routePreference = routePreference
+            self.targetType = targetType
+            self.targets = targets
+        }
+    }
+}
+
+public struct CreateVirtualEdgeNetworkGatewayRoutesInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The routes to create.
+    /// This member is required.
+    public var routes: [EC2ClientTypes.VirtualEdgeNetworkGatewayRouteRequest]?
+    /// The ID of the virtual edge network gateway route table.
+    /// This member is required.
+    public var virtualEdgeNetworkGatewayRouteTableId: Swift.String?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        routes: [EC2ClientTypes.VirtualEdgeNetworkGatewayRouteRequest]? = nil,
+        virtualEdgeNetworkGatewayRouteTableId: Swift.String? = nil
+    ) {
+        self.dryRun = dryRun
+        self.routes = routes
+        self.virtualEdgeNetworkGatewayRouteTableId = virtualEdgeNetworkGatewayRouteTableId
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes a target of a virtual edge network gateway route.
+    public struct VirtualEdgeNetworkGatewayRouteTarget: Swift.Sendable {
+        /// The IPv4 address of the target.
+        public var ipv4Address: Swift.String?
+        /// The IPv6 address of the target.
+        public var ipv6Address: Swift.String?
+        /// The ID of the secondary interface.
+        public var secondaryInterfaceId: Swift.String?
+        /// The ID of the secondary subnet.
+        public var secondarySubnetId: Swift.String?
+        /// The weight of the target.
+        public var weight: Swift.Int?
+
+        public init(
+            ipv4Address: Swift.String? = nil,
+            ipv6Address: Swift.String? = nil,
+            secondaryInterfaceId: Swift.String? = nil,
+            secondarySubnetId: Swift.String? = nil,
+            weight: Swift.Int? = nil
+        ) {
+            self.ipv4Address = ipv4Address
+            self.ipv6Address = ipv6Address
+            self.secondaryInterfaceId = secondaryInterfaceId
+            self.secondarySubnetId = secondarySubnetId
+            self.weight = weight
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes a static route in a virtual edge network gateway route table.
+    public struct VirtualEdgeNetworkGatewayRoute: Swift.Sendable {
+        /// The IPv4 CIDR block used for the destination match.
+        public var ipv4DestinationCidrBlock: Swift.String?
+        /// The IPv6 CIDR block used for the destination match.
+        public var ipv6DestinationCidrBlock: Swift.String?
+        /// The maximum transmission unit (MTU), in bytes, for the route. The MTU is 1500 for routes with the target type internet, and 8500 for other routes.
+        public var mtu: Swift.Int?
+        /// The ID of the Amazon Web Services account that owns the route.
+        public var ownerId: Swift.String?
+        /// The reachability scopes of the route, which determine where the route is advertised.
+        public var reachabilityScopes: [EC2ClientTypes.VirtualEdgeNetworkGatewayRouteReachabilityScope]?
+        /// The route preference. The gateway uses the most specific route that matches a destination. When routes for the same destination conflict, the route with the lowest route preference takes precedence. The default is 1 for static routes and 100 for routes learned from route server peers.
+        public var routePreference: Swift.Int?
+        /// The type of target for the route, which determines where the gateway forwards matching traffic. Valid values:
+        ///
+        /// * blackhole – Drops matching traffic.
+        ///
+        /// * internet – Forwards matching traffic to the internet.
+        ///
+        /// * subnet – Forwards matching traffic to a secondary subnet.
+        public var targetType: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTargetType?
+        /// The targets that the route forwards traffic to. A target is one of the following:
+        ///
+        /// * A blackhole, which drops the traffic.
+        ///
+        /// * An IP address.
+        ///
+        /// * A secondary subnet.
+        ///
+        /// * The internet.
+        public var targets: [EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTarget]?
+        /// The ID of the virtual edge network gateway route table.
+        public var virtualEdgeNetworkGatewayRouteTableId: Swift.String?
+
+        public init(
+            ipv4DestinationCidrBlock: Swift.String? = nil,
+            ipv6DestinationCidrBlock: Swift.String? = nil,
+            mtu: Swift.Int? = nil,
+            ownerId: Swift.String? = nil,
+            reachabilityScopes: [EC2ClientTypes.VirtualEdgeNetworkGatewayRouteReachabilityScope]? = nil,
+            routePreference: Swift.Int? = nil,
+            targetType: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTargetType? = nil,
+            targets: [EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTarget]? = nil,
+            virtualEdgeNetworkGatewayRouteTableId: Swift.String? = nil
+        ) {
+            self.ipv4DestinationCidrBlock = ipv4DestinationCidrBlock
+            self.ipv6DestinationCidrBlock = ipv6DestinationCidrBlock
+            self.mtu = mtu
+            self.ownerId = ownerId
+            self.reachabilityScopes = reachabilityScopes
+            self.routePreference = routePreference
+            self.targetType = targetType
+            self.targets = targets
+            self.virtualEdgeNetworkGatewayRouteTableId = virtualEdgeNetworkGatewayRouteTableId
+        }
+    }
+}
+
+public struct CreateVirtualEdgeNetworkGatewayRoutesOutput: Swift.Sendable {
+    /// Information about the routes that were created.
+    public var virtualEdgeNetworkGatewayRoutes: [EC2ClientTypes.VirtualEdgeNetworkGatewayRoute]?
+
+    public init(
+        virtualEdgeNetworkGatewayRoutes: [EC2ClientTypes.VirtualEdgeNetworkGatewayRoute]? = nil
+    ) {
+        self.virtualEdgeNetworkGatewayRoutes = virtualEdgeNetworkGatewayRoutes
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum VirtualEdgeNetworkGatewayRouteTableAddressType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case ipv4
+        case ipv6
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [VirtualEdgeNetworkGatewayRouteTableAddressType] {
+            return [
+                .ipv4,
+                .ipv6
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .ipv4: return "ipv4"
+            case .ipv6: return "ipv6"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct CreateVirtualEdgeNetworkGatewayRouteTableInput: Swift.Sendable {
+    /// The address family of the route table.
+    public var addressType: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAddressType?
+    /// Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see [Ensure Idempotency](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html).
+    public var clientToken: Swift.String?
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The tags to assign to the virtual edge network gateway route table.
+    public var tagSpecifications: [EC2ClientTypes.TagSpecification]?
+    /// The ID of the virtual edge network gateway in which to create the route table.
+    /// This member is required.
+    public var virtualEdgeNetworkGatewayId: Swift.String?
+
+    public init(
+        addressType: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAddressType? = nil,
+        clientToken: Swift.String? = nil,
+        dryRun: Swift.Bool? = nil,
+        tagSpecifications: [EC2ClientTypes.TagSpecification]? = nil,
+        virtualEdgeNetworkGatewayId: Swift.String? = nil
+    ) {
+        self.addressType = addressType
+        self.clientToken = clientToken
+        self.dryRun = dryRun
+        self.tagSpecifications = tagSpecifications
+        self.virtualEdgeNetworkGatewayId = virtualEdgeNetworkGatewayId
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum VirtualEdgeNetworkGatewayRouteTableState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case createComplete
+        case createFailed
+        case createInProgress
+        case deleteComplete
+        case deleteFailed
+        case deleteInProgress
+        case updateComplete
+        case updateFailed
+        case updateInProgress
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [VirtualEdgeNetworkGatewayRouteTableState] {
+            return [
+                .createComplete,
+                .createFailed,
+                .createInProgress,
+                .deleteComplete,
+                .deleteFailed,
+                .deleteInProgress,
+                .updateComplete,
+                .updateFailed,
+                .updateInProgress
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .createComplete: return "create-complete"
+            case .createFailed: return "create-failed"
+            case .createInProgress: return "create-in-progress"
+            case .deleteComplete: return "delete-complete"
+            case .deleteFailed: return "delete-failed"
+            case .deleteInProgress: return "delete-in-progress"
+            case .updateComplete: return "update-complete"
+            case .updateFailed: return "update-failed"
+            case .updateInProgress: return "update-in-progress"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes a virtual edge network gateway route table.
+    public struct VirtualEdgeNetworkGatewayRouteTable: Swift.Sendable {
+        /// The address family of the route table.
+        public var addressType: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAddressType?
+        /// The Availability Zone of the route table.
+        public var availabilityZone: Swift.String?
+        /// The ID of the Availability Zone of the route table.
+        public var availabilityZoneId: Swift.String?
+        /// The ID of the Amazon Web Services account that owns the route table.
+        public var ownerId: Swift.String?
+        /// The state of the route table.
+        public var state: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableState?
+        /// The reason for the current state of the route table.
+        public var stateReason: Swift.String?
+        /// The tags assigned to the route table.
+        public var tags: [EC2ClientTypes.Tag]?
+        /// The ID of the virtual edge network gateway that contains the route table.
+        public var virtualEdgeNetworkGatewayId: Swift.String?
+        /// The Amazon Resource Name (ARN) of the route table.
+        public var virtualEdgeNetworkGatewayRouteTableArn: Swift.String?
+        /// The ID of the route table.
+        public var virtualEdgeNetworkGatewayRouteTableId: Swift.String?
+
+        public init(
+            addressType: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAddressType? = nil,
+            availabilityZone: Swift.String? = nil,
+            availabilityZoneId: Swift.String? = nil,
+            ownerId: Swift.String? = nil,
+            state: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableState? = nil,
+            stateReason: Swift.String? = nil,
+            tags: [EC2ClientTypes.Tag]? = nil,
+            virtualEdgeNetworkGatewayId: Swift.String? = nil,
+            virtualEdgeNetworkGatewayRouteTableArn: Swift.String? = nil,
+            virtualEdgeNetworkGatewayRouteTableId: Swift.String? = nil
+        ) {
+            self.addressType = addressType
+            self.availabilityZone = availabilityZone
+            self.availabilityZoneId = availabilityZoneId
+            self.ownerId = ownerId
+            self.state = state
+            self.stateReason = stateReason
+            self.tags = tags
+            self.virtualEdgeNetworkGatewayId = virtualEdgeNetworkGatewayId
+            self.virtualEdgeNetworkGatewayRouteTableArn = virtualEdgeNetworkGatewayRouteTableArn
+            self.virtualEdgeNetworkGatewayRouteTableId = virtualEdgeNetworkGatewayRouteTableId
+        }
+    }
+}
+
+public struct CreateVirtualEdgeNetworkGatewayRouteTableOutput: Swift.Sendable {
+    /// Unique, case-sensitive identifier to ensure the idempotency of the request. Only returned if a client token was provided in the request.
+    public var clientToken: Swift.String?
+    /// Information about the virtual edge network gateway route table.
+    public var virtualEdgeNetworkGatewayRouteTable: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTable?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        virtualEdgeNetworkGatewayRouteTable: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTable? = nil
+    ) {
+        self.clientToken = clientToken
+        self.virtualEdgeNetworkGatewayRouteTable = virtualEdgeNetworkGatewayRouteTable
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes a route filter for a virtual edge network gateway route table association.
+    public struct VirtualEdgeNetworkGatewayRouteTableAssociationRouteFilterRequest: Swift.Sendable {
+        /// The maximum prefix length of routes that route server peers can advertise. Routes that are more specific are filtered out of the forwarding information base (FIB). For IPv4 route tables, the value must be between 12 and 28. For IPv6 route tables, the value must be between 44 and 64. If you don't specify a value, no maximum prefix length applies.
+        public var maxPrefixLength: Swift.Int?
+
+        public init(
+            maxPrefixLength: Swift.Int? = nil
+        ) {
+            self.maxPrefixLength = maxPrefixLength
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes the BGP options for routes advertised by route server peers in the associated secondary subnet.
+    public struct VirtualEdgeNetworkGatewayRouteTableAssociationBgpOptionsRequest: Swift.Sendable {
+        /// The route filter for routes that route server peers advertise.
+        public var routeFilter: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociationRouteFilterRequest?
+        /// Indicates whether to propagate routes that route server peers advertise to the forwarding information base (FIB). If false, route server peers can establish BGP sessions and their routes are added to the routing information base (RIB), but the routes are filtered out of the FIB. The default is true.
+        public var routePropagationEnabled: Swift.Bool?
+
+        public init(
+            routeFilter: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociationRouteFilterRequest? = nil,
+            routePropagationEnabled: Swift.Bool? = nil
+        ) {
+            self.routeFilter = routeFilter
+            self.routePropagationEnabled = routePropagationEnabled
+        }
+    }
+}
+
+public struct CreateVirtualEdgeNetworkGatewayRouteTableAssociationInput: Swift.Sendable {
+    /// The BGP options for routes advertised by route server peers in the secondary subnet.
+    public var bgpOptions: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociationBgpOptionsRequest?
+    /// Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see [Ensure Idempotency](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html).
+    public var clientToken: Swift.String?
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The ID of the secondary subnet.
+    /// This member is required.
+    public var secondarySubnetId: Swift.String?
+    /// The tags to assign to the virtual edge network gateway route table association.
+    public var tagSpecifications: [EC2ClientTypes.TagSpecification]?
+    /// The ID of the virtual edge network gateway route table.
+    /// This member is required.
+    public var virtualEdgeNetworkGatewayRouteTableId: Swift.String?
+
+    public init(
+        bgpOptions: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociationBgpOptionsRequest? = nil,
+        clientToken: Swift.String? = nil,
+        dryRun: Swift.Bool? = nil,
+        secondarySubnetId: Swift.String? = nil,
+        tagSpecifications: [EC2ClientTypes.TagSpecification]? = nil,
+        virtualEdgeNetworkGatewayRouteTableId: Swift.String? = nil
+    ) {
+        self.bgpOptions = bgpOptions
+        self.clientToken = clientToken
+        self.dryRun = dryRun
+        self.secondarySubnetId = secondarySubnetId
+        self.tagSpecifications = tagSpecifications
+        self.virtualEdgeNetworkGatewayRouteTableId = virtualEdgeNetworkGatewayRouteTableId
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes a route filter for a virtual edge network gateway route table association.
+    public struct VirtualEdgeNetworkGatewayRouteTableAssociationRouteFilter: Swift.Sendable {
+        /// The maximum prefix length of routes that route server peers can advertise. Routes that are more specific are filtered out of the forwarding information base (FIB).
+        public var maxPrefixLength: Swift.Int?
+
+        public init(
+            maxPrefixLength: Swift.Int? = nil
+        ) {
+            self.maxPrefixLength = maxPrefixLength
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes the BGP options for routes advertised by route server peers in the associated secondary subnet.
+    public struct VirtualEdgeNetworkGatewayRouteTableAssociationBgpOptions: Swift.Sendable {
+        /// The route filter for routes that route server peers advertise.
+        public var routeFilter: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociationRouteFilter?
+        /// Indicates whether routes that route server peers advertise are propagated to the forwarding information base (FIB).
+        public var routePropagationEnabled: Swift.Bool?
+
+        public init(
+            routeFilter: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociationRouteFilter? = nil,
+            routePropagationEnabled: Swift.Bool? = nil
+        ) {
+            self.routeFilter = routeFilter
+            self.routePropagationEnabled = routePropagationEnabled
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum VirtualEdgeNetworkGatewayRouteTableAssociationState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case createComplete
+        case createFailed
+        case createInProgress
+        case deleteComplete
+        case deleteFailed
+        case deleteInProgress
+        case updateComplete
+        case updateFailed
+        case updateInProgress
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [VirtualEdgeNetworkGatewayRouteTableAssociationState] {
+            return [
+                .createComplete,
+                .createFailed,
+                .createInProgress,
+                .deleteComplete,
+                .deleteFailed,
+                .deleteInProgress,
+                .updateComplete,
+                .updateFailed,
+                .updateInProgress
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .createComplete: return "create-complete"
+            case .createFailed: return "create-failed"
+            case .createInProgress: return "create-in-progress"
+            case .deleteComplete: return "delete-complete"
+            case .deleteFailed: return "delete-failed"
+            case .deleteInProgress: return "delete-in-progress"
+            case .updateComplete: return "update-complete"
+            case .updateFailed: return "update-failed"
+            case .updateInProgress: return "update-in-progress"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes an association between a virtual edge network gateway route table and a secondary subnet.
+    public struct VirtualEdgeNetworkGatewayRouteTableAssociation: Swift.Sendable {
+        /// The Availability Zone of the association.
+        public var availabilityZone: Swift.String?
+        /// The ID of the Availability Zone of the association.
+        public var availabilityZoneId: Swift.String?
+        /// The BGP options for routes advertised by route server peers in the secondary subnet.
+        public var bgpOptions: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociationBgpOptions?
+        /// The ID of the Amazon Web Services account that owns the association.
+        public var ownerId: Swift.String?
+        /// The ID of the secondary subnet.
+        public var secondarySubnetId: Swift.String?
+        /// The state of the association.
+        public var state: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociationState?
+        /// The reason for the current state of the association.
+        public var stateReason: Swift.String?
+        /// The tags assigned to the association.
+        public var tags: [EC2ClientTypes.Tag]?
+        /// The Amazon Resource Name (ARN) of the association.
+        public var virtualEdgeNetworkGatewayRouteTableAssociationArn: Swift.String?
+        /// The ID of the association.
+        public var virtualEdgeNetworkGatewayRouteTableAssociationId: Swift.String?
+        /// The ID of the virtual edge network gateway route table.
+        public var virtualEdgeNetworkGatewayRouteTableId: Swift.String?
+
+        public init(
+            availabilityZone: Swift.String? = nil,
+            availabilityZoneId: Swift.String? = nil,
+            bgpOptions: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociationBgpOptions? = nil,
+            ownerId: Swift.String? = nil,
+            secondarySubnetId: Swift.String? = nil,
+            state: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociationState? = nil,
+            stateReason: Swift.String? = nil,
+            tags: [EC2ClientTypes.Tag]? = nil,
+            virtualEdgeNetworkGatewayRouteTableAssociationArn: Swift.String? = nil,
+            virtualEdgeNetworkGatewayRouteTableAssociationId: Swift.String? = nil,
+            virtualEdgeNetworkGatewayRouteTableId: Swift.String? = nil
+        ) {
+            self.availabilityZone = availabilityZone
+            self.availabilityZoneId = availabilityZoneId
+            self.bgpOptions = bgpOptions
+            self.ownerId = ownerId
+            self.secondarySubnetId = secondarySubnetId
+            self.state = state
+            self.stateReason = stateReason
+            self.tags = tags
+            self.virtualEdgeNetworkGatewayRouteTableAssociationArn = virtualEdgeNetworkGatewayRouteTableAssociationArn
+            self.virtualEdgeNetworkGatewayRouteTableAssociationId = virtualEdgeNetworkGatewayRouteTableAssociationId
+            self.virtualEdgeNetworkGatewayRouteTableId = virtualEdgeNetworkGatewayRouteTableId
+        }
+    }
+}
+
+public struct CreateVirtualEdgeNetworkGatewayRouteTableAssociationOutput: Swift.Sendable {
+    /// Unique, case-sensitive identifier to ensure the idempotency of the request. Only returned if a client token was provided in the request.
+    public var clientToken: Swift.String?
+    /// Information about the virtual edge network gateway route table association.
+    public var virtualEdgeNetworkGatewayRouteTableAssociation: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociation?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        virtualEdgeNetworkGatewayRouteTableAssociation: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociation? = nil
+    ) {
+        self.clientToken = clientToken
+        self.virtualEdgeNetworkGatewayRouteTableAssociation = virtualEdgeNetworkGatewayRouteTableAssociation
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes the Bidirectional Forwarding Detection (BFD) configuration for a virtual edge network route server peer.
+    public struct VirtualEdgeNetworkRouteServerPeerBfdConfigurationRequest: Swift.Sendable {
+        /// The minimum interval, in milliseconds, between BFD control packets. Valid values are from 100 to 30000. The default is 100.
+        public var duration: Swift.Int?
+        /// The number of consecutive BFD control packets that can be missed before the peer is considered unavailable. Valid values are from 3 to 10. The default is 3.
+        public var multiplier: Swift.Int?
+
+        public init(
+            duration: Swift.Int? = nil,
+            multiplier: Swift.Int? = nil
+        ) {
+            self.duration = duration
+            self.multiplier = multiplier
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum VirtualEdgeNetworkRouteServerPeerLivenessDetection: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case bfd
+        case bgpKeepalive
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [VirtualEdgeNetworkRouteServerPeerLivenessDetection] {
+            return [
+                .bfd,
+                .bgpKeepalive
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .bfd: return "bfd"
+            case .bgpKeepalive: return "bgp-keepalive"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes the BGP options for a virtual edge network route server peer.
+    public struct VirtualEdgeNetworkRouteServerPeerBgpOptionsRequest: Swift.Sendable {
+        /// The BFD configuration for the peer. You can specify this only when PeerLivenessDetection is bfd.
+        public var bfdConfiguration: EC2ClientTypes.VirtualEdgeNetworkRouteServerPeerBfdConfigurationRequest?
+        /// The autonomous system number (ASN) of the peer. The ASN must be a private ASN in the range 64512-65534 or 4200000000-4294967294.
+        /// This member is required.
+        public var peerAsn: Swift.Int?
+        /// The method used to detect whether the peer is available. The default is bgp-keepalive.
+        public var peerLivenessDetection: EC2ClientTypes.VirtualEdgeNetworkRouteServerPeerLivenessDetection?
+
+        public init(
+            bfdConfiguration: EC2ClientTypes.VirtualEdgeNetworkRouteServerPeerBfdConfigurationRequest? = nil,
+            peerAsn: Swift.Int? = nil,
+            peerLivenessDetection: EC2ClientTypes.VirtualEdgeNetworkRouteServerPeerLivenessDetection? = nil
+        ) {
+            self.bfdConfiguration = bfdConfiguration
+            self.peerAsn = peerAsn
+            self.peerLivenessDetection = peerLivenessDetection
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum VirtualEdgeNetworkRouteServerPeerEndpoint: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case endpoint1
+        case endpoint2
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [VirtualEdgeNetworkRouteServerPeerEndpoint] {
+            return [
+                .endpoint1,
+                .endpoint2
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .endpoint1: return "endpoint-1"
+            case .endpoint2: return "endpoint-2"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct CreateVirtualEdgeNetworkRouteServerPeerInput: Swift.Sendable {
+    /// The autonomous system number (ASN) for the Amazon side of the BGP session. The ASN must be a private ASN in the range 64512-65534 or 4200000000-4294967294.
+    /// This member is required.
+    public var amazonSideAsn: Swift.Int?
+    /// The BGP options for the route server peer.
+    /// This member is required.
+    public var bgpOptions: EC2ClientTypes.VirtualEdgeNetworkRouteServerPeerBgpOptionsRequest?
+    /// Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see [Ensure Idempotency](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html).
+    public var clientToken: Swift.String?
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The IPv4 CIDR block of the instance IP addresses that are authorized to establish BGP sessions with the route server endpoint. Specify Ipv4PeerAddressRange for an IPv4 secondary subnet or Ipv6PeerAddressRange for an IPv6 secondary subnet, but not both. The range must be within the CIDR block of the secondary subnet and must not include the subnet's reserved IP addresses. It must not overlap the peer address range of another route server peer on the same route server endpoint. Route server peers on different endpoints can use the same range, which is the expected configuration for a redundant pair.
+    public var ipv4PeerAddressRange: Swift.String?
+    /// The IPv6 CIDR block of the instance IP addresses that are authorized to establish BGP sessions with the route server endpoint. Specify Ipv4PeerAddressRange for an IPv4 secondary subnet or Ipv6PeerAddressRange for an IPv6 secondary subnet, but not both. The range must be within the CIDR block of the secondary subnet and must not include the subnet's reserved IP addresses. It must not overlap the peer address range of another route server peer on the same route server endpoint. Route server peers on different endpoints can use the same range, which is the expected configuration for a redundant pair.
+    public var ipv6PeerAddressRange: Swift.String?
+    /// The route server endpoint in the secondary subnet to peer with. Each route server peer connects to one endpoint, and each endpoint is an independent BGP speaker. For redundancy, create a route server peer for each endpoint, with the same peer address range, ASNs, and BGP options. If you create a peer for only one endpoint, BGP sessions to the other endpoint don't come up and you have no route server redundancy.
+    public var routeServerEndpoint: EC2ClientTypes.VirtualEdgeNetworkRouteServerPeerEndpoint?
+    /// The ID of the secondary subnet in which to create the route server peer.
+    /// This member is required.
+    public var secondarySubnetId: Swift.String?
+    /// The tags to assign to the route server peer.
+    public var tagSpecifications: [EC2ClientTypes.TagSpecification]?
+
+    public init(
+        amazonSideAsn: Swift.Int? = nil,
+        bgpOptions: EC2ClientTypes.VirtualEdgeNetworkRouteServerPeerBgpOptionsRequest? = nil,
+        clientToken: Swift.String? = nil,
+        dryRun: Swift.Bool? = nil,
+        ipv4PeerAddressRange: Swift.String? = nil,
+        ipv6PeerAddressRange: Swift.String? = nil,
+        routeServerEndpoint: EC2ClientTypes.VirtualEdgeNetworkRouteServerPeerEndpoint? = nil,
+        secondarySubnetId: Swift.String? = nil,
+        tagSpecifications: [EC2ClientTypes.TagSpecification]? = nil
+    ) {
+        self.amazonSideAsn = amazonSideAsn
+        self.bgpOptions = bgpOptions
+        self.clientToken = clientToken
+        self.dryRun = dryRun
+        self.ipv4PeerAddressRange = ipv4PeerAddressRange
+        self.ipv6PeerAddressRange = ipv6PeerAddressRange
+        self.routeServerEndpoint = routeServerEndpoint
+        self.secondarySubnetId = secondarySubnetId
+        self.tagSpecifications = tagSpecifications
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes the Bidirectional Forwarding Detection (BFD) configuration for a virtual edge network route server peer.
+    public struct VirtualEdgeNetworkRouteServerPeerBfdConfiguration: Swift.Sendable {
+        /// The minimum interval, in milliseconds, between BFD control packets.
+        public var duration: Swift.Int?
+        /// The number of consecutive BFD control packets that can be missed before the peer is considered unavailable.
+        public var multiplier: Swift.Int?
+
+        public init(
+            duration: Swift.Int? = nil,
+            multiplier: Swift.Int? = nil
+        ) {
+            self.duration = duration
+            self.multiplier = multiplier
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes the BGP options for a virtual edge network route server peer.
+    public struct VirtualEdgeNetworkRouteServerPeerBgpOptions: Swift.Sendable {
+        /// The BFD configuration for the peer.
+        public var bfdConfiguration: EC2ClientTypes.VirtualEdgeNetworkRouteServerPeerBfdConfiguration?
+        /// The autonomous system number (ASN) of the peer.
+        public var peerAsn: Swift.Int?
+        /// The method used to detect whether the peer is available.
+        public var peerLivenessDetection: EC2ClientTypes.VirtualEdgeNetworkRouteServerPeerLivenessDetection?
+
+        public init(
+            bfdConfiguration: EC2ClientTypes.VirtualEdgeNetworkRouteServerPeerBfdConfiguration? = nil,
+            peerAsn: Swift.Int? = nil,
+            peerLivenessDetection: EC2ClientTypes.VirtualEdgeNetworkRouteServerPeerLivenessDetection? = nil
+        ) {
+            self.bfdConfiguration = bfdConfiguration
+            self.peerAsn = peerAsn
+            self.peerLivenessDetection = peerLivenessDetection
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum VirtualEdgeNetworkRouteServerPeerState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case createComplete
+        case createFailed
+        case createInProgress
+        case deleteComplete
+        case deleteFailed
+        case deleteInProgress
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [VirtualEdgeNetworkRouteServerPeerState] {
+            return [
+                .createComplete,
+                .createFailed,
+                .createInProgress,
+                .deleteComplete,
+                .deleteFailed,
+                .deleteInProgress
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .createComplete: return "create-complete"
+            case .createFailed: return "create-failed"
+            case .createInProgress: return "create-in-progress"
+            case .deleteComplete: return "delete-complete"
+            case .deleteFailed: return "delete-failed"
+            case .deleteInProgress: return "delete-in-progress"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes a virtual edge network route server peer. Routes that your instances advertise over its BGP sessions are added to the routing information base (RIB) of the associated gateway route table.
+    public struct VirtualEdgeNetworkRouteServerPeer: Swift.Sendable {
+        /// The autonomous system number (ASN) for the Amazon side of the BGP session.
+        public var amazonSideAsn: Swift.Int?
+        /// The Availability Zone of the route server peer.
+        public var availabilityZone: Swift.String?
+        /// The ID of the Availability Zone of the route server peer.
+        public var availabilityZoneId: Swift.String?
+        /// The BGP options for the route server peer.
+        public var bgpOptions: EC2ClientTypes.VirtualEdgeNetworkRouteServerPeerBgpOptions?
+        /// The IPv4 CIDR block of the instance IP addresses that are authorized to establish BGP sessions with the route server endpoint.
+        public var ipv4PeerAddressRange: Swift.String?
+        /// The IPv6 CIDR block of the instance IP addresses that are authorized to establish BGP sessions with the route server endpoint.
+        public var ipv6PeerAddressRange: Swift.String?
+        /// The ID of the Amazon Web Services account that owns the route server peer.
+        public var ownerId: Swift.String?
+        /// The route server endpoint that the route server peer connects to.
+        public var routeServerEndpoint: EC2ClientTypes.VirtualEdgeNetworkRouteServerPeerEndpoint?
+        /// The ID of the secondary subnet.
+        public var secondarySubnetId: Swift.String?
+        /// The state of the route server peer.
+        public var state: EC2ClientTypes.VirtualEdgeNetworkRouteServerPeerState?
+        /// The reason for the current state of the route server peer.
+        public var stateReason: Swift.String?
+        /// The tags assigned to the route server peer.
+        public var tags: [EC2ClientTypes.Tag]?
+        /// The Amazon Resource Name (ARN) of the route server peer.
+        public var virtualEdgeNetworkRouteServerPeerArn: Swift.String?
+        /// The ID of the route server peer.
+        public var virtualEdgeNetworkRouteServerPeerId: Swift.String?
+
+        public init(
+            amazonSideAsn: Swift.Int? = nil,
+            availabilityZone: Swift.String? = nil,
+            availabilityZoneId: Swift.String? = nil,
+            bgpOptions: EC2ClientTypes.VirtualEdgeNetworkRouteServerPeerBgpOptions? = nil,
+            ipv4PeerAddressRange: Swift.String? = nil,
+            ipv6PeerAddressRange: Swift.String? = nil,
+            ownerId: Swift.String? = nil,
+            routeServerEndpoint: EC2ClientTypes.VirtualEdgeNetworkRouteServerPeerEndpoint? = nil,
+            secondarySubnetId: Swift.String? = nil,
+            state: EC2ClientTypes.VirtualEdgeNetworkRouteServerPeerState? = nil,
+            stateReason: Swift.String? = nil,
+            tags: [EC2ClientTypes.Tag]? = nil,
+            virtualEdgeNetworkRouteServerPeerArn: Swift.String? = nil,
+            virtualEdgeNetworkRouteServerPeerId: Swift.String? = nil
+        ) {
+            self.amazonSideAsn = amazonSideAsn
+            self.availabilityZone = availabilityZone
+            self.availabilityZoneId = availabilityZoneId
+            self.bgpOptions = bgpOptions
+            self.ipv4PeerAddressRange = ipv4PeerAddressRange
+            self.ipv6PeerAddressRange = ipv6PeerAddressRange
+            self.ownerId = ownerId
+            self.routeServerEndpoint = routeServerEndpoint
+            self.secondarySubnetId = secondarySubnetId
+            self.state = state
+            self.stateReason = stateReason
+            self.tags = tags
+            self.virtualEdgeNetworkRouteServerPeerArn = virtualEdgeNetworkRouteServerPeerArn
+            self.virtualEdgeNetworkRouteServerPeerId = virtualEdgeNetworkRouteServerPeerId
+        }
+    }
+}
+
+public struct CreateVirtualEdgeNetworkRouteServerPeerOutput: Swift.Sendable {
+    /// Unique, case-sensitive identifier to ensure the idempotency of the request. Only returned if a client token was provided in the request.
+    public var clientToken: Swift.String?
+    /// Information about the route server peer.
+    public var virtualEdgeNetworkRouteServerPeer: EC2ClientTypes.VirtualEdgeNetworkRouteServerPeer?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        virtualEdgeNetworkRouteServerPeer: EC2ClientTypes.VirtualEdgeNetworkRouteServerPeer? = nil
+    ) {
+        self.clientToken = clientToken
+        self.virtualEdgeNetworkRouteServerPeer = virtualEdgeNetworkRouteServerPeer
+    }
+}
+
 public struct CreateVolumeInput: Swift.Sendable {
-    /// The ID of the Availability Zone in which to create the volume. For example, us-east-1a. Either AvailabilityZone or AvailabilityZoneId must be specified, but not both.
+    /// The name of the Availability Zone in which to create the volume. For example, us-east-1a. Either AvailabilityZone or AvailabilityZoneId must be specified, but not both.
     public var availabilityZone: Swift.String?
     /// The ID of the Availability Zone in which to create the volume. For example, use1-az1. Either AvailabilityZone or AvailabilityZoneId must be specified, but not both.
     public var availabilityZoneId: Swift.String?
@@ -37533,13 +41322,17 @@ public struct CreateVolumeInput: Swift.Sendable {
     public var dryRun: Swift.Bool?
     /// Indicates whether the volume should be encrypted. The effect of setting the encryption state to true depends on the volume origin (new or from a snapshot), starting encryption state, ownership, and whether encryption by default is enabled. For more information, see [Encryption by default](https://docs.aws.amazon.com/ebs/latest/userguide/work-with-ebs-encr.html#encryption-by-default) in the Amazon EBS User Guide. Encrypted Amazon EBS volumes must be attached to instances that support Amazon EBS encryption. For more information, see [Supported instance types](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-encryption-requirements.html#ebs-encryption_supported_instances).
     public var encrypted: Swift.Bool?
-    /// The number of I/O operations per second (IOPS) to provision for the volume. Required for io1 and io2 volumes. Optional for gp3 volumes. Omit for all other volume types. Valid ranges:
+    /// The number of I/O operations per second (IOPS) to provision for the volume. Required for io1, io2, and io2a volumes. Optional for gp3 and gp3a volumes. Omit for all other volume types. Valid ranges:
     ///
     /// * gp3: 3,000 (default) - 80,000 IOPS
+    ///
+    /// * gp3a: 1,000 - 80,000 IOPS. Default: 3,000
     ///
     /// * io1: 100 - 64,000 IOPS
     ///
     /// * io2: 100 - 256,000 IOPS
+    ///
+    /// * io2a: 100 - 256,000 IOPS
     ///
     ///
     /// [Instances built on the Nitro System](https://docs.aws.amazon.com/ec2/latest/instancetypes/ec2-nitro-instances.html) can support up to 256,000 IOPS. Other instances can support up to 32,000 IOPS.
@@ -37557,8 +41350,10 @@ public struct CreateVolumeInput: Swift.Sendable {
     ///
     /// Amazon Web Services authenticates the KMS key asynchronously. Therefore, if you specify an ID, alias, or ARN that is not valid, the action can appear to complete, but eventually fails.
     public var kmsKeyId: Swift.String?
-    /// Indicates whether to enable Amazon EBS Multi-Attach. If you enable Multi-Attach, you can attach the volume to up to 16 [Instances built on the Nitro System](https://docs.aws.amazon.com/ec2/latest/instancetypes/ec2-nitro-instances.html) in the same Availability Zone. This parameter is supported with io1 and io2 volumes only. For more information, see [ Amazon EBS Multi-Attach](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes-multi.html) in the Amazon EBS User Guide.
+    /// Indicates whether to enable Amazon EBS Multi-Attach. If you enable Multi-Attach, you can attach the volume to up to 16 [Instances built on the Nitro System](https://docs.aws.amazon.com/ec2/latest/instancetypes/ec2-nitro-instances.html) in the same Availability Zone. This parameter is supported with io1, io2, and io2a volumes only. For more information, see [ Amazon EBS Multi-Attach](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes-multi.html) in the Amazon EBS User Guide.
     public var multiAttachEnabled: Swift.Bool?
+    /// The Multi-Availability Zone configuration for the volume. To create a Multi-Availability Zone volume, specify the configuration type and the standby Availability Zone.
+    public var multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfigurationRequest?
     /// Reserved for internal use.
     public var `operator`: EC2ClientTypes.OperatorRequest?
     /// The Amazon Resource Name (ARN) of the Outpost on which to create the volume. If you intend to use a volume with an instance running on an outpost, then you must create the volume on the same outpost as the instance. You can't use a volume created in an Amazon Web Services Region with an instance on an Amazon Web Services outpost, or the other way around.
@@ -37569,9 +41364,13 @@ public struct CreateVolumeInput: Swift.Sendable {
     ///
     /// * gp3: 1 - 65,536 GiB
     ///
+    /// * gp3a: 1 - 65,536 GiB
+    ///
     /// * io1: 4 - 16,384 GiB
     ///
     /// * io2: 4 - 65,536 GiB
+    ///
+    /// * io2a: 4 - 65,536 GiB
     ///
     /// * st1 and sc1: 125 - 16,384 GiB
     ///
@@ -37581,8 +41380,14 @@ public struct CreateVolumeInput: Swift.Sendable {
     public var snapshotId: Swift.String?
     /// The tags to apply to the volume during creation.
     public var tagSpecifications: [EC2ClientTypes.TagSpecification]?
-    /// The throughput to provision for the volume, in MiB/s. Supported for gp3 volumes only. Omit for all other volume types. Valid Range: 125 - 2000 MiB/s
+    /// The throughput to provision for the volume, in MiB/s. Supported for gp3 and gp3a volumes only. Omit for all other volume types. Valid Range: 125 - 2000 MiB/s
     public var throughput: Swift.Int?
+    /// Specifies whether the volume reports TRIM support to the operating system when the volume is attached to an EC2 instance. Amazon EBS applies this intent only when the volume attaches to an EC2 instance, and TRIM support on the volume stays the same for the life of the attachment. To check whether an attached volume is reporting TRIM support, use TrimState in the attachments of the volume using DescribeVolumes. Volumes created from a snapshot don't inherit the source volume's setting. For more information, see [Amazon EBS TRIM](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-trim.html) in the Amazon EBS User Guide. If you omit this parameter, the default is enabled for gp3a and io2a volumes, and disabled for gp2, gp3, io1, io2, sc1, and st1 volumes. Valid values:
+    ///
+    /// * enabled: The volume reports TRIM support to the operating system.
+    ///
+    /// * disabled: The volume does not report TRIM support to the operating system.
+    public var trimOnAttach: EC2ClientTypes.TrimOnAttach?
     /// Specifies the Amazon EBS Provisioned Rate for Volume Initialization (volume initialization rate), in MiB/s, at which to download the snapshot blocks from Amazon S3 to the volume. This is also known as volume initialization. Specifying a volume initialization rate ensures that the volume is initialized at a predictable and consistent rate after creation. This parameter is supported only for volumes created from snapshots. Omit this parameter if:
     ///
     /// * You want to create the volume using fast snapshot restore. You must specify a snapshot that is enabled for fast snapshot restore. In this case, the volume is fully initialized at creation. If you specify a snapshot that is enabled for fast snapshot restore and a volume initialization rate, the volume will be initialized at the specified rate instead of fast snapshot restore.
@@ -37592,11 +41397,17 @@ public struct CreateVolumeInput: Swift.Sendable {
     ///
     /// For more information, see [ Initialize Amazon EBS volumes](https://docs.aws.amazon.com/ebs/latest/userguide/initalize-volume.html) in the Amazon EC2 User Guide. Valid range: 100 - 300 MiB/s
     public var volumeInitializationRate: Swift.Int?
+    /// Reserved for future use.
+    public var volumePlacement: EC2ClientTypes.VolumePlacement?
     /// The volume type. This parameter can be one of the following values:
     ///
     /// * General Purpose SSD: gp2 | gp3
     ///
+    /// * General Purpose Adaptive SSD: gp3a
+    ///
     /// * Provisioned IOPS SSD: io1 | io2
+    ///
+    /// * Provisioned IOPS Adaptive SSD: io2a
     ///
     /// * Throughput Optimized HDD: st1
     ///
@@ -37617,13 +41428,16 @@ public struct CreateVolumeInput: Swift.Sendable {
         iops: Swift.Int? = nil,
         kmsKeyId: Swift.String? = nil,
         multiAttachEnabled: Swift.Bool? = nil,
+        multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfigurationRequest? = nil,
         `operator`: EC2ClientTypes.OperatorRequest? = nil,
         outpostArn: Swift.String? = nil,
         size: Swift.Int? = nil,
         snapshotId: Swift.String? = nil,
         tagSpecifications: [EC2ClientTypes.TagSpecification]? = nil,
         throughput: Swift.Int? = nil,
+        trimOnAttach: EC2ClientTypes.TrimOnAttach? = nil,
         volumeInitializationRate: Swift.Int? = nil,
+        volumePlacement: EC2ClientTypes.VolumePlacement? = nil,
         volumeType: EC2ClientTypes.VolumeType? = nil
     ) {
         self.availabilityZone = availabilityZone
@@ -37634,13 +41448,16 @@ public struct CreateVolumeInput: Swift.Sendable {
         self.iops = iops
         self.kmsKeyId = kmsKeyId
         self.multiAttachEnabled = multiAttachEnabled
+        self.multiAvailabilityZoneConfiguration = multiAvailabilityZoneConfiguration
         self.`operator` = `operator`
         self.outpostArn = outpostArn
         self.size = size
         self.snapshotId = snapshotId
         self.tagSpecifications = tagSpecifications
         self.throughput = throughput
+        self.trimOnAttach = trimOnAttach
         self.volumeInitializationRate = volumeInitializationRate
+        self.volumePlacement = volumePlacement
         self.volumeType = volumeType
     }
 }
@@ -37659,12 +41476,14 @@ public struct CreateVolumeOutput: Swift.Sendable {
     public var encrypted: Swift.Bool?
     /// This parameter is not returned by CreateVolume. Indicates whether the volume was created using fast snapshot restore.
     public var fastRestored: Swift.Bool?
-    /// The number of I/O operations per second (IOPS). For gp3, io1, and io2 volumes, this represents the number of IOPS that are provisioned for the volume. For gp2 volumes, this represents the baseline performance of the volume and the rate at which the volume accumulates I/O credits for bursting.
+    /// The number of I/O operations per second (IOPS). For gp3, gp3a, io1, io2, and io2a volumes, this represents the number of IOPS that are provisioned for the volume. For gp2 volumes, this represents the baseline performance of the volume and the rate at which the volume accumulates I/O credits for bursting.
     public var iops: Swift.Int?
     /// The Amazon Resource Name (ARN) of the KMS key that was used to protect the volume encryption key for the volume.
     public var kmsKeyId: Swift.String?
     /// Indicates whether Amazon EBS Multi-Attach is enabled.
     public var multiAttachEnabled: Swift.Bool?
+    /// The Multi-Availability Zone configuration of the volume. Returned only for Multi-Availability Zone volumes.
+    public var multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration?
     /// The service provider that manages the volume.
     public var `operator`: EC2ClientTypes.OperatorResponse?
     /// The Amazon Resource Name (ARN) of the Outpost.
@@ -37685,12 +41504,20 @@ public struct CreateVolumeOutput: Swift.Sendable {
     public var tags: [EC2ClientTypes.Tag]?
     /// The throughput that the volume supports, in MiB/s.
     public var throughput: Swift.Int?
+    /// Specifies whether the volume reports TRIM support to the operating system when the volume is attached to an EC2 instance. Amazon EBS applies this intent only when the volume attaches to an EC2 instance, and TRIM support on the volume stays the same for the life of the attachment. To check whether an attached volume is reporting TRIM support, use TrimState in the attachments of the volume. Volumes created from a snapshot don't inherit the source volume's setting. For more information, see [Amazon EBS TRIM](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-trim.html) in the Amazon EBS User Guide. Valid values:
+    ///
+    /// * enabled: The volume reports TRIM support to the operating system.
+    ///
+    /// * disabled: The volume does not report TRIM support to the operating system.
+    public var trimOnAttach: EC2ClientTypes.TrimOnAttach?
     /// The Amazon Resource Name (ARN) of the volume.
     public var volumeArn: Swift.String?
     /// The ID of the volume.
     public var volumeId: Swift.String?
     /// The Amazon EBS Provisioned Rate for Volume Initialization (volume initialization rate) specified for the volume during creation, in MiB/s. If no volume initialization rate was specified, the value is null.
     public var volumeInitializationRate: Swift.Int?
+    /// Reserved for future use.
+    public var volumePlacement: EC2ClientTypes.VolumePlacementResponse?
     /// The volume type.
     public var volumeType: EC2ClientTypes.VolumeType?
 
@@ -37704,6 +41531,7 @@ public struct CreateVolumeOutput: Swift.Sendable {
         iops: Swift.Int? = nil,
         kmsKeyId: Swift.String? = nil,
         multiAttachEnabled: Swift.Bool? = nil,
+        multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration? = nil,
         `operator`: EC2ClientTypes.OperatorResponse? = nil,
         outpostArn: Swift.String? = nil,
         ownerId: Swift.String? = nil,
@@ -37714,9 +41542,11 @@ public struct CreateVolumeOutput: Swift.Sendable {
         state: EC2ClientTypes.VolumeState? = nil,
         tags: [EC2ClientTypes.Tag]? = nil,
         throughput: Swift.Int? = nil,
+        trimOnAttach: EC2ClientTypes.TrimOnAttach? = nil,
         volumeArn: Swift.String? = nil,
         volumeId: Swift.String? = nil,
         volumeInitializationRate: Swift.Int? = nil,
+        volumePlacement: EC2ClientTypes.VolumePlacementResponse? = nil,
         volumeType: EC2ClientTypes.VolumeType? = nil
     ) {
         self.attachments = attachments
@@ -37728,6 +41558,7 @@ public struct CreateVolumeOutput: Swift.Sendable {
         self.iops = iops
         self.kmsKeyId = kmsKeyId
         self.multiAttachEnabled = multiAttachEnabled
+        self.multiAvailabilityZoneConfiguration = multiAvailabilityZoneConfiguration
         self.`operator` = `operator`
         self.outpostArn = outpostArn
         self.ownerId = ownerId
@@ -37738,9 +41569,11 @@ public struct CreateVolumeOutput: Swift.Sendable {
         self.state = state
         self.tags = tags
         self.throughput = throughput
+        self.trimOnAttach = trimOnAttach
         self.volumeArn = volumeArn
         self.volumeId = volumeId
         self.volumeInitializationRate = volumeInitializationRate
+        self.volumePlacement = volumePlacement
         self.volumeType = volumeType
     }
 }
@@ -37778,10 +41611,14 @@ extension EC2ClientTypes {
 
     /// Describes the configuration settings for VPC Encryption Control. For more information, see [Enforce VPC encryption in transit](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-encryption-controls.html) in the Amazon VPC User Guide.
     public struct VpcEncryptionControlConfiguration: Swift.Sendable {
+        /// Specifies whether to exclude Amazon API Gateway V2 traffic from encryption enforcement.
+        public var apiGatewayV2Exclusion: EC2ClientTypes.VpcEncryptionControlExclusionStateInput?
         /// Specifies whether to exclude egress-only internet gateway traffic from encryption enforcement.
         public var egressOnlyInternetGatewayExclusion: EC2ClientTypes.VpcEncryptionControlExclusionStateInput?
         /// Specifies whether to exclude Elastic File System traffic from encryption enforcement.
         public var elasticFileSystemExclusion: EC2ClientTypes.VpcEncryptionControlExclusionStateInput?
+        /// Specifies whether to exclude Amazon Web Services Global Accelerator traffic from encryption enforcement.
+        public var globalAcceleratorExclusion: EC2ClientTypes.VpcEncryptionControlExclusionStateInput?
         /// Specifies whether to exclude internet gateway traffic from encryption enforcement.
         public var internetGatewayExclusion: EC2ClientTypes.VpcEncryptionControlExclusionStateInput?
         /// Specifies whether to exclude Lambda function traffic from encryption enforcement.
@@ -37799,8 +41636,10 @@ extension EC2ClientTypes {
         public var vpcPeeringExclusion: EC2ClientTypes.VpcEncryptionControlExclusionStateInput?
 
         public init(
+            apiGatewayV2Exclusion: EC2ClientTypes.VpcEncryptionControlExclusionStateInput? = nil,
             egressOnlyInternetGatewayExclusion: EC2ClientTypes.VpcEncryptionControlExclusionStateInput? = nil,
             elasticFileSystemExclusion: EC2ClientTypes.VpcEncryptionControlExclusionStateInput? = nil,
+            globalAcceleratorExclusion: EC2ClientTypes.VpcEncryptionControlExclusionStateInput? = nil,
             internetGatewayExclusion: EC2ClientTypes.VpcEncryptionControlExclusionStateInput? = nil,
             lambdaExclusion: EC2ClientTypes.VpcEncryptionControlExclusionStateInput? = nil,
             mode: EC2ClientTypes.VpcEncryptionControlMode? = nil,
@@ -37809,8 +41648,10 @@ extension EC2ClientTypes {
             vpcLatticeExclusion: EC2ClientTypes.VpcEncryptionControlExclusionStateInput? = nil,
             vpcPeeringExclusion: EC2ClientTypes.VpcEncryptionControlExclusionStateInput? = nil
         ) {
+            self.apiGatewayV2Exclusion = apiGatewayV2Exclusion
             self.egressOnlyInternetGatewayExclusion = egressOnlyInternetGatewayExclusion
             self.elasticFileSystemExclusion = elasticFileSystemExclusion
+            self.globalAcceleratorExclusion = globalAcceleratorExclusion
             self.internetGatewayExclusion = internetGatewayExclusion
             self.lambdaExclusion = lambdaExclusion
             self.mode = mode
@@ -39192,6 +43033,30 @@ public struct CreateVpcEndpointServiceConfigurationOutput: Swift.Sendable {
     }
 }
 
+extension EC2ClientTypes {
+
+    /// The VPC peering connection options to apply to the requester VPC when you create a VPC peering connection.
+    public struct CreatePeeringConnectionOptionsRequest: Swift.Sendable {
+        /// Specifies whether you allow multipath resilience for the requester VPC. Multipath resilience is supported only for inter-Region VPC peering connections between supported Regions. It takes effect only when both the requester and the accepter allow it. Accepting the VPC peering connection request also allows multipath resilience for the accepter VPC. If you don't specify this parameter, the default is false.
+        public var allowMultipathResilience: Swift.Bool?
+        /// The multipath resilience mode. You can specify this parameter only if AllowMultipathResilience is true. The following value is valid:
+        ///
+        /// * always-on – Replicates traffic across multiple network paths while multipath resilience is in effect.
+        ///
+        ///
+        /// If AllowMultipathResilience is true and you don't specify a mode, the default is always-on.
+        public var multipathResilienceMode: EC2ClientTypes.MultipathResilienceMode?
+
+        public init(
+            allowMultipathResilience: Swift.Bool? = nil,
+            multipathResilienceMode: EC2ClientTypes.MultipathResilienceMode? = nil
+        ) {
+            self.allowMultipathResilience = allowMultipathResilience
+            self.multipathResilienceMode = multipathResilienceMode
+        }
+    }
+}
+
 public struct CreateVpcPeeringConnectionInput: Swift.Sendable {
     /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
     public var dryRun: Swift.Bool?
@@ -39201,6 +43066,8 @@ public struct CreateVpcPeeringConnectionInput: Swift.Sendable {
     public var peerRegion: Swift.String?
     /// The ID of the VPC with which you are creating the VPC peering connection. You must specify this parameter in the request.
     public var peerVpcId: Swift.String?
+    /// The VPC peering connection options to apply to the requester VPC.
+    public var requesterPeeringConnectionOptions: EC2ClientTypes.CreatePeeringConnectionOptionsRequest?
     /// The tags to assign to the peering connection.
     public var tagSpecifications: [EC2ClientTypes.TagSpecification]?
     /// The ID of the requester VPC. You must specify this parameter in the request.
@@ -39212,6 +43079,7 @@ public struct CreateVpcPeeringConnectionInput: Swift.Sendable {
         peerOwnerId: Swift.String? = nil,
         peerRegion: Swift.String? = nil,
         peerVpcId: Swift.String? = nil,
+        requesterPeeringConnectionOptions: EC2ClientTypes.CreatePeeringConnectionOptionsRequest? = nil,
         tagSpecifications: [EC2ClientTypes.TagSpecification]? = nil,
         vpcId: Swift.String? = nil
     ) {
@@ -39219,6 +43087,7 @@ public struct CreateVpcPeeringConnectionInput: Swift.Sendable {
         self.peerOwnerId = peerOwnerId
         self.peerRegion = peerRegion
         self.peerVpcId = peerVpcId
+        self.requesterPeeringConnectionOptions = requesterPeeringConnectionOptions
         self.tagSpecifications = tagSpecifications
         self.vpcId = vpcId
     }
@@ -39558,7 +43427,9 @@ extension EC2ClientTypes {
         public var ikeVersions: [EC2ClientTypes.IKEVersionsRequestListValue]?
         /// Options for logging VPN tunnel activity.
         public var logOptions: EC2ClientTypes.VpnTunnelLogOptionsSpecification?
-        /// One or more Diffie-Hellman group numbers that are permitted for the VPN tunnel for phase 1 IKE negotiations. Valid values: 2 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24
+        /// One or more additional key exchange rounds that are permitted for the VPN tunnel for phase 1 IKE negotiations. Additional key exchanges occur after the initial Diffie-Hellman exchange. Each round must have a unique round number. Additional key exchanges are supported only with IKEv2. You can't specify a required round if IKEVersions contains only ikev1.
+        public var phase1AdditionalKeyExchanges: [EC2ClientTypes.VpnAdditionalKeyExchangeRequest]?
+        /// One or more Diffie-Hellman group numbers that are permitted for the VPN tunnel for phase 1 IKE negotiations. Valid values: 2 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 35
         public var phase1DHGroupNumbers: [EC2ClientTypes.Phase1DHGroupNumbersRequestListValue]?
         /// One or more encryption algorithms that are permitted for the VPN tunnel for phase 1 IKE negotiations. Valid values: AES128 | AES256 | AES128-GCM-16 | AES256-GCM-16
         public var phase1EncryptionAlgorithms: [EC2ClientTypes.Phase1EncryptionAlgorithmsRequestListValue]?
@@ -39566,7 +43437,9 @@ extension EC2ClientTypes {
         public var phase1IntegrityAlgorithms: [EC2ClientTypes.Phase1IntegrityAlgorithmsRequestListValue]?
         /// The lifetime for phase 1 of the IKE negotiation, in seconds. Constraints: A value between 900 and 28,800. Default: 28800
         public var phase1LifetimeSeconds: Swift.Int?
-        /// One or more Diffie-Hellman group numbers that are permitted for the VPN tunnel for phase 2 IKE negotiations. Valid values: 2 | 5 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24
+        /// One or more additional key exchange rounds that are permitted for the VPN tunnel for phase 2 IKE negotiations. Additional key exchanges occur after the initial Diffie-Hellman exchange. Each round must have a unique round number. Additional key exchanges are supported only with IKEv2. You can't specify a required round if IKEVersions contains only ikev1.
+        public var phase2AdditionalKeyExchanges: [EC2ClientTypes.VpnAdditionalKeyExchangeRequest]?
+        /// One or more Diffie-Hellman group numbers that are permitted for the VPN tunnel for phase 2 IKE negotiations. Valid values: 2 | 5 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 35 | 36 | 37
         public var phase2DHGroupNumbers: [EC2ClientTypes.Phase2DHGroupNumbersRequestListValue]?
         /// One or more encryption algorithms that are permitted for the VPN tunnel for phase 2 IKE negotiations. Valid values: AES128 | AES256 | AES128-GCM-16 | AES256-GCM-16
         public var phase2EncryptionAlgorithms: [EC2ClientTypes.Phase2EncryptionAlgorithmsRequestListValue]?
@@ -39609,10 +43482,12 @@ extension EC2ClientTypes {
             enableTunnelLifecycleControl: Swift.Bool? = nil,
             ikeVersions: [EC2ClientTypes.IKEVersionsRequestListValue]? = nil,
             logOptions: EC2ClientTypes.VpnTunnelLogOptionsSpecification? = nil,
+            phase1AdditionalKeyExchanges: [EC2ClientTypes.VpnAdditionalKeyExchangeRequest]? = nil,
             phase1DHGroupNumbers: [EC2ClientTypes.Phase1DHGroupNumbersRequestListValue]? = nil,
             phase1EncryptionAlgorithms: [EC2ClientTypes.Phase1EncryptionAlgorithmsRequestListValue]? = nil,
             phase1IntegrityAlgorithms: [EC2ClientTypes.Phase1IntegrityAlgorithmsRequestListValue]? = nil,
             phase1LifetimeSeconds: Swift.Int? = nil,
+            phase2AdditionalKeyExchanges: [EC2ClientTypes.VpnAdditionalKeyExchangeRequest]? = nil,
             phase2DHGroupNumbers: [EC2ClientTypes.Phase2DHGroupNumbersRequestListValue]? = nil,
             phase2EncryptionAlgorithms: [EC2ClientTypes.Phase2EncryptionAlgorithmsRequestListValue]? = nil,
             phase2IntegrityAlgorithms: [EC2ClientTypes.Phase2IntegrityAlgorithmsRequestListValue]? = nil,
@@ -39630,10 +43505,12 @@ extension EC2ClientTypes {
             self.enableTunnelLifecycleControl = enableTunnelLifecycleControl
             self.ikeVersions = ikeVersions
             self.logOptions = logOptions
+            self.phase1AdditionalKeyExchanges = phase1AdditionalKeyExchanges
             self.phase1DHGroupNumbers = phase1DHGroupNumbers
             self.phase1EncryptionAlgorithms = phase1EncryptionAlgorithms
             self.phase1IntegrityAlgorithms = phase1IntegrityAlgorithms
             self.phase1LifetimeSeconds = phase1LifetimeSeconds
+            self.phase2AdditionalKeyExchanges = phase2AdditionalKeyExchanges
             self.phase2DHGroupNumbers = phase2DHGroupNumbers
             self.phase2EncryptionAlgorithms = phase2EncryptionAlgorithms
             self.phase2IntegrityAlgorithms = phase2IntegrityAlgorithms
@@ -39651,7 +43528,7 @@ extension EC2ClientTypes {
 
 extension EC2ClientTypes.VpnTunnelOptionsSpecification: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "VpnTunnelOptionsSpecification(dpdTimeoutAction: \(Swift.String(describing: dpdTimeoutAction)), dpdTimeoutSeconds: \(Swift.String(describing: dpdTimeoutSeconds)), enableTunnelLifecycleControl: \(Swift.String(describing: enableTunnelLifecycleControl)), ikeVersions: \(Swift.String(describing: ikeVersions)), logOptions: \(Swift.String(describing: logOptions)), phase1DHGroupNumbers: \(Swift.String(describing: phase1DHGroupNumbers)), phase1EncryptionAlgorithms: \(Swift.String(describing: phase1EncryptionAlgorithms)), phase1IntegrityAlgorithms: \(Swift.String(describing: phase1IntegrityAlgorithms)), phase1LifetimeSeconds: \(Swift.String(describing: phase1LifetimeSeconds)), phase2DHGroupNumbers: \(Swift.String(describing: phase2DHGroupNumbers)), phase2EncryptionAlgorithms: \(Swift.String(describing: phase2EncryptionAlgorithms)), phase2IntegrityAlgorithms: \(Swift.String(describing: phase2IntegrityAlgorithms)), phase2LifetimeSeconds: \(Swift.String(describing: phase2LifetimeSeconds)), rekeyFuzzPercentage: \(Swift.String(describing: rekeyFuzzPercentage)), rekeyMarginTimeSeconds: \(Swift.String(describing: rekeyMarginTimeSeconds)), replayWindowSize: \(Swift.String(describing: replayWindowSize)), startupAction: \(Swift.String(describing: startupAction)), tunnelInsideCidr: \(Swift.String(describing: tunnelInsideCidr)), tunnelInsideIpv6Cidr: \(Swift.String(describing: tunnelInsideIpv6Cidr)), preSharedKey: \"CONTENT_REDACTED\")"}
+        "VpnTunnelOptionsSpecification(dpdTimeoutAction: \(Swift.String(describing: dpdTimeoutAction)), dpdTimeoutSeconds: \(Swift.String(describing: dpdTimeoutSeconds)), enableTunnelLifecycleControl: \(Swift.String(describing: enableTunnelLifecycleControl)), ikeVersions: \(Swift.String(describing: ikeVersions)), logOptions: \(Swift.String(describing: logOptions)), phase1AdditionalKeyExchanges: \(Swift.String(describing: phase1AdditionalKeyExchanges)), phase1DHGroupNumbers: \(Swift.String(describing: phase1DHGroupNumbers)), phase1EncryptionAlgorithms: \(Swift.String(describing: phase1EncryptionAlgorithms)), phase1IntegrityAlgorithms: \(Swift.String(describing: phase1IntegrityAlgorithms)), phase1LifetimeSeconds: \(Swift.String(describing: phase1LifetimeSeconds)), phase2AdditionalKeyExchanges: \(Swift.String(describing: phase2AdditionalKeyExchanges)), phase2DHGroupNumbers: \(Swift.String(describing: phase2DHGroupNumbers)), phase2EncryptionAlgorithms: \(Swift.String(describing: phase2EncryptionAlgorithms)), phase2IntegrityAlgorithms: \(Swift.String(describing: phase2IntegrityAlgorithms)), phase2LifetimeSeconds: \(Swift.String(describing: phase2LifetimeSeconds)), rekeyFuzzPercentage: \(Swift.String(describing: rekeyFuzzPercentage)), rekeyMarginTimeSeconds: \(Swift.String(describing: rekeyMarginTimeSeconds)), replayWindowSize: \(Swift.String(describing: replayWindowSize)), startupAction: \(Swift.String(describing: startupAction)), tunnelInsideCidr: \(Swift.String(describing: tunnelInsideCidr)), tunnelInsideIpv6Cidr: \(Swift.String(describing: tunnelInsideIpv6Cidr)), preSharedKey: \"CONTENT_REDACTED\")"}
 }
 
 extension EC2ClientTypes {
@@ -39961,6 +43838,8 @@ extension EC2ClientTypes {
         public var logOptions: EC2ClientTypes.VpnTunnelLogOptions?
         /// The external IP address of the VPN tunnel.
         public var outsideIpAddress: Swift.String?
+        /// The permitted additional key exchange rounds for the VPN tunnel for phase 1 IKE negotiations.
+        public var phase1AdditionalKeyExchanges: [EC2ClientTypes.VpnAdditionalKeyExchange]?
         /// The permitted Diffie-Hellman group numbers for the VPN tunnel for phase 1 IKE negotiations.
         public var phase1DHGroupNumbers: [EC2ClientTypes.Phase1DHGroupNumbersListValue]?
         /// The permitted encryption algorithms for the VPN tunnel for phase 1 IKE negotiations.
@@ -39969,6 +43848,8 @@ extension EC2ClientTypes {
         public var phase1IntegrityAlgorithms: [EC2ClientTypes.Phase1IntegrityAlgorithmsListValue]?
         /// The lifetime for phase 1 of the IKE negotiation, in seconds.
         public var phase1LifetimeSeconds: Swift.Int?
+        /// The permitted additional key exchange rounds for the VPN tunnel for phase 2 IKE negotiations.
+        public var phase2AdditionalKeyExchanges: [EC2ClientTypes.VpnAdditionalKeyExchange]?
         /// The permitted Diffie-Hellman group numbers for the VPN tunnel for phase 2 IKE negotiations.
         public var phase2DHGroupNumbers: [EC2ClientTypes.Phase2DHGroupNumbersListValue]?
         /// The permitted encryption algorithms for the VPN tunnel for phase 2 IKE negotiations.
@@ -39999,10 +43880,12 @@ extension EC2ClientTypes {
             ikeVersions: [EC2ClientTypes.IKEVersionsListValue]? = nil,
             logOptions: EC2ClientTypes.VpnTunnelLogOptions? = nil,
             outsideIpAddress: Swift.String? = nil,
+            phase1AdditionalKeyExchanges: [EC2ClientTypes.VpnAdditionalKeyExchange]? = nil,
             phase1DHGroupNumbers: [EC2ClientTypes.Phase1DHGroupNumbersListValue]? = nil,
             phase1EncryptionAlgorithms: [EC2ClientTypes.Phase1EncryptionAlgorithmsListValue]? = nil,
             phase1IntegrityAlgorithms: [EC2ClientTypes.Phase1IntegrityAlgorithmsListValue]? = nil,
             phase1LifetimeSeconds: Swift.Int? = nil,
+            phase2AdditionalKeyExchanges: [EC2ClientTypes.VpnAdditionalKeyExchange]? = nil,
             phase2DHGroupNumbers: [EC2ClientTypes.Phase2DHGroupNumbersListValue]? = nil,
             phase2EncryptionAlgorithms: [EC2ClientTypes.Phase2EncryptionAlgorithmsListValue]? = nil,
             phase2IntegrityAlgorithms: [EC2ClientTypes.Phase2IntegrityAlgorithmsListValue]? = nil,
@@ -40021,10 +43904,12 @@ extension EC2ClientTypes {
             self.ikeVersions = ikeVersions
             self.logOptions = logOptions
             self.outsideIpAddress = outsideIpAddress
+            self.phase1AdditionalKeyExchanges = phase1AdditionalKeyExchanges
             self.phase1DHGroupNumbers = phase1DHGroupNumbers
             self.phase1EncryptionAlgorithms = phase1EncryptionAlgorithms
             self.phase1IntegrityAlgorithms = phase1IntegrityAlgorithms
             self.phase1LifetimeSeconds = phase1LifetimeSeconds
+            self.phase2AdditionalKeyExchanges = phase2AdditionalKeyExchanges
             self.phase2DHGroupNumbers = phase2DHGroupNumbers
             self.phase2EncryptionAlgorithms = phase2EncryptionAlgorithms
             self.phase2IntegrityAlgorithms = phase2IntegrityAlgorithms
@@ -40042,7 +43927,7 @@ extension EC2ClientTypes {
 
 extension EC2ClientTypes.TunnelOption: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "TunnelOption(dpdTimeoutAction: \(Swift.String(describing: dpdTimeoutAction)), dpdTimeoutSeconds: \(Swift.String(describing: dpdTimeoutSeconds)), enableTunnelLifecycleControl: \(Swift.String(describing: enableTunnelLifecycleControl)), ikeVersions: \(Swift.String(describing: ikeVersions)), logOptions: \(Swift.String(describing: logOptions)), outsideIpAddress: \(Swift.String(describing: outsideIpAddress)), phase1DHGroupNumbers: \(Swift.String(describing: phase1DHGroupNumbers)), phase1EncryptionAlgorithms: \(Swift.String(describing: phase1EncryptionAlgorithms)), phase1IntegrityAlgorithms: \(Swift.String(describing: phase1IntegrityAlgorithms)), phase1LifetimeSeconds: \(Swift.String(describing: phase1LifetimeSeconds)), phase2DHGroupNumbers: \(Swift.String(describing: phase2DHGroupNumbers)), phase2EncryptionAlgorithms: \(Swift.String(describing: phase2EncryptionAlgorithms)), phase2IntegrityAlgorithms: \(Swift.String(describing: phase2IntegrityAlgorithms)), phase2LifetimeSeconds: \(Swift.String(describing: phase2LifetimeSeconds)), rekeyFuzzPercentage: \(Swift.String(describing: rekeyFuzzPercentage)), rekeyMarginTimeSeconds: \(Swift.String(describing: rekeyMarginTimeSeconds)), replayWindowSize: \(Swift.String(describing: replayWindowSize)), startupAction: \(Swift.String(describing: startupAction)), tunnelInsideCidr: \(Swift.String(describing: tunnelInsideCidr)), tunnelInsideIpv6Cidr: \(Swift.String(describing: tunnelInsideIpv6Cidr)), preSharedKey: \"CONTENT_REDACTED\")"}
+        "TunnelOption(dpdTimeoutAction: \(Swift.String(describing: dpdTimeoutAction)), dpdTimeoutSeconds: \(Swift.String(describing: dpdTimeoutSeconds)), enableTunnelLifecycleControl: \(Swift.String(describing: enableTunnelLifecycleControl)), ikeVersions: \(Swift.String(describing: ikeVersions)), logOptions: \(Swift.String(describing: logOptions)), outsideIpAddress: \(Swift.String(describing: outsideIpAddress)), phase1AdditionalKeyExchanges: \(Swift.String(describing: phase1AdditionalKeyExchanges)), phase1DHGroupNumbers: \(Swift.String(describing: phase1DHGroupNumbers)), phase1EncryptionAlgorithms: \(Swift.String(describing: phase1EncryptionAlgorithms)), phase1IntegrityAlgorithms: \(Swift.String(describing: phase1IntegrityAlgorithms)), phase1LifetimeSeconds: \(Swift.String(describing: phase1LifetimeSeconds)), phase2AdditionalKeyExchanges: \(Swift.String(describing: phase2AdditionalKeyExchanges)), phase2DHGroupNumbers: \(Swift.String(describing: phase2DHGroupNumbers)), phase2EncryptionAlgorithms: \(Swift.String(describing: phase2EncryptionAlgorithms)), phase2IntegrityAlgorithms: \(Swift.String(describing: phase2IntegrityAlgorithms)), phase2LifetimeSeconds: \(Swift.String(describing: phase2LifetimeSeconds)), rekeyFuzzPercentage: \(Swift.String(describing: rekeyFuzzPercentage)), rekeyMarginTimeSeconds: \(Swift.String(describing: rekeyMarginTimeSeconds)), replayWindowSize: \(Swift.String(describing: replayWindowSize)), startupAction: \(Swift.String(describing: startupAction)), tunnelInsideCidr: \(Swift.String(describing: tunnelInsideCidr)), tunnelInsideIpv6Cidr: \(Swift.String(describing: tunnelInsideIpv6Cidr)), preSharedKey: \"CONTENT_REDACTED\")"}
 }
 
 extension EC2ClientTypes {
@@ -41846,6 +45731,33 @@ public struct DeleteManagedPrefixListOutput: Swift.Sendable {
     }
 }
 
+public struct DeleteMetricCategoryInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the operation, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The ID of the metric category.
+    /// This member is required.
+    public var metricCategoryId: Swift.String?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        metricCategoryId: Swift.String? = nil
+    ) {
+        self.dryRun = dryRun
+        self.metricCategoryId = metricCategoryId
+    }
+}
+
+public struct DeleteMetricCategoryOutput: Swift.Sendable {
+    /// The ID of the metric category that was deleted.
+    public var metricCategoryId: Swift.String?
+
+    public init(
+        metricCategoryId: Swift.String? = nil
+    ) {
+        self.metricCategoryId = metricCategoryId
+    }
+}
+
 public struct DeleteNatGatewayInput: Swift.Sendable {
     /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
     public var dryRun: Swift.Bool?
@@ -41912,6 +45824,37 @@ public struct DeleteNetworkAclEntryInput: Swift.Sendable {
         self.egress = egress
         self.networkAclId = networkAclId
         self.ruleNumber = ruleNumber
+    }
+}
+
+public struct DeleteNetworkingFlexCostAllocationPoliciesInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The IDs of the flex cost allocation policies to delete. You can specify up to 50 policy IDs. This parameter is required.
+    /// This member is required.
+    public var fcaPolicyIds: [Swift.String]?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        fcaPolicyIds: [Swift.String]? = nil
+    ) {
+        self.dryRun = dryRun
+        self.fcaPolicyIds = fcaPolicyIds
+    }
+}
+
+public struct DeleteNetworkingFlexCostAllocationPoliciesOutput: Swift.Sendable {
+    /// Information about the policies that could not be deleted.
+    public var failed: [EC2ClientTypes.FlexCostAllocationOperationFailure]?
+    /// The IDs of the policies that were successfully deleted.
+    public var successful: [Swift.String]?
+
+    public init(
+        failed: [EC2ClientTypes.FlexCostAllocationOperationFailure]? = nil,
+        successful: [Swift.String]? = nil
+    ) {
+        self.failed = failed
+        self.successful = successful
     }
 }
 
@@ -42396,6 +46339,126 @@ public struct DeleteSecondaryNetworkOutput: Swift.Sendable {
     }
 }
 
+public struct DeleteSecondaryNetworkAclInput: Swift.Sendable {
+    /// Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see [Ensure Idempotency](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html).
+    public var clientToken: Swift.String?
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The ID of the secondary network ACL.
+    /// This member is required.
+    public var secondaryNetworkAclId: Swift.String?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        dryRun: Swift.Bool? = nil,
+        secondaryNetworkAclId: Swift.String? = nil
+    ) {
+        self.clientToken = clientToken
+        self.dryRun = dryRun
+        self.secondaryNetworkAclId = secondaryNetworkAclId
+    }
+}
+
+public struct DeleteSecondaryNetworkAclOutput: Swift.Sendable {
+    /// Unique, case-sensitive identifier to ensure the idempotency of the request. Only returned if a client token was provided in the request.
+    public var clientToken: Swift.String?
+    /// Information about the secondary network ACL.
+    public var secondaryNetworkAcl: EC2ClientTypes.SecondaryNetworkAcl?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        secondaryNetworkAcl: EC2ClientTypes.SecondaryNetworkAcl? = nil
+    ) {
+        self.clientToken = clientToken
+        self.secondaryNetworkAcl = secondaryNetworkAcl
+    }
+}
+
+public struct DeleteSecondaryNetworkAclAssociationInput: Swift.Sendable {
+    /// Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see [Ensure Idempotency](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html).
+    public var clientToken: Swift.String?
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The ID of the secondary network ACL association.
+    /// This member is required.
+    public var secondaryNetworkAclAssociationId: Swift.String?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        dryRun: Swift.Bool? = nil,
+        secondaryNetworkAclAssociationId: Swift.String? = nil
+    ) {
+        self.clientToken = clientToken
+        self.dryRun = dryRun
+        self.secondaryNetworkAclAssociationId = secondaryNetworkAclAssociationId
+    }
+}
+
+public struct DeleteSecondaryNetworkAclAssociationOutput: Swift.Sendable {
+    /// Unique, case-sensitive identifier to ensure the idempotency of the request. Only returned if a client token was provided in the request.
+    public var clientToken: Swift.String?
+    /// Information about the secondary network ACL association.
+    public var secondaryNetworkAclAssociation: EC2ClientTypes.SecondaryNetworkAclAssociation?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        secondaryNetworkAclAssociation: EC2ClientTypes.SecondaryNetworkAclAssociation? = nil
+    ) {
+        self.clientToken = clientToken
+        self.secondaryNetworkAclAssociation = secondaryNetworkAclAssociation
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes the direction and rule number that identify an entry in a secondary network ACL.
+    public struct SecondaryNetworkAclEntryKeyRequest: Swift.Sendable {
+        /// The direction of traffic that the entry applies to.
+        public var direction: EC2ClientTypes.SecondaryNetworkAclEntryDirection?
+        /// The rule number of the entry. Constraints: Positive integer from 1 to 32766.
+        public var ruleNumber: Swift.Int?
+
+        public init(
+            direction: EC2ClientTypes.SecondaryNetworkAclEntryDirection? = nil,
+            ruleNumber: Swift.Int? = nil
+        ) {
+            self.direction = direction
+            self.ruleNumber = ruleNumber
+        }
+    }
+}
+
+public struct DeleteSecondaryNetworkAclEntriesInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The entries to delete. Each entry must exist in the secondary network ACL.
+    public var entries: [EC2ClientTypes.SecondaryNetworkAclEntryKeyRequest]?
+    /// The ID of the secondary network ACL.
+    /// This member is required.
+    public var secondaryNetworkAclId: Swift.String?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        entries: [EC2ClientTypes.SecondaryNetworkAclEntryKeyRequest]? = nil,
+        secondaryNetworkAclId: Swift.String? = nil
+    ) {
+        self.dryRun = dryRun
+        self.entries = entries
+        self.secondaryNetworkAclId = secondaryNetworkAclId
+    }
+}
+
+public struct DeleteSecondaryNetworkAclEntriesOutput: Swift.Sendable {
+    /// Information about the entries that were deleted.
+    public var secondaryNetworkAclEntries: [EC2ClientTypes.SecondaryNetworkAclEntry]?
+
+    public init(
+        secondaryNetworkAclEntries: [EC2ClientTypes.SecondaryNetworkAclEntry]? = nil
+    ) {
+        self.secondaryNetworkAclEntries = secondaryNetworkAclEntries
+    }
+}
+
 public struct DeleteSecondarySubnetInput: Swift.Sendable {
     /// Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see [Ensure Idempotency](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html).
     public var clientToken: Swift.String?
@@ -42858,6 +46921,33 @@ public struct DeleteTransitGatewayMulticastDomainOutput: Swift.Sendable {
     }
 }
 
+public struct DeleteTransitGatewayNetworkFunctionAttachmentInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The ID of the network function attachment.
+    /// This member is required.
+    public var transitGatewayAttachmentId: Swift.String?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        transitGatewayAttachmentId: Swift.String? = nil
+    ) {
+        self.dryRun = dryRun
+        self.transitGatewayAttachmentId = transitGatewayAttachmentId
+    }
+}
+
+public struct DeleteTransitGatewayNetworkFunctionAttachmentOutput: Swift.Sendable {
+    /// Information about the deleted network function attachment.
+    public var transitGatewayNetworkFunctionAttachment: EC2ClientTypes.TransitGatewayNetworkFunctionAttachment?
+
+    public init(
+        transitGatewayNetworkFunctionAttachment: EC2ClientTypes.TransitGatewayNetworkFunctionAttachment? = nil
+    ) {
+        self.transitGatewayNetworkFunctionAttachment = transitGatewayNetworkFunctionAttachment
+    }
+}
+
 public struct DeleteTransitGatewayPeeringAttachmentInput: Swift.Sendable {
     /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
     public var dryRun: Swift.Bool?
@@ -43210,6 +47300,216 @@ public struct DeleteVerifiedAccessTrustProviderOutput: Swift.Sendable {
         verifiedAccessTrustProvider: EC2ClientTypes.VerifiedAccessTrustProvider? = nil
     ) {
         self.verifiedAccessTrustProvider = verifiedAccessTrustProvider
+    }
+}
+
+public struct DeleteVirtualEdgeNetworkGatewayInput: Swift.Sendable {
+    /// Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see [Ensure Idempotency](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html).
+    public var clientToken: Swift.String?
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The ID of the virtual edge network gateway.
+    /// This member is required.
+    public var virtualEdgeNetworkGatewayId: Swift.String?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        dryRun: Swift.Bool? = nil,
+        virtualEdgeNetworkGatewayId: Swift.String? = nil
+    ) {
+        self.clientToken = clientToken
+        self.dryRun = dryRun
+        self.virtualEdgeNetworkGatewayId = virtualEdgeNetworkGatewayId
+    }
+}
+
+public struct DeleteVirtualEdgeNetworkGatewayOutput: Swift.Sendable {
+    /// Unique, case-sensitive identifier to ensure the idempotency of the request. Only returned if a client token was provided in the request.
+    public var clientToken: Swift.String?
+    /// Information about the virtual edge network gateway.
+    public var virtualEdgeNetworkGateway: EC2ClientTypes.VirtualEdgeNetworkGateway?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        virtualEdgeNetworkGateway: EC2ClientTypes.VirtualEdgeNetworkGateway? = nil
+    ) {
+        self.clientToken = clientToken
+        self.virtualEdgeNetworkGateway = virtualEdgeNetworkGateway
+    }
+}
+
+public struct DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The IPv4 CIDR block of the allowed advertisement. You must specify either Ipv4CidrBlock or Ipv6CidrBlock, but not both.
+    public var ipv4CidrBlock: Swift.String?
+    /// The IPv6 CIDR block of the allowed advertisement. You must specify either Ipv4CidrBlock or Ipv6CidrBlock, but not both.
+    public var ipv6CidrBlock: Swift.String?
+    /// The ID of the virtual edge network gateway.
+    /// This member is required.
+    public var virtualEdgeNetworkGatewayId: Swift.String?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        ipv4CidrBlock: Swift.String? = nil,
+        ipv6CidrBlock: Swift.String? = nil,
+        virtualEdgeNetworkGatewayId: Swift.String? = nil
+    ) {
+        self.dryRun = dryRun
+        self.ipv4CidrBlock = ipv4CidrBlock
+        self.ipv6CidrBlock = ipv6CidrBlock
+        self.virtualEdgeNetworkGatewayId = virtualEdgeNetworkGatewayId
+    }
+}
+
+public struct DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementOutput: Swift.Sendable {
+    /// Information about the allowed advertisement.
+    public var virtualEdgeNetworkGatewayAllowedAdvertisement: EC2ClientTypes.VirtualEdgeNetworkGatewayAllowedAdvertisement?
+
+    public init(
+        virtualEdgeNetworkGatewayAllowedAdvertisement: EC2ClientTypes.VirtualEdgeNetworkGatewayAllowedAdvertisement? = nil
+    ) {
+        self.virtualEdgeNetworkGatewayAllowedAdvertisement = virtualEdgeNetworkGatewayAllowedAdvertisement
+    }
+}
+
+public struct DeleteVirtualEdgeNetworkGatewayRoutesInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The IPv4 destination CIDR blocks of the routes to delete. You must specify either Ipv4DestinationCidrBlocks or Ipv6DestinationCidrBlocks, but not both.
+    public var ipv4DestinationCidrBlocks: [Swift.String]?
+    /// The IPv6 destination CIDR blocks of the routes to delete. You must specify either Ipv4DestinationCidrBlocks or Ipv6DestinationCidrBlocks, but not both.
+    public var ipv6DestinationCidrBlocks: [Swift.String]?
+    /// The ID of the virtual edge network gateway route table.
+    /// This member is required.
+    public var virtualEdgeNetworkGatewayRouteTableId: Swift.String?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        ipv4DestinationCidrBlocks: [Swift.String]? = nil,
+        ipv6DestinationCidrBlocks: [Swift.String]? = nil,
+        virtualEdgeNetworkGatewayRouteTableId: Swift.String? = nil
+    ) {
+        self.dryRun = dryRun
+        self.ipv4DestinationCidrBlocks = ipv4DestinationCidrBlocks
+        self.ipv6DestinationCidrBlocks = ipv6DestinationCidrBlocks
+        self.virtualEdgeNetworkGatewayRouteTableId = virtualEdgeNetworkGatewayRouteTableId
+    }
+}
+
+public struct DeleteVirtualEdgeNetworkGatewayRoutesOutput: Swift.Sendable {
+    /// Information about the routes that were deleted.
+    public var virtualEdgeNetworkGatewayRoutes: [EC2ClientTypes.VirtualEdgeNetworkGatewayRoute]?
+
+    public init(
+        virtualEdgeNetworkGatewayRoutes: [EC2ClientTypes.VirtualEdgeNetworkGatewayRoute]? = nil
+    ) {
+        self.virtualEdgeNetworkGatewayRoutes = virtualEdgeNetworkGatewayRoutes
+    }
+}
+
+public struct DeleteVirtualEdgeNetworkGatewayRouteTableInput: Swift.Sendable {
+    /// Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see [Ensure Idempotency](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html).
+    public var clientToken: Swift.String?
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The ID of the virtual edge network gateway route table.
+    /// This member is required.
+    public var virtualEdgeNetworkGatewayRouteTableId: Swift.String?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        dryRun: Swift.Bool? = nil,
+        virtualEdgeNetworkGatewayRouteTableId: Swift.String? = nil
+    ) {
+        self.clientToken = clientToken
+        self.dryRun = dryRun
+        self.virtualEdgeNetworkGatewayRouteTableId = virtualEdgeNetworkGatewayRouteTableId
+    }
+}
+
+public struct DeleteVirtualEdgeNetworkGatewayRouteTableOutput: Swift.Sendable {
+    /// Unique, case-sensitive identifier to ensure the idempotency of the request. Only returned if a client token was provided in the request.
+    public var clientToken: Swift.String?
+    /// Information about the virtual edge network gateway route table.
+    public var virtualEdgeNetworkGatewayRouteTable: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTable?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        virtualEdgeNetworkGatewayRouteTable: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTable? = nil
+    ) {
+        self.clientToken = clientToken
+        self.virtualEdgeNetworkGatewayRouteTable = virtualEdgeNetworkGatewayRouteTable
+    }
+}
+
+public struct DeleteVirtualEdgeNetworkGatewayRouteTableAssociationInput: Swift.Sendable {
+    /// Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see [Ensure Idempotency](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html).
+    public var clientToken: Swift.String?
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The ID of the virtual edge network gateway route table association.
+    /// This member is required.
+    public var virtualEdgeNetworkGatewayRouteTableAssociationId: Swift.String?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        dryRun: Swift.Bool? = nil,
+        virtualEdgeNetworkGatewayRouteTableAssociationId: Swift.String? = nil
+    ) {
+        self.clientToken = clientToken
+        self.dryRun = dryRun
+        self.virtualEdgeNetworkGatewayRouteTableAssociationId = virtualEdgeNetworkGatewayRouteTableAssociationId
+    }
+}
+
+public struct DeleteVirtualEdgeNetworkGatewayRouteTableAssociationOutput: Swift.Sendable {
+    /// Unique, case-sensitive identifier to ensure the idempotency of the request. Only returned if a client token was provided in the request.
+    public var clientToken: Swift.String?
+    /// Information about the virtual edge network gateway route table association.
+    public var virtualEdgeNetworkGatewayRouteTableAssociation: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociation?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        virtualEdgeNetworkGatewayRouteTableAssociation: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociation? = nil
+    ) {
+        self.clientToken = clientToken
+        self.virtualEdgeNetworkGatewayRouteTableAssociation = virtualEdgeNetworkGatewayRouteTableAssociation
+    }
+}
+
+public struct DeleteVirtualEdgeNetworkRouteServerPeerInput: Swift.Sendable {
+    /// Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see [Ensure Idempotency](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html).
+    public var clientToken: Swift.String?
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The ID of the route server peer.
+    /// This member is required.
+    public var virtualEdgeNetworkRouteServerPeerId: Swift.String?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        dryRun: Swift.Bool? = nil,
+        virtualEdgeNetworkRouteServerPeerId: Swift.String? = nil
+    ) {
+        self.clientToken = clientToken
+        self.dryRun = dryRun
+        self.virtualEdgeNetworkRouteServerPeerId = virtualEdgeNetworkRouteServerPeerId
+    }
+}
+
+public struct DeleteVirtualEdgeNetworkRouteServerPeerOutput: Swift.Sendable {
+    /// Unique, case-sensitive identifier to ensure the idempotency of the request. Only returned if a client token was provided in the request.
+    public var clientToken: Swift.String?
+    /// Information about the route server peer.
+    public var virtualEdgeNetworkRouteServerPeer: EC2ClientTypes.VirtualEdgeNetworkRouteServerPeer?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        virtualEdgeNetworkRouteServerPeer: EC2ClientTypes.VirtualEdgeNetworkRouteServerPeer? = nil
+    ) {
+        self.clientToken = clientToken
+        self.virtualEdgeNetworkRouteServerPeer = virtualEdgeNetworkRouteServerPeer
     }
 }
 
@@ -45569,6 +49869,21 @@ public struct DescribeCapacityBlockExtensionOfferingsOutput: Swift.Sendable {
     }
 }
 
+extension EC2ClientTypes {
+
+    /// Instance type preference for a Capacity Block search. Specifies one or more instance types to evaluate when searching for available Capacity Blocks.
+    public struct CapacityBlockInstanceTypePreference: Swift.Sendable {
+        /// The instance type to consider in the Capacity Block search.
+        public var instanceType: Swift.String?
+
+        public init(
+            instanceType: Swift.String? = nil
+        ) {
+            self.instanceType = instanceType
+        }
+    }
+}
+
 public struct DescribeCapacityBlockOfferingsInput: Swift.Sendable {
     /// Include all Availability Zones and Local Zones, regardless of your opt-in status. If you do not use this parameter, the results include available offerings from all Availability Zones in the Amazon Web Services Region and Local Zones you are opted into.
     public var allAvailabilityZones: Swift.Bool?
@@ -45583,6 +49898,8 @@ public struct DescribeCapacityBlockOfferingsInput: Swift.Sendable {
     public var instanceCount: Swift.Int?
     /// The type of instance for which the Capacity Block offering reserves capacity.
     public var instanceType: Swift.String?
+    /// List of instance type preferences for the Capacity Block offering search. Accepts one or more instance type names. Either this or the legacy InstanceType parameter is required.
+    public var instanceTypePreferences: [EC2ClientTypes.CapacityBlockInstanceTypePreference]?
     /// The maximum number of items to return for this request. To get the next page of items, make another request with the token returned in the output. For more information, see [Pagination](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/Query-Requests.html#api-pagination).
     public var maxResults: Swift.Int?
     /// The token to use to retrieve the next page of results.
@@ -45601,6 +49918,7 @@ public struct DescribeCapacityBlockOfferingsInput: Swift.Sendable {
         endDateRange: Foundation.Date? = nil,
         instanceCount: Swift.Int? = nil,
         instanceType: Swift.String? = nil,
+        instanceTypePreferences: [EC2ClientTypes.CapacityBlockInstanceTypePreference]? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         startDateRange: Foundation.Date? = nil,
@@ -45613,11 +49931,67 @@ public struct DescribeCapacityBlockOfferingsInput: Swift.Sendable {
         self.endDateRange = endDateRange
         self.instanceCount = instanceCount
         self.instanceType = instanceType
+        self.instanceTypePreferences = instanceTypePreferences
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.startDateRange = startDateRange
         self.ultraserverCount = ultraserverCount
         self.ultraserverType = ultraserverType
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes an individual segment within a Capacity Block offering. Each segment represents a distinct block of capacity with its own Availability Zone, instance type, duration, pricing, and schedule.
+    public struct CapacityBlockOfferingSegment: Swift.Sendable {
+        /// The Availability Zone of the Capacity Block offering segment.
+        public var availabilityZone: Swift.String?
+        /// The ID of the Availability Zone for the Capacity Block offering segment.
+        public var availabilityZoneId: Swift.String?
+        /// The number of hours for the duration of the Capacity Block offering segment.
+        public var capacityBlockDurationHours: Swift.Int?
+        /// The number of minutes for the duration of the Capacity Block offering segment.
+        public var capacityBlockDurationMinutes: Swift.Int?
+        /// The currency of the payment for the Capacity Block offering segment.
+        public var currencyCode: Swift.String?
+        /// The end date of the Capacity Block offering segment.
+        public var endDate: Foundation.Date?
+        /// The number of instances in the Capacity Block offering segment.
+        public var instanceCount: Swift.Int?
+        /// The instance type of the Capacity Block offering segment.
+        public var instanceType: Swift.String?
+        /// The start date of the Capacity Block offering segment.
+        public var startDate: Foundation.Date?
+        /// The total price to be paid up front for the Capacity Block offering segment.
+        public var upfrontFee: Swift.String?
+        /// The type of zone where the Capacity Block offering segment is available.
+        public var zoneType: Swift.String?
+
+        public init(
+            availabilityZone: Swift.String? = nil,
+            availabilityZoneId: Swift.String? = nil,
+            capacityBlockDurationHours: Swift.Int? = nil,
+            capacityBlockDurationMinutes: Swift.Int? = nil,
+            currencyCode: Swift.String? = nil,
+            endDate: Foundation.Date? = nil,
+            instanceCount: Swift.Int? = nil,
+            instanceType: Swift.String? = nil,
+            startDate: Foundation.Date? = nil,
+            upfrontFee: Swift.String? = nil,
+            zoneType: Swift.String? = nil
+        ) {
+            self.availabilityZone = availabilityZone
+            self.availabilityZoneId = availabilityZoneId
+            self.capacityBlockDurationHours = capacityBlockDurationHours
+            self.capacityBlockDurationMinutes = capacityBlockDurationMinutes
+            self.currencyCode = currencyCode
+            self.endDate = endDate
+            self.instanceCount = instanceCount
+            self.instanceType = instanceType
+            self.startDate = startDate
+            self.upfrontFee = upfrontFee
+            self.zoneType = zoneType
+        }
     }
 }
 
@@ -45633,6 +50007,8 @@ extension EC2ClientTypes {
         public var capacityBlockDurationMinutes: Swift.Int?
         /// The ID of the Capacity Block offering.
         public var capacityBlockOfferingId: Swift.String?
+        /// The individual segments that compose the Capacity Block offering. Each segment describes a distinct block of capacity with its own Availability Zone, instance type, schedule, and pricing.
+        public var capacityBlockOfferingSegments: [EC2ClientTypes.CapacityBlockOfferingSegment]?
         /// The currency of the payment for the Capacity Block.
         public var currencyCode: Swift.String?
         /// The end date of the Capacity Block offering.
@@ -45659,6 +50035,7 @@ extension EC2ClientTypes {
             capacityBlockDurationHours: Swift.Int? = nil,
             capacityBlockDurationMinutes: Swift.Int? = nil,
             capacityBlockOfferingId: Swift.String? = nil,
+            capacityBlockOfferingSegments: [EC2ClientTypes.CapacityBlockOfferingSegment]? = nil,
             currencyCode: Swift.String? = nil,
             endDate: Foundation.Date? = nil,
             instanceCount: Swift.Int? = nil,
@@ -45674,6 +50051,7 @@ extension EC2ClientTypes {
             self.capacityBlockDurationHours = capacityBlockDurationHours
             self.capacityBlockDurationMinutes = capacityBlockDurationMinutes
             self.capacityBlockOfferingId = capacityBlockOfferingId
+            self.capacityBlockOfferingSegments = capacityBlockOfferingSegments
             self.currencyCode = currencyCode
             self.endDate = endDate
             self.instanceCount = instanceCount
@@ -46453,6 +50831,10 @@ extension EC2ClientTypes {
     public struct CapacityReservationFleet: Swift.Sendable {
         /// The strategy used by the Capacity Reservation Fleet to determine which of the specified instance types to use. For more information, see For more information, see [Allocation strategy](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/crfleet-concepts.html#allocation-strategy) in the Amazon EC2 User Guide.
         public var allocationStrategy: Swift.String?
+        /// Reserved for internal use.
+        public var availabilityZone: Swift.String?
+        /// Reserved for internal use.
+        public var availabilityZoneId: Swift.String?
         /// The ARN of the Capacity Reservation Fleet.
         public var capacityReservationFleetArn: Swift.String?
         /// The ID of the Capacity Reservation Fleet.
@@ -46463,6 +50845,8 @@ extension EC2ClientTypes {
         public var endDate: Foundation.Date?
         /// Indicates the type of instance launches that the Capacity Reservation Fleet accepts. All Capacity Reservations in the Fleet inherit this instance matching criteria. Currently, Capacity Reservation Fleets support open instance matching criteria only. This means that instances that have matching attributes (instance type, platform, and Availability Zone) run in the Capacity Reservations automatically. Instances do not need to explicitly target a Capacity Reservation Fleet to use its reserved capacity.
         public var instanceMatchCriteria: EC2ClientTypes.FleetInstanceMatchCriteria?
+        /// Reserved for internal use.
+        public var instanceRequirements: EC2ClientTypes.InstanceRequirementsRequest?
         /// Information about the instance types for which to reserve the capacity.
         public var instanceTypeSpecifications: [EC2ClientTypes.FleetCapacityReservation]?
         /// The state of the Capacity Reservation Fleet. Possible states include:
@@ -46500,11 +50884,14 @@ extension EC2ClientTypes {
 
         public init(
             allocationStrategy: Swift.String? = nil,
+            availabilityZone: Swift.String? = nil,
+            availabilityZoneId: Swift.String? = nil,
             capacityReservationFleetArn: Swift.String? = nil,
             capacityReservationFleetId: Swift.String? = nil,
             createTime: Foundation.Date? = nil,
             endDate: Foundation.Date? = nil,
             instanceMatchCriteria: EC2ClientTypes.FleetInstanceMatchCriteria? = nil,
+            instanceRequirements: EC2ClientTypes.InstanceRequirementsRequest? = nil,
             instanceTypeSpecifications: [EC2ClientTypes.FleetCapacityReservation]? = nil,
             state: EC2ClientTypes.CapacityReservationFleetState? = nil,
             tags: [EC2ClientTypes.Tag]? = nil,
@@ -46513,11 +50900,14 @@ extension EC2ClientTypes {
             totalTargetCapacity: Swift.Int? = nil
         ) {
             self.allocationStrategy = allocationStrategy
+            self.availabilityZone = availabilityZone
+            self.availabilityZoneId = availabilityZoneId
             self.capacityReservationFleetArn = capacityReservationFleetArn
             self.capacityReservationFleetId = capacityReservationFleetId
             self.createTime = createTime
             self.endDate = endDate
             self.instanceMatchCriteria = instanceMatchCriteria
+            self.instanceRequirements = instanceRequirements
             self.instanceTypeSpecifications = instanceTypeSpecifications
             self.state = state
             self.tags = tags
@@ -51385,7 +55775,7 @@ public struct DescribeImagesInput: Swift.Sendable {
     ///
     /// * block-device-mapping.volume-size - The volume size of the Amazon EBS volume, in GiB.
     ///
-    /// * block-device-mapping.volume-type - The volume type of the Amazon EBS volume (io1 | io2 | gp2 | gp3 | sc1 | st1 | standard).
+    /// * block-device-mapping.volume-type - The volume type of the Amazon EBS volume (io1 | io2 | io2a | gp2 | gp3 | gp3a | sc1 | st1 | standard).
     ///
     /// * block-device-mapping.encrypted - A Boolean that indicates whether the Amazon EBS volume is encrypted.
     ///
@@ -51433,6 +55823,8 @@ public struct DescribeImagesInput: Swift.Sendable {
     ///
     /// * owner-id - The Amazon Web Services account ID of the owner. We recommend that you use the Owner request parameter instead of this filter.
     ///
+    /// * owner-organization-path - The organization path of the owning account, in the format of the aws:PrincipalOrgPaths condition key (for example, o-123/r-xxx/ou-def/ou-abc/).
+    ///
     /// * platform - The platform. The only supported value is windows.
     ///
     /// * product-code - The product code.
@@ -51446,6 +55838,33 @@ public struct DescribeImagesInput: Swift.Sendable {
     /// * root-device-name - The device name of the root device volume (for example, /dev/sda1).
     ///
     /// * root-device-type - The type of the root device volume (ebs | instance-store).
+    ///
+    /// * scan-result.critical-fix-available-since - The earliest date and time, in the ISO 8601 format in the UTC time zone (YYYY-MM-DDThh:mm:ss.sssZ), at which Amazon Inspector reported a fix as available for a critical severity finding on the AMI.
+    ///
+    /// * scan-result.finding-scan-date - The date and time, in the ISO 8601 format in the UTC time zone (YYYY-MM-DDThh:mm:ss.sssZ), of the most recent Amazon Inspector scan of the AMI.
+    ///
+    /// * scan-result.high-fix-available-since - The earliest date and time, in the ISO 8601 format in the UTC time zone (YYYY-MM-DDThh:mm:ss.sssZ), at which Amazon Inspector reported a fix as available for a high severity finding on the AMI.
+    ///
+    /// * scan-result.highest-finding-severity-label - The highest severity among the AMI's Amazon Inspector findings, whether or not a fix is available. The valid values are the following Amazon Inspector severity levels:
+    ///
+    /// * informational - CVSS score of 0.
+    ///
+    /// * low - CVSS score of 0.1 to 3.9.
+    ///
+    /// * medium - CVSS score of 4.0 to 6.9.
+    ///
+    /// * high - CVSS score of 7.0 to 8.9.
+    ///
+    /// * critical - CVSS score of 9.0 to 10.0.
+    ///
+    ///
+    ///
+    ///
+    /// * scan-result.informational-fix-available-since - The earliest date and time, in the ISO 8601 format in the UTC time zone (YYYY-MM-DDThh:mm:ss.sssZ), at which Amazon Inspector reported a fix as available for an informational severity finding on the AMI.
+    ///
+    /// * scan-result.low-fix-available-since - The earliest date and time, in the ISO 8601 format in the UTC time zone (YYYY-MM-DDThh:mm:ss.sssZ), at which Amazon Inspector reported a fix as available for a low severity finding on the AMI.
+    ///
+    /// * scan-result.medium-fix-available-since - The earliest date and time, in the ISO 8601 format in the UTC time zone (YYYY-MM-DDThh:mm:ss.sssZ), at which Amazon Inspector reported a fix as available for a medium severity finding on the AMI.
     ///
     /// * source-image-id - The ID of the source AMI from which the AMI was created.
     ///
@@ -51727,6 +56146,21 @@ extension EC2ClientTypes {
 
 extension EC2ClientTypes {
 
+    /// The organization path of the account that owns an AMI, as it was when the AMI was created.
+    public struct OwnerOrganizationPath: Swift.Sendable {
+        /// The organization path, in the format of the aws:PrincipalOrgPaths condition key. The path starts with the organization ID and the root ID, followed by the organizational units (OUs) from the root down to the account's parent, for example o-123/r-xxx/ou-def/ou-abc/.
+        public var path: Swift.String?
+
+        public init(
+            path: Swift.String? = nil
+        ) {
+            self.path = path
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
     public enum DeviceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case ebs
         case instanceStore
@@ -51750,6 +56184,96 @@ extension EC2ClientTypes {
             case .instanceStore: return "instance-store"
             case let .sdkUnknown(s): return s
             }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum SeverityLabel: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case critical
+        case high
+        case informational
+        case low
+        case medium
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SeverityLabel] {
+            return [
+                .critical,
+                .high,
+                .informational,
+                .low,
+                .medium
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .critical: return "critical"
+            case .high: return "high"
+            case .informational: return "informational"
+            case .low: return "low"
+            case .medium: return "medium"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// The Amazon Inspector scan results for an AMI. This information is present only for AMIs that Amazon Inspector has scanned. When you share an AMI with other accounts, organizations, or organizational units (OUs), or make it public, its scan results are available to the accounts that can use the AMI. The fix-available dates are specific to the AMI. Each date reflects when a fix became available for a finding on that AMI, not when the vendor released the fix. As a result, a date can be later than the vendor's release date, and AMIs with the same vulnerability can have different dates.
+    public struct ScanResults: Swift.Sendable {
+        /// The earliest date and time, in the ISO 8601 format in the UTC time zone (YYYY-MM-DDThh:mm:ss.sssZ), at which Amazon Inspector reported a fix as available for a critical severity finding on the AMI. This value is present only if the AMI has at least one critical severity finding with a fix available. Amazon Inspector recomputes this value on each scan.
+        public var criticalFixAvailableSince: Foundation.Date?
+        /// The date and time, in the ISO 8601 format in the UTC time zone (YYYY-MM-DDThh:mm:ss.sssZ), of the most recent Amazon Inspector scan of the AMI.
+        public var findingScanDate: Foundation.Date?
+        /// The earliest date and time, in the ISO 8601 format in the UTC time zone (YYYY-MM-DDThh:mm:ss.sssZ), at which Amazon Inspector reported a fix as available for a high severity finding on the AMI. This value is present only if the AMI has at least one high severity finding with a fix available. Amazon Inspector recomputes this value on each scan.
+        public var highFixAvailableSince: Foundation.Date?
+        /// The highest severity among the AMI's Amazon Inspector findings, whether or not a fix is available. The valid values are the following Amazon Inspector severity levels, which correspond to CVSS score ranges:
+        ///
+        /// * informational - CVSS score of 0.
+        ///
+        /// * low - CVSS score of 0.1 to 3.9.
+        ///
+        /// * medium - CVSS score of 4.0 to 6.9.
+        ///
+        /// * high - CVSS score of 7.0 to 8.9.
+        ///
+        /// * critical - CVSS score of 9.0 to 10.0.
+        ///
+        ///
+        /// For more information, see [Software package vulnerability severity](https://docs.aws.amazon.com/inspector/latest/user/findings-understanding-severity.html#findings-understanding-package-score) in the Amazon Inspector User Guide. This value is present only if the AMI has at least one finding.
+        public var highestFindingSeverityLabel: EC2ClientTypes.SeverityLabel?
+        /// The earliest date and time, in the ISO 8601 format in the UTC time zone (YYYY-MM-DDThh:mm:ss.sssZ), at which Amazon Inspector reported a fix as available for an informational severity finding on the AMI. This value is present only if the AMI has at least one informational severity finding with a fix available. Amazon Inspector recomputes this value on each scan.
+        public var informationalFixAvailableSince: Foundation.Date?
+        /// The earliest date and time, in the ISO 8601 format in the UTC time zone (YYYY-MM-DDThh:mm:ss.sssZ), at which Amazon Inspector reported a fix as available for a low severity finding on the AMI. This value is present only if the AMI has at least one low severity finding with a fix available. Amazon Inspector recomputes this value on each scan.
+        public var lowFixAvailableSince: Foundation.Date?
+        /// The earliest date and time, in the ISO 8601 format in the UTC time zone (YYYY-MM-DDThh:mm:ss.sssZ), at which Amazon Inspector reported a fix as available for a medium severity finding on the AMI. This value is present only if the AMI has at least one medium severity finding with a fix available. Amazon Inspector recomputes this value on each scan.
+        public var mediumFixAvailableSince: Foundation.Date?
+
+        public init(
+            criticalFixAvailableSince: Foundation.Date? = nil,
+            findingScanDate: Foundation.Date? = nil,
+            highFixAvailableSince: Foundation.Date? = nil,
+            highestFindingSeverityLabel: EC2ClientTypes.SeverityLabel? = nil,
+            informationalFixAvailableSince: Foundation.Date? = nil,
+            lowFixAvailableSince: Foundation.Date? = nil,
+            mediumFixAvailableSince: Foundation.Date? = nil
+        ) {
+            self.criticalFixAvailableSince = criticalFixAvailableSince
+            self.findingScanDate = findingScanDate
+            self.highFixAvailableSince = highFixAvailableSince
+            self.highestFindingSeverityLabel = highestFindingSeverityLabel
+            self.informationalFixAvailableSince = informationalFixAvailableSince
+            self.lowFixAvailableSince = lowFixAvailableSince
+            self.mediumFixAvailableSince = mediumFixAvailableSince
         }
     }
 }
@@ -51908,6 +56432,8 @@ extension EC2ClientTypes {
         public var name: Swift.String?
         /// The ID of the Amazon Web Services account that owns the image.
         public var ownerId: Swift.String?
+        /// The organization path of the account that owns the AMI, as it was when the AMI was created, in the format of the aws:PrincipalOrgPaths condition key. When present, the list contains one path. Amazon EC2 records the path when the owning account creates the AMI, if the account's organization has image organization path stamping enabled in that Amazon Web Services Region. The path doesn't change if the account later moves to another organizational unit or organization, and Amazon EC2 doesn't add it to AMIs that already exist. For more information, see [Organization path on AMIs](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ami-organization-path.html) in the Amazon EC2 User Guide.
+        public var ownerOrganizationPaths: [EC2ClientTypes.OwnerOrganizationPath]?
         /// This value is set to windows for Windows AMIs; otherwise, it is blank.
         public var platform: EC2ClientTypes.PlatformValues?
         /// The platform details associated with the billing code of the AMI. For more information, see [Understand AMI billing information](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ami-billing-info.html) in the Amazon EC2 User Guide.
@@ -51924,6 +56450,8 @@ extension EC2ClientTypes {
         public var rootDeviceName: Swift.String?
         /// The type of root device used by the AMI. The AMI can use an Amazon EBS volume or an instance store volume.
         public var rootDeviceType: EC2ClientTypes.DeviceType?
+        /// The Amazon Inspector scan results for the AMI. This information is present only for AMIs that Amazon Inspector has scanned. When you share an AMI with other accounts, organizations, or organizational units (OUs), or make it public, its scan results are available to the accounts that can use the AMI.
+        public var scanResults: EC2ClientTypes.ScanResults?
         /// The ID of the source AMI from which the AMI was created.
         public var sourceImageId: Swift.String?
         /// The Region of the source AMI.
@@ -51968,6 +56496,7 @@ extension EC2ClientTypes {
             lastLaunchedTime: Swift.String? = nil,
             name: Swift.String? = nil,
             ownerId: Swift.String? = nil,
+            ownerOrganizationPaths: [EC2ClientTypes.OwnerOrganizationPath]? = nil,
             platform: EC2ClientTypes.PlatformValues? = nil,
             platformDetails: Swift.String? = nil,
             productCodes: [EC2ClientTypes.ProductCode]? = nil,
@@ -51976,6 +56505,7 @@ extension EC2ClientTypes {
             ramdiskId: Swift.String? = nil,
             rootDeviceName: Swift.String? = nil,
             rootDeviceType: EC2ClientTypes.DeviceType? = nil,
+            scanResults: EC2ClientTypes.ScanResults? = nil,
             sourceImageId: Swift.String? = nil,
             sourceImageRegion: Swift.String? = nil,
             sourceInstanceId: Swift.String? = nil,
@@ -52009,6 +56539,7 @@ extension EC2ClientTypes {
             self.lastLaunchedTime = lastLaunchedTime
             self.name = name
             self.ownerId = ownerId
+            self.ownerOrganizationPaths = ownerOrganizationPaths
             self.platform = platform
             self.platformDetails = platformDetails
             self.productCodes = productCodes
@@ -52017,6 +56548,7 @@ extension EC2ClientTypes {
             self.ramdiskId = ramdiskId
             self.rootDeviceName = rootDeviceName
             self.rootDeviceType = rootDeviceType
+            self.scanResults = scanResults
             self.sourceImageId = sourceImageId
             self.sourceImageRegion = sourceImageRegion
             self.sourceInstanceId = sourceInstanceId
@@ -52055,7 +56587,7 @@ public struct DescribeImageUsageReportEntriesInput: Swift.Sendable {
     ///
     /// * creation-time - The time when the report was created, in the ISO 8601 format in the UTC time zone (YYYY-MM-DDThh:mm:ss.sssZ), for example, 2025-11-29T11:04:43.305Z. You can use a wildcard (*), for example, 2025-11-29T*, which matches an entire day.
     ///
-    /// * resource-type - The resource type (ec2:Instance | ec2:LaunchTemplate).
+    /// * resource-type - The resource type (ec2:Instance | ec2:LaunchTemplate | imagebuilder:ImageRecipe | imagebuilder:ContainerRecipe).
     public var filters: [EC2ClientTypes.Filter]?
     /// The IDs of the images for filtering the report entries. If specified, only report entries containing these images are returned.
     public var imageIds: [Swift.String]?
@@ -52095,7 +56627,7 @@ extension EC2ClientTypes {
         public var reportCreationTime: Foundation.Date?
         /// The ID of the report.
         public var reportId: Swift.String?
-        /// The type of resource (ec2:Instance or ec2:LaunchTemplate).
+        /// The type of resource (ec2:Instance | ec2:LaunchTemplate | imagebuilder:ImageRecipe | imagebuilder:ContainerRecipe).
         public var resourceType: Swift.String?
         /// The number of times resources of this type reference this image in the account.
         public var usageCount: Swift.Int?
@@ -52195,7 +56727,7 @@ extension EC2ClientTypes {
 
     /// A resource type to include in the report. Associated options can also be specified if the resource type is a launch template.
     public struct ImageUsageResourceType: Swift.Sendable {
-        /// The resource type. Valid values: ec2:Instance | ec2:LaunchTemplate
+        /// The resource type. Valid values: ec2:Instance | ec2:LaunchTemplate | imagebuilder:ImageRecipe | imagebuilder:ContainerRecipe
         public var resourceType: Swift.String?
         /// The options that affect the scope of the report. Valid only when ResourceType is ec2:LaunchTemplate.
         public var resourceTypeOptions: [EC2ClientTypes.ImageUsageResourceTypeOption]?
@@ -52722,10 +57254,18 @@ extension EC2ClientTypes {
         public var deleteOnTermination: Swift.Bool?
         /// The index of the EBS card. Some instance types support multiple EBS cards. The default EBS card index is 0.
         public var ebsCardIndex: Swift.Int?
+        /// Reserved for future use.
+        public var multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration?
         /// The service provider that manages the EBS volume.
         public var `operator`: EC2ClientTypes.OperatorResponse?
         /// The attachment state.
         public var status: EC2ClientTypes.AttachmentStatus?
+        /// A read-only value that indicates whether the volume is reporting TRIM support to the operating system for this attachment. Amazon EBS sets this value from the volume's TrimOnAttach setting when the volume attaches, and the value doesn't change for the life of the attachment. You can't set TrimState directly. To change it, modify TrimOnAttach, then detach and reattach the volume. For volumes with Multi-Attach enabled, each attachment has its own TrimState. This value isn't returned for unattached volumes. Valid values:
+        ///
+        /// * enabled: The volume reports TRIM support to the operating system.
+        ///
+        /// * disabled: The volume does not report TRIM support to the operating system.
+        public var trimState: EC2ClientTypes.TrimState?
         /// The ID of the EBS volume.
         public var volumeId: Swift.String?
         /// The ID of the Amazon Web Services account that owns the volume. This parameter is returned only for volumes that are attached to Amazon Web Services-managed resources.
@@ -52736,8 +57276,10 @@ extension EC2ClientTypes {
             attachTime: Foundation.Date? = nil,
             deleteOnTermination: Swift.Bool? = nil,
             ebsCardIndex: Swift.Int? = nil,
+            multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration? = nil,
             `operator`: EC2ClientTypes.OperatorResponse? = nil,
             status: EC2ClientTypes.AttachmentStatus? = nil,
+            trimState: EC2ClientTypes.TrimState? = nil,
             volumeId: Swift.String? = nil,
             volumeOwnerId: Swift.String? = nil
         ) {
@@ -52745,8 +57287,10 @@ extension EC2ClientTypes {
             self.attachTime = attachTime
             self.deleteOnTermination = deleteOnTermination
             self.ebsCardIndex = ebsCardIndex
+            self.multiAvailabilityZoneConfiguration = multiAvailabilityZoneConfiguration
             self.`operator` = `operator`
             self.status = status
+            self.trimState = trimState
             self.volumeId = volumeId
             self.volumeOwnerId = volumeOwnerId
         }
@@ -54129,12 +58673,16 @@ extension EC2ClientTypes {
 
     /// Describes the monitoring of an instance.
     public struct Monitoring: Swift.Sendable {
+        /// The IDs of the metric categories that are associated with the instance.
+        public var metricCategoryIds: [Swift.String]?
         /// Indicates whether detailed monitoring is enabled. Otherwise, basic monitoring is enabled.
         public var state: EC2ClientTypes.MonitoringState?
 
         public init(
+            metricCategoryIds: [Swift.String]? = nil,
             state: EC2ClientTypes.MonitoringState? = nil
         ) {
+            self.metricCategoryIds = metricCategoryIds
             self.state = state
         }
     }
@@ -54469,6 +59017,8 @@ extension EC2ClientTypes {
         public var deleteOnTermination: Swift.Bool?
         /// The device index of the secondary interface.
         public var deviceIndex: Swift.Int?
+        /// The number of ENA queues for the secondary interface. This value is returned only for secondary interfaces in virtual-edge secondary networks.
+        public var enaQueueCount: Swift.Int?
         /// The index of the network card.
         public var networkCardIndex: Swift.Int?
         /// The attachment state.
@@ -54479,6 +59029,7 @@ extension EC2ClientTypes {
             attachmentId: Swift.String? = nil,
             deleteOnTermination: Swift.Bool? = nil,
             deviceIndex: Swift.Int? = nil,
+            enaQueueCount: Swift.Int? = nil,
             networkCardIndex: Swift.Int? = nil,
             status: EC2ClientTypes.AttachmentStatus? = nil
         ) {
@@ -54486,8 +59037,24 @@ extension EC2ClientTypes {
             self.attachmentId = attachmentId
             self.deleteOnTermination = deleteOnTermination
             self.deviceIndex = deviceIndex
+            self.enaQueueCount = enaQueueCount
             self.networkCardIndex = networkCardIndex
             self.status = status
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes an IPv6 address assigned to a secondary interface.
+    public struct InstanceSecondaryInterfaceIpv6Address: Swift.Sendable {
+        /// The IPv6 address.
+        public var ipv6Address: Swift.String?
+
+        public init(
+            ipv6Address: Swift.String? = nil
+        ) {
+            self.ipv6Address = ipv6Address
         }
     }
 }
@@ -54544,6 +59111,8 @@ extension EC2ClientTypes {
         public var attachment: EC2ClientTypes.InstanceSecondaryInterfaceAttachment?
         /// The type of secondary interface.
         public var interfaceType: EC2ClientTypes.SecondaryInterfaceType?
+        /// The IPv6 addresses associated with the secondary interface. This value is returned only for secondary interfaces in virtual-edge secondary networks. A secondary interface in an IPv6 secondary subnet has only IPv6 addresses.
+        public var ipv6Addresses: [EC2ClientTypes.InstanceSecondaryInterfaceIpv6Address]?
         /// The MAC address of the secondary interface.
         public var macAddress: Swift.String?
         /// The Amazon Web Services account ID of the owner of the secondary interface.
@@ -54560,10 +59129,13 @@ extension EC2ClientTypes {
         public var sourceDestCheck: Swift.Bool?
         /// The status of the secondary interface.
         public var status: EC2ClientTypes.SecondaryInterfaceStatus?
+        /// The VLAN mode of the secondary interface. This value is returned only for secondary interfaces in virtual-edge secondary networks.
+        public var vlanMode: EC2ClientTypes.SecondaryInterfaceVlanMode?
 
         public init(
             attachment: EC2ClientTypes.InstanceSecondaryInterfaceAttachment? = nil,
             interfaceType: EC2ClientTypes.SecondaryInterfaceType? = nil,
+            ipv6Addresses: [EC2ClientTypes.InstanceSecondaryInterfaceIpv6Address]? = nil,
             macAddress: Swift.String? = nil,
             ownerId: Swift.String? = nil,
             privateIpAddresses: [EC2ClientTypes.InstanceSecondaryInterfacePrivateIpAddress]? = nil,
@@ -54571,10 +59143,12 @@ extension EC2ClientTypes {
             secondaryNetworkId: Swift.String? = nil,
             secondarySubnetId: Swift.String? = nil,
             sourceDestCheck: Swift.Bool? = nil,
-            status: EC2ClientTypes.SecondaryInterfaceStatus? = nil
+            status: EC2ClientTypes.SecondaryInterfaceStatus? = nil,
+            vlanMode: EC2ClientTypes.SecondaryInterfaceVlanMode? = nil
         ) {
             self.attachment = attachment
             self.interfaceType = interfaceType
+            self.ipv6Addresses = ipv6Addresses
             self.macAddress = macAddress
             self.ownerId = ownerId
             self.privateIpAddresses = privateIpAddresses
@@ -54583,6 +59157,7 @@ extension EC2ClientTypes {
             self.secondarySubnetId = secondarySubnetId
             self.sourceDestCheck = sourceDestCheck
             self.status = status
+            self.vlanMode = vlanMode
         }
     }
 }
@@ -55151,6 +59726,12 @@ public struct DescribeInstanceStatusInput: Swift.Sendable {
     /// * attached-ebs-status.status - The status of the attached EBS volume for the instance (ok | impaired | initializing | insufficient-data | not-applicable).
     ///
     /// * application-status.status - The application status of the instance (ok | impaired | initializing | insufficient-data | not-applicable).
+    ///
+    /// * performance-status.status - The performance status of the instance (ok | impaired | initializing | insufficient-data | not-applicable).
+    ///
+    /// * performance-status.impaired-since - The date and time when the performance status became impaired (for example, 2014-09-15T17:15:20.000Z).
+    ///
+    /// * performance-status.remediation - The recommended action to remediate the impaired instance, if one is available (for example, reboot).
     public var filters: [EC2ClientTypes.Filter]?
     /// When true, includes the health status for all instances. When false, includes the health status for running instances only. Default: false
     public var includeAllInstances: Swift.Bool?
@@ -59074,6 +63655,50 @@ public struct DescribeManagedPrefixListsOutput: Swift.Sendable {
     }
 }
 
+public struct DescribeMetricCategoriesInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the operation, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The filters.
+    ///
+    /// * metric-name - The name of a metric in the metric category.
+    public var filters: [EC2ClientTypes.Filter]?
+    /// The maximum number of items to return for this request. To get the next page of items, make another request with the token returned in the output. For more information, see [Pagination](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/Query-Requests.html#api-pagination). Valid range: 5 - 100.
+    public var maxResults: Swift.Int?
+    /// The IDs of the metric categories. If you specify IDs, you can't specify MaxResults or NextToken.
+    public var metricCategoryIds: [Swift.String]?
+    /// The token returned from a previous paginated request. Pagination continues from the end of the items returned by the previous request.
+    public var nextToken: Swift.String?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        filters: [EC2ClientTypes.Filter]? = nil,
+        maxResults: Swift.Int? = nil,
+        metricCategoryIds: [Swift.String]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.dryRun = dryRun
+        self.filters = filters
+        self.maxResults = maxResults
+        self.metricCategoryIds = metricCategoryIds
+        self.nextToken = nextToken
+    }
+}
+
+public struct DescribeMetricCategoriesOutput: Swift.Sendable {
+    /// Information about the metric categories.
+    public var metricCategories: [EC2ClientTypes.MetricCategory]?
+    /// The token to include in another request to get the next page of items. This value is null when there are no more items to return.
+    public var nextToken: Swift.String?
+
+    public init(
+        metricCategories: [EC2ClientTypes.MetricCategory]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.metricCategories = metricCategories
+        self.nextToken = nextToken
+    }
+}
+
 public struct DescribeMovingAddressesInput: Swift.Sendable {
     /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
     public var dryRun: Swift.Bool?
@@ -59296,6 +63921,179 @@ public struct DescribeNetworkAclsOutput: Swift.Sendable {
         nextToken: Swift.String? = nil
     ) {
         self.networkAcls = networkAcls
+        self.nextToken = nextToken
+    }
+}
+
+public struct DescribeNetworkingFlexCostAllocationPoliciesInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The IDs of the flex cost allocation policies to describe.
+    public var fcaPolicyIds: [Swift.String]?
+    /// The filters.
+    ///
+    /// * fca-policy-id - The ID of the policy.
+    ///
+    /// * managed-by - The entity that manages the policy (account | declarative-policy).
+    ///
+    /// * network-resource-type - The type of network resource that the policy applies to (natgw | ec2 | pcx).
+    ///
+    /// * showback-enabled - Indicates whether showback reporting is enabled for the policy (true | false).
+    public var filters: [EC2ClientTypes.Filter]?
+    /// The maximum number of results to return in a single call. The range is 5 to 1000. To retrieve the remaining results, make another call with the returned nextToken value. Default: 100
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        fcaPolicyIds: [Swift.String]? = nil,
+        filters: [EC2ClientTypes.Filter]? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.dryRun = dryRun
+        self.fcaPolicyIds = fcaPolicyIds
+        self.filters = filters
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes a flex cost allocation policy.
+    public struct FlexCostAllocationPolicyDescription: Swift.Sendable {
+        /// The description of the policy.
+        public var description: Swift.String?
+        /// The Amazon Resource Name (ARN) of the policy.
+        public var fcaPolicyArn: Swift.String?
+        /// The ID of the policy.
+        public var fcaPolicyId: Swift.String?
+        /// The policy document that defines cost allocation for EC2 instances.
+        public var instanceFcaPolicyDocument: EC2ClientTypes.InstanceFlexCostAllocationPolicyDocument?
+        /// The number of the latest version of the policy.
+        public var latestVersion: Swift.Int?
+        /// The entity that manages the policy. Valid values are:
+        ///
+        /// * account - The account that owns the policy created it.
+        ///
+        /// * declarative-policy - An Amazon Web Services Organizations declarative policy created the policy. You can't modify or delete the policy.
+        public var managedBy: EC2ClientTypes.ManagedBy?
+        /// The policy document that defines cost allocation for NAT gateways.
+        public var natFcaPolicyDocument: EC2ClientTypes.NatFlexCostAllocationPolicyDocument?
+        /// The type of network resource that the policy applies to.
+        public var networkResourceType: EC2ClientTypes.FlexCostAllocationNetworkResourceType?
+        /// The ID of the account that owns the policy.
+        public var ownerAccount: Swift.String?
+        /// The policy document that defines cost allocation for Amazon VPC peering connections.
+        public var pcxFcaPolicyDocument: EC2ClientTypes.PcxFlexCostAllocationPolicyDocument?
+        /// The date and time when the policy was created.
+        public var policyCreatedAt: Foundation.Date?
+        /// Indicates whether showback reporting is enabled for the policy.
+        public var showBackEnabled: Swift.Bool?
+        /// The tags assigned to the policy.
+        public var tags: [EC2ClientTypes.Tag]?
+        /// The date and time when the policy was last updated.
+        public var updatedAt: Foundation.Date?
+        /// The date and time when the latest version of the policy is expected to apply to network traffic. The policy configuration in this response is from the latest version.
+        public var versionExpectedEffectiveAt: Foundation.Date?
+
+        public init(
+            description: Swift.String? = nil,
+            fcaPolicyArn: Swift.String? = nil,
+            fcaPolicyId: Swift.String? = nil,
+            instanceFcaPolicyDocument: EC2ClientTypes.InstanceFlexCostAllocationPolicyDocument? = nil,
+            latestVersion: Swift.Int? = nil,
+            managedBy: EC2ClientTypes.ManagedBy? = nil,
+            natFcaPolicyDocument: EC2ClientTypes.NatFlexCostAllocationPolicyDocument? = nil,
+            networkResourceType: EC2ClientTypes.FlexCostAllocationNetworkResourceType? = nil,
+            ownerAccount: Swift.String? = nil,
+            pcxFcaPolicyDocument: EC2ClientTypes.PcxFlexCostAllocationPolicyDocument? = nil,
+            policyCreatedAt: Foundation.Date? = nil,
+            showBackEnabled: Swift.Bool? = nil,
+            tags: [EC2ClientTypes.Tag]? = nil,
+            updatedAt: Foundation.Date? = nil,
+            versionExpectedEffectiveAt: Foundation.Date? = nil
+        ) {
+            self.description = description
+            self.fcaPolicyArn = fcaPolicyArn
+            self.fcaPolicyId = fcaPolicyId
+            self.instanceFcaPolicyDocument = instanceFcaPolicyDocument
+            self.latestVersion = latestVersion
+            self.managedBy = managedBy
+            self.natFcaPolicyDocument = natFcaPolicyDocument
+            self.networkResourceType = networkResourceType
+            self.ownerAccount = ownerAccount
+            self.pcxFcaPolicyDocument = pcxFcaPolicyDocument
+            self.policyCreatedAt = policyCreatedAt
+            self.showBackEnabled = showBackEnabled
+            self.tags = tags
+            self.updatedAt = updatedAt
+            self.versionExpectedEffectiveAt = versionExpectedEffectiveAt
+        }
+    }
+}
+
+public struct DescribeNetworkingFlexCostAllocationPoliciesOutput: Swift.Sendable {
+    /// Information about the flex cost allocation policies.
+    public var flexCostAllocationPolicies: [EC2ClientTypes.FlexCostAllocationPolicyDescription]?
+    /// The token to use to retrieve the next page of results. This value is null when there are no more results to return.
+    public var nextToken: Swift.String?
+
+    public init(
+        flexCostAllocationPolicies: [EC2ClientTypes.FlexCostAllocationPolicyDescription]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.flexCostAllocationPolicies = flexCostAllocationPolicies
+        self.nextToken = nextToken
+    }
+}
+
+public struct DescribeNetworkingFlexCostAllocationPolicyAssociationsInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The IDs of the policy associations to describe.
+    public var fcaPolicyAssociationIds: [Swift.String]?
+    /// The filters.
+    ///
+    /// * fca-policy-id - The ID of the policy.
+    ///
+    /// * managed-by - The entity that manages the association (account | declarative-policy).
+    ///
+    /// * resource-id - The ID of the associated network resource.
+    public var filters: [EC2ClientTypes.Filter]?
+    /// The maximum number of results to return in a single call. The range is 5 to 1000. To retrieve the remaining results, make another call with the returned nextToken value. Default: 100
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        fcaPolicyAssociationIds: [Swift.String]? = nil,
+        filters: [EC2ClientTypes.Filter]? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.dryRun = dryRun
+        self.fcaPolicyAssociationIds = fcaPolicyAssociationIds
+        self.filters = filters
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct DescribeNetworkingFlexCostAllocationPolicyAssociationsOutput: Swift.Sendable {
+    /// Information about the policy associations.
+    public var fcaPolicyAssociations: [EC2ClientTypes.FlexCostAllocationPolicyAssociationDescription]?
+    /// The token to use to retrieve the next page of results. This value is null when there are no more results to return.
+    public var nextToken: Swift.String?
+
+    public init(
+        fcaPolicyAssociations: [EC2ClientTypes.FlexCostAllocationPolicyAssociationDescription]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.fcaPolicyAssociations = fcaPolicyAssociations
         self.nextToken = nextToken
     }
 }
@@ -61856,37 +66654,43 @@ public struct DescribeScheduledInstancesOutput: Swift.Sendable {
 public struct DescribeSecondaryInterfacesInput: Swift.Sendable {
     /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
     public var dryRun: Swift.Bool?
-    /// The filters.
+    /// The filters. The following are the possible values:
     ///
-    /// * attachment.attachment-id - The ID of the secondary interface attachment.
+    /// * attachment.attachment-id – The ID of the secondary interface attachment.
     ///
-    /// * attachment.instance-id - The ID of the instance to which the secondary interface is attached.
+    /// * attachment.ena-queue-count – The number of ENA queues for the secondary interface.
     ///
-    /// * attachment.instance-owner-id - The ID of the Amazon Web Services account that owns the instance to which the secondary interface is attached.
+    /// * attachment.instance-id – The ID of the instance to which the secondary interface is attached.
     ///
-    /// * attachment.status - The attachment status (attaching | attached | detaching | detached).
+    /// * attachment.instance-owner-id – The ID of the Amazon Web Services account that owns the instance to which the secondary interface is attached.
     ///
-    /// * private-ipv4-addresses.private-ip-address - The private IPv4 address associated with the secondary interface.
+    /// * attachment.status – The attachment status (attaching | attached | detaching | detached).
     ///
-    /// * owner-id - The ID of the Amazon Web Services account that owns the secondary interface.
+    /// * ipv6-addresses.ipv6-address – An IPv6 address associated with the secondary interface.
     ///
-    /// * secondary-interface-arn - The ARN of the secondary interface.
+    /// * private-ipv4-addresses.private-ip-address – The private IPv4 address associated with the secondary interface.
     ///
-    /// * secondary-interface-id - The ID of the secondary interface.
+    /// * owner-id – The ID of the Amazon Web Services account that owns the secondary interface.
     ///
-    /// * secondary-interface-type - The type of secondary interface (secondary).
+    /// * secondary-interface-arn – The ARN of the secondary interface.
     ///
-    /// * secondary-network-id - The ID of the secondary network.
+    /// * secondary-interface-id – The ID of the secondary interface.
     ///
-    /// * secondary-network-type - The type of the secondary network (rdma).
+    /// * secondary-interface-type – The type of secondary interface (secondary).
     ///
-    /// * secondary-subnet-id - The ID of the secondary subnet.
+    /// * secondary-network-id – The ID of the secondary network.
     ///
-    /// * status - The status of the secondary interface (available | in-use).
+    /// * secondary-network-type – The type of the secondary network (rdma | virtual-edge).
+    ///
+    /// * secondary-subnet-id – The ID of the secondary subnet.
+    ///
+    /// * status – The status of the secondary interface (available | in-use).
     ///
     /// * tag: - The key/value combination of a tag assigned to the resource. Use the tag key in the filter name and the tag value as the filter value. For example, to find all resources that have a tag with the key Owner and the value TeamA, specify tag:Owner for the filter name and TeamA for the filter value.
     ///
-    /// * tag-key - The key of a tag assigned to the resource. Use this filter to find all resources assigned a tag with a specific key, regardless of the tag value.
+    /// * tag-key – The key of a tag assigned to the resource. Use this filter to find all resources assigned a tag with a specific key, regardless of the tag value.
+    ///
+    /// * vlan-mode – The VLAN mode of the secondary interface (access).
     public var filters: [EC2ClientTypes.Filter]?
     /// The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value.
     public var maxResults: Swift.Int?
@@ -61922,6 +66726,8 @@ extension EC2ClientTypes {
         public var deleteOnTermination: Swift.Bool?
         /// The device index of the secondary interface.
         public var deviceIndex: Swift.Int?
+        /// The number of ENA queues for the secondary interface. This value is returned only for secondary interfaces in virtual-edge secondary networks.
+        public var enaQueueCount: Swift.Int?
         /// The ID of the instance to which the secondary interface is attached.
         public var instanceId: Swift.String?
         /// The Amazon Web Services account ID of the owner of the instance.
@@ -61936,6 +66742,7 @@ extension EC2ClientTypes {
             attachmentId: Swift.String? = nil,
             deleteOnTermination: Swift.Bool? = nil,
             deviceIndex: Swift.Int? = nil,
+            enaQueueCount: Swift.Int? = nil,
             instanceId: Swift.String? = nil,
             instanceOwnerId: Swift.String? = nil,
             networkCardIndex: Swift.Int? = nil,
@@ -61945,10 +66752,26 @@ extension EC2ClientTypes {
             self.attachmentId = attachmentId
             self.deleteOnTermination = deleteOnTermination
             self.deviceIndex = deviceIndex
+            self.enaQueueCount = enaQueueCount
             self.instanceId = instanceId
             self.instanceOwnerId = instanceOwnerId
             self.networkCardIndex = networkCardIndex
             self.status = status
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes an IPv6 address assigned to a secondary interface.
+    public struct SecondaryInterfaceIpv6Address: Swift.Sendable {
+        /// The IPv6 address.
+        public var ipv6Address: Swift.String?
+
+        public init(
+            ipv6Address: Swift.String? = nil
+        ) {
+            self.ipv6Address = ipv6Address
         }
     }
 }
@@ -61978,6 +66801,8 @@ extension EC2ClientTypes {
         public var availabilityZone: Swift.String?
         /// The ID of the Availability Zone of the secondary interface.
         public var availabilityZoneId: Swift.String?
+        /// The IPv6 addresses associated with the secondary interface. This value is returned only for secondary interfaces in virtual-edge secondary networks. A secondary interface in an IPv6 secondary subnet has only IPv6 addresses.
+        public var ipv6Addresses: [EC2ClientTypes.SecondaryInterfaceIpv6Address]?
         /// The MAC address of the secondary interface.
         public var macAddress: Swift.String?
         /// The ID of the Amazon Web Services account that owns the secondary interface.
@@ -62002,11 +66827,14 @@ extension EC2ClientTypes {
         public var status: EC2ClientTypes.SecondaryInterfaceStatus?
         /// The tags assigned to the secondary interface.
         public var tags: [EC2ClientTypes.Tag]?
+        /// The VLAN mode of the secondary interface. This value is returned only for secondary interfaces in virtual-edge secondary networks.
+        public var vlanMode: EC2ClientTypes.SecondaryInterfaceVlanMode?
 
         public init(
             attachment: EC2ClientTypes.SecondaryInterfaceAttachment? = nil,
             availabilityZone: Swift.String? = nil,
             availabilityZoneId: Swift.String? = nil,
+            ipv6Addresses: [EC2ClientTypes.SecondaryInterfaceIpv6Address]? = nil,
             macAddress: Swift.String? = nil,
             ownerId: Swift.String? = nil,
             privateIpv4Addresses: [EC2ClientTypes.SecondaryInterfaceIpv4Address]? = nil,
@@ -62018,11 +66846,13 @@ extension EC2ClientTypes {
             secondarySubnetId: Swift.String? = nil,
             sourceDestCheck: Swift.Bool? = nil,
             status: EC2ClientTypes.SecondaryInterfaceStatus? = nil,
-            tags: [EC2ClientTypes.Tag]? = nil
+            tags: [EC2ClientTypes.Tag]? = nil,
+            vlanMode: EC2ClientTypes.SecondaryInterfaceVlanMode? = nil
         ) {
             self.attachment = attachment
             self.availabilityZone = availabilityZone
             self.availabilityZoneId = availabilityZoneId
+            self.ipv6Addresses = ipv6Addresses
             self.macAddress = macAddress
             self.ownerId = ownerId
             self.privateIpv4Addresses = privateIpv4Addresses
@@ -62035,6 +66865,7 @@ extension EC2ClientTypes {
             self.sourceDestCheck = sourceDestCheck
             self.status = status
             self.tags = tags
+            self.vlanMode = vlanMode
         }
     }
 }
@@ -62054,30 +66885,212 @@ public struct DescribeSecondaryInterfacesOutput: Swift.Sendable {
     }
 }
 
+public struct DescribeSecondaryNetworkAclAssociationsInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The filters. The following are the possible values:
+    ///
+    /// * owner-id – The ID of the Amazon Web Services account that owns the association.
+    ///
+    /// * secondary-network-acl-association-arn – The ARN of the association.
+    ///
+    /// * secondary-network-acl-association-id – The ID of the association.
+    ///
+    /// * secondary-network-acl-id – The ID of the secondary network ACL.
+    ///
+    /// * secondary-subnet-id – The ID of the secondary subnet.
+    ///
+    /// * state – The state of the association (create-in-progress | create-complete | create-failed | update-in-progress | update-complete | update-failed | delete-in-progress | delete-complete | delete-failed).
+    ///
+    /// * tag: - The key/value combination of a tag assigned to the resource. Use the tag key in the filter name and the tag value as the filter value. For example, to find all resources that have a tag with the key Owner and the value TeamA, specify tag:Owner for the filter name and TeamA for the filter value.
+    ///
+    /// * tag-key – The key of a tag assigned to the resource. Use this filter to find all resources assigned a tag with a specific key, regardless of the tag value.
+    public var filters: [EC2ClientTypes.Filter]?
+    /// The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value.
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+    /// The IDs of the secondary network ACL associations.
+    public var secondaryNetworkAclAssociationIds: [Swift.String]?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        filters: [EC2ClientTypes.Filter]? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        secondaryNetworkAclAssociationIds: [Swift.String]? = nil
+    ) {
+        self.dryRun = dryRun
+        self.filters = filters
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.secondaryNetworkAclAssociationIds = secondaryNetworkAclAssociationIds
+    }
+}
+
+public struct DescribeSecondaryNetworkAclAssociationsOutput: Swift.Sendable {
+    /// The token to use to retrieve the next page of results. This value is null when there are no more results to return.
+    public var nextToken: Swift.String?
+    /// Information about the secondary network ACL associations.
+    public var secondaryNetworkAclAssociations: [EC2ClientTypes.SecondaryNetworkAclAssociation]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        secondaryNetworkAclAssociations: [EC2ClientTypes.SecondaryNetworkAclAssociation]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.secondaryNetworkAclAssociations = secondaryNetworkAclAssociations
+    }
+}
+
+public struct DescribeSecondaryNetworkAclEntriesInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The filters. The following are the possible values:
+    ///
+    /// * action – The action for the entry (allow | deny).
+    ///
+    /// * direction – The direction of traffic for the entry (ingress | egress).
+    ///
+    /// * ipv4-cidr-block – The IPv4 CIDR block of the entry.
+    ///
+    /// * ipv6-cidr-block – The IPv6 CIDR block of the entry.
+    ///
+    /// * owner-id – The ID of the Amazon Web Services account that owns the secondary network ACL.
+    ///
+    /// * port-range.from – The first port in the port range of the entry.
+    ///
+    /// * port-range.to – The last port in the port range of the entry.
+    ///
+    /// * protocol – The protocol number of the entry.
+    ///
+    /// * rule-number – The rule number of the entry.
+    ///
+    /// * secondary-network-acl-id – The ID of the secondary network ACL.
+    public var filters: [EC2ClientTypes.Filter]?
+    /// The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value.
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        filters: [EC2ClientTypes.Filter]? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.dryRun = dryRun
+        self.filters = filters
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct DescribeSecondaryNetworkAclEntriesOutput: Swift.Sendable {
+    /// The token to use to retrieve the next page of results. This value is null when there are no more results to return.
+    public var nextToken: Swift.String?
+    /// Information about the secondary network ACL entries.
+    public var secondaryNetworkAclEntries: [EC2ClientTypes.SecondaryNetworkAclEntry]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        secondaryNetworkAclEntries: [EC2ClientTypes.SecondaryNetworkAclEntry]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.secondaryNetworkAclEntries = secondaryNetworkAclEntries
+    }
+}
+
+public struct DescribeSecondaryNetworkAclsInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The filters. The following are the possible values:
+    ///
+    /// * address-type – The address family of the secondary network ACL (ipv4 | ipv6).
+    ///
+    /// * owner-id – The ID of the Amazon Web Services account that owns the secondary network ACL.
+    ///
+    /// * secondary-network-acl-arn – The ARN of the secondary network ACL.
+    ///
+    /// * secondary-network-acl-id – The ID of the secondary network ACL.
+    ///
+    /// * secondary-network-id – The ID of the secondary network.
+    ///
+    /// * state – The state of the secondary network ACL (create-in-progress | create-complete | create-failed | update-in-progress | update-complete | update-failed | delete-in-progress | delete-complete | delete-failed).
+    ///
+    /// * tag: - The key/value combination of a tag assigned to the resource. Use the tag key in the filter name and the tag value as the filter value. For example, to find all resources that have a tag with the key Owner and the value TeamA, specify tag:Owner for the filter name and TeamA for the filter value.
+    ///
+    /// * tag-key – The key of a tag assigned to the resource. Use this filter to find all resources assigned a tag with a specific key, regardless of the tag value.
+    public var filters: [EC2ClientTypes.Filter]?
+    /// The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value.
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+    /// The IDs of the secondary network ACLs.
+    public var secondaryNetworkAclIds: [Swift.String]?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        filters: [EC2ClientTypes.Filter]? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        secondaryNetworkAclIds: [Swift.String]? = nil
+    ) {
+        self.dryRun = dryRun
+        self.filters = filters
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.secondaryNetworkAclIds = secondaryNetworkAclIds
+    }
+}
+
+public struct DescribeSecondaryNetworkAclsOutput: Swift.Sendable {
+    /// The token to use to retrieve the next page of results. This value is null when there are no more results to return.
+    public var nextToken: Swift.String?
+    /// Information about the secondary network ACLs.
+    public var secondaryNetworkAcls: [EC2ClientTypes.SecondaryNetworkAcl]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        secondaryNetworkAcls: [EC2ClientTypes.SecondaryNetworkAcl]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.secondaryNetworkAcls = secondaryNetworkAcls
+    }
+}
+
 public struct DescribeSecondaryNetworksInput: Swift.Sendable {
     /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
     public var dryRun: Swift.Bool?
     /// The filters. The following are the possible values:
     ///
-    /// * ipv4-cidr-block-association.association-id - The association ID for an IPv4 CIDR block associated with the secondary network.
+    /// * availability-zone – The Availability Zone of the secondary network.
     ///
-    /// * ipv4-cidr-block-association.cidr-block - An IPv4 CIDR block associated with the secondary network.
+    /// * availability-zone-id – The ID of the Availability Zone of the secondary network.
     ///
-    /// * ipv4-cidr-block-association.state - The state of an IPv4 CIDR block associated with the secondary network.
+    /// * default-native-vlan – The default native VLAN ID of the secondary network.
     ///
-    /// * owner-id - The ID of the Amazon Web Services account that owns the secondary network.
+    /// * ipv4-cidr-block-association.association-id – The association ID for an IPv4 CIDR block associated with the secondary network.
     ///
-    /// * secondary-network-id - The ID of the secondary network.
+    /// * ipv4-cidr-block-association.cidr-block – An IPv4 CIDR block associated with the secondary network.
     ///
-    /// * secondary-network-arn - The ARN of the secondary network.
+    /// * ipv4-cidr-block-association.state – The state of an IPv4 CIDR block associated with the secondary network.
     ///
-    /// * state - The state of the secondary network (create-in-progress | create-complete | create-failed | delete-in-progress | delete-complete | delete-failed).
+    /// * owner-id – The ID of the Amazon Web Services account that owns the secondary network.
+    ///
+    /// * secondary-network-id – The ID of the secondary network.
+    ///
+    /// * secondary-network-arn – The ARN of the secondary network.
+    ///
+    /// * state – The state of the secondary network (create-in-progress | create-complete | create-failed | delete-in-progress | delete-complete | delete-failed).
     ///
     /// * tag: - The key/value combination of a tag assigned to the resource. Use the tag key in the filter name and the tag value as the filter value. For example, to find all resources that have a tag with the key Owner and the value TeamA, specify tag:Owner for the filter name and TeamA for the filter value.
     ///
-    /// * tag-key - The key of a tag assigned to the resource. Use this filter to find all resources assigned a tag with a specific key, regardless of the tag value.
+    /// * tag-key – The key of a tag assigned to the resource. Use this filter to find all resources assigned a tag with a specific key, regardless of the tag value.
     ///
-    /// * type - The type of the secondary network (rdma).
+    /// * type – The type of the secondary network (rdma | virtual-edge).
+    ///
+    /// * vlan-mode – The VLAN mode of the secondary network (access).
     public var filters: [EC2ClientTypes.Filter]?
     /// The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value.
     public var maxResults: Swift.Int?
@@ -62119,29 +67132,35 @@ public struct DescribeSecondaryNetworksOutput: Swift.Sendable {
 public struct DescribeSecondarySubnetsInput: Swift.Sendable {
     /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
     public var dryRun: Swift.Bool?
-    /// The filters.
+    /// The filters. The following are the possible values:
     ///
-    /// * ipv4-cidr-block-association.association-id - The association ID for an IPv4 CIDR block associated with the secondary subnet.
+    /// * ipv4-cidr-block-association.association-id – The association ID for an IPv4 CIDR block associated with the secondary subnet.
     ///
-    /// * ipv4-cidr-block-association.cidr-block - An IPv4 CIDR block associated with the secondary subnet.
+    /// * ipv4-cidr-block-association.cidr-block – An IPv4 CIDR block associated with the secondary subnet.
     ///
-    /// * ipv4-cidr-block-association.state - The state of an IPv4 CIDR block associated with the secondary subnet.
+    /// * ipv4-cidr-block-association.state – The state of an IPv4 CIDR block associated with the secondary subnet.
     ///
-    /// * owner-id - The ID of the Amazon Web Services account that owns the secondary subnet.
+    /// * ipv6-cidr-block-association.association-id – The association ID for an IPv6 CIDR block associated with the secondary subnet.
     ///
-    /// * secondary-network-id - The ID of the secondary network.
+    /// * ipv6-cidr-block-association.ipv6-cidr-block – An IPv6 CIDR block associated with the secondary subnet.
     ///
-    /// * secondary-network-type - The type of the secondary network (rdma).
+    /// * ipv6-cidr-block-association.state – The state of an IPv6 CIDR block associated with the secondary subnet.
     ///
-    /// * secondary-subnet-id - The ID of the secondary subnet.
+    /// * owner-id – The ID of the Amazon Web Services account that owns the secondary subnet.
     ///
-    /// * secondary-subnet-arn - The ARN of the secondary subnet.
+    /// * secondary-network-id – The ID of the secondary network.
     ///
-    /// * state - The state of the secondary subnet (create-in-progress | create-complete | create-failed | delete-in-progress | delete-complete | delete-failed).
+    /// * secondary-network-type – The type of the secondary network (rdma | virtual-edge).
+    ///
+    /// * secondary-subnet-id – The ID of the secondary subnet.
+    ///
+    /// * secondary-subnet-arn – The ARN of the secondary subnet.
+    ///
+    /// * state – The state of the secondary subnet (create-in-progress | create-complete | create-failed | delete-in-progress | delete-complete | delete-failed).
     ///
     /// * tag: - The key/value combination of a tag assigned to the resource. Use the tag key in the filter name and the tag value as the filter value. For example, to find all resources that have a tag with the key Owner and the value TeamA, specify tag:Owner for the filter name and TeamA for the filter value.
     ///
-    /// * tag-key - The key of a tag assigned to the resource. Use this filter to find all resources assigned a tag with a specific key, regardless of the tag value.
+    /// * tag-key – The key of a tag assigned to the resource. Use this filter to find all resources assigned a tag with a specific key, regardless of the tag value.
     public var filters: [EC2ClientTypes.Filter]?
     /// The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value.
     public var maxResults: Swift.Int?
@@ -62813,6 +67832,8 @@ extension EC2ClientTypes {
 
     /// Describes a snapshot.
     public struct Snapshot: Swift.Sendable {
+        /// The additional KMS keys that are associated with the snapshot.
+        public var associatedKmsKeys: [EC2ClientTypes.AssociatedKmsKey]?
         /// The Availability Zone or Local Zone of the snapshot. For example, us-west-1a (Availability Zone) or us-west-2-lax-1a (Local Zone).
         public var availabilityZone: Swift.String?
         /// Only for snapshot copies created with time-based snapshot copy operations. The completion duration requested for the time-based snapshot copy operation.
@@ -62865,6 +67886,7 @@ extension EC2ClientTypes {
         public var volumeSize: Swift.Int?
 
         public init(
+            associatedKmsKeys: [EC2ClientTypes.AssociatedKmsKey]? = nil,
             availabilityZone: Swift.String? = nil,
             completionDurationMinutes: Swift.Int? = nil,
             completionTime: Foundation.Date? = nil,
@@ -62889,6 +67911,7 @@ extension EC2ClientTypes {
             volumeId: Swift.String? = nil,
             volumeSize: Swift.Int? = nil
         ) {
+            self.associatedKmsKeys = associatedKmsKeys
             self.availabilityZone = availabilityZone
             self.completionDurationMinutes = completionDurationMinutes
             self.completionTime = completionTime
@@ -64017,7 +69040,7 @@ public struct DescribeSpotInstanceRequestsInput: Swift.Sendable {
     ///
     /// * launch.block-device-mapping.volume-size - The size of the EBS volume, in GiB.
     ///
-    /// * launch.block-device-mapping.volume-type - The type of EBS volume: gp2 or gp3 for General Purpose SSD, io1 or io2 for Provisioned IOPS SSD, st1 for Throughput Optimized HDD, sc1 for Cold HDD, or standard for Magnetic.
+    /// * launch.block-device-mapping.volume-type - The type of EBS volume: gp2 or gp3 for General Purpose SSD, gp3a for General Purpose Adaptive SSD, io1 or io2 for Provisioned IOPS SSD, io2a for Provisioned IOPS Adaptive SSD, st1 for Throughput Optimized HDD, sc1 for Cold HDD, or standard for Magnetic.
     ///
     /// * launch.group-id - The ID of the security group for the instance.
     ///
@@ -64106,11 +69129,15 @@ extension EC2ClientTypes {
         /// Indicates whether detailed monitoring is enabled. Otherwise, basic monitoring is enabled.
         /// This member is required.
         public var enabled: Swift.Bool?
+        /// The IDs of the metric categories to associate with the instance. To specify metric categories, you must also enable detailed monitoring.
+        public var metricCategoryIds: [Swift.String]?
 
         public init(
-            enabled: Swift.Bool? = nil
+            enabled: Swift.Bool? = nil,
+            metricCategoryIds: [Swift.String]? = nil
         ) {
             self.enabled = enabled
+            self.metricCategoryIds = metricCategoryIds
         }
     }
 }
@@ -65108,119 +70135,6 @@ public struct DescribeTransitGatewayAttachmentsInput: Swift.Sendable {
     }
 }
 
-extension EC2ClientTypes {
-
-    /// Describes an association.
-    public struct TransitGatewayAttachmentAssociation: Swift.Sendable {
-        /// The state of the association.
-        public var state: EC2ClientTypes.TransitGatewayAssociationState?
-        /// The ID of the transit gateway policy table associated with the attachment.
-        public var transitGatewayPolicyTableId: Swift.String?
-        /// The ID of the route table for the transit gateway.
-        public var transitGatewayRouteTableId: Swift.String?
-
-        public init(
-            state: EC2ClientTypes.TransitGatewayAssociationState? = nil,
-            transitGatewayPolicyTableId: Swift.String? = nil,
-            transitGatewayRouteTableId: Swift.String? = nil
-        ) {
-            self.state = state
-            self.transitGatewayPolicyTableId = transitGatewayPolicyTableId
-            self.transitGatewayRouteTableId = transitGatewayRouteTableId
-        }
-    }
-}
-
-extension EC2ClientTypes {
-
-    public enum TransitGatewayAttachmentNatGatewaySupportState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case disabled
-        case disabling
-        case enabled
-        case enabling
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [TransitGatewayAttachmentNatGatewaySupportState] {
-            return [
-                .disabled,
-                .disabling,
-                .enabled,
-                .enabling
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .disabled: return "disabled"
-            case .disabling: return "disabling"
-            case .enabled: return "enabled"
-            case .enabling: return "enabling"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-extension EC2ClientTypes {
-
-    /// Describes an attachment between a resource and a transit gateway.
-    public struct TransitGatewayAttachment: Swift.Sendable {
-        /// The association.
-        public var association: EC2ClientTypes.TransitGatewayAttachmentAssociation?
-        /// The creation time.
-        public var creationTime: Foundation.Date?
-        /// The state of NAT gateway support for the attachment. Only the owner of the transit gateway receives this parameter.
-        public var natGatewaySupport: EC2ClientTypes.TransitGatewayAttachmentNatGatewaySupportState?
-        /// The ID of the resource.
-        public var resourceId: Swift.String?
-        /// The ID of the Amazon Web Services account that owns the resource.
-        public var resourceOwnerId: Swift.String?
-        /// The resource type. Note that the tgw-peering resource type has been deprecated.
-        public var resourceType: EC2ClientTypes.TransitGatewayAttachmentResourceType?
-        /// The attachment state. Note that the initiating state has been deprecated.
-        public var state: EC2ClientTypes.TransitGatewayAttachmentState?
-        /// The tags for the attachment.
-        public var tags: [EC2ClientTypes.Tag]?
-        /// The ID of the attachment.
-        public var transitGatewayAttachmentId: Swift.String?
-        /// The ID of the transit gateway.
-        public var transitGatewayId: Swift.String?
-        /// The ID of the Amazon Web Services account that owns the transit gateway.
-        public var transitGatewayOwnerId: Swift.String?
-
-        public init(
-            association: EC2ClientTypes.TransitGatewayAttachmentAssociation? = nil,
-            creationTime: Foundation.Date? = nil,
-            natGatewaySupport: EC2ClientTypes.TransitGatewayAttachmentNatGatewaySupportState? = nil,
-            resourceId: Swift.String? = nil,
-            resourceOwnerId: Swift.String? = nil,
-            resourceType: EC2ClientTypes.TransitGatewayAttachmentResourceType? = nil,
-            state: EC2ClientTypes.TransitGatewayAttachmentState? = nil,
-            tags: [EC2ClientTypes.Tag]? = nil,
-            transitGatewayAttachmentId: Swift.String? = nil,
-            transitGatewayId: Swift.String? = nil,
-            transitGatewayOwnerId: Swift.String? = nil
-        ) {
-            self.association = association
-            self.creationTime = creationTime
-            self.natGatewaySupport = natGatewaySupport
-            self.resourceId = resourceId
-            self.resourceOwnerId = resourceOwnerId
-            self.resourceType = resourceType
-            self.state = state
-            self.tags = tags
-            self.transitGatewayAttachmentId = transitGatewayAttachmentId
-            self.transitGatewayId = transitGatewayId
-            self.transitGatewayOwnerId = transitGatewayOwnerId
-        }
-    }
-}
-
 public struct DescribeTransitGatewayAttachmentsOutput: Swift.Sendable {
     /// The token to use to retrieve the next page of results. This value is null when there are no more results to return.
     public var nextToken: Swift.String?
@@ -65423,6 +70337,56 @@ public struct DescribeTransitGatewayMulticastDomainsOutput: Swift.Sendable {
     ) {
         self.nextToken = nextToken
         self.transitGatewayMulticastDomains = transitGatewayMulticastDomains
+    }
+}
+
+public struct DescribeTransitGatewayNetworkFunctionAttachmentsInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// One or more filters. The possible values are:
+    ///
+    /// * service-name - The name of the Gateway Load Balancer endpoint service.
+    ///
+    /// * state - The state of the attachment. Valid values are available | deleted | deleting | failed | failing | modifying | pendingAcceptance | pending | rollingBack | rejected | rejecting.
+    ///
+    /// * transit-gateway-attachment-id - The ID of the attachment.
+    ///
+    /// * transit-gateway-id - The ID of the transit gateway.
+    public var filters: [EC2ClientTypes.Filter]?
+    /// The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value.
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+    /// The IDs of the network function attachments.
+    public var transitGatewayAttachmentIds: [Swift.String]?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        filters: [EC2ClientTypes.Filter]? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        transitGatewayAttachmentIds: [Swift.String]? = nil
+    ) {
+        self.dryRun = dryRun
+        self.filters = filters
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.transitGatewayAttachmentIds = transitGatewayAttachmentIds
+    }
+}
+
+public struct DescribeTransitGatewayNetworkFunctionAttachmentsOutput: Swift.Sendable {
+    /// The token to use to retrieve the next page of results. This value is null when there are no more results to return.
+    public var nextToken: Swift.String?
+    /// Information about the network function attachments.
+    public var transitGatewayNetworkFunctionAttachments: [EC2ClientTypes.TransitGatewayNetworkFunctionAttachment]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        transitGatewayNetworkFunctionAttachments: [EC2ClientTypes.TransitGatewayNetworkFunctionAttachment]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.transitGatewayNetworkFunctionAttachments = transitGatewayNetworkFunctionAttachments
     }
 }
 
@@ -66177,6 +71141,883 @@ public struct DescribeVerifiedAccessTrustProvidersOutput: Swift.Sendable {
     }
 }
 
+public struct DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The filters. The following are the possible values:
+    ///
+    /// * ipam-pool-id – The ID of the IPAM pool.
+    ///
+    /// * ipv4-cidr-block – The IPv4 CIDR block of the allowed advertisement.
+    ///
+    /// * ipv6-cidr-block – The IPv6 CIDR block of the allowed advertisement.
+    ///
+    /// * owner-id – The ID of the Amazon Web Services account that owns the allowed advertisement.
+    ///
+    /// * state – The state of the allowed advertisement (create-in-progress | create-complete | create-failed | delete-in-progress | delete-complete | delete-failed).
+    ///
+    /// * types – A location where the CIDR block can be advertised (internet | aws-global-network).
+    ///
+    /// * virtual-edge-network-gateway-id – The ID of the virtual edge network gateway.
+    public var filters: [EC2ClientTypes.Filter]?
+    /// The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value.
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        filters: [EC2ClientTypes.Filter]? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.dryRun = dryRun
+        self.filters = filters
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsOutput: Swift.Sendable {
+    /// The token to use to retrieve the next page of results. This value is null when there are no more results to return.
+    public var nextToken: Swift.String?
+    /// Information about the allowed advertisements.
+    public var virtualEdgeNetworkGatewayAllowedAdvertisements: [EC2ClientTypes.VirtualEdgeNetworkGatewayAllowedAdvertisement]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        virtualEdgeNetworkGatewayAllowedAdvertisements: [EC2ClientTypes.VirtualEdgeNetworkGatewayAllowedAdvertisement]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.virtualEdgeNetworkGatewayAllowedAdvertisements = virtualEdgeNetworkGatewayAllowedAdvertisements
+    }
+}
+
+public struct DescribeVirtualEdgeNetworkGatewayRoutesInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The filters. The following are the possible values:
+    ///
+    /// * ipv4-destination-cidr-block – The IPv4 destination CIDR block of the route.
+    ///
+    /// * ipv6-destination-cidr-block – The IPv6 destination CIDR block of the route.
+    ///
+    /// * mtu – The maximum transmission unit (MTU) of the route (1500 | 8500).
+    ///
+    /// * owner-id – The ID of the Amazon Web Services account that owns the route.
+    ///
+    /// * reachability-scope – A reachability scope of the route (internet | aws-global-network).
+    ///
+    /// * route-preference – The preference used to choose between routes to the same destination, where a lower value wins.
+    ///
+    /// * target-type – The target type of the route (blackhole | internet | subnet).
+    ///
+    /// * target.ipv4-address – The IPv4 address of a route target.
+    ///
+    /// * target.ipv6-address – The IPv6 address of a route target.
+    ///
+    /// * target.secondary-interface-id – The ID of the secondary interface of a route target.
+    ///
+    /// * target.secondary-subnet-id – The ID of the secondary subnet of a route target.
+    ///
+    /// * target.weight – The weight of a route target.
+    ///
+    /// * virtual-edge-network-gateway-route-table-id – The ID of the virtual edge network gateway route table.
+    public var filters: [EC2ClientTypes.Filter]?
+    /// The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value.
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        filters: [EC2ClientTypes.Filter]? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.dryRun = dryRun
+        self.filters = filters
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct DescribeVirtualEdgeNetworkGatewayRoutesOutput: Swift.Sendable {
+    /// The token to use to retrieve the next page of results. This value is null when there are no more results to return.
+    public var nextToken: Swift.String?
+    /// Information about the routes.
+    public var virtualEdgeNetworkGatewayRoutes: [EC2ClientTypes.VirtualEdgeNetworkGatewayRoute]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        virtualEdgeNetworkGatewayRoutes: [EC2ClientTypes.VirtualEdgeNetworkGatewayRoute]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.virtualEdgeNetworkGatewayRoutes = virtualEdgeNetworkGatewayRoutes
+    }
+}
+
+public struct DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The filters. The following are the possible values:
+    ///
+    /// * bgp-options.route-filter.max-prefix-length – The maximum prefix length in the route filter of the association.
+    ///
+    /// * bgp-options.route-propagation-enabled – Indicates whether route propagation is enabled for the association (true | false).
+    ///
+    /// * owner-id – The ID of the Amazon Web Services account that owns the association.
+    ///
+    /// * secondary-subnet-id – The ID of the secondary subnet.
+    ///
+    /// * state – The state of the association (create-in-progress | create-complete | create-failed | update-in-progress | update-complete | update-failed | delete-in-progress | delete-complete | delete-failed).
+    ///
+    /// * tag: - The key/value combination of a tag assigned to the resource. Use the tag key in the filter name and the tag value as the filter value. For example, to find all resources that have a tag with the key Owner and the value TeamA, specify tag:Owner for the filter name and TeamA for the filter value.
+    ///
+    /// * tag-key – The key of a tag assigned to the resource. Use this filter to find all resources assigned a tag with a specific key, regardless of the tag value.
+    ///
+    /// * virtual-edge-network-gateway-route-table-association-arn – The ARN of the association.
+    ///
+    /// * virtual-edge-network-gateway-route-table-association-id – The ID of the association.
+    ///
+    /// * virtual-edge-network-gateway-route-table-id – The ID of the virtual edge network gateway route table.
+    public var filters: [EC2ClientTypes.Filter]?
+    /// The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value.
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+    /// The IDs of the virtual edge network gateway route table associations.
+    public var virtualEdgeNetworkGatewayRouteTableAssociationIds: [Swift.String]?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        filters: [EC2ClientTypes.Filter]? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        virtualEdgeNetworkGatewayRouteTableAssociationIds: [Swift.String]? = nil
+    ) {
+        self.dryRun = dryRun
+        self.filters = filters
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.virtualEdgeNetworkGatewayRouteTableAssociationIds = virtualEdgeNetworkGatewayRouteTableAssociationIds
+    }
+}
+
+public struct DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput: Swift.Sendable {
+    /// The token to use to retrieve the next page of results. This value is null when there are no more results to return.
+    public var nextToken: Swift.String?
+    /// Information about the virtual edge network gateway route table associations.
+    public var virtualEdgeNetworkGatewayRouteTableAssociations: [EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociation]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        virtualEdgeNetworkGatewayRouteTableAssociations: [EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociation]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.virtualEdgeNetworkGatewayRouteTableAssociations = virtualEdgeNetworkGatewayRouteTableAssociations
+    }
+}
+
+public struct DescribeVirtualEdgeNetworkGatewayRouteTableFibInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The filters. The following are the possible values:
+    ///
+    /// * ipv4-destination-cidr-block – The IPv4 destination CIDR block of the route.
+    ///
+    /// * ipv6-destination-cidr-block – The IPv6 destination CIDR block of the route.
+    ///
+    /// * mtu – The maximum transmission unit (MTU) of the route.
+    ///
+    /// * target-type – The target type of the route (blackhole | internet | subnet).
+    ///
+    /// * target.ipv4-address – The IPv4 address of a route target.
+    ///
+    /// * target.ipv6-address – The IPv6 address of a route target.
+    ///
+    /// * target.secondary-interface-id – The ID of the secondary interface of a route target.
+    ///
+    /// * target.secondary-subnet-id – The ID of the secondary subnet of a route target.
+    public var filters: [EC2ClientTypes.Filter]?
+    /// The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value.
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+    /// The ID of the virtual edge network gateway route table.
+    /// This member is required.
+    public var virtualEdgeNetworkGatewayRouteTableId: Swift.String?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        filters: [EC2ClientTypes.Filter]? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        virtualEdgeNetworkGatewayRouteTableId: Swift.String? = nil
+    ) {
+        self.dryRun = dryRun
+        self.filters = filters
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.virtualEdgeNetworkGatewayRouteTableId = virtualEdgeNetworkGatewayRouteTableId
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes a route in the forwarding information base (FIB) of a virtual edge network gateway route table.
+    public struct VirtualEdgeNetworkGatewayRouteFibEntry: Swift.Sendable {
+        /// The IPv4 CIDR block used for the destination match.
+        public var ipv4DestinationCidrBlock: Swift.String?
+        /// The IPv6 CIDR block used for the destination match.
+        public var ipv6DestinationCidrBlock: Swift.String?
+        /// The maximum transmission unit (MTU), in bytes, for the route.
+        public var mtu: Swift.Int?
+        /// The type of target for the route, which determines where the gateway forwards matching traffic. Valid values:
+        ///
+        /// * blackhole – Drops matching traffic.
+        ///
+        /// * internet – Forwards matching traffic to the internet.
+        ///
+        /// * subnet – Forwards matching traffic to a secondary subnet.
+        public var targetType: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTargetType?
+        /// The targets that the route forwards traffic to. A target is one of the following:
+        ///
+        /// * A blackhole, which drops the traffic.
+        ///
+        /// * An IP address.
+        ///
+        /// * A secondary subnet.
+        ///
+        /// * The internet.
+        public var targets: [EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTarget]?
+
+        public init(
+            ipv4DestinationCidrBlock: Swift.String? = nil,
+            ipv6DestinationCidrBlock: Swift.String? = nil,
+            mtu: Swift.Int? = nil,
+            targetType: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTargetType? = nil,
+            targets: [EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTarget]? = nil
+        ) {
+            self.ipv4DestinationCidrBlock = ipv4DestinationCidrBlock
+            self.ipv6DestinationCidrBlock = ipv6DestinationCidrBlock
+            self.mtu = mtu
+            self.targetType = targetType
+            self.targets = targets
+        }
+    }
+}
+
+public struct DescribeVirtualEdgeNetworkGatewayRouteTableFibOutput: Swift.Sendable {
+    /// The token to use to retrieve the next page of results. This value is null when there are no more results to return.
+    public var nextToken: Swift.String?
+    /// Information about the routes in the FIB.
+    public var virtualEdgeNetworkGatewayRoutes: [EC2ClientTypes.VirtualEdgeNetworkGatewayRouteFibEntry]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        virtualEdgeNetworkGatewayRoutes: [EC2ClientTypes.VirtualEdgeNetworkGatewayRouteFibEntry]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.virtualEdgeNetworkGatewayRoutes = virtualEdgeNetworkGatewayRoutes
+    }
+}
+
+public struct DescribeVirtualEdgeNetworkGatewayRouteTableRibInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The filters. The following are the possible values:
+    ///
+    /// * announcement-target – The highest target to which the route is announced (local | aws-global-network | internet).
+    ///
+    /// * border-scope – The border scope of the route (region | continental | global).
+    ///
+    /// * filtered – Indicates whether the route is filtered out of the FIB (true | false).
+    ///
+    /// * filtered-reason – The reason that the route is filtered out of the FIB (another-route-preferred | bogon-or-martian | dampened | internal-error | invalid-prepend-value | invalid-scope-community-value | prefix-length-exceeded | prefix-limit-exceeded | prefix-not-allowed | private-prefix-requires-community | route-propagation-disabled | transit-violation).
+    ///
+    /// * internet-scope – The internet scope of the route (city).
+    ///
+    /// * ipv4-destination-cidr-block – The IPv4 destination CIDR block of the route.
+    ///
+    /// * ipv6-destination-cidr-block – The IPv6 destination CIDR block of the route.
+    ///
+    /// * mtu – The maximum transmission unit (MTU) of the route.
+    ///
+    /// * origin – The origin of the route (create-virtual-edge-network-gateway-route | route-server-peer-endpoint-1 | route-server-peer-endpoint-2).
+    ///
+    /// * prepend-count – The number of AS path prepends for the route.
+    ///
+    /// * route-preference – The preference used to choose between routes to the same destination, where a lower value wins.
+    ///
+    /// * status – The status of the route (active | mismatch).
+    ///
+    /// * target-type – The target type of the route (blackhole | internet | subnet).
+    ///
+    /// * target.ipv4-address – The IPv4 address of a route target.
+    ///
+    /// * target.ipv6-address – The IPv6 address of a route target.
+    ///
+    /// * target.secondary-interface-id – The ID of the secondary interface of a route target.
+    ///
+    /// * target.secondary-subnet-id – The ID of the secondary subnet of a route target.
+    public var filters: [EC2ClientTypes.Filter]?
+    /// The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value.
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+    /// The ID of the virtual edge network gateway route table.
+    /// This member is required.
+    public var virtualEdgeNetworkGatewayRouteTableId: Swift.String?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        filters: [EC2ClientTypes.Filter]? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        virtualEdgeNetworkGatewayRouteTableId: Swift.String? = nil
+    ) {
+        self.dryRun = dryRun
+        self.filters = filters
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.virtualEdgeNetworkGatewayRouteTableId = virtualEdgeNetworkGatewayRouteTableId
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum VirtualEdgeNetworkGatewayRouteAnnouncementTarget: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case awsGlobalNetwork
+        case internet
+        case local
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [VirtualEdgeNetworkGatewayRouteAnnouncementTarget] {
+            return [
+                .awsGlobalNetwork,
+                .internet,
+                .local
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .awsGlobalNetwork: return "aws-global-network"
+            case .internet: return "internet"
+            case .local: return "local"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum VirtualEdgeNetworkGatewayRouteBorderScope: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case continental
+        case global
+        case region
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [VirtualEdgeNetworkGatewayRouteBorderScope] {
+            return [
+                .continental,
+                .global,
+                .region
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .continental: return "continental"
+            case .global: return "global"
+            case .region: return "region"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum VirtualEdgeNetworkGatewayRouteFilteredReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case anotherRoutePreferred
+        case bogonOrMartian
+        case dampened
+        case internalError
+        case invalidPrependValue
+        case invalidScopeCommunityValue
+        case prefixLengthExceeded
+        case prefixLimitExceeded
+        case prefixNotAllowed
+        case privatePrefixRequiresCommunity
+        case routePropagationDisabled
+        case transitViolation
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [VirtualEdgeNetworkGatewayRouteFilteredReason] {
+            return [
+                .anotherRoutePreferred,
+                .bogonOrMartian,
+                .dampened,
+                .internalError,
+                .invalidPrependValue,
+                .invalidScopeCommunityValue,
+                .prefixLengthExceeded,
+                .prefixLimitExceeded,
+                .prefixNotAllowed,
+                .privatePrefixRequiresCommunity,
+                .routePropagationDisabled,
+                .transitViolation
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .anotherRoutePreferred: return "another-route-preferred"
+            case .bogonOrMartian: return "bogon-or-martian"
+            case .dampened: return "dampened"
+            case .internalError: return "internal-error"
+            case .invalidPrependValue: return "invalid-prepend-value"
+            case .invalidScopeCommunityValue: return "invalid-scope-community-value"
+            case .prefixLengthExceeded: return "prefix-length-exceeded"
+            case .prefixLimitExceeded: return "prefix-limit-exceeded"
+            case .prefixNotAllowed: return "prefix-not-allowed"
+            case .privatePrefixRequiresCommunity: return "private-prefix-requires-community"
+            case .routePropagationDisabled: return "route-propagation-disabled"
+            case .transitViolation: return "transit-violation"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum VirtualEdgeNetworkGatewayRouteInternetScope: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case city
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [VirtualEdgeNetworkGatewayRouteInternetScope] {
+            return [
+                .city
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .city: return "city"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum VirtualEdgeNetworkGatewayRouteOrigin: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case createVirtualEdgeNetworkGatewayRoute
+        case routeServerPeerEndpoint1
+        case routeServerPeerEndpoint2
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [VirtualEdgeNetworkGatewayRouteOrigin] {
+            return [
+                .createVirtualEdgeNetworkGatewayRoute,
+                .routeServerPeerEndpoint1,
+                .routeServerPeerEndpoint2
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .createVirtualEdgeNetworkGatewayRoute: return "create-virtual-edge-network-gateway-route"
+            case .routeServerPeerEndpoint1: return "route-server-peer-endpoint-1"
+            case .routeServerPeerEndpoint2: return "route-server-peer-endpoint-2"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum VirtualEdgeNetworkGatewayRouteStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case mismatch
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [VirtualEdgeNetworkGatewayRouteStatus] {
+            return [
+                .active,
+                .mismatch
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "active"
+            case .mismatch: return "mismatch"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes a route in the routing information base (RIB) of a virtual edge network gateway route table.
+    public struct VirtualEdgeNetworkGatewayRouteRibEntry: Swift.Sendable {
+        /// The highest target to which the route is announced. local announces the route within the virtual edge network only. aws-global-network also announces it to the Amazon Web Services global network. internet also announces it to the internet.
+        public var announcementTarget: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteAnnouncementTarget?
+        /// The length of the BGP AS path of the route.
+        public var asPathLength: Swift.Int?
+        /// The scope of the route announcement on the Amazon Web Services network. region announces it within the edge location's Amazon Web Services Region. continental announces it within the edge location's continent. global announces it worldwide.
+        public var borderScope: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteBorderScope?
+        /// Indicates whether the route is filtered out of the forwarding information base (FIB).
+        public var filtered: Swift.Bool?
+        /// The reason that the route is filtered out of the FIB.
+        ///
+        /// * another-route-preferred – BGP best-path selection prefers another route for the same prefix (higher local preference, shorter AS path, or lower MED).
+        ///
+        /// * bogon-or-martian – The route is for a bogon or martian prefix (an address range that shouldn't appear on the public internet) and is announced beyond the virtual edge network. Bogon prefixes include 0.0.0.0/0, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.2.0/24, 192.168.0.0/16, 198.51.100.0/24, 203.0.113.0/24, 240.0.0.0/4, ::/0, 2001:db8::/32, and fc00::/7.
+        ///
+        /// * dampened – The route is suppressed because it was repeatedly announced and withdrawn.
+        ///
+        /// * internal-error – The route is filtered because of an internal error.
+        ///
+        /// * invalid-prepend-value – The AS path prepend value is invalid. The prepend value must be between 1 and 3.
+        ///
+        /// * invalid-scope-community-value – The route carries a community with ASN 16509 and an unsupported function or value, or a public prefix doesn't carry an announcement community. The supported announcement communities are 16509:1:1000000, 16509:1:2100000, 16509:1:2200000, 16509:1:2300000, 16509:1:3110000, 16509:1:3210000, and 16509:1:3310000.
+        ///
+        /// * prefix-length-exceeded – The route is more specific than the maximum prefix length of the route filter or the maximum prefix length for its announcement target. The maximum prefix length for IPv4 is /32 for local, /28 for aws-global-network, and /24 for internet. For IPv6, the maximum prefix length is /128 for local, /64 for aws-global-network, and /48 for internet.
+        ///
+        /// * prefix-limit-exceeded – The secondary network has reached the maximum number of routes learned from route server peers for the announcement target.
+        ///
+        /// * prefix-not-allowed – The route is for a public prefix that isn't covered by an allowed advertisement of the virtual edge network gateway.
+        ///
+        /// * private-prefix-requires-community – The route is for a private prefix and isn't limited to the virtual edge network. Private prefixes are 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, and 100.64.0.0/10 for IPv4, and unique local address prefixes in fd00::/8 outside fd00::/16 for IPv6. A private prefix must carry the NO_EXPORT community, the blackhole community 65535:666, or the community 16509:1:1000000.
+        ///
+        /// * route-propagation-disabled – Route propagation is disabled for the route table association.
+        ///
+        /// * transit-violation – A prefix learned from Direct Connect is re-advertised beyond the virtual edge network.
+        public var filteredReason: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteFilteredReason?
+        /// The scope of the route announcement on the internet. city announces it to the internet from the edge location's metro only.
+        public var internetScope: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteInternetScope?
+        /// The IPv4 CIDR block used for the destination match.
+        public var ipv4DestinationCidrBlock: Swift.String?
+        /// The IPv6 CIDR block used for the destination match.
+        public var ipv6DestinationCidrBlock: Swift.String?
+        /// The BGP local preference of the route.
+        public var localPref: Swift.Int?
+        /// The BGP multi-exit discriminator (MED) of the route.
+        public var med: Swift.Int?
+        /// The maximum transmission unit (MTU), in bytes, for the route.
+        public var mtu: Swift.Int?
+        /// The origin of the route. Valid values:
+        ///
+        /// * create-virtual-edge-network-gateway-route – A static route.
+        ///
+        /// * route-server-peer-endpoint-1 – A route learned from a route server peer on route server endpoint 1.
+        ///
+        /// * route-server-peer-endpoint-2 – A route learned from a route server peer on route server endpoint 2.
+        public var origin: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteOrigin?
+        /// The number of times the AS path is prepended for the route, from 1 to 3. The value is 0 for blackhole routes.
+        public var prependCount: Swift.Int?
+        /// The route preference of the route.
+        public var routePreference: Swift.Int?
+        /// The status of a route learned from a route server peer. Valid values:
+        ///
+        /// * active – Both route server endpoints report the same route.
+        ///
+        /// * mismatch – Only one route server endpoint reports the route, or the endpoints report different versions of it.
+        ///
+        ///
+        /// Static routes don't have a status.
+        public var status: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteStatus?
+        /// The type of target for the route, which determines where the gateway forwards matching traffic. Valid values:
+        ///
+        /// * blackhole – Drops matching traffic.
+        ///
+        /// * internet – Forwards matching traffic to the internet.
+        ///
+        /// * subnet – Forwards matching traffic to a secondary subnet.
+        public var targetType: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTargetType?
+        /// The targets that the route forwards traffic to. A target is one of the following:
+        ///
+        /// * A blackhole, which drops the traffic.
+        ///
+        /// * An IP address.
+        ///
+        /// * A secondary subnet.
+        ///
+        /// * The internet.
+        public var targets: [EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTarget]?
+
+        public init(
+            announcementTarget: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteAnnouncementTarget? = nil,
+            asPathLength: Swift.Int? = nil,
+            borderScope: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteBorderScope? = nil,
+            filtered: Swift.Bool? = nil,
+            filteredReason: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteFilteredReason? = nil,
+            internetScope: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteInternetScope? = nil,
+            ipv4DestinationCidrBlock: Swift.String? = nil,
+            ipv6DestinationCidrBlock: Swift.String? = nil,
+            localPref: Swift.Int? = nil,
+            med: Swift.Int? = nil,
+            mtu: Swift.Int? = nil,
+            origin: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteOrigin? = nil,
+            prependCount: Swift.Int? = nil,
+            routePreference: Swift.Int? = nil,
+            status: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteStatus? = nil,
+            targetType: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTargetType? = nil,
+            targets: [EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTarget]? = nil
+        ) {
+            self.announcementTarget = announcementTarget
+            self.asPathLength = asPathLength
+            self.borderScope = borderScope
+            self.filtered = filtered
+            self.filteredReason = filteredReason
+            self.internetScope = internetScope
+            self.ipv4DestinationCidrBlock = ipv4DestinationCidrBlock
+            self.ipv6DestinationCidrBlock = ipv6DestinationCidrBlock
+            self.localPref = localPref
+            self.med = med
+            self.mtu = mtu
+            self.origin = origin
+            self.prependCount = prependCount
+            self.routePreference = routePreference
+            self.status = status
+            self.targetType = targetType
+            self.targets = targets
+        }
+    }
+}
+
+public struct DescribeVirtualEdgeNetworkGatewayRouteTableRibOutput: Swift.Sendable {
+    /// The token to use to retrieve the next page of results. This value is null when there are no more results to return.
+    public var nextToken: Swift.String?
+    /// Information about the routes in the RIB.
+    public var virtualEdgeNetworkGatewayRoutes: [EC2ClientTypes.VirtualEdgeNetworkGatewayRouteRibEntry]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        virtualEdgeNetworkGatewayRoutes: [EC2ClientTypes.VirtualEdgeNetworkGatewayRouteRibEntry]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.virtualEdgeNetworkGatewayRoutes = virtualEdgeNetworkGatewayRoutes
+    }
+}
+
+public struct DescribeVirtualEdgeNetworkGatewayRouteTablesInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The filters. The following are the possible values:
+    ///
+    /// * owner-id – The ID of the Amazon Web Services account that owns the route table.
+    ///
+    /// * state – The state of the route table (create-in-progress | create-complete | create-failed | update-in-progress | update-complete | update-failed | delete-in-progress | delete-complete | delete-failed).
+    ///
+    /// * tag: - The key/value combination of a tag assigned to the resource. Use the tag key in the filter name and the tag value as the filter value. For example, to find all resources that have a tag with the key Owner and the value TeamA, specify tag:Owner for the filter name and TeamA for the filter value.
+    ///
+    /// * tag-key – The key of a tag assigned to the resource. Use this filter to find all resources assigned a tag with a specific key, regardless of the tag value.
+    ///
+    /// * virtual-edge-network-gateway-id – The ID of the virtual edge network gateway.
+    ///
+    /// * virtual-edge-network-gateway-route-table-arn – The ARN of the route table.
+    ///
+    /// * virtual-edge-network-gateway-route-table-id – The ID of the route table.
+    public var filters: [EC2ClientTypes.Filter]?
+    /// The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value.
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+    /// The IDs of the virtual edge network gateway route tables.
+    public var virtualEdgeNetworkGatewayRouteTableIds: [Swift.String]?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        filters: [EC2ClientTypes.Filter]? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        virtualEdgeNetworkGatewayRouteTableIds: [Swift.String]? = nil
+    ) {
+        self.dryRun = dryRun
+        self.filters = filters
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.virtualEdgeNetworkGatewayRouteTableIds = virtualEdgeNetworkGatewayRouteTableIds
+    }
+}
+
+public struct DescribeVirtualEdgeNetworkGatewayRouteTablesOutput: Swift.Sendable {
+    /// The token to use to retrieve the next page of results. This value is null when there are no more results to return.
+    public var nextToken: Swift.String?
+    /// Information about the virtual edge network gateway route tables.
+    public var virtualEdgeNetworkGatewayRouteTables: [EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTable]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        virtualEdgeNetworkGatewayRouteTables: [EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTable]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.virtualEdgeNetworkGatewayRouteTables = virtualEdgeNetworkGatewayRouteTables
+    }
+}
+
+public struct DescribeVirtualEdgeNetworkGatewaysInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The filters. The following are the possible values:
+    ///
+    /// * owner-id – The ID of the Amazon Web Services account that owns the virtual edge network gateway.
+    ///
+    /// * secondary-network-id – The ID of the secondary network.
+    ///
+    /// * state – The state of the virtual edge network gateway (create-in-progress | create-complete | create-failed | update-in-progress | update-complete | update-failed | delete-in-progress | delete-complete | delete-failed).
+    ///
+    /// * tag: - The key/value combination of a tag assigned to the resource. Use the tag key in the filter name and the tag value as the filter value. For example, to find all resources that have a tag with the key Owner and the value TeamA, specify tag:Owner for the filter name and TeamA for the filter value.
+    ///
+    /// * tag-key – The key of a tag assigned to the resource. Use this filter to find all resources assigned a tag with a specific key, regardless of the tag value.
+    ///
+    /// * virtual-edge-network-gateway-arn – The ARN of the virtual edge network gateway.
+    ///
+    /// * virtual-edge-network-gateway-id – The ID of the virtual edge network gateway.
+    public var filters: [EC2ClientTypes.Filter]?
+    /// The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value.
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+    /// The IDs of the virtual edge network gateways.
+    public var virtualEdgeNetworkGatewayIds: [Swift.String]?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        filters: [EC2ClientTypes.Filter]? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        virtualEdgeNetworkGatewayIds: [Swift.String]? = nil
+    ) {
+        self.dryRun = dryRun
+        self.filters = filters
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.virtualEdgeNetworkGatewayIds = virtualEdgeNetworkGatewayIds
+    }
+}
+
+public struct DescribeVirtualEdgeNetworkGatewaysOutput: Swift.Sendable {
+    /// The token to use to retrieve the next page of results. This value is null when there are no more results to return.
+    public var nextToken: Swift.String?
+    /// Information about the virtual edge network gateways.
+    public var virtualEdgeNetworkGateways: [EC2ClientTypes.VirtualEdgeNetworkGateway]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        virtualEdgeNetworkGateways: [EC2ClientTypes.VirtualEdgeNetworkGateway]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.virtualEdgeNetworkGateways = virtualEdgeNetworkGateways
+    }
+}
+
+public struct DescribeVirtualEdgeNetworkRouteServerPeersInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The filters. The following are the possible values:
+    ///
+    /// * amazon-side-asn – The ASN for the Amazon side of the BGP session.
+    ///
+    /// * bgp-options.bfd-configuration.duration – The BFD duration, in milliseconds.
+    ///
+    /// * bgp-options.bfd-configuration.multiplier – The BFD multiplier.
+    ///
+    /// * bgp-options.peer-asn – The ASN of the peer.
+    ///
+    /// * bgp-options.peer-liveness-detection – The liveness detection method for the peer (bgp-keepalive | bfd).
+    ///
+    /// * owner-id – The ID of the Amazon Web Services account that owns the route server peer.
+    ///
+    /// * secondary-subnet-id – The ID of the secondary subnet.
+    ///
+    /// * state – The state of the route server peer (create-in-progress | create-complete | create-failed | delete-in-progress | delete-complete | delete-failed).
+    ///
+    /// * tag: - The key/value combination of a tag assigned to the resource. Use the tag key in the filter name and the tag value as the filter value. For example, to find all resources that have a tag with the key Owner and the value TeamA, specify tag:Owner for the filter name and TeamA for the filter value.
+    ///
+    /// * tag-key – The key of a tag assigned to the resource. Use this filter to find all resources assigned a tag with a specific key, regardless of the tag value.
+    ///
+    /// * virtual-edge-network-route-server-peer-arn – The ARN of the route server peer.
+    ///
+    /// * virtual-edge-network-route-server-peer-id – The ID of the route server peer.
+    public var filters: [EC2ClientTypes.Filter]?
+    /// The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value.
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+    /// The IDs of the route server peers.
+    public var virtualEdgeNetworkRouteServerPeerIds: [Swift.String]?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        filters: [EC2ClientTypes.Filter]? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        virtualEdgeNetworkRouteServerPeerIds: [Swift.String]? = nil
+    ) {
+        self.dryRun = dryRun
+        self.filters = filters
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.virtualEdgeNetworkRouteServerPeerIds = virtualEdgeNetworkRouteServerPeerIds
+    }
+}
+
+public struct DescribeVirtualEdgeNetworkRouteServerPeersOutput: Swift.Sendable {
+    /// The token to use to retrieve the next page of results. This value is null when there are no more results to return.
+    public var nextToken: Swift.String?
+    /// Information about the route server peers.
+    public var virtualEdgeNetworkRouteServerPeers: [EC2ClientTypes.VirtualEdgeNetworkRouteServerPeer]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        virtualEdgeNetworkRouteServerPeers: [EC2ClientTypes.VirtualEdgeNetworkRouteServerPeer]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.virtualEdgeNetworkRouteServerPeers = virtualEdgeNetworkRouteServerPeers
+    }
+}
+
 extension EC2ClientTypes {
 
     public enum VolumeAttributeName: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
@@ -66289,7 +72130,7 @@ public struct DescribeVolumesInput: Swift.Sendable {
     ///
     /// * volume-id - The volume ID.
     ///
-    /// * volume-type - The Amazon EBS volume type (gp2 | gp3 | io1 | io2 | st1 | sc1| standard)
+    /// * volume-type - The Amazon EBS volume type (gp2 | gp3 | gp3a | io1 | io2 | io2a | st1 | sc1| standard)
     public var filters: [EC2ClientTypes.Filter]?
     /// Indicates whether to include managed resources in the output. If this parameter is set to true, the output includes resources that are managed by Amazon Web Services services, even if managed resource visibility is set to hidden.
     public var includeManagedResources: Swift.Bool?
@@ -66343,7 +72184,7 @@ public struct DescribeVolumesModificationsInput: Swift.Sendable {
     ///
     /// * original-size - The original size of the volume, in GiB.
     ///
-    /// * original-volume-type - The original volume type of the volume (standard | io1 | io2 | gp2 | sc1 | st1).
+    /// * original-volume-type - The original volume type of the volume (standard | io1 | io2 | io2a | gp2 | gp3 | gp3a | sc1 | st1).
     ///
     /// * originalMultiAttachEnabled - Indicates whether Multi-Attach support was enabled (true | false).
     ///
@@ -66353,7 +72194,7 @@ public struct DescribeVolumesModificationsInput: Swift.Sendable {
     ///
     /// * target-size - The target size of the volume, in GiB.
     ///
-    /// * target-volume-type - The target volume type of the volume (standard | io1 | io2 | gp2 | sc1 | st1).
+    /// * target-volume-type - The target volume type of the volume (standard | io1 | io2 | io2a | gp2 | gp3 | gp3a | sc1 | st1).
     ///
     /// * targetMultiAttachEnabled - Indicates whether Multi-Attach support is to be enabled (true | false).
     ///
@@ -66434,10 +72275,14 @@ extension EC2ClientTypes {
         public var originalIops: Swift.Int?
         /// The original setting for Amazon EBS Multi-Attach.
         public var originalMultiAttachEnabled: Swift.Bool?
+        /// The Multi-Availability Zone configuration of the volume before the modification.
+        public var originalMultiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration?
         /// The original size of the volume, in GiB.
         public var originalSize: Swift.Int?
         /// The original throughput of the volume, in MiB/s.
         public var originalThroughput: Swift.Int?
+        /// The TrimOnAttach setting of the volume before the modification.
+        public var originalTrimOnAttach: EC2ClientTypes.TrimOnAttach?
         /// The original EBS volume type of the volume.
         public var originalVolumeType: EC2ClientTypes.VolumeType?
         /// The modification progress, from 0 to 100 percent complete.
@@ -66450,10 +72295,14 @@ extension EC2ClientTypes {
         public var targetIops: Swift.Int?
         /// The target setting for Amazon EBS Multi-Attach.
         public var targetMultiAttachEnabled: Swift.Bool?
+        /// The Multi-Availability Zone configuration that the volume is being modified to.
+        public var targetMultiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration?
         /// The target size of the volume, in GiB.
         public var targetSize: Swift.Int?
         /// The target throughput of the volume, in MiB/s.
         public var targetThroughput: Swift.Int?
+        /// The TrimOnAttach setting that the volume is being modified to.
+        public var targetTrimOnAttach: EC2ClientTypes.TrimOnAttach?
         /// The target EBS volume type of the volume.
         public var targetVolumeType: EC2ClientTypes.VolumeType?
         /// The ID of the volume.
@@ -66465,16 +72314,20 @@ extension EC2ClientTypes {
             `operator`: EC2ClientTypes.OperatorResponse? = nil,
             originalIops: Swift.Int? = nil,
             originalMultiAttachEnabled: Swift.Bool? = nil,
+            originalMultiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration? = nil,
             originalSize: Swift.Int? = nil,
             originalThroughput: Swift.Int? = nil,
+            originalTrimOnAttach: EC2ClientTypes.TrimOnAttach? = nil,
             originalVolumeType: EC2ClientTypes.VolumeType? = nil,
             progress: Swift.Int? = nil,
             startTime: Foundation.Date? = nil,
             statusMessage: Swift.String? = nil,
             targetIops: Swift.Int? = nil,
             targetMultiAttachEnabled: Swift.Bool? = nil,
+            targetMultiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration? = nil,
             targetSize: Swift.Int? = nil,
             targetThroughput: Swift.Int? = nil,
+            targetTrimOnAttach: EC2ClientTypes.TrimOnAttach? = nil,
             targetVolumeType: EC2ClientTypes.VolumeType? = nil,
             volumeId: Swift.String? = nil
         ) {
@@ -66483,16 +72336,20 @@ extension EC2ClientTypes {
             self.`operator` = `operator`
             self.originalIops = originalIops
             self.originalMultiAttachEnabled = originalMultiAttachEnabled
+            self.originalMultiAvailabilityZoneConfiguration = originalMultiAvailabilityZoneConfiguration
             self.originalSize = originalSize
             self.originalThroughput = originalThroughput
+            self.originalTrimOnAttach = originalTrimOnAttach
             self.originalVolumeType = originalVolumeType
             self.progress = progress
             self.startTime = startTime
             self.statusMessage = statusMessage
             self.targetIops = targetIops
             self.targetMultiAttachEnabled = targetMultiAttachEnabled
+            self.targetMultiAvailabilityZoneConfiguration = targetMultiAvailabilityZoneConfiguration
             self.targetSize = targetSize
             self.targetThroughput = targetThroughput
+            self.targetTrimOnAttach = targetTrimOnAttach
             self.targetVolumeType = targetVolumeType
             self.volumeId = volumeId
         }
@@ -66524,6 +72381,10 @@ public struct DescribeVolumeStatusInput: Swift.Sendable {
     /// * action.description - A description of the action.
     ///
     /// * action.event-id - The event ID associated with the action.
+    ///
+    /// * attachment-status.instance-id - The ID of the instance that the volume is attached to.
+    ///
+    /// * attachment-status.io-performance - The I/O performance status of the volume's attachment to the instance.
     ///
     /// * availability-zone - The Availability Zone of the instance.
     ///
@@ -66713,6 +72574,114 @@ extension EC2ClientTypes {
 
 extension EC2ClientTypes {
 
+    public enum FailoverReadiness: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case insufficientData
+        case notReady
+        case ready
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FailoverReadiness] {
+            return [
+                .insufficientData,
+                .notReady,
+                .ready
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .insufficientData: return "insufficient-data"
+            case .notReady: return "not-ready"
+            case .ready: return "ready"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum ReplicationDataState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case catchingUp
+        case inSync
+        case insufficientData
+        case outOfSync
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ReplicationDataState] {
+            return [
+                .catchingUp,
+                .inSync,
+                .insufficientData,
+                .outOfSync
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .catchingUp: return "catching-up"
+            case .inSync: return "in-sync"
+            case .insufficientData: return "insufficient-data"
+            case .outOfSync: return "out-of-sync"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// The status information related to a Multi-Availability Zone volume.
+    public struct MultiAvailabilityZoneStatusDetails: Swift.Sendable {
+        /// When replicationDataState is catching-up, the data that was written to the active replica while the volume was out-of-sync is being replicated to the standby replica. This value is the percentage of that data that has been replicated, from 0 to 100.
+        public var catchupProgress: Swift.Int?
+        /// When replicationDataState is catching-up, the total number of bytes that were written to the active replica while the volume was out-of-sync and must be replicated to the standby replica. This value does not change during the catch-up. Use catchupProgress to monitor how much has been replicated.
+        public var catchupTotalBytes: Swift.Int?
+        /// The readiness of the volume to fail over to its standby Availability Zone. Failover readiness reflects both the health of the standby Availability Zone infrastructure and the data replication state. This value is based on the most recent metric view and might not reflect the real-time state. If you need to fail over, call FailoverVolumes, which performs a real-time readiness check. Valid values:
+        ///
+        /// * ready: The volume can fail over to its standby Availability Zone.
+        ///
+        /// * not-ready: The volume cannot fail over at this time.
+        ///
+        /// * insufficient-data: There is not enough data to determine failover readiness.
+        public var failoverReadiness: EC2ClientTypes.FailoverReadiness?
+        /// The state of data replication between the active and standby replicas of the volume. Valid values:
+        ///
+        /// * in-sync: The standby replica maintains the same data as the active replica.
+        ///
+        /// * catching-up: Replication has resumed and is catching up on data that was written to the active replica while the volume was out-of-sync.
+        ///
+        /// * out-of-sync: Replication has stopped and the volume was out-of-sync.
+        ///
+        /// * insufficient-data: There is not enough data to determine the replication data state.
+        public var replicationDataState: EC2ClientTypes.ReplicationDataState?
+
+        public init(
+            catchupProgress: Swift.Int? = nil,
+            catchupTotalBytes: Swift.Int? = nil,
+            failoverReadiness: EC2ClientTypes.FailoverReadiness? = nil,
+            replicationDataState: EC2ClientTypes.ReplicationDataState? = nil
+        ) {
+            self.catchupProgress = catchupProgress
+            self.catchupTotalBytes = catchupTotalBytes
+            self.failoverReadiness = failoverReadiness
+            self.replicationDataState = replicationDataState
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
     public enum VolumeStatusName: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case initializationState
         case ioEnabled
@@ -66838,6 +72807,8 @@ extension EC2ClientTypes {
         public var events: [EC2ClientTypes.VolumeStatusEvent]?
         /// Information about the volume initialization. It can take up to 5 minutes for the volume initialization information to be updated. Only available for volumes created from snapshots. Not available for empty volumes created without a snapshot. For more information, see [ Initialize Amazon EBS volumes](https://docs.aws.amazon.com/ebs/latest/userguide/initalize-volume.html).
         public var initializationStatusDetails: EC2ClientTypes.InitializationStatusDetails?
+        /// The status information related to the Multi-Availability Zone volume. Returned only for Multi-Availability Zone volumes.
+        public var multiAvailabilityZoneStatusDetails: EC2ClientTypes.MultiAvailabilityZoneStatusDetails?
         /// The service provider that manages the resource.
         public var `operator`: EC2ClientTypes.OperatorResponse?
         /// The Amazon Resource Name (ARN) of the Outpost.
@@ -66854,6 +72825,7 @@ extension EC2ClientTypes {
             availabilityZoneId: Swift.String? = nil,
             events: [EC2ClientTypes.VolumeStatusEvent]? = nil,
             initializationStatusDetails: EC2ClientTypes.InitializationStatusDetails? = nil,
+            multiAvailabilityZoneStatusDetails: EC2ClientTypes.MultiAvailabilityZoneStatusDetails? = nil,
             `operator`: EC2ClientTypes.OperatorResponse? = nil,
             outpostArn: Swift.String? = nil,
             volumeId: Swift.String? = nil,
@@ -66865,6 +72837,7 @@ extension EC2ClientTypes {
             self.availabilityZoneId = availabilityZoneId
             self.events = events
             self.initializationStatusDetails = initializationStatusDetails
+            self.multiAvailabilityZoneStatusDetails = multiAvailabilityZoneStatusDetails
             self.`operator` = `operator`
             self.outpostArn = outpostArn
             self.volumeId = volumeId
@@ -67520,6 +73493,8 @@ public struct DescribeVpcEndpointConnectionsInput: Swift.Sendable {
     ///
     /// * service-id - The ID of the service.
     ///
+    /// * transit-gateway-attachment-id - The ID of the transit gateway attachment.
+    ///
     /// * vpc-endpoint-owner - The ID of the Amazon Web Services account ID that owns the endpoint.
     ///
     /// * vpc-endpoint-region - The Region of the endpoint or cross-region to find endpoints for other Regions.
@@ -67566,6 +73541,10 @@ extension EC2ClientTypes {
         public var serviceId: Swift.String?
         /// The tags.
         public var tags: [EC2ClientTypes.Tag]?
+        /// The ID of the transit gateway attachment, if the connection is for a transit gateway attachment.
+        public var transitGatewayAttachmentId: Swift.String?
+        /// The ID of the Amazon Web Services account that owns the transit gateway attachment, if the connection is for a transit gateway attachment.
+        public var transitGatewayAttachmentOwner: Swift.String?
         /// The ID of the VPC endpoint connection.
         public var vpcEndpointConnectionId: Swift.String?
         /// The ID of the VPC endpoint.
@@ -67586,6 +73565,8 @@ extension EC2ClientTypes {
             payerResponsibilities: [EC2ClientTypes.PayerResponsibilityEntry]? = nil,
             serviceId: Swift.String? = nil,
             tags: [EC2ClientTypes.Tag]? = nil,
+            transitGatewayAttachmentId: Swift.String? = nil,
+            transitGatewayAttachmentOwner: Swift.String? = nil,
             vpcEndpointConnectionId: Swift.String? = nil,
             vpcEndpointId: Swift.String? = nil,
             vpcEndpointOwner: Swift.String? = nil,
@@ -67600,6 +73581,8 @@ extension EC2ClientTypes {
             self.payerResponsibilities = payerResponsibilities
             self.serviceId = serviceId
             self.tags = tags
+            self.transitGatewayAttachmentId = transitGatewayAttachmentId
+            self.transitGatewayAttachmentOwner = transitGatewayAttachmentOwner
             self.vpcEndpointConnectionId = vpcEndpointConnectionId
             self.vpcEndpointId = vpcEndpointId
             self.vpcEndpointOwner = vpcEndpointOwner
@@ -67742,6 +73725,8 @@ public struct DescribeVpcEndpointServicePermissionsInput: Swift.Sendable {
     /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
     public var dryRun: Swift.Bool?
     /// The filters.
+    ///
+    /// * permission-type - The permission type (vpc-endpoint | transit-gateway-attachment).
     ///
     /// * principal - The ARN of the principal.
     ///
@@ -68415,6 +74400,10 @@ public struct DetachVolumeOutput: Swift.Sendable {
     public var associatedResource: Swift.String?
     /// The time stamp when the attachment initiated.
     public var attachTime: Foundation.Date?
+    /// The name of the Availability Zone of the attachment. For a Multi-Availability Zone volume, compare this value with the volume's AvailabilityZone (the active Availability Zone) and the standby Availability Zone in its MultiAvailabilityZoneConfiguration to determine whether the instance is in the active or the standby Availability Zone.
+    public var availabilityZone: Swift.String?
+    /// The ID of the Availability Zone of the attachment. For a Multi-Availability Zone volume, compare this value with the volume's AvailabilityZoneId (the active Availability Zone) and the standby Availability Zone ID in its MultiAvailabilityZoneConfiguration to determine whether the instance is in the active or the standby Availability Zone.
+    public var availabilityZoneId: Swift.String?
     /// Indicates whether the EBS volume is deleted on instance termination.
     public var deleteOnTermination: Swift.Bool?
     /// The device name. If the volume is attached to an Amazon Web Services-managed resource, this parameter returns null.
@@ -68427,28 +74416,40 @@ public struct DetachVolumeOutput: Swift.Sendable {
     public var instanceOwningService: Swift.String?
     /// The attachment state of the volume.
     public var state: EC2ClientTypes.VolumeAttachmentState?
+    /// A read-only value that indicates whether the volume is reporting TRIM support to the operating system for this attachment. Amazon EBS sets this value from the volume's TrimOnAttach setting when the volume attaches, and the value doesn't change for the life of the attachment. You can't set TrimState directly. To change it, modify TrimOnAttach, then detach and reattach the volume. For volumes with Multi-Attach enabled, each attachment has its own TrimState. This value isn't returned for unattached volumes. Valid values:
+    ///
+    /// * enabled: The volume reports TRIM support to the operating system.
+    ///
+    /// * disabled: The volume does not report TRIM support to the operating system.
+    public var trimState: EC2ClientTypes.TrimState?
     /// The ID of the volume.
     public var volumeId: Swift.String?
 
     public init(
         associatedResource: Swift.String? = nil,
         attachTime: Foundation.Date? = nil,
+        availabilityZone: Swift.String? = nil,
+        availabilityZoneId: Swift.String? = nil,
         deleteOnTermination: Swift.Bool? = nil,
         device: Swift.String? = nil,
         ebsCardIndex: Swift.Int? = nil,
         instanceId: Swift.String? = nil,
         instanceOwningService: Swift.String? = nil,
         state: EC2ClientTypes.VolumeAttachmentState? = nil,
+        trimState: EC2ClientTypes.TrimState? = nil,
         volumeId: Swift.String? = nil
     ) {
         self.associatedResource = associatedResource
         self.attachTime = attachTime
+        self.availabilityZone = availabilityZone
+        self.availabilityZoneId = availabilityZoneId
         self.deleteOnTermination = deleteOnTermination
         self.device = device
         self.ebsCardIndex = ebsCardIndex
         self.instanceId = instanceId
         self.instanceOwningService = instanceOwningService
         self.state = state
+        self.trimState = trimState
         self.volumeId = volumeId
     }
 }
@@ -68643,6 +74644,81 @@ public struct DisableAwsNetworkPerformanceMetricSubscriptionOutput: Swift.Sendab
         output: Swift.Bool? = nil
     ) {
         self.output = output
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum AwsOrganizationsFeature: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case imageOrganizationPathStamping
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AwsOrganizationsFeature] {
+            return [
+                .imageOrganizationPathStamping
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .imageOrganizationPathStamping: return "image-organization-path-stamping"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct DisableAwsOrganizationsFeatureInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The feature to disable, for example image-organization-path-stamping.
+    /// This member is required.
+    public var feature: EC2ClientTypes.AwsOrganizationsFeature?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        feature: EC2ClientTypes.AwsOrganizationsFeature? = nil
+    ) {
+        self.dryRun = dryRun
+        self.feature = feature
+    }
+}
+
+public struct DisableAwsOrganizationsFeatureOutput: Swift.Sendable {
+    /// Returns true if the request succeeds; otherwise, it returns an error.
+    public var `return`: Swift.Bool?
+
+    public init(
+        `return`: Swift.Bool? = nil
+    ) {
+        self.`return` = `return`
+    }
+}
+
+public struct DisableAwsOrganizationsManagementInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+
+    public init(
+        dryRun: Swift.Bool? = nil
+    ) {
+        self.dryRun = dryRun
+    }
+}
+
+public struct DisableAwsOrganizationsManagementOutput: Swift.Sendable {
+    /// Returns true if the request succeeds; otherwise, it returns an error.
+    public var `return`: Swift.Bool?
+
+    public init(
+        `return`: Swift.Bool? = nil
+    ) {
+        self.`return` = `return`
     }
 }
 
@@ -69805,6 +75881,37 @@ public struct DisassociateIpamResourceDiscoveryOutput: Swift.Sendable {
     }
 }
 
+public struct DisassociateKmsKeyIdInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The ID, alias, or ARN of the associated KMS key to remove from the snapshot.
+    /// This member is required.
+    public var kmsKeyId: Swift.String?
+    /// The ID of the Amazon EBS snapshot.
+    public var snapshotId: Swift.String?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        kmsKeyId: Swift.String? = nil,
+        snapshotId: Swift.String? = nil
+    ) {
+        self.dryRun = dryRun
+        self.kmsKeyId = kmsKeyId
+        self.snapshotId = snapshotId
+    }
+}
+
+public struct DisassociateKmsKeyIdOutput: Swift.Sendable {
+    /// Returns true if the request succeeds; otherwise, it returns an error.
+    public var `return`: Swift.Bool?
+
+    public init(
+        `return`: Swift.Bool? = nil
+    ) {
+        self.`return` = `return`
+    }
+}
+
 public struct DisassociateNatGatewayAddressInput: Swift.Sendable {
     /// The association IDs of EIPs that have been associated with the NAT gateway.
     /// This member is required.
@@ -69842,6 +75949,37 @@ public struct DisassociateNatGatewayAddressOutput: Swift.Sendable {
     ) {
         self.natGatewayAddresses = natGatewayAddresses
         self.natGatewayId = natGatewayId
+    }
+}
+
+public struct DisassociateNetworkingFlexCostAllocationPolicyInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The IDs of the policy associations to remove. You can specify up to 100 association IDs. This parameter is required.
+    /// This member is required.
+    public var fcaPolicyAssociationIds: [Swift.String]?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        fcaPolicyAssociationIds: [Swift.String]? = nil
+    ) {
+        self.dryRun = dryRun
+        self.fcaPolicyAssociationIds = fcaPolicyAssociationIds
+    }
+}
+
+public struct DisassociateNetworkingFlexCostAllocationPolicyOutput: Swift.Sendable {
+    /// Information about the policy associations that could not be removed.
+    public var fcaPolicyDisassociationFailures: [EC2ClientTypes.FlexCostAllocationOperationFailure]?
+    /// The IDs of the policy associations that were removed.
+    public var fcaPolicyDisassociations: [Swift.String]?
+
+    public init(
+        fcaPolicyDisassociationFailures: [EC2ClientTypes.FlexCostAllocationOperationFailure]? = nil,
+        fcaPolicyDisassociations: [Swift.String]? = nil
+    ) {
+        self.fcaPolicyDisassociationFailures = fcaPolicyDisassociationFailures
+        self.fcaPolicyDisassociations = fcaPolicyDisassociations
     }
 }
 
@@ -70251,6 +76389,59 @@ public struct EnableAwsNetworkPerformanceMetricSubscriptionOutput: Swift.Sendabl
         output: Swift.Bool? = nil
     ) {
         self.output = output
+    }
+}
+
+public struct EnableAwsOrganizationsFeatureInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The feature to enable, for example image-organization-path-stamping.
+    /// This member is required.
+    public var feature: EC2ClientTypes.AwsOrganizationsFeature?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        feature: EC2ClientTypes.AwsOrganizationsFeature? = nil
+    ) {
+        self.dryRun = dryRun
+        self.feature = feature
+    }
+}
+
+public struct EnableAwsOrganizationsFeatureOutput: Swift.Sendable {
+    /// Returns true if the request succeeds; otherwise, it returns an error.
+    public var `return`: Swift.Bool?
+
+    public init(
+        `return`: Swift.Bool? = nil
+    ) {
+        self.`return` = `return`
+    }
+}
+
+public struct EnableAwsOrganizationsManagementInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The features to enable in the specified Amazon Web Services Region when you turn on the integration. Features that you pass here need no further enablement in that Region. To enable a feature later in the same Region, use [EnableAwsOrganizationsFeature](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_EnableAwsOrganizationsFeature.html).
+    public var features: [EC2ClientTypes.AwsOrganizationsFeature]?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        features: [EC2ClientTypes.AwsOrganizationsFeature]? = nil
+    ) {
+        self.dryRun = dryRun
+        self.features = features
+    }
+}
+
+public struct EnableAwsOrganizationsManagementOutput: Swift.Sendable {
+    /// Returns true if the request succeeds; otherwise, it returns an error.
+    public var `return`: Swift.Bool?
+
+    public init(
+        `return`: Swift.Bool? = nil
+    ) {
+        self.`return` = `return`
     }
 }
 
@@ -71513,6 +77704,102 @@ public struct ExportVerifiedAccessInstanceClientConfigurationOutput: Swift.Senda
     }
 }
 
+public struct FailoverVolumesInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The ID of the instance. The instance must be in the Availability Zone specified by SourceActiveAvailabilityZone or SourceActiveAvailabilityZoneId. EBS fails over all Multi-AZ volumes that are attached to the instance and have their active replica in the specified Availability Zone. Either VolumeId or InstanceId must be specified, but not both.
+    public var instanceId: Swift.String?
+    /// The name of the Availability Zone that the volume's active replica is in, or that the instance is in. For example, us-east-1a. Either SourceActiveAvailabilityZone or SourceActiveAvailabilityZoneId must be specified, but not both.
+    public var sourceActiveAvailabilityZone: Swift.String?
+    /// The ID of the Availability Zone that the volume's active replica is in, or that the instance is in. For example, use1-az1. Either SourceActiveAvailabilityZone or SourceActiveAvailabilityZoneId must be specified, but not both.
+    public var sourceActiveAvailabilityZoneId: Swift.String?
+    /// The ID of the Multi-AZ volume to fail over. The Multi-AZ volume's active replica must be in the Availability Zone specified by SourceActiveAvailabilityZone or SourceActiveAvailabilityZoneId. Either VolumeId or InstanceId must be specified, but not both.
+    public var volumeId: Swift.String?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        instanceId: Swift.String? = nil,
+        sourceActiveAvailabilityZone: Swift.String? = nil,
+        sourceActiveAvailabilityZoneId: Swift.String? = nil,
+        volumeId: Swift.String? = nil
+    ) {
+        self.dryRun = dryRun
+        self.instanceId = instanceId
+        self.sourceActiveAvailabilityZone = sourceActiveAvailabilityZone
+        self.sourceActiveAvailabilityZoneId = sourceActiveAvailabilityZoneId
+        self.volumeId = volumeId
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes an Availability Zone by both its name and ID.
+    public struct FailoverAvailabilityZone: Swift.Sendable {
+        /// The name of the Availability Zone.
+        public var availabilityZone: Swift.String?
+        /// The ID of the Availability Zone.
+        public var availabilityZoneId: Swift.String?
+
+        public init(
+            availabilityZone: Swift.String? = nil,
+            availabilityZoneId: Swift.String? = nil
+        ) {
+            self.availabilityZone = availabilityZone
+            self.availabilityZoneId = availabilityZoneId
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes a single volume that was failed over, including its active and standby Availability Zones before and after the failover.
+    public struct VolumeFailoverInfo: Swift.Sendable {
+        /// The name of the Availability Zone that was active before the failover.
+        public var sourceActiveAvailabilityZone: Swift.String?
+        /// The ID of the Availability Zone that was active before the failover.
+        public var sourceActiveAvailabilityZoneId: Swift.String?
+        /// The Availability Zone that was standby before the failover. Each entry includes the Availability Zone name and ID.
+        public var sourceStandbyAvailabilityZones: [EC2ClientTypes.FailoverAvailabilityZone]?
+        /// The name of the Availability Zone that will become active after the failover.
+        public var targetActiveAvailabilityZone: Swift.String?
+        /// The ID of the Availability Zone that will become active after the failover.
+        public var targetActiveAvailabilityZoneId: Swift.String?
+        /// The Availability Zone that will become standby after the failover. Each entry includes the Availability Zone name and ID.
+        public var targetStandbyAvailabilityZones: [EC2ClientTypes.FailoverAvailabilityZone]?
+        /// The ID of the volume.
+        public var volumeId: Swift.String?
+
+        public init(
+            sourceActiveAvailabilityZone: Swift.String? = nil,
+            sourceActiveAvailabilityZoneId: Swift.String? = nil,
+            sourceStandbyAvailabilityZones: [EC2ClientTypes.FailoverAvailabilityZone]? = nil,
+            targetActiveAvailabilityZone: Swift.String? = nil,
+            targetActiveAvailabilityZoneId: Swift.String? = nil,
+            targetStandbyAvailabilityZones: [EC2ClientTypes.FailoverAvailabilityZone]? = nil,
+            volumeId: Swift.String? = nil
+        ) {
+            self.sourceActiveAvailabilityZone = sourceActiveAvailabilityZone
+            self.sourceActiveAvailabilityZoneId = sourceActiveAvailabilityZoneId
+            self.sourceStandbyAvailabilityZones = sourceStandbyAvailabilityZones
+            self.targetActiveAvailabilityZone = targetActiveAvailabilityZone
+            self.targetActiveAvailabilityZoneId = targetActiveAvailabilityZoneId
+            self.targetStandbyAvailabilityZones = targetStandbyAvailabilityZones
+            self.volumeId = volumeId
+        }
+    }
+}
+
+public struct FailoverVolumesOutput: Swift.Sendable {
+    /// The failover details for each volume that was failed over, including its volume ID and the Availability Zones that it failed over from and to.
+    public var volumeFailovers: [EC2ClientTypes.VolumeFailoverInfo]?
+
+    public init(
+        volumeFailovers: [EC2ClientTypes.VolumeFailoverInfo]? = nil
+    ) {
+        self.volumeFailovers = volumeFailovers
+    }
+}
+
 public struct GetActiveVpnTunnelStatusInput: Swift.Sendable {
     /// Checks whether you have the required permissions for the action, without actually making the request.
     public var dryRun: Swift.Bool?
@@ -71615,6 +77902,58 @@ extension EC2ClientTypes {
 
 extension EC2ClientTypes {
 
+    /// The Amazon Inspector scan-result criteria that an AMI must meet to be allowed. The criteria can limit the highest finding severity. They can also limit, for each severity, the days since Amazon Inspector reported a fix as available. The severity limit applies to all findings, whether or not a fix is available. The day limits for each severity apply only to findings that have a fix available. A scanned AMI that has no fix-available finding of a given severity meets that severity's day limit. AMIs that Amazon Inspector has not scanned are not allowed when you specify this condition.
+    public struct ScanResultCondition: Swift.Sendable {
+        /// The maximum number of days since Amazon Inspector reported a fix as available for a critical severity finding on the AMI. For example, a value of 7 does not allow an AMI if Amazon Inspector reported such a fix more than 7 days ago. A scanned AMI that has no critical severity finding with a fix available meets this limit. AMIs that Amazon Inspector has not scanned are not allowed. Constraints: Minimum value of 0. Maximum value of 2147483647.
+        public var maxDaysSinceCriticalFixAvailable: Swift.Int?
+        /// The maximum number of days since Amazon Inspector reported a fix as available for a high severity finding on the AMI. For example, a value of 7 does not allow an AMI if Amazon Inspector reported such a fix more than 7 days ago. A scanned AMI that has no high severity finding with a fix available meets this limit. AMIs that Amazon Inspector has not scanned are not allowed. Constraints: Minimum value of 0. Maximum value of 2147483647.
+        public var maxDaysSinceHighFixAvailable: Swift.Int?
+        /// The maximum number of days since Amazon Inspector reported a fix as available for an informational severity finding on the AMI. For example, a value of 7 does not allow an AMI if Amazon Inspector reported such a fix more than 7 days ago. A scanned AMI that has no informational severity finding with a fix available meets this limit. AMIs that Amazon Inspector has not scanned are not allowed. Constraints: Minimum value of 0. Maximum value of 2147483647.
+        public var maxDaysSinceInformationalFixAvailable: Swift.Int?
+        /// The maximum number of days that have elapsed since Amazon Inspector last scanned the AMI. For example, a value of 7 allows AMIs that were scanned within the last 7 days. AMIs that Amazon Inspector has not scanned are not allowed. Constraints: Minimum value of 0. Maximum value of 2147483647.
+        public var maxDaysSinceLastFindingScan: Swift.Int?
+        /// The maximum number of days since Amazon Inspector reported a fix as available for a low severity finding on the AMI. For example, a value of 7 does not allow an AMI if Amazon Inspector reported such a fix more than 7 days ago. A scanned AMI that has no low severity finding with a fix available meets this limit. AMIs that Amazon Inspector has not scanned are not allowed. Constraints: Minimum value of 0. Maximum value of 2147483647.
+        public var maxDaysSinceLowFixAvailable: Swift.Int?
+        /// The maximum number of days since Amazon Inspector reported a fix as available for a medium severity finding on the AMI. For example, a value of 7 does not allow an AMI if Amazon Inspector reported such a fix more than 7 days ago. A scanned AMI that has no medium severity finding with a fix available meets this limit. AMIs that Amazon Inspector has not scanned are not allowed. Constraints: Minimum value of 0. Maximum value of 2147483647.
+        public var maxDaysSinceMediumFixAvailable: Swift.Int?
+        /// The maximum severity that an AMI's Amazon Inspector findings can have for the AMI to be allowed. Findings count whether or not a fix is available. For example, a value of medium allows AMIs whose highest severity is informational, low, or medium. The valid values are the following Amazon Inspector severity levels, which correspond to CVSS score ranges:
+        ///
+        /// * informational - CVSS score of 0.
+        ///
+        /// * low - CVSS score of 0.1 to 3.9.
+        ///
+        /// * medium - CVSS score of 4.0 to 6.9.
+        ///
+        /// * high - CVSS score of 7.0 to 8.9.
+        ///
+        /// * critical - CVSS score of 9.0 to 10.0.
+        ///
+        ///
+        /// For more information, see [Software package vulnerability severity](https://docs.aws.amazon.com/inspector/latest/user/findings-understanding-severity.html#findings-understanding-package-score) in the Amazon Inspector User Guide. A scanned AMI that has no findings meets this limit. AMIs that Amazon Inspector has not scanned are not allowed when you specify this condition.
+        public var maximumSeverityLabel: EC2ClientTypes.SeverityLabel?
+
+        public init(
+            maxDaysSinceCriticalFixAvailable: Swift.Int? = nil,
+            maxDaysSinceHighFixAvailable: Swift.Int? = nil,
+            maxDaysSinceInformationalFixAvailable: Swift.Int? = nil,
+            maxDaysSinceLastFindingScan: Swift.Int? = nil,
+            maxDaysSinceLowFixAvailable: Swift.Int? = nil,
+            maxDaysSinceMediumFixAvailable: Swift.Int? = nil,
+            maximumSeverityLabel: EC2ClientTypes.SeverityLabel? = nil
+        ) {
+            self.maxDaysSinceCriticalFixAvailable = maxDaysSinceCriticalFixAvailable
+            self.maxDaysSinceHighFixAvailable = maxDaysSinceHighFixAvailable
+            self.maxDaysSinceInformationalFixAvailable = maxDaysSinceInformationalFixAvailable
+            self.maxDaysSinceLastFindingScan = maxDaysSinceLastFindingScan
+            self.maxDaysSinceLowFixAvailable = maxDaysSinceLowFixAvailable
+            self.maxDaysSinceMediumFixAvailable = maxDaysSinceMediumFixAvailable
+            self.maximumSeverityLabel = maximumSeverityLabel
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
     /// The criteria that are evaluated to determine which AMIs are discoverable and usable in your account for the specified Amazon Web Services Region. For more information, see [How Allowed AMIs works](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-allowed-amis.html#how-allowed-amis-works) in the Amazon EC2 User Guide.
     public struct ImageCriterion: Swift.Sendable {
         /// The maximum age for allowed images.
@@ -71644,6 +77983,8 @@ extension EC2ClientTypes {
         ///
         /// * 12-digit account ID: Allow AMIs created by this account. One or more account IDs can be specified.
         ///
+        /// * Organization path: Allow AMIs whose owning account is in the specified organization or organizational unit (OU). Use the format of the aws:PrincipalOrgPaths condition key, for example o-123/* for an organization or o-123/r-xxx/ou-def/ for an OU. An AMI matches only if it has an organization path. For more information, see [Allow AMIs by organization path](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ami-organization-path.html#ami-organization-path-allowed-amis) in the Amazon EC2 User Guide.
+        ///
         /// * none: Allow AMIs created by your own account only.
         ///
         ///
@@ -71653,6 +77994,8 @@ extension EC2ClientTypes {
         public var imageWatermarks: [EC2ClientTypes.ImageWatermarkFilterResponse]?
         /// The Amazon Web Services Marketplace product codes for allowed images. Length: 1-25 characters Valid characters: Letters (A–Z, a–z) and numbers (0–9) Maximum: 50 values
         public var marketplaceProductCodes: [Swift.String]?
+        /// The Amazon Inspector scan-result criteria that an AMI must meet to be allowed. The criteria can limit the highest finding severity, the number of days since Amazon Inspector last scanned the AMI, and the number of days since Amazon Inspector reported a fix as available.
+        public var scanResultCondition: EC2ClientTypes.ScanResultCondition?
 
         public init(
             creationDateCondition: EC2ClientTypes.CreationDateCondition? = nil,
@@ -71660,7 +78003,8 @@ extension EC2ClientTypes {
             imageNames: [Swift.String]? = nil,
             imageProviders: [Swift.String]? = nil,
             imageWatermarks: [EC2ClientTypes.ImageWatermarkFilterResponse]? = nil,
-            marketplaceProductCodes: [Swift.String]? = nil
+            marketplaceProductCodes: [Swift.String]? = nil,
+            scanResultCondition: EC2ClientTypes.ScanResultCondition? = nil
         ) {
             self.creationDateCondition = creationDateCondition
             self.deprecationTimeCondition = deprecationTimeCondition
@@ -71668,6 +78012,7 @@ extension EC2ClientTypes {
             self.imageProviders = imageProviders
             self.imageWatermarks = imageWatermarks
             self.marketplaceProductCodes = marketplaceProductCodes
+            self.scanResultCondition = scanResultCondition
         }
     }
 }
@@ -71956,6 +78301,66 @@ public struct GetAwsNetworkPerformanceDataOutput: Swift.Sendable {
     ) {
         self.dataResponses = dataResponses
         self.nextToken = nextToken
+    }
+}
+
+public struct GetAwsOrganizationsFeatureStateInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The feature to check, for example image-organization-path-stamping.
+    /// This member is required.
+    public var feature: EC2ClientTypes.AwsOrganizationsFeature?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        feature: EC2ClientTypes.AwsOrganizationsFeature? = nil
+    ) {
+        self.dryRun = dryRun
+        self.feature = feature
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum AwsOrganizationsFeatureStateValue: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AwsOrganizationsFeatureStateValue] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "disabled"
+            case .enabled: return "enabled"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct GetAwsOrganizationsFeatureStateOutput: Swift.Sendable {
+    /// The feature whose state is returned.
+    public var feature: EC2ClientTypes.AwsOrganizationsFeature?
+    /// The state of the feature in the specified Amazon Web Services Region.
+    public var state: EC2ClientTypes.AwsOrganizationsFeatureStateValue?
+
+    public init(
+        feature: EC2ClientTypes.AwsOrganizationsFeature? = nil,
+        state: EC2ClientTypes.AwsOrganizationsFeatureStateValue? = nil
+    ) {
+        self.feature = feature
+        self.state = state
     }
 }
 
@@ -72261,6 +78666,11 @@ extension EC2ClientTypes {
 extension EC2ClientTypes {
 
     public enum Metric: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case avgInstAzCountPerRequestedVcpu
+        case capacityRequestFulfillmentRate
+        case capacityTotalFulfilledVcpu
+        case capacityTotalRequestedVcpu
+        case instAzFulfillmentRate
         case reservationAvgCommittedSizeInst
         case reservationAvgCommittedSizeVcpu
         case reservationAvgFutureSizeInst
@@ -72295,7 +78705,12 @@ extension EC2ClientTypes {
         case reservedTotalEstimatedCost
         case reservedTotalUsageHrsInst
         case reservedTotalUsageHrsVcpu
+        case spotAvgInstAzCountPerRequestedVcpu
         case spotAvgRunTimeBeforeInterruptionInst
+        case spotCapacityRequestFulfillmentRate
+        case spotCapacityTotalFulfilledVcpu
+        case spotCapacityTotalRequestedVcpu
+        case spotInstAzFulfillmentRate
         case spotInterruptionRateInst
         case spotInterruptionRateVcpu
         case spotMaxRunTimeBeforeInterruptionInst
@@ -72314,6 +78729,11 @@ extension EC2ClientTypes {
 
         public static var allCases: [Metric] {
             return [
+                .avgInstAzCountPerRequestedVcpu,
+                .capacityRequestFulfillmentRate,
+                .capacityTotalFulfilledVcpu,
+                .capacityTotalRequestedVcpu,
+                .instAzFulfillmentRate,
                 .reservationAvgCommittedSizeInst,
                 .reservationAvgCommittedSizeVcpu,
                 .reservationAvgFutureSizeInst,
@@ -72348,7 +78768,12 @@ extension EC2ClientTypes {
                 .reservedTotalEstimatedCost,
                 .reservedTotalUsageHrsInst,
                 .reservedTotalUsageHrsVcpu,
+                .spotAvgInstAzCountPerRequestedVcpu,
                 .spotAvgRunTimeBeforeInterruptionInst,
+                .spotCapacityRequestFulfillmentRate,
+                .spotCapacityTotalFulfilledVcpu,
+                .spotCapacityTotalRequestedVcpu,
+                .spotInstAzFulfillmentRate,
                 .spotInterruptionRateInst,
                 .spotInterruptionRateVcpu,
                 .spotMaxRunTimeBeforeInterruptionInst,
@@ -72373,6 +78798,11 @@ extension EC2ClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .avgInstAzCountPerRequestedVcpu: return "avg-inst-az-count-per-requested-vcpu"
+            case .capacityRequestFulfillmentRate: return "capacity-request-fulfillment-rate"
+            case .capacityTotalFulfilledVcpu: return "capacity-total-fulfilled-vcpu"
+            case .capacityTotalRequestedVcpu: return "capacity-total-requested-vcpu"
+            case .instAzFulfillmentRate: return "inst-az-fulfillment-rate"
             case .reservationAvgCommittedSizeInst: return "reservation-avg-committed-size-inst"
             case .reservationAvgCommittedSizeVcpu: return "reservation-avg-committed-size-vcpu"
             case .reservationAvgFutureSizeInst: return "reservation-avg-future-size-inst"
@@ -72407,7 +78837,12 @@ extension EC2ClientTypes {
             case .reservedTotalEstimatedCost: return "reserved-total-estimated-cost"
             case .reservedTotalUsageHrsInst: return "reserved-total-usage-hrs-inst"
             case .reservedTotalUsageHrsVcpu: return "reserved-total-usage-hrs-vcpu"
+            case .spotAvgInstAzCountPerRequestedVcpu: return "spot-avg-inst-az-count-per-requested-vcpu"
             case .spotAvgRunTimeBeforeInterruptionInst: return "spot-avg-run-time-before-interruption-inst"
+            case .spotCapacityRequestFulfillmentRate: return "spot-capacity-request-fulfillment-rate"
+            case .spotCapacityTotalFulfilledVcpu: return "spot-capacity-total-fulfilled-vcpu"
+            case .spotCapacityTotalRequestedVcpu: return "spot-capacity-total-requested-vcpu"
+            case .spotInstAzFulfillmentRate: return "spot-inst-az-fulfillment-rate"
             case .spotInterruptionRateInst: return "spot-interruption-rate-inst"
             case .spotInterruptionRateVcpu: return "spot-interruption-rate-vcpu"
             case .spotMaxRunTimeBeforeInterruptionInst: return "spot-max-run-time-before-interruption-inst"
@@ -72880,6 +79315,199 @@ public struct GetCapacityManagerMonitoredTagKeysOutput: Swift.Sendable {
     ) {
         self.capacityManagerTagKeys = capacityManagerTagKeys
         self.nextToken = nextToken
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum CapacityUnit: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case instances
+        case vcpus
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CapacityUnit] {
+            return [
+                .instances,
+                .vcpus
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .instances: return "instances"
+            case .vcpus: return "vcpus"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// The architecture type, virtualization type, and other attributes for the instance types. When you specify instance attributes, Amazon EC2 will identify instance types with those attributes. If you specify InstanceRequirementsWithMetadataRequest, you can't specify InstanceTypes.
+    public struct InstanceRequirementsWithMetadataRequest: Swift.Sendable {
+        /// The architecture type.
+        public var architectureTypes: [EC2ClientTypes.ArchitectureType]?
+        /// The attributes for the instance types. When you specify instance attributes, Amazon EC2 will identify instance types with those attributes.
+        public var instanceRequirements: EC2ClientTypes.InstanceRequirementsRequest?
+        /// The virtualization type.
+        public var virtualizationTypes: [EC2ClientTypes.VirtualizationType]?
+
+        public init(
+            architectureTypes: [EC2ClientTypes.ArchitectureType]? = nil,
+            instanceRequirements: EC2ClientTypes.InstanceRequirementsRequest? = nil,
+            virtualizationTypes: [EC2ClientTypes.VirtualizationType]? = nil
+        ) {
+            self.architectureTypes = architectureTypes
+            self.instanceRequirements = instanceRequirements
+            self.virtualizationTypes = virtualizationTypes
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum SupportabilityMarketType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case onDemand
+        case spot
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SupportabilityMarketType] {
+            return [
+                .onDemand,
+                .spot
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .onDemand: return "on-demand"
+            case .spot: return "spot"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct GetCapacityManagerSupportabilityScoresInput: Swift.Sendable {
+    /// The amount of capacity that you need, in the unit that you specify for CapacityUnit. Each score is relative to this amount.
+    /// This member is required.
+    public var capacityAmount: Swift.Int?
+    /// The IDs of the Availability Zones to score, such as use1-az1. You can specify Availability Zones in different Regions. You can specify up to 10 Availability Zones.
+    /// This member is required.
+    public var capacityAvailabilityZoneIds: [Swift.String]?
+    /// The unit for CapacityAmount.
+    /// This member is required.
+    public var capacityUnit: EC2ClientTypes.CapacityUnit?
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The attributes that the instance types must have, such as vCPU and memory ranges. Capacity Manager resolves the attributes into matching instance types and scores each one. Specify either InstanceTypes or InstanceRequirementsWithMetadata, but not both.
+    public var instanceRequirementsWithMetadata: EC2ClientTypes.InstanceRequirementsWithMetadataRequest?
+    /// The instance types to score. You can specify up to 50 instance types. Specify either InstanceTypes or InstanceRequirementsWithMetadata, but not both.
+    public var instanceTypes: [Swift.String]?
+    /// The capacity market to score.
+    /// This member is required.
+    public var marketType: EC2ClientTypes.SupportabilityMarketType?
+
+    public init(
+        capacityAmount: Swift.Int? = nil,
+        capacityAvailabilityZoneIds: [Swift.String]? = nil,
+        capacityUnit: EC2ClientTypes.CapacityUnit? = nil,
+        dryRun: Swift.Bool? = nil,
+        instanceRequirementsWithMetadata: EC2ClientTypes.InstanceRequirementsWithMetadataRequest? = nil,
+        instanceTypes: [Swift.String]? = nil,
+        marketType: EC2ClientTypes.SupportabilityMarketType? = nil
+    ) {
+        self.capacityAmount = capacityAmount
+        self.capacityAvailabilityZoneIds = capacityAvailabilityZoneIds
+        self.capacityUnit = capacityUnit
+        self.dryRun = dryRun
+        self.instanceRequirementsWithMetadata = instanceRequirementsWithMetadata
+        self.instanceTypes = instanceTypes
+        self.marketType = marketType
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum SupportabilityScore: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case high
+        case low
+        case medium
+        case unsupported
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SupportabilityScore] {
+            return [
+                .high,
+                .low,
+                .medium,
+                .unsupported
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .high: return "high"
+            case .low: return "low"
+            case .medium: return "medium"
+            case .unsupported: return "unsupported"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// The supportability score for a single instance type and Availability Zone combination.
+    public struct CapacityManagerSupportabilityScore: Swift.Sendable {
+        /// The ID of the Availability Zone.
+        public var availabilityZoneId: Swift.String?
+        /// The instance type.
+        public var instanceType: Swift.String?
+        /// How well the combination can support the requested capacity right now. high means that the combination holds several times the requested amount. medium means that it can cover the request with little to spare. low means that it holds less than the requested amount.
+        public var score: EC2ClientTypes.SupportabilityScore?
+
+        public init(
+            availabilityZoneId: Swift.String? = nil,
+            instanceType: Swift.String? = nil,
+            score: EC2ClientTypes.SupportabilityScore? = nil
+        ) {
+            self.availabilityZoneId = availabilityZoneId
+            self.instanceType = instanceType
+            self.score = score
+        }
+    }
+}
+
+public struct GetCapacityManagerSupportabilityScoresOutput: Swift.Sendable {
+    /// The score for all instance type and Availability Zone combinations in the request together. A high aggregate score with lower individual scores means that no single combination can support the full request, but the combinations together can.
+    public var aggregateScore: EC2ClientTypes.SupportabilityScore?
+    /// The score for each instance type and Availability Zone combination in the request.
+    public var capacityManagerSupportabilityScores: [EC2ClientTypes.CapacityManagerSupportabilityScore]?
+
+    public init(
+        aggregateScore: EC2ClientTypes.SupportabilityScore? = nil,
+        capacityManagerSupportabilityScores: [EC2ClientTypes.CapacityManagerSupportabilityScore]? = nil
+    ) {
+        self.aggregateScore = aggregateScore
+        self.capacityManagerSupportabilityScores = capacityManagerSupportabilityScores
     }
 }
 
@@ -73365,6 +79993,7 @@ extension EC2ClientTypes {
         case t3a
         case t4g
         case t8i
+        case t9g
         case sdkUnknown(Swift.String)
 
         public static var allCases: [UnlimitedSupportedInstanceFamily] {
@@ -73373,7 +80002,8 @@ extension EC2ClientTypes {
                 .t3,
                 .t3a,
                 .t4g,
-                .t8i
+                .t8i,
+                .t9g
             ]
         }
 
@@ -73389,6 +80019,7 @@ extension EC2ClientTypes {
             case .t3a: return "t3a"
             case .t4g: return "t4g"
             case .t8i: return "t8i"
+            case .t9g: return "t9g"
             case let .sdkUnknown(s): return s
             }
         }
@@ -73894,6 +80525,101 @@ public struct GetImageBlockPublicAccessStateOutput: Swift.Sendable {
     ) {
         self.imageBlockPublicAccessState = imageBlockPublicAccessState
         self.managedBy = managedBy
+    }
+}
+
+public struct GetImageFindingsInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The ID of the AMI.
+    /// This member is required.
+    public var imageId: Swift.String?
+    /// The maximum number of items to return for this request. To get the next page of items, make another request with the token returned in the output. For more information, see [Pagination](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/Query-Requests.html#api-pagination).
+    public var maxResults: Swift.Int?
+    /// The token returned from a previous paginated request. Pagination continues from the end of the items returned by the previous request.
+    public var nextToken: Swift.String?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        imageId: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.dryRun = dryRun
+        self.imageId = imageId
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes an Amazon Inspector vulnerability finding for an AMI.
+    public struct ImageFinding: Swift.Sendable {
+        /// The date and time, in the ISO 8601 format in the UTC time zone (YYYY-MM-DDThh:mm:ss.sssZ), when Amazon Inspector first observed the finding.
+        public var firstObservedAt: Foundation.Date?
+        /// Specifies whether a fix is available for the finding. This value is true when Amazon Inspector reports a full or partial fix for the finding.
+        public var fixAvailable: Swift.Bool?
+        /// The file paths in the AMI that are affected by the finding. Amazon EC2 returns up to 10 file paths for each finding.
+        public var paths: [Swift.String]?
+        /// The Amazon Inspector score for the finding.
+        public var score: Swift.Double?
+        /// The severity of the finding. The valid values are the following Amazon Inspector severity levels, which correspond to CVSS score ranges:
+        ///
+        /// * informational - CVSS score of 0.
+        ///
+        /// * low - CVSS score of 0.1 to 3.9.
+        ///
+        /// * medium - CVSS score of 4.0 to 6.9.
+        ///
+        /// * high - CVSS score of 7.0 to 8.9.
+        ///
+        /// * critical - CVSS score of 9.0 to 10.0.
+        ///
+        ///
+        /// For more information, see [Software package vulnerability severity](https://docs.aws.amazon.com/inspector/latest/user/findings-understanding-severity.html#findings-understanding-package-score) in the Amazon Inspector User Guide.
+        public var severityLabel: EC2ClientTypes.SeverityLabel?
+        /// The ID of the Amazon EBS snapshot of the AMI in which the finding was detected.
+        public var snapshotId: Swift.String?
+        /// The title of the finding.
+        public var title: Swift.String?
+        /// The date and time, in the ISO 8601 format in the UTC time zone (YYYY-MM-DDThh:mm:ss.sssZ), when Amazon Inspector last updated the finding.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            firstObservedAt: Foundation.Date? = nil,
+            fixAvailable: Swift.Bool? = nil,
+            paths: [Swift.String]? = nil,
+            score: Swift.Double? = nil,
+            severityLabel: EC2ClientTypes.SeverityLabel? = nil,
+            snapshotId: Swift.String? = nil,
+            title: Swift.String? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.firstObservedAt = firstObservedAt
+            self.fixAvailable = fixAvailable
+            self.paths = paths
+            self.score = score
+            self.severityLabel = severityLabel
+            self.snapshotId = snapshotId
+            self.title = title
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+public struct GetImageFindingsOutput: Swift.Sendable {
+    /// The Amazon Inspector findings for the AMI.
+    public var imageFindings: [EC2ClientTypes.ImageFinding]?
+    /// The token to include in another request to get the next page of items. This value is null when there are no more items to return.
+    public var nextToken: Swift.String?
+
+    public init(
+        imageFindings: [EC2ClientTypes.ImageFinding]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.imageFindings = imageFindings
+        self.nextToken = nextToken
     }
 }
 
@@ -75412,6 +82138,8 @@ extension EC2ClientTypes {
     public enum IpamPolicyResourceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case alb
         case eip
+        case igwFirewall
+        case lambdaNetworkConnector
         case rds
         case rnat
         case sdkUnknown(Swift.String)
@@ -75420,6 +82148,8 @@ extension EC2ClientTypes {
             return [
                 .alb,
                 .eip,
+                .igwFirewall,
+                .lambdaNetworkConnector,
                 .rds,
                 .rnat
             ]
@@ -75434,6 +82164,8 @@ extension EC2ClientTypes {
             switch self {
             case .alb: return "alb"
             case .eip: return "eip"
+            case .igwFirewall: return "igw-firewall"
+            case .lambdaNetworkConnector: return "lambda-network-connector"
             case .rds: return "rds"
             case .rnat: return "rnat"
             case let .sdkUnknown(s): return s
@@ -75459,6 +82191,16 @@ public struct GetIpamPolicyAllocationRulesInput: Swift.Sendable {
     /// The resource type for which to get the allocation rules. The Amazon Web Services service or resource type that can use IP addresses through IPAM policies. Supported services and resource types include:
     ///
     /// * Elastic IP addresses
+    ///
+    /// * Application Load Balancers
+    ///
+    /// * Amazon RDS
+    ///
+    /// * NAT gateways in regional availability mode
+    ///
+    /// * Lambda Network Connector
+    ///
+    /// * Automated Internet Firewall
     public var resourceType: EC2ClientTypes.IpamPolicyResourceType?
 
     public init(
@@ -75508,6 +82250,16 @@ extension EC2ClientTypes {
         /// The resource type of the IPAM policy document. The Amazon Web Services service or resource type that can use IP addresses through IPAM policies. Supported services and resource types include:
         ///
         /// * Elastic IP addresses
+        ///
+        /// * Application Load Balancers
+        ///
+        /// * Amazon RDS
+        ///
+        /// * NAT gateways in regional availability mode
+        ///
+        /// * Lambda Network Connector
+        ///
+        /// * Automated Internet Firewall
         public var resourceType: EC2ClientTypes.IpamPolicyResourceType?
 
         public init(
@@ -76616,6 +83368,7 @@ extension EC2ClientTypes {
         case createInProgress
         case deleteComplete
         case deleteInProgress
+        case disableComplete
         case pendingActivate
         case updateComplete
         case updateInProgress
@@ -76628,6 +83381,7 @@ extension EC2ClientTypes {
                 .createInProgress,
                 .deleteComplete,
                 .deleteInProgress,
+                .disableComplete,
                 .pendingActivate,
                 .updateComplete,
                 .updateInProgress
@@ -76646,6 +83400,7 @@ extension EC2ClientTypes {
             case .createInProgress: return "create-in-progress"
             case .deleteComplete: return "delete-complete"
             case .deleteInProgress: return "delete-in-progress"
+            case .disableComplete: return "disable-complete"
             case .pendingActivate: return "pending-activate"
             case .updateComplete: return "update-complete"
             case .updateInProgress: return "update-in-progress"
@@ -76671,7 +83426,7 @@ extension EC2ClientTypes {
         public var maxLength: Swift.Int?
         /// Specifies whether to permit more specific route announcements than the CIDR prefix. When enabled, ASNs can announce sub-prefixes of the authorized CIDR up to the specified maximum length. Default: false.
         public var permitMoreSpecificAnnouncements: Swift.Bool?
-        /// The state of the routing policy registration. Valid values: pending-activate | activate-failed | create-in-progress | create-complete | update-in-progress | update-complete | delete-in-progress | delete-complete.
+        /// The state of the routing policy registration. Valid values: pending-activate | activate-failed | create-in-progress | create-complete | update-in-progress | update-complete | delete-in-progress | delete-complete | disable-complete.
         public var state: EC2ClientTypes.IpamRoutingPolicyRegistrationState?
 
         public init(
@@ -76919,6 +83674,88 @@ public struct GetManagedResourceVisibilityOutput: Swift.Sendable {
         visibility: EC2ClientTypes.ManagedResourceVisibilitySettings? = nil
     ) {
         self.visibility = visibility
+    }
+}
+
+public struct GetNetworkingFlexCostAllocationPolicyVersionsInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The ID of the flex cost allocation policy. This parameter is required.
+    /// This member is required.
+    public var fcaPolicyId: Swift.String?
+    /// The policy versions to include in the results.
+    public var versionsToInclude: [Swift.Int]?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        fcaPolicyId: Swift.String? = nil,
+        versionsToInclude: [Swift.Int]? = nil
+    ) {
+        self.dryRun = dryRun
+        self.fcaPolicyId = fcaPolicyId
+        self.versionsToInclude = versionsToInclude
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes a version of a flex cost allocation policy.
+    public struct FlexCostAllocationPolicyVersion: Swift.Sendable {
+        /// The date and time when this version of the policy was created.
+        public var createdAt: Foundation.Date?
+        /// The description of this version of the policy.
+        public var description: Swift.String?
+        /// The date and time when this version of the policy is expected to apply to network traffic.
+        public var expectedEffectiveAt: Foundation.Date?
+        /// The ID of the policy.
+        public var fcaPolicyId: Swift.String?
+        /// The policy document that defines cost allocation for EC2 instances.
+        public var instanceFcaPolicyDocument: EC2ClientTypes.InstanceFlexCostAllocationPolicyDocument?
+        /// The policy document that defines cost allocation for NAT gateways.
+        public var natFcaPolicyDocument: EC2ClientTypes.NatFlexCostAllocationPolicyDocument?
+        /// The type of network resource that the policy applies to.
+        public var networkResourceType: EC2ClientTypes.FlexCostAllocationNetworkResourceType?
+        /// The policy document that defines cost allocation for Amazon VPC peering connections.
+        public var pcxFcaPolicyDocument: EC2ClientTypes.PcxFlexCostAllocationPolicyDocument?
+        /// Indicates whether showback reporting is enabled for this version of the policy.
+        public var showBackEnabled: Swift.Bool?
+        /// The version number.
+        public var version: Swift.Int?
+
+        public init(
+            createdAt: Foundation.Date? = nil,
+            description: Swift.String? = nil,
+            expectedEffectiveAt: Foundation.Date? = nil,
+            fcaPolicyId: Swift.String? = nil,
+            instanceFcaPolicyDocument: EC2ClientTypes.InstanceFlexCostAllocationPolicyDocument? = nil,
+            natFcaPolicyDocument: EC2ClientTypes.NatFlexCostAllocationPolicyDocument? = nil,
+            networkResourceType: EC2ClientTypes.FlexCostAllocationNetworkResourceType? = nil,
+            pcxFcaPolicyDocument: EC2ClientTypes.PcxFlexCostAllocationPolicyDocument? = nil,
+            showBackEnabled: Swift.Bool? = nil,
+            version: Swift.Int? = nil
+        ) {
+            self.createdAt = createdAt
+            self.description = description
+            self.expectedEffectiveAt = expectedEffectiveAt
+            self.fcaPolicyId = fcaPolicyId
+            self.instanceFcaPolicyDocument = instanceFcaPolicyDocument
+            self.natFcaPolicyDocument = natFcaPolicyDocument
+            self.networkResourceType = networkResourceType
+            self.pcxFcaPolicyDocument = pcxFcaPolicyDocument
+            self.showBackEnabled = showBackEnabled
+            self.version = version
+        }
+    }
+}
+
+public struct GetNetworkingFlexCostAllocationPolicyVersionsOutput: Swift.Sendable {
+    /// Information about the policy versions.
+    public var fcaPolicyVersions: [EC2ClientTypes.FlexCostAllocationPolicyVersion]?
+
+    public init(
+        fcaPolicyVersions: [EC2ClientTypes.FlexCostAllocationPolicyVersion]? = nil
+    ) {
+        self.fcaPolicyVersions = fcaPolicyVersions
     }
 }
 
@@ -77561,29 +84398,6 @@ public struct GetSnapshotBlockPublicAccessStateOutput: Swift.Sendable {
     ) {
         self.managedBy = managedBy
         self.state = state
-    }
-}
-
-extension EC2ClientTypes {
-
-    /// The architecture type, virtualization type, and other attributes for the instance types. When you specify instance attributes, Amazon EC2 will identify instance types with those attributes. If you specify InstanceRequirementsWithMetadataRequest, you can't specify InstanceTypes.
-    public struct InstanceRequirementsWithMetadataRequest: Swift.Sendable {
-        /// The architecture type.
-        public var architectureTypes: [EC2ClientTypes.ArchitectureType]?
-        /// The attributes for the instance types. When you specify instance attributes, Amazon EC2 will identify instance types with those attributes.
-        public var instanceRequirements: EC2ClientTypes.InstanceRequirementsRequest?
-        /// The virtualization type.
-        public var virtualizationTypes: [EC2ClientTypes.VirtualizationType]?
-
-        public init(
-            architectureTypes: [EC2ClientTypes.ArchitectureType]? = nil,
-            instanceRequirements: EC2ClientTypes.InstanceRequirementsRequest? = nil,
-            virtualizationTypes: [EC2ClientTypes.VirtualizationType]? = nil
-        ) {
-            self.architectureTypes = architectureTypes
-            self.instanceRequirements = instanceRequirements
-            self.virtualizationTypes = virtualizationTypes
-        }
     }
 }
 
@@ -79595,6 +86409,8 @@ extension EC2ClientTypes {
         public var createTime: Foundation.Date?
         /// The number of I/O operations per second (IOPS) for the volume.
         public var iops: Swift.Int?
+        /// The Multi-Availability Zone configuration of the volume when it was sent to the Recycle Bin. Returned only for Multi-Availability Zone volumes.
+        public var multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration?
         /// The service provider that manages the volume.
         public var `operator`: EC2ClientTypes.OperatorResponse?
         /// The ARN of the Outpost on which the volume is stored. For more information, see [Amazon EBS volumes on Outposts](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes-outposts.html) in the Amazon EBS User Guide.
@@ -79623,6 +86439,7 @@ extension EC2ClientTypes {
             availabilityZoneId: Swift.String? = nil,
             createTime: Foundation.Date? = nil,
             iops: Swift.Int? = nil,
+            multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration? = nil,
             `operator`: EC2ClientTypes.OperatorResponse? = nil,
             outpostArn: Swift.String? = nil,
             recycleBinEnterTime: Foundation.Date? = nil,
@@ -79639,6 +86456,7 @@ extension EC2ClientTypes {
             self.availabilityZoneId = availabilityZoneId
             self.createTime = createTime
             self.iops = iops
+            self.multiAvailabilityZoneConfiguration = multiAvailabilityZoneConfiguration
             self.`operator` = `operator`
             self.outpostArn = outpostArn
             self.recycleBinEnterTime = recycleBinEnterTime
@@ -79790,12 +86608,16 @@ public struct LockSnapshotOutput: Swift.Sendable {
 }
 
 public struct ModifyAccountVpcEncryptionControlInput: Swift.Sendable {
+    /// Specifies whether to exclude Amazon API Gateway V2 from account-level encryption enforcement.
+    public var apiGatewayV2: EC2ClientTypes.VpcEncryptionControlExclusionStateInput?
     /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
     public var dryRun: Swift.Bool?
     /// Specifies whether to exclude egress-only internet gateway resource from account-level encryption enforcement.
     public var egressOnlyInternetGateway: EC2ClientTypes.VpcEncryptionControlExclusionStateInput?
     /// Specifies whether to exclude Elastic File System service from account-level encryption enforcement.
     public var elasticFileSystem: EC2ClientTypes.VpcEncryptionControlExclusionStateInput?
+    /// Specifies whether to exclude Amazon Web Services Global Accelerator from account-level encryption enforcement.
+    public var globalAccelerator: EC2ClientTypes.VpcEncryptionControlExclusionStateInput?
     /// Specifies whether to exclude internet gateway resource from account-level encryption enforcement.
     public var internetGateway: EC2ClientTypes.VpcEncryptionControlExclusionStateInput?
     /// Specifies whether to exclude Lambda service from account-level encryption enforcement.
@@ -79812,9 +86634,11 @@ public struct ModifyAccountVpcEncryptionControlInput: Swift.Sendable {
     public var vpcPeering: EC2ClientTypes.VpcEncryptionControlExclusionStateInput?
 
     public init(
+        apiGatewayV2: EC2ClientTypes.VpcEncryptionControlExclusionStateInput? = nil,
         dryRun: Swift.Bool? = nil,
         egressOnlyInternetGateway: EC2ClientTypes.VpcEncryptionControlExclusionStateInput? = nil,
         elasticFileSystem: EC2ClientTypes.VpcEncryptionControlExclusionStateInput? = nil,
+        globalAccelerator: EC2ClientTypes.VpcEncryptionControlExclusionStateInput? = nil,
         internetGateway: EC2ClientTypes.VpcEncryptionControlExclusionStateInput? = nil,
         lambda: EC2ClientTypes.VpcEncryptionControlExclusionStateInput? = nil,
         mode: EC2ClientTypes.AccountVpcEncryptionControlMode? = nil,
@@ -79823,9 +86647,11 @@ public struct ModifyAccountVpcEncryptionControlInput: Swift.Sendable {
         vpcLattice: EC2ClientTypes.VpcEncryptionControlExclusionStateInput? = nil,
         vpcPeering: EC2ClientTypes.VpcEncryptionControlExclusionStateInput? = nil
     ) {
+        self.apiGatewayV2 = apiGatewayV2
         self.dryRun = dryRun
         self.egressOnlyInternetGateway = egressOnlyInternetGateway
         self.elasticFileSystem = elasticFileSystem
+        self.globalAccelerator = globalAccelerator
         self.internetGateway = internetGateway
         self.lambda = lambda
         self.mode = mode
@@ -81778,6 +88604,16 @@ public struct ModifyIpamPolicyAllocationRulesInput: Swift.Sendable {
     /// The resource type for which to modify the allocation rules. The Amazon Web Services service or resource type that can use IP addresses through IPAM policies. Supported services and resource types include:
     ///
     /// * Elastic IP addresses
+    ///
+    /// * Application Load Balancers
+    ///
+    /// * Amazon RDS
+    ///
+    /// * NAT gateways in regional availability mode
+    ///
+    /// * Lambda Network Connector
+    ///
+    /// * Automated Internet Firewall
     /// This member is required.
     public var resourceType: EC2ClientTypes.IpamPolicyResourceType?
 
@@ -82375,6 +89211,101 @@ public struct ModifyManagedResourceVisibilityOutput: Swift.Sendable {
         visibility: EC2ClientTypes.ManagedResourceVisibilitySettings? = nil
     ) {
         self.visibility = visibility
+    }
+}
+
+public struct ModifyMetricCategoryInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the operation, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The ID of the metric category.
+    /// This member is required.
+    public var metricCategoryId: Swift.String?
+    /// The names of the metrics for the metric category. These metrics replace the existing metrics, and must differ from the current set. Specify each metric by its Amazon CloudWatch metric name or its OpenTelemetry metric name. The two names for a measurement are separate entries, and you can include both. In Regions where Amazon CloudWatch OpenTelemetry metrics aren't available, you can't specify OpenTelemetry metric names.
+    /// This member is required.
+    public var metrics: [Swift.String]?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        metricCategoryId: Swift.String? = nil,
+        metrics: [Swift.String]? = nil
+    ) {
+        self.dryRun = dryRun
+        self.metricCategoryId = metricCategoryId
+        self.metrics = metrics
+    }
+}
+
+public struct ModifyMetricCategoryOutput: Swift.Sendable {
+    /// Information about the metric category.
+    public var metricCategory: EC2ClientTypes.MetricCategory?
+
+    public init(
+        metricCategory: EC2ClientTypes.MetricCategory? = nil
+    ) {
+        self.metricCategory = metricCategory
+    }
+}
+
+public struct ModifyNetworkingFlexCostAllocationPolicyInput: Swift.Sendable {
+    /// Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see [Ensuring idempotency](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html).
+    public var clientToken: Swift.String?
+    /// A description for the policy. The description can be up to 1024 characters long.
+    public var description: Swift.String?
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The ID of the flex cost allocation policy to modify. This parameter is required.
+    /// This member is required.
+    public var fcaPolicyId: Swift.String?
+    /// The updated policy document that defines cost allocation for EC2 instances.
+    public var instanceFcaPolicyDocument: EC2ClientTypes.InstanceFlexCostAllocationPolicyDocument?
+    /// The updated policy document that defines cost allocation for NAT gateways.
+    public var natFcaPolicyDocument: EC2ClientTypes.NatFlexCostAllocationPolicyDocument?
+    /// The updated policy document that defines cost allocation for Amazon VPC peering connections.
+    public var pcxFcaPolicyDocument: EC2ClientTypes.PcxFlexCostAllocationPolicyDocument?
+    /// Specifies whether showback reporting is enabled for the policy. If you omit this parameter, the current setting is unchanged.
+    public var showBackEnabled: Swift.Bool?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        description: Swift.String? = nil,
+        dryRun: Swift.Bool? = nil,
+        fcaPolicyId: Swift.String? = nil,
+        instanceFcaPolicyDocument: EC2ClientTypes.InstanceFlexCostAllocationPolicyDocument? = nil,
+        natFcaPolicyDocument: EC2ClientTypes.NatFlexCostAllocationPolicyDocument? = nil,
+        pcxFcaPolicyDocument: EC2ClientTypes.PcxFlexCostAllocationPolicyDocument? = nil,
+        showBackEnabled: Swift.Bool? = nil
+    ) {
+        self.clientToken = clientToken
+        self.description = description
+        self.dryRun = dryRun
+        self.fcaPolicyId = fcaPolicyId
+        self.instanceFcaPolicyDocument = instanceFcaPolicyDocument
+        self.natFcaPolicyDocument = natFcaPolicyDocument
+        self.pcxFcaPolicyDocument = pcxFcaPolicyDocument
+        self.showBackEnabled = showBackEnabled
+    }
+}
+
+public struct ModifyNetworkingFlexCostAllocationPolicyOutput: Swift.Sendable {
+    /// The ID of the flex cost allocation policy.
+    public var fcaPolicyId: Swift.String?
+    /// The date and time when the policy was updated.
+    public var updatedAt: Foundation.Date?
+    /// The version number of the policy that this modification created.
+    public var version: Swift.Int?
+    /// The date and time when the new version of the policy is expected to apply to network traffic.
+    public var versionExpectedEffectiveAt: Foundation.Date?
+
+    public init(
+        fcaPolicyId: Swift.String? = nil,
+        updatedAt: Foundation.Date? = nil,
+        version: Swift.Int? = nil,
+        versionExpectedEffectiveAt: Foundation.Date? = nil
+    ) {
+        self.fcaPolicyId = fcaPolicyId
+        self.updatedAt = updatedAt
+        self.version = version
+        self.versionExpectedEffectiveAt = versionExpectedEffectiveAt
     }
 }
 
@@ -83469,6 +90400,104 @@ public struct ModifyTransitGatewayMeteringPolicyOutput: Swift.Sendable {
     }
 }
 
+public struct ModifyTransitGatewayNetworkFunctionAttachmentInput: Swift.Sendable {
+    /// The IDs of the Availability Zones to add to the attachment. You can't add and remove the same Availability Zone in a single request.
+    public var addAvailabilityZoneIds: [Swift.String]?
+    /// The names of the Availability Zones to add to the attachment. You can't add and remove the same Availability Zone in a single request.
+    public var addAvailabilityZones: [Swift.String]?
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The IDs of the Availability Zones to remove from the attachment. Each Availability Zone must be currently in the attachment.
+    public var removeAvailabilityZoneIds: [Swift.String]?
+    /// The names of the Availability Zones to remove from the attachment. Each Availability Zone must be currently in the attachment.
+    public var removeAvailabilityZones: [Swift.String]?
+    /// The ID of the network function attachment.
+    /// This member is required.
+    public var transitGatewayAttachmentId: Swift.String?
+
+    public init(
+        addAvailabilityZoneIds: [Swift.String]? = nil,
+        addAvailabilityZones: [Swift.String]? = nil,
+        dryRun: Swift.Bool? = nil,
+        removeAvailabilityZoneIds: [Swift.String]? = nil,
+        removeAvailabilityZones: [Swift.String]? = nil,
+        transitGatewayAttachmentId: Swift.String? = nil
+    ) {
+        self.addAvailabilityZoneIds = addAvailabilityZoneIds
+        self.addAvailabilityZones = addAvailabilityZones
+        self.dryRun = dryRun
+        self.removeAvailabilityZoneIds = removeAvailabilityZoneIds
+        self.removeAvailabilityZones = removeAvailabilityZones
+        self.transitGatewayAttachmentId = transitGatewayAttachmentId
+    }
+}
+
+public struct ModifyTransitGatewayNetworkFunctionAttachmentOutput: Swift.Sendable {
+    /// Information about the network function attachment.
+    public var transitGatewayNetworkFunctionAttachment: EC2ClientTypes.TransitGatewayNetworkFunctionAttachment?
+
+    public init(
+        transitGatewayNetworkFunctionAttachment: EC2ClientTypes.TransitGatewayNetworkFunctionAttachment? = nil
+    ) {
+        self.transitGatewayNetworkFunctionAttachment = transitGatewayNetworkFunctionAttachment
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Contains the options to modify for a transit gateway peering attachment, including multipath resilience settings.
+    public struct ModifyTransitGatewayPeeringAttachmentRequestOptions: Swift.Sendable {
+        /// Specifies whether you allow multipath resilience for your side of the transit gateway peering attachment. Multipath resilience is supported only for inter-Region transit gateway peering attachments between supported Regions. It takes effect only when both the requester and the accepter allow it. If you don't specify this parameter, the current setting doesn't change.
+        public var allowMultipathResilience: Swift.Bool?
+        /// The multipath resilience mode. You can specify this parameter only if AllowMultipathResilience is true. The following value is valid:
+        ///
+        /// * always-on – Replicates traffic across multiple network paths while multipath resilience is in effect.
+        ///
+        ///
+        /// If AllowMultipathResilience is true and you don't specify a mode, the default is always-on.
+        public var multipathResilienceMode: EC2ClientTypes.TransitGatewayPeeringAttachmentMultipathResilienceMode?
+
+        public init(
+            allowMultipathResilience: Swift.Bool? = nil,
+            multipathResilienceMode: EC2ClientTypes.TransitGatewayPeeringAttachmentMultipathResilienceMode? = nil
+        ) {
+            self.allowMultipathResilience = allowMultipathResilience
+            self.multipathResilienceMode = multipathResilienceMode
+        }
+    }
+}
+
+public struct ModifyTransitGatewayPeeringAttachmentInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The options to modify for the transit gateway peering attachment.
+    public var options: EC2ClientTypes.ModifyTransitGatewayPeeringAttachmentRequestOptions?
+    /// The ID of the transit gateway peering attachment.
+    /// This member is required.
+    public var transitGatewayAttachmentId: Swift.String?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        options: EC2ClientTypes.ModifyTransitGatewayPeeringAttachmentRequestOptions? = nil,
+        transitGatewayAttachmentId: Swift.String? = nil
+    ) {
+        self.dryRun = dryRun
+        self.options = options
+        self.transitGatewayAttachmentId = transitGatewayAttachmentId
+    }
+}
+
+public struct ModifyTransitGatewayPeeringAttachmentOutput: Swift.Sendable {
+    /// Information about the transit gateway peering attachment.
+    public var transitGatewayPeeringAttachment: EC2ClientTypes.TransitGatewayPeeringAttachment?
+
+    public init(
+        transitGatewayPeeringAttachment: EC2ClientTypes.TransitGatewayPeeringAttachment? = nil
+    ) {
+        self.transitGatewayPeeringAttachment = transitGatewayPeeringAttachment
+    }
+}
+
 public struct ModifyTransitGatewayPolicyTableEntryInput: Swift.Sendable {
     /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
     public var dryRun: Swift.Bool?
@@ -84250,31 +91279,64 @@ public struct ModifyVerifiedAccessTrustProviderOutput: Swift.Sendable {
     }
 }
 
+extension EC2ClientTypes {
+
+    /// The Multi-Availability Zone configuration to apply when modifying a volume.
+    public struct MultiAvailabilityZoneVolumeConfigurationModifyRequest: Swift.Sendable {
+        /// The type of Multi-Availability Zone configuration for the volume. To change the standby Availability Zone, you do not need to specify this parameter, only StandbyAvailabilityZones. Valid values: multi-az-1
+        public var configurationType: EC2ClientTypes.MultiAzConfigurationType?
+        /// Specifies whether to force-detach the volume from any instance in the current standby Availability Zone as part of relocating the standby replica. Before EBS can relocate the standby replica, the volume must be detached from the current standby Availability Zone. Set this parameter to true to have EBS detach it for you instead of detaching it yourself first. If the volume is attached and you do not set this parameter, the request fails. Setting it to true is highly recommended when the standby Availability Zone is unavailable, because a normal detach might not complete.
+        public var forceDetachStandby: Swift.Bool?
+        /// The Availability Zone to move the standby replica to. You must specify exactly one.
+        public var standbyAvailabilityZones: [EC2ClientTypes.StandbyVolumeAvailabilityZoneRequest]?
+
+        public init(
+            configurationType: EC2ClientTypes.MultiAzConfigurationType? = nil,
+            forceDetachStandby: Swift.Bool? = nil,
+            standbyAvailabilityZones: [EC2ClientTypes.StandbyVolumeAvailabilityZoneRequest]? = nil
+        ) {
+            self.configurationType = configurationType
+            self.forceDetachStandby = forceDetachStandby
+            self.standbyAvailabilityZones = standbyAvailabilityZones
+        }
+    }
+}
+
 public struct ModifyVolumeInput: Swift.Sendable {
     /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
     public var dryRun: Swift.Bool?
-    /// The target IOPS rate of the volume. This parameter is valid only for gp3, io1, and io2 volumes. The following are the supported values for each volume type:
+    /// The target IOPS rate of the volume. This parameter is valid only for gp3, gp3a, io1, io2, and io2a volumes. The following are the supported values for each volume type:
     ///
     /// * gp3: 3,000 - 80,000 IOPS
+    ///
+    /// * gp3a: 1,000 - 80,000 IOPS
     ///
     /// * io1: 100 - 64,000 IOPS
     ///
     /// * io2: 100 - 256,000 IOPS
     ///
+    /// * io2a: 100 - 256,000 IOPS
     ///
-    /// [Instances built on the Nitro System](https://docs.aws.amazon.com/ec2/latest/instancetypes/ec2-nitro-instances.html) can support up to 256,000 IOPS. Other instances can support up to 32,000 IOPS. Default: The existing value is retained if you keep the same volume type. If you change the volume type to io1, io2, or gp3, the default is 3,000.
+    ///
+    /// [Instances built on the Nitro System](https://docs.aws.amazon.com/ec2/latest/instancetypes/ec2-nitro-instances.html) can support up to 256,000 IOPS. Other instances can support up to 32,000 IOPS. Default: The existing value is retained if you keep the same volume type. If you change the volume type to io1, io2, io2a, gp3, or gp3a, the default is 3,000.
     public var iops: Swift.Int?
-    /// Specifies whether to enable Amazon EBS Multi-Attach. If you enable Multi-Attach, you can attach the volume to up to 16 [ Nitro-based instances](https://docs.aws.amazon.com/ec2/latest/instancetypes/ec2-nitro-instances.html) in the same Availability Zone. This parameter is supported with io1 and io2 volumes only. For more information, see [ Amazon EBS Multi-Attach](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes-multi.html) in the Amazon EBS User Guide.
+    /// Specifies whether to enable Amazon EBS Multi-Attach. If you enable Multi-Attach, you can attach the volume to up to 16 [ Nitro-based instances](https://docs.aws.amazon.com/ec2/latest/instancetypes/ec2-nitro-instances.html) in the same Availability Zone. This parameter is supported with io1, io2, and io2a volumes only. For more information, see [ Amazon EBS Multi-Attach](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes-multi.html) in the Amazon EBS User Guide.
     public var multiAttachEnabled: Swift.Bool?
+    /// The Multi-Availability Zone configuration for the volume. To move the standby replica to a different Availability Zone, specify the new standby Availability Zone in StandbyAvailabilityZones.
+    public var multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfigurationModifyRequest?
     /// The target size of the volume, in GiB. The target volume size must be greater than or equal to the existing size of the volume. The following are the supported volumes sizes for each volume type:
     ///
     /// * gp2: 1 - 16,384 GiB
     ///
     /// * gp3: 1 - 65,536 GiB
     ///
+    /// * gp3a: 1 - 65,536 GiB
+    ///
     /// * io1: 4 - 16,384 GiB
     ///
     /// * io2: 4 - 65,536 GiB
+    ///
+    /// * io2a: 4 - 65,536 GiB
     ///
     /// * st1 and sc1: 125 - 16,384 GiB
     ///
@@ -84283,8 +91345,14 @@ public struct ModifyVolumeInput: Swift.Sendable {
     ///
     /// Default: The existing size is retained.
     public var size: Swift.Int?
-    /// The target throughput of the volume, in MiB/s. This parameter is valid only for gp3 volumes. The maximum value is 2,000. Default: The existing value is retained if the source and target volume type is gp3. Otherwise, the default value is 125. Valid Range: Minimum value of 125. Maximum value of 2,000.
+    /// The target throughput of the volume, in MiB/s. This parameter is valid only for gp3 and gp3a volumes. The maximum value is 2,000. Default: The existing value is retained if the source and target volume type is gp3 or gp3a. Otherwise, the default value is 125. Valid Range: Minimum value of 125. Maximum value of 2,000.
     public var throughput: Swift.Int?
+    /// Specifies whether the volume reports TRIM support to the operating system when the volume is attached to an EC2 instance. Amazon EBS applies this intent only when the volume attaches to an EC2 instance, and TRIM support on the volume stays the same for the life of the attachment. To check whether an attached volume is reporting TRIM support, use TrimState in the attachments of the volume using DescribeVolumes. Volumes created from a snapshot don't inherit the source volume's setting. For more information, see [Amazon EBS TRIM](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-trim.html) in the Amazon EBS User Guide. If you use ModifyVolume to change this setting, you must detach and reattach the volume to the EC2 instance. Valid values:
+    ///
+    /// * enabled: The volume reports TRIM support to the operating system.
+    ///
+    /// * disabled: The volume does not report TRIM support to the operating system.
+    public var trimOnAttach: EC2ClientTypes.TrimOnAttach?
     /// The ID of the volume.
     /// This member is required.
     public var volumeId: Swift.String?
@@ -84295,16 +91363,20 @@ public struct ModifyVolumeInput: Swift.Sendable {
         dryRun: Swift.Bool? = nil,
         iops: Swift.Int? = nil,
         multiAttachEnabled: Swift.Bool? = nil,
+        multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfigurationModifyRequest? = nil,
         size: Swift.Int? = nil,
         throughput: Swift.Int? = nil,
+        trimOnAttach: EC2ClientTypes.TrimOnAttach? = nil,
         volumeId: Swift.String? = nil,
         volumeType: EC2ClientTypes.VolumeType? = nil
     ) {
         self.dryRun = dryRun
         self.iops = iops
         self.multiAttachEnabled = multiAttachEnabled
+        self.multiAvailabilityZoneConfiguration = multiAvailabilityZoneConfiguration
         self.size = size
         self.throughput = throughput
+        self.trimOnAttach = trimOnAttach
         self.volumeId = volumeId
         self.volumeType = volumeType
     }
@@ -84435,12 +91507,16 @@ public struct ModifyVpcBlockPublicAccessOptionsOutput: Swift.Sendable {
 }
 
 public struct ModifyVpcEncryptionControlInput: Swift.Sendable {
+    /// Specifies whether to exclude Amazon API Gateway V2 traffic from encryption enforcement.
+    public var apiGatewayV2Exclusion: EC2ClientTypes.VpcEncryptionControlExclusionStateInput?
     /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
     public var dryRun: Swift.Bool?
     /// Specifies whether to exclude egress-only internet gateway traffic from encryption enforcement.
     public var egressOnlyInternetGatewayExclusion: EC2ClientTypes.VpcEncryptionControlExclusionStateInput?
     /// Specifies whether to exclude Elastic File System traffic from encryption enforcement.
     public var elasticFileSystemExclusion: EC2ClientTypes.VpcEncryptionControlExclusionStateInput?
+    /// Specifies whether to exclude Amazon Web Services Global Accelerator traffic from encryption enforcement.
+    public var globalAcceleratorExclusion: EC2ClientTypes.VpcEncryptionControlExclusionStateInput?
     /// Specifies whether to exclude internet gateway traffic from encryption enforcement.
     public var internetGatewayExclusion: EC2ClientTypes.VpcEncryptionControlExclusionStateInput?
     /// Specifies whether to exclude Lambda function traffic from encryption enforcement.
@@ -84460,9 +91536,11 @@ public struct ModifyVpcEncryptionControlInput: Swift.Sendable {
     public var vpcPeeringExclusion: EC2ClientTypes.VpcEncryptionControlExclusionStateInput?
 
     public init(
+        apiGatewayV2Exclusion: EC2ClientTypes.VpcEncryptionControlExclusionStateInput? = nil,
         dryRun: Swift.Bool? = nil,
         egressOnlyInternetGatewayExclusion: EC2ClientTypes.VpcEncryptionControlExclusionStateInput? = nil,
         elasticFileSystemExclusion: EC2ClientTypes.VpcEncryptionControlExclusionStateInput? = nil,
+        globalAcceleratorExclusion: EC2ClientTypes.VpcEncryptionControlExclusionStateInput? = nil,
         internetGatewayExclusion: EC2ClientTypes.VpcEncryptionControlExclusionStateInput? = nil,
         lambdaExclusion: EC2ClientTypes.VpcEncryptionControlExclusionStateInput? = nil,
         mode: EC2ClientTypes.VpcEncryptionControlMode? = nil,
@@ -84472,9 +91550,11 @@ public struct ModifyVpcEncryptionControlInput: Swift.Sendable {
         vpcLatticeExclusion: EC2ClientTypes.VpcEncryptionControlExclusionStateInput? = nil,
         vpcPeeringExclusion: EC2ClientTypes.VpcEncryptionControlExclusionStateInput? = nil
     ) {
+        self.apiGatewayV2Exclusion = apiGatewayV2Exclusion
         self.dryRun = dryRun
         self.egressOnlyInternetGatewayExclusion = egressOnlyInternetGatewayExclusion
         self.elasticFileSystemExclusion = elasticFileSystemExclusion
+        self.globalAcceleratorExclusion = globalAcceleratorExclusion
         self.internetGatewayExclusion = internetGatewayExclusion
         self.lambdaExclusion = lambdaExclusion
         self.mode = mode
@@ -84760,6 +91840,15 @@ public struct ModifyVpcEndpointServicePermissionsInput: Swift.Sendable {
     public var addAllowedPrincipals: [Swift.String]?
     /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
     public var dryRun: Swift.Bool?
+    /// The type of permission to add or remove. The permission type applies to all principals in AddAllowedPrincipals and RemoveAllowedPrincipals.
+    ///
+    /// * vpc-endpoint - Principals can create VPC endpoints that connect to the endpoint service.
+    ///
+    /// * transit-gateway-attachment - Principals can create transit gateway attachments that connect to the endpoint service. This permission type is supported only for Gateway Load Balancer endpoint services. You can grant it only to Amazon Web Services accounts (arn:aws:iam::account-id:root). You can't grant it to users, IAM roles, organizations, organizational units, or all principals (*).
+    ///
+    ///
+    /// Default: vpc-endpoint
+    public var permissionType: EC2ClientTypes.PermissionType?
     /// The Amazon Resource Names (ARN) of the principals. Permissions are revoked for principals in this list.
     public var removeAllowedPrincipals: [Swift.String]?
     /// The ID of the service.
@@ -84769,11 +91858,13 @@ public struct ModifyVpcEndpointServicePermissionsInput: Swift.Sendable {
     public init(
         addAllowedPrincipals: [Swift.String]? = nil,
         dryRun: Swift.Bool? = nil,
+        permissionType: EC2ClientTypes.PermissionType? = nil,
         removeAllowedPrincipals: [Swift.String]? = nil,
         serviceId: Swift.String? = nil
     ) {
         self.addAllowedPrincipals = addAllowedPrincipals
         self.dryRun = dryRun
+        self.permissionType = permissionType
         self.removeAllowedPrincipals = removeAllowedPrincipals
         self.serviceId = serviceId
     }
@@ -84804,15 +91895,28 @@ extension EC2ClientTypes {
         public var allowEgressFromLocalClassicLinkToRemoteVpc: Swift.Bool?
         /// Deprecated.
         public var allowEgressFromLocalVpcToRemoteClassicLink: Swift.Bool?
+        /// Specifies whether you allow multipath resilience for this side of the VPC peering connection. Multipath resilience is supported only for inter-Region VPC peering connections between supported Regions. It takes effect only when both the requester and the accepter allow it. If you don't specify this parameter, the current setting doesn't change.
+        public var allowMultipathResilience: Swift.Bool?
+        /// The multipath resilience mode. You can specify this parameter only if AllowMultipathResilience is true. The following value is valid:
+        ///
+        /// * always-on – Replicates traffic across multiple network paths while multipath resilience is in effect.
+        ///
+        ///
+        /// If AllowMultipathResilience is true and you don't specify a mode, the default is always-on.
+        public var multipathResilienceMode: EC2ClientTypes.MultipathResilienceMode?
 
         public init(
             allowDnsResolutionFromRemoteVpc: Swift.Bool? = nil,
             allowEgressFromLocalClassicLinkToRemoteVpc: Swift.Bool? = nil,
-            allowEgressFromLocalVpcToRemoteClassicLink: Swift.Bool? = nil
+            allowEgressFromLocalVpcToRemoteClassicLink: Swift.Bool? = nil,
+            allowMultipathResilience: Swift.Bool? = nil,
+            multipathResilienceMode: EC2ClientTypes.MultipathResilienceMode? = nil
         ) {
             self.allowDnsResolutionFromRemoteVpc = allowDnsResolutionFromRemoteVpc
             self.allowEgressFromLocalClassicLinkToRemoteVpc = allowEgressFromLocalClassicLinkToRemoteVpc
             self.allowEgressFromLocalVpcToRemoteClassicLink = allowEgressFromLocalVpcToRemoteClassicLink
+            self.allowMultipathResilience = allowMultipathResilience
+            self.multipathResilienceMode = multipathResilienceMode
         }
     }
 }
@@ -84851,15 +91955,23 @@ extension EC2ClientTypes {
         public var allowEgressFromLocalClassicLinkToRemoteVpc: Swift.Bool?
         /// Deprecated.
         public var allowEgressFromLocalVpcToRemoteClassicLink: Swift.Bool?
+        /// Indicates whether this side of the VPC peering connection allows multipath resilience.
+        public var allowMultipathResilience: Swift.Bool?
+        /// The multipath resilience mode for this side of the VPC peering connection. This value is present only when this side allows multipath resilience.
+        public var multipathResilienceMode: EC2ClientTypes.MultipathResilienceMode?
 
         public init(
             allowDnsResolutionFromRemoteVpc: Swift.Bool? = nil,
             allowEgressFromLocalClassicLinkToRemoteVpc: Swift.Bool? = nil,
-            allowEgressFromLocalVpcToRemoteClassicLink: Swift.Bool? = nil
+            allowEgressFromLocalVpcToRemoteClassicLink: Swift.Bool? = nil,
+            allowMultipathResilience: Swift.Bool? = nil,
+            multipathResilienceMode: EC2ClientTypes.MultipathResilienceMode? = nil
         ) {
             self.allowDnsResolutionFromRemoteVpc = allowDnsResolutionFromRemoteVpc
             self.allowEgressFromLocalClassicLinkToRemoteVpc = allowEgressFromLocalClassicLinkToRemoteVpc
             self.allowEgressFromLocalVpcToRemoteClassicLink = allowEgressFromLocalVpcToRemoteClassicLink
+            self.allowMultipathResilience = allowMultipathResilience
+            self.multipathResilienceMode = multipathResilienceMode
         }
     }
 }
@@ -85069,7 +92181,9 @@ extension EC2ClientTypes {
         public var ikeVersions: [EC2ClientTypes.IKEVersionsRequestListValue]?
         /// Options for logging VPN tunnel activity.
         public var logOptions: EC2ClientTypes.VpnTunnelLogOptionsSpecification?
-        /// One or more Diffie-Hellman group numbers that are permitted for the VPN tunnel for phase 1 IKE negotiations. Valid values: 2 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24
+        /// One or more additional key exchange rounds that are permitted for the VPN tunnel for phase 1 IKE negotiations. Additional key exchanges occur after the initial Diffie-Hellman exchange. Each round must have a unique round number. Additional key exchanges are supported only with IKEv2. You can't specify a required round if IKEVersions contains only ikev1.
+        public var phase1AdditionalKeyExchanges: [EC2ClientTypes.VpnAdditionalKeyExchangeRequest]?
+        /// One or more Diffie-Hellman group numbers that are permitted for the VPN tunnel for phase 1 IKE negotiations. Valid values: 2 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 35
         public var phase1DHGroupNumbers: [EC2ClientTypes.Phase1DHGroupNumbersRequestListValue]?
         /// One or more encryption algorithms that are permitted for the VPN tunnel for phase 1 IKE negotiations. Valid values: AES128 | AES256 | AES128-GCM-16 | AES256-GCM-16
         public var phase1EncryptionAlgorithms: [EC2ClientTypes.Phase1EncryptionAlgorithmsRequestListValue]?
@@ -85077,7 +92191,9 @@ extension EC2ClientTypes {
         public var phase1IntegrityAlgorithms: [EC2ClientTypes.Phase1IntegrityAlgorithmsRequestListValue]?
         /// The lifetime for phase 1 of the IKE negotiation, in seconds. Constraints: A value between 900 and 28,800. Default: 28800
         public var phase1LifetimeSeconds: Swift.Int?
-        /// One or more Diffie-Hellman group numbers that are permitted for the VPN tunnel for phase 2 IKE negotiations. Valid values: 2 | 5 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24
+        /// One or more additional key exchange rounds that are permitted for the VPN tunnel for phase 2 IKE negotiations. Additional key exchanges occur after the initial Diffie-Hellman exchange. Each round must have a unique round number. Additional key exchanges are supported only with IKEv2. You can't specify a required round if IKEVersions contains only ikev1.
+        public var phase2AdditionalKeyExchanges: [EC2ClientTypes.VpnAdditionalKeyExchangeRequest]?
+        /// One or more Diffie-Hellman group numbers that are permitted for the VPN tunnel for phase 2 IKE negotiations. Valid values: 2 | 5 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 35 | 36 | 37
         public var phase2DHGroupNumbers: [EC2ClientTypes.Phase2DHGroupNumbersRequestListValue]?
         /// One or more encryption algorithms that are permitted for the VPN tunnel for phase 2 IKE negotiations. Valid values: AES128 | AES256 | AES128-GCM-16 | AES256-GCM-16
         public var phase2EncryptionAlgorithms: [EC2ClientTypes.Phase2EncryptionAlgorithmsRequestListValue]?
@@ -85120,10 +92236,12 @@ extension EC2ClientTypes {
             enableTunnelLifecycleControl: Swift.Bool? = nil,
             ikeVersions: [EC2ClientTypes.IKEVersionsRequestListValue]? = nil,
             logOptions: EC2ClientTypes.VpnTunnelLogOptionsSpecification? = nil,
+            phase1AdditionalKeyExchanges: [EC2ClientTypes.VpnAdditionalKeyExchangeRequest]? = nil,
             phase1DHGroupNumbers: [EC2ClientTypes.Phase1DHGroupNumbersRequestListValue]? = nil,
             phase1EncryptionAlgorithms: [EC2ClientTypes.Phase1EncryptionAlgorithmsRequestListValue]? = nil,
             phase1IntegrityAlgorithms: [EC2ClientTypes.Phase1IntegrityAlgorithmsRequestListValue]? = nil,
             phase1LifetimeSeconds: Swift.Int? = nil,
+            phase2AdditionalKeyExchanges: [EC2ClientTypes.VpnAdditionalKeyExchangeRequest]? = nil,
             phase2DHGroupNumbers: [EC2ClientTypes.Phase2DHGroupNumbersRequestListValue]? = nil,
             phase2EncryptionAlgorithms: [EC2ClientTypes.Phase2EncryptionAlgorithmsRequestListValue]? = nil,
             phase2IntegrityAlgorithms: [EC2ClientTypes.Phase2IntegrityAlgorithmsRequestListValue]? = nil,
@@ -85141,10 +92259,12 @@ extension EC2ClientTypes {
             self.enableTunnelLifecycleControl = enableTunnelLifecycleControl
             self.ikeVersions = ikeVersions
             self.logOptions = logOptions
+            self.phase1AdditionalKeyExchanges = phase1AdditionalKeyExchanges
             self.phase1DHGroupNumbers = phase1DHGroupNumbers
             self.phase1EncryptionAlgorithms = phase1EncryptionAlgorithms
             self.phase1IntegrityAlgorithms = phase1IntegrityAlgorithms
             self.phase1LifetimeSeconds = phase1LifetimeSeconds
+            self.phase2AdditionalKeyExchanges = phase2AdditionalKeyExchanges
             self.phase2DHGroupNumbers = phase2DHGroupNumbers
             self.phase2EncryptionAlgorithms = phase2EncryptionAlgorithms
             self.phase2IntegrityAlgorithms = phase2IntegrityAlgorithms
@@ -85222,13 +92342,17 @@ public struct MonitorInstancesInput: Swift.Sendable {
     /// The IDs of the instances.
     /// This member is required.
     public var instanceIds: [Swift.String]?
+    /// The IDs of the metric categories to associate with the instances. The specified metric categories are added to any metric categories that are already associated with the instances.
+    public var metricCategoryIds: [Swift.String]?
 
     public init(
         dryRun: Swift.Bool? = nil,
-        instanceIds: [Swift.String]? = nil
+        instanceIds: [Swift.String]? = nil,
+        metricCategoryIds: [Swift.String]? = nil
     ) {
         self.dryRun = dryRun
         self.instanceIds = instanceIds
+        self.metricCategoryIds = metricCategoryIds
     }
 }
 
@@ -85724,13 +92848,17 @@ public struct PurchaseCapacityBlockOutput: Swift.Sendable {
     public var capacityBlocks: [EC2ClientTypes.CapacityBlock]?
     /// The Capacity Reservation.
     public var capacityReservation: EC2ClientTypes.CapacityReservation?
+    /// The Capacity Reservations created as a result of the Capacity Block purchase. When a Capacity Block offering contains multiple segments, a separate Capacity Reservation is created for each segment.
+    public var capacityReservations: [EC2ClientTypes.CapacityReservation]?
 
     public init(
         capacityBlocks: [EC2ClientTypes.CapacityBlock]? = nil,
-        capacityReservation: EC2ClientTypes.CapacityReservation? = nil
+        capacityReservation: EC2ClientTypes.CapacityReservation? = nil,
+        capacityReservations: [EC2ClientTypes.CapacityReservation]? = nil
     ) {
         self.capacityBlocks = capacityBlocks
         self.capacityReservation = capacityReservation
+        self.capacityReservations = capacityReservations
     }
 }
 
@@ -86334,6 +93462,33 @@ public struct RejectTransitGatewayPeeringAttachmentOutput: Swift.Sendable {
     }
 }
 
+public struct RejectTransitGatewaySseConnectAttachmentInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The ID of the SSE Connect attachment to reject.
+    /// This member is required.
+    public var transitGatewayAttachmentId: Swift.String?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        transitGatewayAttachmentId: Swift.String? = nil
+    ) {
+        self.dryRun = dryRun
+        self.transitGatewayAttachmentId = transitGatewayAttachmentId
+    }
+}
+
+public struct RejectTransitGatewaySseConnectAttachmentOutput: Swift.Sendable {
+    /// The SSE Connect attachment that you rejected, including its state.
+    public var transitGatewayAttachment: EC2ClientTypes.TransitGatewayAttachment?
+
+    public init(
+        transitGatewayAttachment: EC2ClientTypes.TransitGatewayAttachment? = nil
+    ) {
+        self.transitGatewayAttachment = transitGatewayAttachment
+    }
+}
+
 public struct RejectTransitGatewayVpcAttachmentInput: Swift.Sendable {
     /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
     public var dryRun: Swift.Bool?
@@ -86367,17 +93522,21 @@ public struct RejectVpcEndpointConnectionsInput: Swift.Sendable {
     /// The ID of the service.
     /// This member is required.
     public var serviceId: Swift.String?
-    /// The IDs of the VPC endpoints.
+    /// The IDs of the transit gateway attachments to reject. This parameter is supported only for Gateway Load Balancer endpoint services. You must specify either VpcEndpointIds or TransitGatewayAttachmentIds, but not both.
+    public var transitGatewayAttachmentIds: [Swift.String]?
+    /// The IDs of the VPC endpoints. You must specify either VpcEndpointIds or TransitGatewayAttachmentIds, but not both.
     /// This member is required.
     public var vpcEndpointIds: [Swift.String]?
 
     public init(
         dryRun: Swift.Bool? = nil,
         serviceId: Swift.String? = nil,
+        transitGatewayAttachmentIds: [Swift.String]? = nil,
         vpcEndpointIds: [Swift.String]? = nil
     ) {
         self.dryRun = dryRun
         self.serviceId = serviceId
+        self.transitGatewayAttachmentIds = transitGatewayAttachmentIds
         self.vpcEndpointIds = vpcEndpointIds
     }
 }
@@ -86594,6 +93753,58 @@ extension EC2ClientTypes {
 
 extension EC2ClientTypes {
 
+    /// The Amazon Inspector scan-result criteria that an AMI must meet to be allowed. The criteria can limit the highest finding severity. They can also limit, for each severity, the days since Amazon Inspector reported a fix as available. The severity limit applies to all findings, whether or not a fix is available. The day limits for each severity apply only to findings that have a fix available. A scanned AMI that has no fix-available finding of a given severity meets that severity's day limit. AMIs that Amazon Inspector has not scanned are not allowed when you specify this condition.
+    public struct ScanResultConditionRequest: Swift.Sendable {
+        /// The maximum number of days since Amazon Inspector reported a fix as available for a critical severity finding on the AMI. For example, a value of 7 does not allow an AMI if Amazon Inspector reported such a fix more than 7 days ago. A scanned AMI that has no critical severity finding with a fix available meets this limit. AMIs that Amazon Inspector has not scanned are not allowed. Constraints: Minimum value of 0. Maximum value of 2147483647.
+        public var maxDaysSinceCriticalFixAvailable: Swift.Int?
+        /// The maximum number of days since Amazon Inspector reported a fix as available for a high severity finding on the AMI. For example, a value of 7 does not allow an AMI if Amazon Inspector reported such a fix more than 7 days ago. A scanned AMI that has no high severity finding with a fix available meets this limit. AMIs that Amazon Inspector has not scanned are not allowed. Constraints: Minimum value of 0. Maximum value of 2147483647.
+        public var maxDaysSinceHighFixAvailable: Swift.Int?
+        /// The maximum number of days since Amazon Inspector reported a fix as available for an informational severity finding on the AMI. For example, a value of 7 does not allow an AMI if Amazon Inspector reported such a fix more than 7 days ago. A scanned AMI that has no informational severity finding with a fix available meets this limit. AMIs that Amazon Inspector has not scanned are not allowed. Constraints: Minimum value of 0. Maximum value of 2147483647.
+        public var maxDaysSinceInformationalFixAvailable: Swift.Int?
+        /// The maximum number of days that have elapsed since Amazon Inspector last scanned the AMI. For example, a value of 7 allows AMIs that were scanned within the last 7 days. AMIs that Amazon Inspector has not scanned are not allowed. Constraints: Minimum value of 0. Maximum value of 2147483647.
+        public var maxDaysSinceLastFindingScan: Swift.Int?
+        /// The maximum number of days since Amazon Inspector reported a fix as available for a low severity finding on the AMI. For example, a value of 7 does not allow an AMI if Amazon Inspector reported such a fix more than 7 days ago. A scanned AMI that has no low severity finding with a fix available meets this limit. AMIs that Amazon Inspector has not scanned are not allowed. Constraints: Minimum value of 0. Maximum value of 2147483647.
+        public var maxDaysSinceLowFixAvailable: Swift.Int?
+        /// The maximum number of days since Amazon Inspector reported a fix as available for a medium severity finding on the AMI. For example, a value of 7 does not allow an AMI if Amazon Inspector reported such a fix more than 7 days ago. A scanned AMI that has no medium severity finding with a fix available meets this limit. AMIs that Amazon Inspector has not scanned are not allowed. Constraints: Minimum value of 0. Maximum value of 2147483647.
+        public var maxDaysSinceMediumFixAvailable: Swift.Int?
+        /// The maximum severity that an AMI's Amazon Inspector findings can have for the AMI to be allowed. Findings count whether or not a fix is available. For example, a value of medium allows AMIs whose highest severity is informational, low, or medium. The valid values are the following Amazon Inspector severity levels, which correspond to CVSS score ranges:
+        ///
+        /// * informational - CVSS score of 0.
+        ///
+        /// * low - CVSS score of 0.1 to 3.9.
+        ///
+        /// * medium - CVSS score of 4.0 to 6.9.
+        ///
+        /// * high - CVSS score of 7.0 to 8.9.
+        ///
+        /// * critical - CVSS score of 9.0 to 10.0.
+        ///
+        ///
+        /// For more information, see [Software package vulnerability severity](https://docs.aws.amazon.com/inspector/latest/user/findings-understanding-severity.html#findings-understanding-package-score) in the Amazon Inspector User Guide. A scanned AMI that has no findings meets this limit. AMIs that Amazon Inspector has not scanned are not allowed when you specify this condition.
+        public var maximumSeverityLabel: EC2ClientTypes.SeverityLabel?
+
+        public init(
+            maxDaysSinceCriticalFixAvailable: Swift.Int? = nil,
+            maxDaysSinceHighFixAvailable: Swift.Int? = nil,
+            maxDaysSinceInformationalFixAvailable: Swift.Int? = nil,
+            maxDaysSinceLastFindingScan: Swift.Int? = nil,
+            maxDaysSinceLowFixAvailable: Swift.Int? = nil,
+            maxDaysSinceMediumFixAvailable: Swift.Int? = nil,
+            maximumSeverityLabel: EC2ClientTypes.SeverityLabel? = nil
+        ) {
+            self.maxDaysSinceCriticalFixAvailable = maxDaysSinceCriticalFixAvailable
+            self.maxDaysSinceHighFixAvailable = maxDaysSinceHighFixAvailable
+            self.maxDaysSinceInformationalFixAvailable = maxDaysSinceInformationalFixAvailable
+            self.maxDaysSinceLastFindingScan = maxDaysSinceLastFindingScan
+            self.maxDaysSinceLowFixAvailable = maxDaysSinceLowFixAvailable
+            self.maxDaysSinceMediumFixAvailable = maxDaysSinceMediumFixAvailable
+            self.maximumSeverityLabel = maximumSeverityLabel
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
     /// The criteria that are evaluated to determine which AMIs are discoverable and usable in your account for the specified Amazon Web Services Region. The ImageCriteria can include up to:
     ///
     /// * 10 ImageCriterion
@@ -86639,6 +93850,8 @@ extension EC2ClientTypes {
         ///
         /// * 12-digit account ID: Allow AMIs created by the specified accounts. One or more account IDs can be specified.
         ///
+        /// * Organization path: Allow AMIs whose owning account is in the specified organization or organizational unit (OU). Use the format of the aws:PrincipalOrgPaths condition key, for example o-123/* for an organization or o-123/r-xxx/ou-def/ for an OU. An AMI matches only if it has an organization path. For more information, see [Allow AMIs by organization path](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ami-organization-path.html#ami-organization-path-allowed-amis) in the Amazon EC2 User Guide.
+        ///
         /// * none: Allow AMIs created by your own account only. When none is specified, no other values can be specified.
         ///
         ///
@@ -86648,6 +93861,8 @@ extension EC2ClientTypes {
         public var imageWatermarks: [EC2ClientTypes.ImageWatermarkFilterRequest]?
         /// The Amazon Web Services Marketplace product codes for allowed images. Length: 1-25 characters Valid characters: Letters (A–Z, a–z) and numbers (0–9) Maximum: 50 values
         public var marketplaceProductCodes: [Swift.String]?
+        /// The Amazon Inspector scan-result criteria that an AMI must meet to be allowed. The criteria can limit the highest finding severity, the number of days since Amazon Inspector last scanned the AMI, and the number of days since Amazon Inspector reported a fix as available.
+        public var scanResultCondition: EC2ClientTypes.ScanResultConditionRequest?
 
         public init(
             creationDateCondition: EC2ClientTypes.CreationDateConditionRequest? = nil,
@@ -86655,7 +93870,8 @@ extension EC2ClientTypes {
             imageNames: [Swift.String]? = nil,
             imageProviders: [Swift.String]? = nil,
             imageWatermarks: [EC2ClientTypes.ImageWatermarkFilterRequest]? = nil,
-            marketplaceProductCodes: [Swift.String]? = nil
+            marketplaceProductCodes: [Swift.String]? = nil,
+            scanResultCondition: EC2ClientTypes.ScanResultConditionRequest? = nil
         ) {
             self.creationDateCondition = creationDateCondition
             self.deprecationTimeCondition = deprecationTimeCondition
@@ -86663,6 +93879,7 @@ extension EC2ClientTypes {
             self.imageProviders = imageProviders
             self.imageWatermarks = imageWatermarks
             self.marketplaceProductCodes = marketplaceProductCodes
+            self.scanResultCondition = scanResultCondition
         }
     }
 }
@@ -88276,6 +95493,21 @@ extension EC2ClientTypes {
 
 extension EC2ClientTypes {
 
+    /// Describes an IPv6 address to assign to a secondary interface.
+    public struct InstanceSecondaryInterfaceIpv6AddressRequest: Swift.Sendable {
+        /// The IPv6 address.
+        public var ipv6Address: Swift.String?
+
+        public init(
+            ipv6Address: Swift.String? = nil
+        ) {
+            self.ipv6Address = ipv6Address
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
     /// Describes a private IPv4 address for a secondary interface request.
     public struct InstanceSecondaryInterfacePrivateIpAddressRequest: Swift.Sendable {
         /// The private IPv4 address.
@@ -88298,8 +95530,14 @@ extension EC2ClientTypes {
         public var deleteOnTermination: Swift.Bool?
         /// The device index for the secondary interface attachment.
         public var deviceIndex: Swift.Int?
+        /// The number of ENA queues to create for the secondary interface. The value must be a power of 2 and can't exceed the maximum for each interface. The total for the interfaces on a network card can't exceed the network card's maximum. If you don't specify a value, Amazon EC2 uses the network card's default. Supported only for virtual-edge secondary networks.
+        public var enaQueueCount: Swift.Int?
         /// The type of secondary interface.
         public var interfaceType: EC2ClientTypes.SecondaryInterfaceType?
+        /// The number of IPv6 addresses to assign to the secondary interface. The value must be greater than 0. You can specify this parameter only for a secondary interface in an IPv6 secondary subnet. You can't specify both Ipv6Addresses and Ipv6AddressCount. Supported only for virtual-edge secondary networks.
+        public var ipv6AddressCount: Swift.Int?
+        /// The IPv6 addresses to assign to the secondary interface. You can specify this parameter only for a secondary interface in an IPv6 secondary subnet. You can't specify both Ipv6Addresses and Ipv6AddressCount. Supported only for virtual-edge secondary networks.
+        public var ipv6Addresses: [EC2ClientTypes.InstanceSecondaryInterfaceIpv6AddressRequest]?
         /// The index of the network card. The network card must support secondary interfaces.
         public var networkCardIndex: Swift.Int?
         /// The number of private IPv4 addresses to assign to the secondary interface.
@@ -88308,23 +95546,33 @@ extension EC2ClientTypes {
         public var privateIpAddresses: [EC2ClientTypes.InstanceSecondaryInterfacePrivateIpAddressRequest]?
         /// The ID of the secondary subnet.
         public var secondarySubnetId: Swift.String?
+        /// The VLAN mode of the secondary interface. Required for secondary interfaces in virtual-edge secondary networks, and not supported for secondary interfaces in rdma secondary networks.
+        public var vlanMode: EC2ClientTypes.SecondaryInterfaceVlanMode?
 
         public init(
             deleteOnTermination: Swift.Bool? = nil,
             deviceIndex: Swift.Int? = nil,
+            enaQueueCount: Swift.Int? = nil,
             interfaceType: EC2ClientTypes.SecondaryInterfaceType? = nil,
+            ipv6AddressCount: Swift.Int? = nil,
+            ipv6Addresses: [EC2ClientTypes.InstanceSecondaryInterfaceIpv6AddressRequest]? = nil,
             networkCardIndex: Swift.Int? = nil,
             privateIpAddressCount: Swift.Int? = nil,
             privateIpAddresses: [EC2ClientTypes.InstanceSecondaryInterfacePrivateIpAddressRequest]? = nil,
-            secondarySubnetId: Swift.String? = nil
+            secondarySubnetId: Swift.String? = nil,
+            vlanMode: EC2ClientTypes.SecondaryInterfaceVlanMode? = nil
         ) {
             self.deleteOnTermination = deleteOnTermination
             self.deviceIndex = deviceIndex
+            self.enaQueueCount = enaQueueCount
             self.interfaceType = interfaceType
+            self.ipv6AddressCount = ipv6AddressCount
+            self.ipv6Addresses = ipv6Addresses
             self.networkCardIndex = networkCardIndex
             self.privateIpAddressCount = privateIpAddressCount
             self.privateIpAddresses = privateIpAddresses
             self.secondarySubnetId = secondarySubnetId
+            self.vlanMode = vlanMode
         }
     }
 }
@@ -89649,13 +96897,17 @@ public struct UnmonitorInstancesInput: Swift.Sendable {
     /// The IDs of the instances.
     /// This member is required.
     public var instanceIds: [Swift.String]?
+    /// The IDs of the metric categories to remove from the instances. If you specify metric categories, only those metric categories are removed and detailed monitoring remains enabled. If you don't specify metric categories, detailed monitoring and all metric categories are turned off.
+    public var metricCategoryIds: [Swift.String]?
 
     public init(
         dryRun: Swift.Bool? = nil,
-        instanceIds: [Swift.String]? = nil
+        instanceIds: [Swift.String]? = nil,
+        metricCategoryIds: [Swift.String]? = nil
     ) {
         self.dryRun = dryRun
         self.instanceIds = instanceIds
+        self.metricCategoryIds = metricCategoryIds
     }
 }
 
@@ -89985,6 +97237,13 @@ extension AcceptTransitGatewayPeeringAttachmentInput {
     }
 }
 
+extension AcceptTransitGatewaySseConnectAttachmentInput {
+
+    static func urlPathProvider(_ value: AcceptTransitGatewaySseConnectAttachmentInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension AcceptTransitGatewayVpcAttachmentInput {
 
     static func urlPathProvider(_ value: AcceptTransitGatewayVpcAttachmentInput) -> Swift.String? {
@@ -90132,9 +97391,23 @@ extension AssociateIpamResourceDiscoveryInput {
     }
 }
 
+extension AssociateKmsKeyIdInput {
+
+    static func urlPathProvider(_ value: AssociateKmsKeyIdInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension AssociateNatGatewayAddressInput {
 
     static func urlPathProvider(_ value: AssociateNatGatewayAddressInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension AssociateNetworkingFlexCostAllocationPolicyInput {
+
+    static func urlPathProvider(_ value: AssociateNetworkingFlexCostAllocationPolicyInput) -> Swift.String? {
         return "/"
     }
 }
@@ -90741,6 +98014,13 @@ extension CreateManagedPrefixListInput {
     }
 }
 
+extension CreateMetricCategoryInput {
+
+    static func urlPathProvider(_ value: CreateMetricCategoryInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension CreateNatGatewayInput {
 
     static func urlPathProvider(_ value: CreateNatGatewayInput) -> Swift.String? {
@@ -90758,6 +98038,13 @@ extension CreateNetworkAclInput {
 extension CreateNetworkAclEntryInput {
 
     static func urlPathProvider(_ value: CreateNetworkAclEntryInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension CreateNetworkingFlexCostAllocationPolicyInput {
+
+    static func urlPathProvider(_ value: CreateNetworkingFlexCostAllocationPolicyInput) -> Swift.String? {
         return "/"
     }
 }
@@ -90863,6 +98150,27 @@ extension CreateRouteTableInput {
 extension CreateSecondaryNetworkInput {
 
     static func urlPathProvider(_ value: CreateSecondaryNetworkInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension CreateSecondaryNetworkAclInput {
+
+    static func urlPathProvider(_ value: CreateSecondaryNetworkAclInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension CreateSecondaryNetworkAclAssociationInput {
+
+    static func urlPathProvider(_ value: CreateSecondaryNetworkAclAssociationInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension CreateSecondaryNetworkAclEntriesInput {
+
+    static func urlPathProvider(_ value: CreateSecondaryNetworkAclEntriesInput) -> Swift.String? {
         return "/"
     }
 }
@@ -91000,6 +98308,13 @@ extension CreateTransitGatewayMulticastDomainInput {
     }
 }
 
+extension CreateTransitGatewayNetworkFunctionAttachmentInput {
+
+    static func urlPathProvider(_ value: CreateTransitGatewayNetworkFunctionAttachmentInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension CreateTransitGatewayPeeringAttachmentInput {
 
     static func urlPathProvider(_ value: CreateTransitGatewayPeeringAttachmentInput) -> Swift.String? {
@@ -91080,6 +98395,48 @@ extension CreateVerifiedAccessInstanceInput {
 extension CreateVerifiedAccessTrustProviderInput {
 
     static func urlPathProvider(_ value: CreateVerifiedAccessTrustProviderInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension CreateVirtualEdgeNetworkGatewayInput {
+
+    static func urlPathProvider(_ value: CreateVirtualEdgeNetworkGatewayInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension CreateVirtualEdgeNetworkGatewayAllowedAdvertisementInput {
+
+    static func urlPathProvider(_ value: CreateVirtualEdgeNetworkGatewayAllowedAdvertisementInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension CreateVirtualEdgeNetworkGatewayRoutesInput {
+
+    static func urlPathProvider(_ value: CreateVirtualEdgeNetworkGatewayRoutesInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension CreateVirtualEdgeNetworkGatewayRouteTableInput {
+
+    static func urlPathProvider(_ value: CreateVirtualEdgeNetworkGatewayRouteTableInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension CreateVirtualEdgeNetworkGatewayRouteTableAssociationInput {
+
+    static func urlPathProvider(_ value: CreateVirtualEdgeNetworkGatewayRouteTableAssociationInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension CreateVirtualEdgeNetworkRouteServerPeerInput {
+
+    static func urlPathProvider(_ value: CreateVirtualEdgeNetworkRouteServerPeerInput) -> Swift.String? {
         return "/"
     }
 }
@@ -91434,6 +98791,13 @@ extension DeleteManagedPrefixListInput {
     }
 }
 
+extension DeleteMetricCategoryInput {
+
+    static func urlPathProvider(_ value: DeleteMetricCategoryInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension DeleteNatGatewayInput {
 
     static func urlPathProvider(_ value: DeleteNatGatewayInput) -> Swift.String? {
@@ -91451,6 +98815,13 @@ extension DeleteNetworkAclInput {
 extension DeleteNetworkAclEntryInput {
 
     static func urlPathProvider(_ value: DeleteNetworkAclEntryInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DeleteNetworkingFlexCostAllocationPoliciesInput {
+
+    static func urlPathProvider(_ value: DeleteNetworkingFlexCostAllocationPoliciesInput) -> Swift.String? {
         return "/"
     }
 }
@@ -91556,6 +98927,27 @@ extension DeleteRouteTableInput {
 extension DeleteSecondaryNetworkInput {
 
     static func urlPathProvider(_ value: DeleteSecondaryNetworkInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DeleteSecondaryNetworkAclInput {
+
+    static func urlPathProvider(_ value: DeleteSecondaryNetworkAclInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DeleteSecondaryNetworkAclAssociationInput {
+
+    static func urlPathProvider(_ value: DeleteSecondaryNetworkAclAssociationInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DeleteSecondaryNetworkAclEntriesInput {
+
+    static func urlPathProvider(_ value: DeleteSecondaryNetworkAclEntriesInput) -> Swift.String? {
         return "/"
     }
 }
@@ -91686,6 +99078,13 @@ extension DeleteTransitGatewayMulticastDomainInput {
     }
 }
 
+extension DeleteTransitGatewayNetworkFunctionAttachmentInput {
+
+    static func urlPathProvider(_ value: DeleteTransitGatewayNetworkFunctionAttachmentInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension DeleteTransitGatewayPeeringAttachmentInput {
 
     static func urlPathProvider(_ value: DeleteTransitGatewayPeeringAttachmentInput) -> Swift.String? {
@@ -91766,6 +99165,48 @@ extension DeleteVerifiedAccessInstanceInput {
 extension DeleteVerifiedAccessTrustProviderInput {
 
     static func urlPathProvider(_ value: DeleteVerifiedAccessTrustProviderInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DeleteVirtualEdgeNetworkGatewayInput {
+
+    static func urlPathProvider(_ value: DeleteVirtualEdgeNetworkGatewayInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementInput {
+
+    static func urlPathProvider(_ value: DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DeleteVirtualEdgeNetworkGatewayRoutesInput {
+
+    static func urlPathProvider(_ value: DeleteVirtualEdgeNetworkGatewayRoutesInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DeleteVirtualEdgeNetworkGatewayRouteTableInput {
+
+    static func urlPathProvider(_ value: DeleteVirtualEdgeNetworkGatewayRouteTableInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DeleteVirtualEdgeNetworkGatewayRouteTableAssociationInput {
+
+    static func urlPathProvider(_ value: DeleteVirtualEdgeNetworkGatewayRouteTableAssociationInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DeleteVirtualEdgeNetworkRouteServerPeerInput {
+
+    static func urlPathProvider(_ value: DeleteVirtualEdgeNetworkRouteServerPeerInput) -> Swift.String? {
         return "/"
     }
 }
@@ -92624,6 +100065,13 @@ extension DescribeManagedPrefixListsInput {
     }
 }
 
+extension DescribeMetricCategoriesInput {
+
+    static func urlPathProvider(_ value: DescribeMetricCategoriesInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension DescribeMovingAddressesInput {
 
     static func urlPathProvider(_ value: DescribeMovingAddressesInput) -> Swift.String? {
@@ -92641,6 +100089,20 @@ extension DescribeNatGatewaysInput {
 extension DescribeNetworkAclsInput {
 
     static func urlPathProvider(_ value: DescribeNetworkAclsInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DescribeNetworkingFlexCostAllocationPoliciesInput {
+
+    static func urlPathProvider(_ value: DescribeNetworkingFlexCostAllocationPoliciesInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DescribeNetworkingFlexCostAllocationPolicyAssociationsInput {
+
+    static func urlPathProvider(_ value: DescribeNetworkingFlexCostAllocationPolicyAssociationsInput) -> Swift.String? {
         return "/"
     }
 }
@@ -92816,6 +100278,27 @@ extension DescribeScheduledInstancesInput {
 extension DescribeSecondaryInterfacesInput {
 
     static func urlPathProvider(_ value: DescribeSecondaryInterfacesInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DescribeSecondaryNetworkAclAssociationsInput {
+
+    static func urlPathProvider(_ value: DescribeSecondaryNetworkAclAssociationsInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DescribeSecondaryNetworkAclEntriesInput {
+
+    static func urlPathProvider(_ value: DescribeSecondaryNetworkAclEntriesInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DescribeSecondaryNetworkAclsInput {
+
+    static func urlPathProvider(_ value: DescribeSecondaryNetworkAclsInput) -> Swift.String? {
         return "/"
     }
 }
@@ -93023,6 +100506,13 @@ extension DescribeTransitGatewayMulticastDomainsInput {
     }
 }
 
+extension DescribeTransitGatewayNetworkFunctionAttachmentsInput {
+
+    static func urlPathProvider(_ value: DescribeTransitGatewayNetworkFunctionAttachmentsInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension DescribeTransitGatewayPeeringAttachmentsInput {
 
     static func urlPathProvider(_ value: DescribeTransitGatewayPeeringAttachmentsInput) -> Swift.String? {
@@ -93103,6 +100593,62 @@ extension DescribeVerifiedAccessInstancesInput {
 extension DescribeVerifiedAccessTrustProvidersInput {
 
     static func urlPathProvider(_ value: DescribeVerifiedAccessTrustProvidersInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsInput {
+
+    static func urlPathProvider(_ value: DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DescribeVirtualEdgeNetworkGatewayRoutesInput {
+
+    static func urlPathProvider(_ value: DescribeVirtualEdgeNetworkGatewayRoutesInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput {
+
+    static func urlPathProvider(_ value: DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DescribeVirtualEdgeNetworkGatewayRouteTableFibInput {
+
+    static func urlPathProvider(_ value: DescribeVirtualEdgeNetworkGatewayRouteTableFibInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DescribeVirtualEdgeNetworkGatewayRouteTableRibInput {
+
+    static func urlPathProvider(_ value: DescribeVirtualEdgeNetworkGatewayRouteTableRibInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DescribeVirtualEdgeNetworkGatewayRouteTablesInput {
+
+    static func urlPathProvider(_ value: DescribeVirtualEdgeNetworkGatewayRouteTablesInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DescribeVirtualEdgeNetworkGatewaysInput {
+
+    static func urlPathProvider(_ value: DescribeVirtualEdgeNetworkGatewaysInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DescribeVirtualEdgeNetworkRouteServerPeersInput {
+
+    static func urlPathProvider(_ value: DescribeVirtualEdgeNetworkRouteServerPeersInput) -> Swift.String? {
         return "/"
     }
 }
@@ -93338,6 +100884,20 @@ extension DisableAwsNetworkPerformanceMetricSubscriptionInput {
     }
 }
 
+extension DisableAwsOrganizationsFeatureInput {
+
+    static func urlPathProvider(_ value: DisableAwsOrganizationsFeatureInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DisableAwsOrganizationsManagementInput {
+
+    static func urlPathProvider(_ value: DisableAwsOrganizationsManagementInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension DisableCapacityManagerInput {
 
     static func urlPathProvider(_ value: DisableCapacityManagerInput) -> Swift.String? {
@@ -93527,9 +101087,23 @@ extension DisassociateIpamResourceDiscoveryInput {
     }
 }
 
+extension DisassociateKmsKeyIdInput {
+
+    static func urlPathProvider(_ value: DisassociateKmsKeyIdInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension DisassociateNatGatewayAddressInput {
 
     static func urlPathProvider(_ value: DisassociateNatGatewayAddressInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DisassociateNetworkingFlexCostAllocationPolicyInput {
+
+    static func urlPathProvider(_ value: DisassociateNetworkingFlexCostAllocationPolicyInput) -> Swift.String? {
         return "/"
     }
 }
@@ -93621,6 +101195,20 @@ extension EnableApplicationStatusCheckSuppressionInput {
 extension EnableAwsNetworkPerformanceMetricSubscriptionInput {
 
     static func urlPathProvider(_ value: EnableAwsNetworkPerformanceMetricSubscriptionInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension EnableAwsOrganizationsFeatureInput {
+
+    static func urlPathProvider(_ value: EnableAwsOrganizationsFeatureInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension EnableAwsOrganizationsManagementInput {
+
+    static func urlPathProvider(_ value: EnableAwsOrganizationsManagementInput) -> Swift.String? {
         return "/"
     }
 }
@@ -93807,6 +101395,13 @@ extension ExportVerifiedAccessInstanceClientConfigurationInput {
     }
 }
 
+extension FailoverVolumesInput {
+
+    static func urlPathProvider(_ value: FailoverVolumesInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension GetActiveVpnTunnelStatusInput {
 
     static func urlPathProvider(_ value: GetActiveVpnTunnelStatusInput) -> Swift.String? {
@@ -93842,6 +101437,13 @@ extension GetAwsNetworkPerformanceDataInput {
     }
 }
 
+extension GetAwsOrganizationsFeatureStateInput {
+
+    static func urlPathProvider(_ value: GetAwsOrganizationsFeatureStateInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension GetCapacityManagerAttributesInput {
 
     static func urlPathProvider(_ value: GetCapacityManagerAttributesInput) -> Swift.String? {
@@ -93866,6 +101468,13 @@ extension GetCapacityManagerMetricDimensionsInput {
 extension GetCapacityManagerMonitoredTagKeysInput {
 
     static func urlPathProvider(_ value: GetCapacityManagerMonitoredTagKeysInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension GetCapacityManagerSupportabilityScoresInput {
+
+    static func urlPathProvider(_ value: GetCapacityManagerSupportabilityScoresInput) -> Swift.String? {
         return "/"
     }
 }
@@ -93971,6 +101580,13 @@ extension GetImageAncestryInput {
 extension GetImageBlockPublicAccessStateInput {
 
     static func urlPathProvider(_ value: GetImageBlockPublicAccessStateInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension GetImageFindingsInput {
+
+    static func urlPathProvider(_ value: GetImageFindingsInput) -> Swift.String? {
         return "/"
     }
 }
@@ -94160,6 +101776,13 @@ extension GetManagedPrefixListEntriesInput {
 extension GetManagedResourceVisibilityInput {
 
     static func urlPathProvider(_ value: GetManagedResourceVisibilityInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension GetNetworkingFlexCostAllocationPolicyVersionsInput {
+
+    static func urlPathProvider(_ value: GetNetworkingFlexCostAllocationPolicyVersionsInput) -> Swift.String? {
         return "/"
     }
 }
@@ -94724,6 +102347,20 @@ extension ModifyManagedResourceVisibilityInput {
     }
 }
 
+extension ModifyMetricCategoryInput {
+
+    static func urlPathProvider(_ value: ModifyMetricCategoryInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension ModifyNetworkingFlexCostAllocationPolicyInput {
+
+    static func urlPathProvider(_ value: ModifyNetworkingFlexCostAllocationPolicyInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension ModifyNetworkInterfaceAttributeInput {
 
     static func urlPathProvider(_ value: ModifyNetworkInterfaceAttributeInput) -> Swift.String? {
@@ -94832,6 +102469,20 @@ extension ModifyTransitGatewayAttachmentNatConfigurationInput {
 extension ModifyTransitGatewayMeteringPolicyInput {
 
     static func urlPathProvider(_ value: ModifyTransitGatewayMeteringPolicyInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension ModifyTransitGatewayNetworkFunctionAttachmentInput {
+
+    static func urlPathProvider(_ value: ModifyTransitGatewayNetworkFunctionAttachmentInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension ModifyTransitGatewayPeeringAttachmentInput {
+
+    static func urlPathProvider(_ value: ModifyTransitGatewayPeeringAttachmentInput) -> Swift.String? {
         return "/"
     }
 }
@@ -95182,6 +102833,13 @@ extension RejectTransitGatewayMulticastDomainAssociationsInput {
 extension RejectTransitGatewayPeeringAttachmentInput {
 
     static func urlPathProvider(_ value: RejectTransitGatewayPeeringAttachmentInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension RejectTransitGatewaySseConnectAttachmentInput {
+
+    static func urlPathProvider(_ value: RejectTransitGatewaySseConnectAttachmentInput) -> Swift.String? {
         return "/"
     }
 }
@@ -95684,6 +103342,17 @@ extension AcceptTransitGatewayPeeringAttachmentInput {
     }
 }
 
+extension AcceptTransitGatewaySseConnectAttachmentInput {
+
+    static func write(value: AcceptTransitGatewaySseConnectAttachmentInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        try writer["TransitGatewayAttachmentId"].write(value.transitGatewayAttachmentId)
+        try writer["Action"].write("AcceptTransitGatewaySseConnectAttachment")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
 extension AcceptTransitGatewayVpcAttachmentInput {
 
     static func write(value: AcceptTransitGatewayVpcAttachmentInput?, to writer: SmithyFormURL.Writer) throws {
@@ -95701,6 +103370,9 @@ extension AcceptVpcEndpointConnectionsInput {
         guard let value else { return }
         try writer["DryRun"].write(value.dryRun)
         try writer["ServiceId"].write(value.serviceId)
+        if !(value.transitGatewayAttachmentIds?.isEmpty ?? true) {
+            try writer["TransitGatewayAttachmentId"].writeList(value.transitGatewayAttachmentIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
         if !(value.vpcEndpointIds?.isEmpty ?? true) {
             try writer["VpcEndpointId"].writeList(value.vpcEndpointIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
         }
@@ -96006,6 +103678,18 @@ extension AssociateIpamResourceDiscoveryInput {
     }
 }
 
+extension AssociateKmsKeyIdInput {
+
+    static func write(value: AssociateKmsKeyIdInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        try writer["KmsKeyId"].write(value.kmsKeyId)
+        try writer["SnapshotId"].write(value.snapshotId)
+        try writer["Action"].write("AssociateKmsKeyId")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
 extension AssociateNatGatewayAddressInput {
 
     static func write(value: AssociateNatGatewayAddressInput?, to writer: SmithyFormURL.Writer) throws {
@@ -96021,6 +103705,22 @@ extension AssociateNatGatewayAddressInput {
             try writer["PrivateIpAddress"].writeList(value.privateIpAddresses, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
         }
         try writer["Action"].write("AssociateNatGatewayAddress")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension AssociateNetworkingFlexCostAllocationPolicyInput {
+
+    static func write(value: AssociateNetworkingFlexCostAllocationPolicyInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["ClientToken"].write(value.clientToken)
+        try writer["DryRun"].write(value.dryRun)
+        try writer["FcaPolicyId"].write(value.fcaPolicyId)
+        if !(value.networkResourceIds?.isEmpty ?? true) {
+            try writer["NetworkResourceIds"].writeList(value.networkResourceIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["NetworkResourceScope"].write(value.networkResourceScope, with: EC2ClientTypes.FlexCostAllocationNetworkResourceScope.write(value:to:))
+        try writer["Action"].write("AssociateNetworkingFlexCostAllocationPolicy")
         try writer["Version"].write("2016-11-15")
     }
 }
@@ -96689,10 +104389,13 @@ extension CreateCapacityReservationFleetInput {
     static func write(value: CreateCapacityReservationFleetInput?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
         try writer["AllocationStrategy"].write(value.allocationStrategy)
+        try writer["AvailabilityZone"].write(value.availabilityZone)
+        try writer["AvailabilityZoneId"].write(value.availabilityZoneId)
         try writer["ClientToken"].write(value.clientToken)
         try writer["DryRun"].write(value.dryRun)
         try writer["EndDate"].writeTimestamp(value.endDate, format: SmithyTimestamps.TimestampFormat.dateTime)
         try writer["InstanceMatchCriteria"].write(value.instanceMatchCriteria)
+        try writer["InstanceRequirements"].write(value.instanceRequirements, with: EC2ClientTypes.InstanceRequirementsRequest.write(value:to:))
         if !(value.instanceTypeSpecifications?.isEmpty ?? true) {
             try writer["InstanceTypeSpecification"].writeList(value.instanceTypeSpecifications, memberWritingClosure: EC2ClientTypes.ReservationFleetInstanceSpecification.write(value:to:), memberNodeInfo: "Member", isFlattened: true)
         }
@@ -97474,6 +105177,23 @@ extension CreateManagedPrefixListInput {
     }
 }
 
+extension CreateMetricCategoryInput {
+
+    static func write(value: CreateMetricCategoryInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["ClientToken"].write(value.clientToken)
+        try writer["DryRun"].write(value.dryRun)
+        if !(value.metrics?.isEmpty ?? true) {
+            try writer["Metric"].writeList(value.metrics, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        if !(value.tagSpecifications?.isEmpty ?? true) {
+            try writer["TagSpecification"].writeList(value.tagSpecifications, memberWritingClosure: EC2ClientTypes.TagSpecification.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["Action"].write("CreateMetricCategory")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
 extension CreateNatGatewayInput {
 
     static func write(value: CreateNatGatewayInput?, to writer: SmithyFormURL.Writer) throws {
@@ -97534,6 +105254,26 @@ extension CreateNetworkAclEntryInput {
         try writer["RuleAction"].write(value.ruleAction)
         try writer["RuleNumber"].write(value.ruleNumber)
         try writer["Action"].write("CreateNetworkAclEntry")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension CreateNetworkingFlexCostAllocationPolicyInput {
+
+    static func write(value: CreateNetworkingFlexCostAllocationPolicyInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["ClientToken"].write(value.clientToken)
+        try writer["Description"].write(value.description)
+        try writer["DryRun"].write(value.dryRun)
+        try writer["InstanceFcaPolicyDocument"].write(value.instanceFcaPolicyDocument, with: EC2ClientTypes.InstanceFlexCostAllocationPolicyDocument.write(value:to:))
+        try writer["NatFcaPolicyDocument"].write(value.natFcaPolicyDocument, with: EC2ClientTypes.NatFlexCostAllocationPolicyDocument.write(value:to:))
+        try writer["NetworkResourceType"].write(value.networkResourceType)
+        try writer["PcxFcaPolicyDocument"].write(value.pcxFcaPolicyDocument, with: EC2ClientTypes.PcxFlexCostAllocationPolicyDocument.write(value:to:))
+        try writer["ShowBackEnabled"].write(value.showBackEnabled)
+        if !(value.tagSpecifications?.isEmpty ?? true) {
+            try writer["TagSpecifications"].writeList(value.tagSpecifications, memberWritingClosure: EC2ClientTypes.TagSpecification.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["Action"].write("CreateNetworkingFlexCostAllocationPolicy")
         try writer["Version"].write("2016-11-15")
     }
 }
@@ -97814,14 +105554,64 @@ extension CreateSecondaryNetworkInput {
 
     static func write(value: CreateSecondaryNetworkInput?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
+        try writer["AvailabilityZone"].write(value.availabilityZone)
+        try writer["AvailabilityZoneId"].write(value.availabilityZoneId)
         try writer["ClientToken"].write(value.clientToken)
+        try writer["DefaultNativeVlan"].write(value.defaultNativeVlan)
         try writer["DryRun"].write(value.dryRun)
         try writer["Ipv4CidrBlock"].write(value.ipv4CidrBlock)
         try writer["NetworkType"].write(value.networkType)
         if !(value.tagSpecifications?.isEmpty ?? true) {
             try writer["TagSpecification"].writeList(value.tagSpecifications, memberWritingClosure: EC2ClientTypes.TagSpecification.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
         }
+        try writer["VlanMode"].write(value.vlanMode)
         try writer["Action"].write("CreateSecondaryNetwork")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension CreateSecondaryNetworkAclInput {
+
+    static func write(value: CreateSecondaryNetworkAclInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["AddressType"].write(value.addressType)
+        try writer["ClientToken"].write(value.clientToken)
+        try writer["DryRun"].write(value.dryRun)
+        try writer["SecondaryNetworkId"].write(value.secondaryNetworkId)
+        if !(value.tagSpecifications?.isEmpty ?? true) {
+            try writer["TagSpecification"].writeList(value.tagSpecifications, memberWritingClosure: EC2ClientTypes.TagSpecification.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["Action"].write("CreateSecondaryNetworkAcl")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension CreateSecondaryNetworkAclAssociationInput {
+
+    static func write(value: CreateSecondaryNetworkAclAssociationInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["ClientToken"].write(value.clientToken)
+        try writer["DryRun"].write(value.dryRun)
+        try writer["SecondaryNetworkAclId"].write(value.secondaryNetworkAclId)
+        try writer["SecondarySubnetId"].write(value.secondarySubnetId)
+        if !(value.tagSpecifications?.isEmpty ?? true) {
+            try writer["TagSpecification"].writeList(value.tagSpecifications, memberWritingClosure: EC2ClientTypes.TagSpecification.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["Action"].write("CreateSecondaryNetworkAclAssociation")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension CreateSecondaryNetworkAclEntriesInput {
+
+    static func write(value: CreateSecondaryNetworkAclEntriesInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        if !(value.entries?.isEmpty ?? true) {
+            try writer["Entry"].writeList(value.entries, memberWritingClosure: EC2ClientTypes.SecondaryNetworkAclEntryRequest.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["SecondaryNetworkAclId"].write(value.secondaryNetworkAclId)
+        try writer["Action"].write("CreateSecondaryNetworkAclEntries")
         try writer["Version"].write("2016-11-15")
     }
 }
@@ -97835,6 +105625,7 @@ extension CreateSecondarySubnetInput {
         try writer["ClientToken"].write(value.clientToken)
         try writer["DryRun"].write(value.dryRun)
         try writer["Ipv4CidrBlock"].write(value.ipv4CidrBlock)
+        try writer["Ipv6CidrBlock"].write(value.ipv6CidrBlock)
         try writer["SecondaryNetworkId"].write(value.secondaryNetworkId)
         if !(value.tagSpecifications?.isEmpty ?? true) {
             try writer["TagSpecification"].writeList(value.tagSpecifications, memberWritingClosure: EC2ClientTypes.TagSpecification.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
@@ -98161,6 +105952,27 @@ extension CreateTransitGatewayMulticastDomainInput {
     }
 }
 
+extension CreateTransitGatewayNetworkFunctionAttachmentInput {
+
+    static func write(value: CreateTransitGatewayNetworkFunctionAttachmentInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        if !(value.availabilityZoneIds?.isEmpty ?? true) {
+            try writer["AvailabilityZoneId"].writeList(value.availabilityZoneIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        if !(value.availabilityZones?.isEmpty ?? true) {
+            try writer["AvailabilityZone"].writeList(value.availabilityZones, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["DryRun"].write(value.dryRun)
+        try writer["ServiceName"].write(value.serviceName)
+        if !(value.tagSpecifications?.isEmpty ?? true) {
+            try writer["TagSpecification"].writeList(value.tagSpecifications, memberWritingClosure: EC2ClientTypes.TagSpecification.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["TransitGatewayId"].write(value.transitGatewayId)
+        try writer["Action"].write("CreateTransitGatewayNetworkFunctionAttachment")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
 extension CreateTransitGatewayPeeringAttachmentInput {
 
     static func write(value: CreateTransitGatewayPeeringAttachmentInput?, to writer: SmithyFormURL.Writer) throws {
@@ -98371,6 +106183,107 @@ extension CreateVerifiedAccessTrustProviderInput {
     }
 }
 
+extension CreateVirtualEdgeNetworkGatewayInput {
+
+    static func write(value: CreateVirtualEdgeNetworkGatewayInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["ClientToken"].write(value.clientToken)
+        try writer["DryRun"].write(value.dryRun)
+        try writer["SecondaryNetworkId"].write(value.secondaryNetworkId)
+        if !(value.tagSpecifications?.isEmpty ?? true) {
+            try writer["TagSpecification"].writeList(value.tagSpecifications, memberWritingClosure: EC2ClientTypes.TagSpecification.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["Action"].write("CreateVirtualEdgeNetworkGateway")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension CreateVirtualEdgeNetworkGatewayAllowedAdvertisementInput {
+
+    static func write(value: CreateVirtualEdgeNetworkGatewayAllowedAdvertisementInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        try writer["IpamPoolId"].write(value.ipamPoolId)
+        try writer["Ipv4CidrBlock"].write(value.ipv4CidrBlock)
+        try writer["Ipv4NetmaskLength"].write(value.ipv4NetmaskLength)
+        try writer["Ipv6CidrBlock"].write(value.ipv6CidrBlock)
+        try writer["Ipv6NetmaskLength"].write(value.ipv6NetmaskLength)
+        if !(value.types?.isEmpty ?? true) {
+            try writer["Type"].writeList(value.types, memberWritingClosure: SmithyReadWrite.WritingClosureBox<EC2ClientTypes.VirtualEdgeNetworkGatewayAllowedAdvertisementType>().write(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["VirtualEdgeNetworkGatewayId"].write(value.virtualEdgeNetworkGatewayId)
+        try writer["Action"].write("CreateVirtualEdgeNetworkGatewayAllowedAdvertisement")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension CreateVirtualEdgeNetworkGatewayRoutesInput {
+
+    static func write(value: CreateVirtualEdgeNetworkGatewayRoutesInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        if !(value.routes?.isEmpty ?? true) {
+            try writer["Route"].writeList(value.routes, memberWritingClosure: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteRequest.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["VirtualEdgeNetworkGatewayRouteTableId"].write(value.virtualEdgeNetworkGatewayRouteTableId)
+        try writer["Action"].write("CreateVirtualEdgeNetworkGatewayRoutes")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension CreateVirtualEdgeNetworkGatewayRouteTableInput {
+
+    static func write(value: CreateVirtualEdgeNetworkGatewayRouteTableInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["AddressType"].write(value.addressType)
+        try writer["ClientToken"].write(value.clientToken)
+        try writer["DryRun"].write(value.dryRun)
+        if !(value.tagSpecifications?.isEmpty ?? true) {
+            try writer["TagSpecification"].writeList(value.tagSpecifications, memberWritingClosure: EC2ClientTypes.TagSpecification.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["VirtualEdgeNetworkGatewayId"].write(value.virtualEdgeNetworkGatewayId)
+        try writer["Action"].write("CreateVirtualEdgeNetworkGatewayRouteTable")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension CreateVirtualEdgeNetworkGatewayRouteTableAssociationInput {
+
+    static func write(value: CreateVirtualEdgeNetworkGatewayRouteTableAssociationInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["BgpOptions"].write(value.bgpOptions, with: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociationBgpOptionsRequest.write(value:to:))
+        try writer["ClientToken"].write(value.clientToken)
+        try writer["DryRun"].write(value.dryRun)
+        try writer["SecondarySubnetId"].write(value.secondarySubnetId)
+        if !(value.tagSpecifications?.isEmpty ?? true) {
+            try writer["TagSpecification"].writeList(value.tagSpecifications, memberWritingClosure: EC2ClientTypes.TagSpecification.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["VirtualEdgeNetworkGatewayRouteTableId"].write(value.virtualEdgeNetworkGatewayRouteTableId)
+        try writer["Action"].write("CreateVirtualEdgeNetworkGatewayRouteTableAssociation")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension CreateVirtualEdgeNetworkRouteServerPeerInput {
+
+    static func write(value: CreateVirtualEdgeNetworkRouteServerPeerInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["AmazonSideAsn"].write(value.amazonSideAsn)
+        try writer["BgpOptions"].write(value.bgpOptions, with: EC2ClientTypes.VirtualEdgeNetworkRouteServerPeerBgpOptionsRequest.write(value:to:))
+        try writer["ClientToken"].write(value.clientToken)
+        try writer["DryRun"].write(value.dryRun)
+        try writer["Ipv4PeerAddressRange"].write(value.ipv4PeerAddressRange)
+        try writer["Ipv6PeerAddressRange"].write(value.ipv6PeerAddressRange)
+        try writer["RouteServerEndpoint"].write(value.routeServerEndpoint)
+        try writer["SecondarySubnetId"].write(value.secondarySubnetId)
+        if !(value.tagSpecifications?.isEmpty ?? true) {
+            try writer["TagSpecification"].writeList(value.tagSpecifications, memberWritingClosure: EC2ClientTypes.TagSpecification.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["Action"].write("CreateVirtualEdgeNetworkRouteServerPeer")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
 extension CreateVolumeInput {
 
     static func write(value: CreateVolumeInput?, to writer: SmithyFormURL.Writer) throws {
@@ -98383,6 +106296,7 @@ extension CreateVolumeInput {
         try writer["Iops"].write(value.iops)
         try writer["KmsKeyId"].write(value.kmsKeyId)
         try writer["MultiAttachEnabled"].write(value.multiAttachEnabled)
+        try writer["MultiAvailabilityZoneConfiguration"].write(value.multiAvailabilityZoneConfiguration, with: EC2ClientTypes.MultiAvailabilityZoneVolumeConfigurationRequest.write(value:to:))
         try writer["Operator"].write(value.`operator`, with: EC2ClientTypes.OperatorRequest.write(value:to:))
         try writer["OutpostArn"].write(value.outpostArn)
         try writer["Size"].write(value.size)
@@ -98391,7 +106305,9 @@ extension CreateVolumeInput {
             try writer["TagSpecification"].writeList(value.tagSpecifications, memberWritingClosure: EC2ClientTypes.TagSpecification.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
         }
         try writer["Throughput"].write(value.throughput)
+        try writer["TrimOnAttach"].write(value.trimOnAttach)
         try writer["VolumeInitializationRate"].write(value.volumeInitializationRate)
+        try writer["VolumePlacement"].write(value.volumePlacement, with: EC2ClientTypes.VolumePlacement.write(value:to:))
         try writer["VolumeType"].write(value.volumeType)
         try writer["Action"].write("CreateVolume")
         try writer["Version"].write("2016-11-15")
@@ -98541,6 +106457,7 @@ extension CreateVpcPeeringConnectionInput {
         try writer["PeerOwnerId"].write(value.peerOwnerId)
         try writer["PeerRegion"].write(value.peerRegion)
         try writer["PeerVpcId"].write(value.peerVpcId)
+        try writer["RequesterPeeringConnectionOptions"].write(value.requesterPeeringConnectionOptions, with: EC2ClientTypes.CreatePeeringConnectionOptionsRequest.write(value:to:))
         if !(value.tagSpecifications?.isEmpty ?? true) {
             try writer["TagSpecification"].writeList(value.tagSpecifications, memberWritingClosure: EC2ClientTypes.TagSpecification.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
         }
@@ -99053,6 +106970,17 @@ extension DeleteManagedPrefixListInput {
     }
 }
 
+extension DeleteMetricCategoryInput {
+
+    static func write(value: DeleteMetricCategoryInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        try writer["MetricCategoryId"].write(value.metricCategoryId)
+        try writer["Action"].write("DeleteMetricCategory")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
 extension DeleteNatGatewayInput {
 
     static func write(value: DeleteNatGatewayInput?, to writer: SmithyFormURL.Writer) throws {
@@ -99084,6 +107012,19 @@ extension DeleteNetworkAclEntryInput {
         try writer["NetworkAclId"].write(value.networkAclId)
         try writer["RuleNumber"].write(value.ruleNumber)
         try writer["Action"].write("DeleteNetworkAclEntry")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension DeleteNetworkingFlexCostAllocationPoliciesInput {
+
+    static func write(value: DeleteNetworkingFlexCostAllocationPoliciesInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        if !(value.fcaPolicyIds?.isEmpty ?? true) {
+            try writer["FcaPolicyIds"].writeList(value.fcaPolicyIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["Action"].write("DeleteNetworkingFlexCostAllocationPolicies")
         try writer["Version"].write("2016-11-15")
     }
 }
@@ -99257,6 +107198,44 @@ extension DeleteSecondaryNetworkInput {
         try writer["DryRun"].write(value.dryRun)
         try writer["SecondaryNetworkId"].write(value.secondaryNetworkId)
         try writer["Action"].write("DeleteSecondaryNetwork")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension DeleteSecondaryNetworkAclInput {
+
+    static func write(value: DeleteSecondaryNetworkAclInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["ClientToken"].write(value.clientToken)
+        try writer["DryRun"].write(value.dryRun)
+        try writer["SecondaryNetworkAclId"].write(value.secondaryNetworkAclId)
+        try writer["Action"].write("DeleteSecondaryNetworkAcl")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension DeleteSecondaryNetworkAclAssociationInput {
+
+    static func write(value: DeleteSecondaryNetworkAclAssociationInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["ClientToken"].write(value.clientToken)
+        try writer["DryRun"].write(value.dryRun)
+        try writer["SecondaryNetworkAclAssociationId"].write(value.secondaryNetworkAclAssociationId)
+        try writer["Action"].write("DeleteSecondaryNetworkAclAssociation")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension DeleteSecondaryNetworkAclEntriesInput {
+
+    static func write(value: DeleteSecondaryNetworkAclEntriesInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        if !(value.entries?.isEmpty ?? true) {
+            try writer["Entry"].writeList(value.entries, memberWritingClosure: EC2ClientTypes.SecondaryNetworkAclEntryKeyRequest.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["SecondaryNetworkAclId"].write(value.secondaryNetworkAclId)
+        try writer["Action"].write("DeleteSecondaryNetworkAclEntries")
         try writer["Version"].write("2016-11-15")
     }
 }
@@ -99466,6 +107445,17 @@ extension DeleteTransitGatewayMulticastDomainInput {
     }
 }
 
+extension DeleteTransitGatewayNetworkFunctionAttachmentInput {
+
+    static func write(value: DeleteTransitGatewayNetworkFunctionAttachmentInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        try writer["TransitGatewayAttachmentId"].write(value.transitGatewayAttachmentId)
+        try writer["Action"].write("DeleteTransitGatewayNetworkFunctionAttachment")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
 extension DeleteTransitGatewayPeeringAttachmentInput {
 
     static func write(value: DeleteTransitGatewayPeeringAttachmentInput?, to writer: SmithyFormURL.Writer) throws {
@@ -99601,6 +107591,84 @@ extension DeleteVerifiedAccessTrustProviderInput {
         try writer["DryRun"].write(value.dryRun)
         try writer["VerifiedAccessTrustProviderId"].write(value.verifiedAccessTrustProviderId)
         try writer["Action"].write("DeleteVerifiedAccessTrustProvider")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension DeleteVirtualEdgeNetworkGatewayInput {
+
+    static func write(value: DeleteVirtualEdgeNetworkGatewayInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["ClientToken"].write(value.clientToken)
+        try writer["DryRun"].write(value.dryRun)
+        try writer["VirtualEdgeNetworkGatewayId"].write(value.virtualEdgeNetworkGatewayId)
+        try writer["Action"].write("DeleteVirtualEdgeNetworkGateway")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementInput {
+
+    static func write(value: DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        try writer["Ipv4CidrBlock"].write(value.ipv4CidrBlock)
+        try writer["Ipv6CidrBlock"].write(value.ipv6CidrBlock)
+        try writer["VirtualEdgeNetworkGatewayId"].write(value.virtualEdgeNetworkGatewayId)
+        try writer["Action"].write("DeleteVirtualEdgeNetworkGatewayAllowedAdvertisement")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension DeleteVirtualEdgeNetworkGatewayRoutesInput {
+
+    static func write(value: DeleteVirtualEdgeNetworkGatewayRoutesInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        if !(value.ipv4DestinationCidrBlocks?.isEmpty ?? true) {
+            try writer["Ipv4DestinationCidrBlock"].writeList(value.ipv4DestinationCidrBlocks, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        if !(value.ipv6DestinationCidrBlocks?.isEmpty ?? true) {
+            try writer["Ipv6DestinationCidrBlock"].writeList(value.ipv6DestinationCidrBlocks, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["VirtualEdgeNetworkGatewayRouteTableId"].write(value.virtualEdgeNetworkGatewayRouteTableId)
+        try writer["Action"].write("DeleteVirtualEdgeNetworkGatewayRoutes")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension DeleteVirtualEdgeNetworkGatewayRouteTableInput {
+
+    static func write(value: DeleteVirtualEdgeNetworkGatewayRouteTableInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["ClientToken"].write(value.clientToken)
+        try writer["DryRun"].write(value.dryRun)
+        try writer["VirtualEdgeNetworkGatewayRouteTableId"].write(value.virtualEdgeNetworkGatewayRouteTableId)
+        try writer["Action"].write("DeleteVirtualEdgeNetworkGatewayRouteTable")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension DeleteVirtualEdgeNetworkGatewayRouteTableAssociationInput {
+
+    static func write(value: DeleteVirtualEdgeNetworkGatewayRouteTableAssociationInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["ClientToken"].write(value.clientToken)
+        try writer["DryRun"].write(value.dryRun)
+        try writer["VirtualEdgeNetworkGatewayRouteTableAssociationId"].write(value.virtualEdgeNetworkGatewayRouteTableAssociationId)
+        try writer["Action"].write("DeleteVirtualEdgeNetworkGatewayRouteTableAssociation")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension DeleteVirtualEdgeNetworkRouteServerPeerInput {
+
+    static func write(value: DeleteVirtualEdgeNetworkRouteServerPeerInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["ClientToken"].write(value.clientToken)
+        try writer["DryRun"].write(value.dryRun)
+        try writer["VirtualEdgeNetworkRouteServerPeerId"].write(value.virtualEdgeNetworkRouteServerPeerId)
+        try writer["Action"].write("DeleteVirtualEdgeNetworkRouteServerPeer")
         try writer["Version"].write("2016-11-15")
     }
 }
@@ -100086,6 +108154,9 @@ extension DescribeCapacityBlockOfferingsInput {
         try writer["EndDateRange"].writeTimestamp(value.endDateRange, format: SmithyTimestamps.TimestampFormat.dateTime)
         try writer["InstanceCount"].write(value.instanceCount)
         try writer["InstanceType"].write(value.instanceType)
+        if !(value.instanceTypePreferences?.isEmpty ?? true) {
+            try writer["InstanceTypePreference"].writeList(value.instanceTypePreferences, memberWritingClosure: EC2ClientTypes.CapacityBlockInstanceTypePreference.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
         try writer["MaxResults"].write(value.maxResults)
         try writer["NextToken"].write(value.nextToken)
         try writer["StartDateRange"].writeTimestamp(value.startDateRange, format: SmithyTimestamps.TimestampFormat.dateTime)
@@ -101605,6 +109676,24 @@ extension DescribeManagedPrefixListsInput {
     }
 }
 
+extension DescribeMetricCategoriesInput {
+
+    static func write(value: DescribeMetricCategoriesInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        if !(value.filters?.isEmpty ?? true) {
+            try writer["Filter"].writeList(value.filters, memberWritingClosure: EC2ClientTypes.Filter.write(value:to:), memberNodeInfo: "Filter", isFlattened: true)
+        }
+        try writer["MaxResults"].write(value.maxResults)
+        if !(value.metricCategoryIds?.isEmpty ?? true) {
+            try writer["MetricCategoryId"].writeList(value.metricCategoryIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["NextToken"].write(value.nextToken)
+        try writer["Action"].write("DescribeMetricCategories")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
 extension DescribeMovingAddressesInput {
 
     static func write(value: DescribeMovingAddressesInput?, to writer: SmithyFormURL.Writer) throws {
@@ -101655,6 +109744,42 @@ extension DescribeNetworkAclsInput {
         }
         try writer["NextToken"].write(value.nextToken)
         try writer["Action"].write("DescribeNetworkAcls")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension DescribeNetworkingFlexCostAllocationPoliciesInput {
+
+    static func write(value: DescribeNetworkingFlexCostAllocationPoliciesInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        if !(value.fcaPolicyIds?.isEmpty ?? true) {
+            try writer["FcaPolicyIds"].writeList(value.fcaPolicyIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        if !(value.filters?.isEmpty ?? true) {
+            try writer["Filters"].writeList(value.filters, memberWritingClosure: EC2ClientTypes.Filter.write(value:to:), memberNodeInfo: "Filter", isFlattened: true)
+        }
+        try writer["MaxResults"].write(value.maxResults)
+        try writer["NextToken"].write(value.nextToken)
+        try writer["Action"].write("DescribeNetworkingFlexCostAllocationPolicies")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension DescribeNetworkingFlexCostAllocationPolicyAssociationsInput {
+
+    static func write(value: DescribeNetworkingFlexCostAllocationPolicyAssociationsInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        if !(value.fcaPolicyAssociationIds?.isEmpty ?? true) {
+            try writer["FcaPolicyAssociationIds"].writeList(value.fcaPolicyAssociationIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        if !(value.filters?.isEmpty ?? true) {
+            try writer["Filters"].writeList(value.filters, memberWritingClosure: EC2ClientTypes.Filter.write(value:to:), memberNodeInfo: "Filter", isFlattened: true)
+        }
+        try writer["MaxResults"].write(value.maxResults)
+        try writer["NextToken"].write(value.nextToken)
+        try writer["Action"].write("DescribeNetworkingFlexCostAllocationPolicyAssociations")
         try writer["Version"].write("2016-11-15")
     }
 }
@@ -102108,6 +110233,57 @@ extension DescribeSecondaryInterfacesInput {
             try writer["SecondaryInterfaceId"].writeList(value.secondaryInterfaceIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
         }
         try writer["Action"].write("DescribeSecondaryInterfaces")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension DescribeSecondaryNetworkAclAssociationsInput {
+
+    static func write(value: DescribeSecondaryNetworkAclAssociationsInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        if !(value.filters?.isEmpty ?? true) {
+            try writer["Filter"].writeList(value.filters, memberWritingClosure: EC2ClientTypes.Filter.write(value:to:), memberNodeInfo: "Filter", isFlattened: true)
+        }
+        try writer["MaxResults"].write(value.maxResults)
+        try writer["NextToken"].write(value.nextToken)
+        if !(value.secondaryNetworkAclAssociationIds?.isEmpty ?? true) {
+            try writer["SecondaryNetworkAclAssociationId"].writeList(value.secondaryNetworkAclAssociationIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["Action"].write("DescribeSecondaryNetworkAclAssociations")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension DescribeSecondaryNetworkAclEntriesInput {
+
+    static func write(value: DescribeSecondaryNetworkAclEntriesInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        if !(value.filters?.isEmpty ?? true) {
+            try writer["Filter"].writeList(value.filters, memberWritingClosure: EC2ClientTypes.Filter.write(value:to:), memberNodeInfo: "Filter", isFlattened: true)
+        }
+        try writer["MaxResults"].write(value.maxResults)
+        try writer["NextToken"].write(value.nextToken)
+        try writer["Action"].write("DescribeSecondaryNetworkAclEntries")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension DescribeSecondaryNetworkAclsInput {
+
+    static func write(value: DescribeSecondaryNetworkAclsInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        if !(value.filters?.isEmpty ?? true) {
+            try writer["Filter"].writeList(value.filters, memberWritingClosure: EC2ClientTypes.Filter.write(value:to:), memberNodeInfo: "Filter", isFlattened: true)
+        }
+        try writer["MaxResults"].write(value.maxResults)
+        try writer["NextToken"].write(value.nextToken)
+        if !(value.secondaryNetworkAclIds?.isEmpty ?? true) {
+            try writer["SecondaryNetworkAclId"].writeList(value.secondaryNetworkAclIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["Action"].write("DescribeSecondaryNetworkAcls")
         try writer["Version"].write("2016-11-15")
     }
 }
@@ -102607,6 +110783,24 @@ extension DescribeTransitGatewayMulticastDomainsInput {
     }
 }
 
+extension DescribeTransitGatewayNetworkFunctionAttachmentsInput {
+
+    static func write(value: DescribeTransitGatewayNetworkFunctionAttachmentsInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        if !(value.filters?.isEmpty ?? true) {
+            try writer["Filter"].writeList(value.filters, memberWritingClosure: EC2ClientTypes.Filter.write(value:to:), memberNodeInfo: "Filter", isFlattened: true)
+        }
+        try writer["MaxResults"].write(value.maxResults)
+        try writer["NextToken"].write(value.nextToken)
+        if !(value.transitGatewayAttachmentIds?.isEmpty ?? true) {
+            try writer["TransitGatewayAttachmentId"].writeList(value.transitGatewayAttachmentIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["Action"].write("DescribeTransitGatewayNetworkFunctionAttachments")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
 extension DescribeTransitGatewayPeeringAttachmentsInput {
 
     static func write(value: DescribeTransitGatewayPeeringAttachmentsInput?, to writer: SmithyFormURL.Writer) throws {
@@ -102822,6 +111016,140 @@ extension DescribeVerifiedAccessTrustProvidersInput {
             try writer["VerifiedAccessTrustProviderId"].writeList(value.verifiedAccessTrustProviderIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
         }
         try writer["Action"].write("DescribeVerifiedAccessTrustProviders")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsInput {
+
+    static func write(value: DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        if !(value.filters?.isEmpty ?? true) {
+            try writer["Filter"].writeList(value.filters, memberWritingClosure: EC2ClientTypes.Filter.write(value:to:), memberNodeInfo: "Filter", isFlattened: true)
+        }
+        try writer["MaxResults"].write(value.maxResults)
+        try writer["NextToken"].write(value.nextToken)
+        try writer["Action"].write("DescribeVirtualEdgeNetworkGatewayAllowedAdvertisements")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension DescribeVirtualEdgeNetworkGatewayRoutesInput {
+
+    static func write(value: DescribeVirtualEdgeNetworkGatewayRoutesInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        if !(value.filters?.isEmpty ?? true) {
+            try writer["Filter"].writeList(value.filters, memberWritingClosure: EC2ClientTypes.Filter.write(value:to:), memberNodeInfo: "Filter", isFlattened: true)
+        }
+        try writer["MaxResults"].write(value.maxResults)
+        try writer["NextToken"].write(value.nextToken)
+        try writer["Action"].write("DescribeVirtualEdgeNetworkGatewayRoutes")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput {
+
+    static func write(value: DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        if !(value.filters?.isEmpty ?? true) {
+            try writer["Filter"].writeList(value.filters, memberWritingClosure: EC2ClientTypes.Filter.write(value:to:), memberNodeInfo: "Filter", isFlattened: true)
+        }
+        try writer["MaxResults"].write(value.maxResults)
+        try writer["NextToken"].write(value.nextToken)
+        if !(value.virtualEdgeNetworkGatewayRouteTableAssociationIds?.isEmpty ?? true) {
+            try writer["VirtualEdgeNetworkGatewayRouteTableAssociationId"].writeList(value.virtualEdgeNetworkGatewayRouteTableAssociationIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["Action"].write("DescribeVirtualEdgeNetworkGatewayRouteTableAssociations")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension DescribeVirtualEdgeNetworkGatewayRouteTableFibInput {
+
+    static func write(value: DescribeVirtualEdgeNetworkGatewayRouteTableFibInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        if !(value.filters?.isEmpty ?? true) {
+            try writer["Filter"].writeList(value.filters, memberWritingClosure: EC2ClientTypes.Filter.write(value:to:), memberNodeInfo: "Filter", isFlattened: true)
+        }
+        try writer["MaxResults"].write(value.maxResults)
+        try writer["NextToken"].write(value.nextToken)
+        try writer["VirtualEdgeNetworkGatewayRouteTableId"].write(value.virtualEdgeNetworkGatewayRouteTableId)
+        try writer["Action"].write("DescribeVirtualEdgeNetworkGatewayRouteTableFib")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension DescribeVirtualEdgeNetworkGatewayRouteTableRibInput {
+
+    static func write(value: DescribeVirtualEdgeNetworkGatewayRouteTableRibInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        if !(value.filters?.isEmpty ?? true) {
+            try writer["Filter"].writeList(value.filters, memberWritingClosure: EC2ClientTypes.Filter.write(value:to:), memberNodeInfo: "Filter", isFlattened: true)
+        }
+        try writer["MaxResults"].write(value.maxResults)
+        try writer["NextToken"].write(value.nextToken)
+        try writer["VirtualEdgeNetworkGatewayRouteTableId"].write(value.virtualEdgeNetworkGatewayRouteTableId)
+        try writer["Action"].write("DescribeVirtualEdgeNetworkGatewayRouteTableRib")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension DescribeVirtualEdgeNetworkGatewayRouteTablesInput {
+
+    static func write(value: DescribeVirtualEdgeNetworkGatewayRouteTablesInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        if !(value.filters?.isEmpty ?? true) {
+            try writer["Filter"].writeList(value.filters, memberWritingClosure: EC2ClientTypes.Filter.write(value:to:), memberNodeInfo: "Filter", isFlattened: true)
+        }
+        try writer["MaxResults"].write(value.maxResults)
+        try writer["NextToken"].write(value.nextToken)
+        if !(value.virtualEdgeNetworkGatewayRouteTableIds?.isEmpty ?? true) {
+            try writer["VirtualEdgeNetworkGatewayRouteTableId"].writeList(value.virtualEdgeNetworkGatewayRouteTableIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["Action"].write("DescribeVirtualEdgeNetworkGatewayRouteTables")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension DescribeVirtualEdgeNetworkGatewaysInput {
+
+    static func write(value: DescribeVirtualEdgeNetworkGatewaysInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        if !(value.filters?.isEmpty ?? true) {
+            try writer["Filter"].writeList(value.filters, memberWritingClosure: EC2ClientTypes.Filter.write(value:to:), memberNodeInfo: "Filter", isFlattened: true)
+        }
+        try writer["MaxResults"].write(value.maxResults)
+        try writer["NextToken"].write(value.nextToken)
+        if !(value.virtualEdgeNetworkGatewayIds?.isEmpty ?? true) {
+            try writer["VirtualEdgeNetworkGatewayId"].writeList(value.virtualEdgeNetworkGatewayIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["Action"].write("DescribeVirtualEdgeNetworkGateways")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension DescribeVirtualEdgeNetworkRouteServerPeersInput {
+
+    static func write(value: DescribeVirtualEdgeNetworkRouteServerPeersInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        if !(value.filters?.isEmpty ?? true) {
+            try writer["Filter"].writeList(value.filters, memberWritingClosure: EC2ClientTypes.Filter.write(value:to:), memberNodeInfo: "Filter", isFlattened: true)
+        }
+        try writer["MaxResults"].write(value.maxResults)
+        try writer["NextToken"].write(value.nextToken)
+        if !(value.virtualEdgeNetworkRouteServerPeerIds?.isEmpty ?? true) {
+            try writer["VirtualEdgeNetworkRouteServerPeerId"].writeList(value.virtualEdgeNetworkRouteServerPeerIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["Action"].write("DescribeVirtualEdgeNetworkRouteServerPeers")
         try writer["Version"].write("2016-11-15")
     }
 }
@@ -103330,6 +111658,27 @@ extension DisableAwsNetworkPerformanceMetricSubscriptionInput {
     }
 }
 
+extension DisableAwsOrganizationsFeatureInput {
+
+    static func write(value: DisableAwsOrganizationsFeatureInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        try writer["Feature"].write(value.feature)
+        try writer["Action"].write("DisableAwsOrganizationsFeature")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension DisableAwsOrganizationsManagementInput {
+
+    static func write(value: DisableAwsOrganizationsManagementInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        try writer["Action"].write("DisableAwsOrganizationsManagement")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
 extension DisableCapacityManagerInput {
 
     static func write(value: DisableCapacityManagerInput?, to writer: SmithyFormURL.Writer) throws {
@@ -103650,6 +111999,18 @@ extension DisassociateIpamResourceDiscoveryInput {
     }
 }
 
+extension DisassociateKmsKeyIdInput {
+
+    static func write(value: DisassociateKmsKeyIdInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        try writer["KmsKeyId"].write(value.kmsKeyId)
+        try writer["SnapshotId"].write(value.snapshotId)
+        try writer["Action"].write("DisassociateKmsKeyId")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
 extension DisassociateNatGatewayAddressInput {
 
     static func write(value: DisassociateNatGatewayAddressInput?, to writer: SmithyFormURL.Writer) throws {
@@ -103661,6 +112022,19 @@ extension DisassociateNatGatewayAddressInput {
         try writer["MaxDrainDurationSeconds"].write(value.maxDrainDurationSeconds)
         try writer["NatGatewayId"].write(value.natGatewayId)
         try writer["Action"].write("DisassociateNatGatewayAddress")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension DisassociateNetworkingFlexCostAllocationPolicyInput {
+
+    static func write(value: DisassociateNetworkingFlexCostAllocationPolicyInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        if !(value.fcaPolicyAssociationIds?.isEmpty ?? true) {
+            try writer["FcaPolicyAssociationIds"].writeList(value.fcaPolicyAssociationIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["Action"].write("DisassociateNetworkingFlexCostAllocationPolicy")
         try writer["Version"].write("2016-11-15")
     }
 }
@@ -103819,6 +112193,30 @@ extension EnableAwsNetworkPerformanceMetricSubscriptionInput {
         try writer["Source"].write(value.source)
         try writer["Statistic"].write(value.statistic)
         try writer["Action"].write("EnableAwsNetworkPerformanceMetricSubscription")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension EnableAwsOrganizationsFeatureInput {
+
+    static func write(value: EnableAwsOrganizationsFeatureInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        try writer["Feature"].write(value.feature)
+        try writer["Action"].write("EnableAwsOrganizationsFeature")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension EnableAwsOrganizationsManagementInput {
+
+    static func write(value: EnableAwsOrganizationsManagementInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        if !(value.features?.isEmpty ?? true) {
+            try writer["Feature"].writeList(value.features, memberWritingClosure: SmithyReadWrite.WritingClosureBox<EC2ClientTypes.AwsOrganizationsFeature>().write(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["Action"].write("EnableAwsOrganizationsManagement")
         try writer["Version"].write("2016-11-15")
     }
 }
@@ -104146,6 +112544,20 @@ extension ExportVerifiedAccessInstanceClientConfigurationInput {
     }
 }
 
+extension FailoverVolumesInput {
+
+    static func write(value: FailoverVolumesInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        try writer["InstanceId"].write(value.instanceId)
+        try writer["SourceActiveAvailabilityZone"].write(value.sourceActiveAvailabilityZone)
+        try writer["SourceActiveAvailabilityZoneId"].write(value.sourceActiveAvailabilityZoneId)
+        try writer["VolumeId"].write(value.volumeId)
+        try writer["Action"].write("FailoverVolumes")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
 extension GetActiveVpnTunnelStatusInput {
 
     static func write(value: GetActiveVpnTunnelStatusInput?, to writer: SmithyFormURL.Writer) throws {
@@ -104205,6 +112617,17 @@ extension GetAwsNetworkPerformanceDataInput {
         try writer["NextToken"].write(value.nextToken)
         try writer["StartTime"].writeTimestamp(value.startTime, format: SmithyTimestamps.TimestampFormat.dateTime)
         try writer["Action"].write("GetAwsNetworkPerformanceData")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension GetAwsOrganizationsFeatureStateInput {
+
+    static func write(value: GetAwsOrganizationsFeatureStateInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        try writer["Feature"].write(value.feature)
+        try writer["Action"].write("GetAwsOrganizationsFeatureState")
         try writer["Version"].write("2016-11-15")
     }
 }
@@ -104274,6 +112697,26 @@ extension GetCapacityManagerMonitoredTagKeysInput {
         try writer["MaxResults"].write(value.maxResults)
         try writer["NextToken"].write(value.nextToken)
         try writer["Action"].write("GetCapacityManagerMonitoredTagKeys")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension GetCapacityManagerSupportabilityScoresInput {
+
+    static func write(value: GetCapacityManagerSupportabilityScoresInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["CapacityAmount"].write(value.capacityAmount)
+        if !(value.capacityAvailabilityZoneIds?.isEmpty ?? true) {
+            try writer["CapacityAvailabilityZoneId"].writeList(value.capacityAvailabilityZoneIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["CapacityUnit"].write(value.capacityUnit)
+        try writer["DryRun"].write(value.dryRun)
+        try writer["InstanceRequirementsWithMetadata"].write(value.instanceRequirementsWithMetadata, with: EC2ClientTypes.InstanceRequirementsWithMetadataRequest.write(value:to:))
+        if !(value.instanceTypes?.isEmpty ?? true) {
+            try writer["InstanceType"].writeList(value.instanceTypes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["MarketType"].write(value.marketType)
+        try writer["Action"].write("GetCapacityManagerSupportabilityScores")
         try writer["Version"].write("2016-11-15")
     }
 }
@@ -104450,6 +112893,19 @@ extension GetImageBlockPublicAccessStateInput {
         guard let value else { return }
         try writer["DryRun"].write(value.dryRun)
         try writer["Action"].write("GetImageBlockPublicAccessState")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension GetImageFindingsInput {
+
+    static func write(value: GetImageFindingsInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        try writer["ImageId"].write(value.imageId)
+        try writer["MaxResults"].write(value.maxResults)
+        try writer["NextToken"].write(value.nextToken)
+        try writer["Action"].write("GetImageFindings")
         try writer["Version"].write("2016-11-15")
     }
 }
@@ -104867,6 +113323,20 @@ extension GetManagedResourceVisibilityInput {
         guard let value else { return }
         try writer["DryRun"].write(value.dryRun)
         try writer["Action"].write("GetManagedResourceVisibility")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension GetNetworkingFlexCostAllocationPolicyVersionsInput {
+
+    static func write(value: GetNetworkingFlexCostAllocationPolicyVersionsInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        try writer["FcaPolicyId"].write(value.fcaPolicyId)
+        if !(value.versionsToInclude?.isEmpty ?? true) {
+            try writer["VersionsToInclude"].writeList(value.versionsToInclude, memberWritingClosure: SmithyReadWrite.WritingClosures.writeInt(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["Action"].write("GetNetworkingFlexCostAllocationPolicyVersions")
         try writer["Version"].write("2016-11-15")
     }
 }
@@ -105434,9 +113904,11 @@ extension ModifyAccountVpcEncryptionControlInput {
 
     static func write(value: ModifyAccountVpcEncryptionControlInput?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
+        try writer["ApiGatewayV2"].write(value.apiGatewayV2)
         try writer["DryRun"].write(value.dryRun)
         try writer["EgressOnlyInternetGateway"].write(value.egressOnlyInternetGateway)
         try writer["ElasticFileSystem"].write(value.elasticFileSystem)
+        try writer["GlobalAccelerator"].write(value.globalAccelerator)
         try writer["InternetGateway"].write(value.internetGateway)
         try writer["Lambda"].write(value.lambda)
         try writer["Mode"].write(value.mode)
@@ -106141,6 +114613,37 @@ extension ModifyManagedResourceVisibilityInput {
     }
 }
 
+extension ModifyMetricCategoryInput {
+
+    static func write(value: ModifyMetricCategoryInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        try writer["MetricCategoryId"].write(value.metricCategoryId)
+        if !(value.metrics?.isEmpty ?? true) {
+            try writer["Metric"].writeList(value.metrics, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["Action"].write("ModifyMetricCategory")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension ModifyNetworkingFlexCostAllocationPolicyInput {
+
+    static func write(value: ModifyNetworkingFlexCostAllocationPolicyInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["ClientToken"].write(value.clientToken)
+        try writer["Description"].write(value.description)
+        try writer["DryRun"].write(value.dryRun)
+        try writer["FcaPolicyId"].write(value.fcaPolicyId)
+        try writer["InstanceFcaPolicyDocument"].write(value.instanceFcaPolicyDocument, with: EC2ClientTypes.InstanceFlexCostAllocationPolicyDocument.write(value:to:))
+        try writer["NatFcaPolicyDocument"].write(value.natFcaPolicyDocument, with: EC2ClientTypes.NatFlexCostAllocationPolicyDocument.write(value:to:))
+        try writer["PcxFcaPolicyDocument"].write(value.pcxFcaPolicyDocument, with: EC2ClientTypes.PcxFlexCostAllocationPolicyDocument.write(value:to:))
+        try writer["ShowBackEnabled"].write(value.showBackEnabled)
+        try writer["Action"].write("ModifyNetworkingFlexCostAllocationPolicy")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
 extension ModifyNetworkInterfaceAttributeInput {
 
     static func write(value: ModifyNetworkInterfaceAttributeInput?, to writer: SmithyFormURL.Writer) throws {
@@ -106411,6 +114914,41 @@ extension ModifyTransitGatewayMeteringPolicyInput {
     }
 }
 
+extension ModifyTransitGatewayNetworkFunctionAttachmentInput {
+
+    static func write(value: ModifyTransitGatewayNetworkFunctionAttachmentInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        if !(value.addAvailabilityZoneIds?.isEmpty ?? true) {
+            try writer["AddAvailabilityZoneId"].writeList(value.addAvailabilityZoneIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        if !(value.addAvailabilityZones?.isEmpty ?? true) {
+            try writer["AddAvailabilityZone"].writeList(value.addAvailabilityZones, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["DryRun"].write(value.dryRun)
+        if !(value.removeAvailabilityZoneIds?.isEmpty ?? true) {
+            try writer["RemoveAvailabilityZoneId"].writeList(value.removeAvailabilityZoneIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        if !(value.removeAvailabilityZones?.isEmpty ?? true) {
+            try writer["RemoveAvailabilityZone"].writeList(value.removeAvailabilityZones, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["TransitGatewayAttachmentId"].write(value.transitGatewayAttachmentId)
+        try writer["Action"].write("ModifyTransitGatewayNetworkFunctionAttachment")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension ModifyTransitGatewayPeeringAttachmentInput {
+
+    static func write(value: ModifyTransitGatewayPeeringAttachmentInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        try writer["Options"].write(value.options, with: EC2ClientTypes.ModifyTransitGatewayPeeringAttachmentRequestOptions.write(value:to:))
+        try writer["TransitGatewayAttachmentId"].write(value.transitGatewayAttachmentId)
+        try writer["Action"].write("ModifyTransitGatewayPeeringAttachment")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
 extension ModifyTransitGatewayPolicyTableEntryInput {
 
     static func write(value: ModifyTransitGatewayPolicyTableEntryInput?, to writer: SmithyFormURL.Writer) throws {
@@ -106570,8 +115108,10 @@ extension ModifyVolumeInput {
         try writer["DryRun"].write(value.dryRun)
         try writer["Iops"].write(value.iops)
         try writer["MultiAttachEnabled"].write(value.multiAttachEnabled)
+        try writer["MultiAvailabilityZoneConfiguration"].write(value.multiAvailabilityZoneConfiguration, with: EC2ClientTypes.MultiAvailabilityZoneVolumeConfigurationModifyRequest.write(value:to:))
         try writer["Size"].write(value.size)
         try writer["Throughput"].write(value.throughput)
+        try writer["TrimOnAttach"].write(value.trimOnAttach)
         try writer["VolumeId"].write(value.volumeId)
         try writer["VolumeType"].write(value.volumeType)
         try writer["Action"].write("ModifyVolume")
@@ -106631,9 +115171,11 @@ extension ModifyVpcEncryptionControlInput {
 
     static func write(value: ModifyVpcEncryptionControlInput?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
+        try writer["ApiGatewayV2Exclusion"].write(value.apiGatewayV2Exclusion)
         try writer["DryRun"].write(value.dryRun)
         try writer["EgressOnlyInternetGatewayExclusion"].write(value.egressOnlyInternetGatewayExclusion)
         try writer["ElasticFileSystemExclusion"].write(value.elasticFileSystemExclusion)
+        try writer["GlobalAcceleratorExclusion"].write(value.globalAcceleratorExclusion)
         try writer["InternetGatewayExclusion"].write(value.internetGatewayExclusion)
         try writer["LambdaExclusion"].write(value.lambdaExclusion)
         try writer["Mode"].write(value.mode)
@@ -106771,6 +115313,7 @@ extension ModifyVpcEndpointServicePermissionsInput {
             try writer["AddAllowedPrincipals"].writeList(value.addAllowedPrincipals, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
         }
         try writer["DryRun"].write(value.dryRun)
+        try writer["PermissionType"].write(value.permissionType)
         if !(value.removeAllowedPrincipals?.isEmpty ?? true) {
             try writer["RemoveAllowedPrincipals"].writeList(value.removeAllowedPrincipals, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
         }
@@ -106869,6 +115412,9 @@ extension MonitorInstancesInput {
         try writer["DryRun"].write(value.dryRun)
         if !(value.instanceIds?.isEmpty ?? true) {
             try writer["InstanceId"].writeList(value.instanceIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "InstanceId", isFlattened: true)
+        }
+        if !(value.metricCategoryIds?.isEmpty ?? true) {
+            try writer["MetricCategoryId"].writeList(value.metricCategoryIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
         }
         try writer["Action"].write("MonitorInstances")
         try writer["Version"].write("2016-11-15")
@@ -107185,6 +115731,17 @@ extension RejectTransitGatewayPeeringAttachmentInput {
     }
 }
 
+extension RejectTransitGatewaySseConnectAttachmentInput {
+
+    static func write(value: RejectTransitGatewaySseConnectAttachmentInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        try writer["TransitGatewayAttachmentId"].write(value.transitGatewayAttachmentId)
+        try writer["Action"].write("RejectTransitGatewaySseConnectAttachment")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
 extension RejectTransitGatewayVpcAttachmentInput {
 
     static func write(value: RejectTransitGatewayVpcAttachmentInput?, to writer: SmithyFormURL.Writer) throws {
@@ -107202,6 +115759,9 @@ extension RejectVpcEndpointConnectionsInput {
         guard let value else { return }
         try writer["DryRun"].write(value.dryRun)
         try writer["ServiceId"].write(value.serviceId)
+        if !(value.transitGatewayAttachmentIds?.isEmpty ?? true) {
+            try writer["TransitGatewayAttachmentId"].writeList(value.transitGatewayAttachmentIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
         if !(value.vpcEndpointIds?.isEmpty ?? true) {
             try writer["VpcEndpointId"].writeList(value.vpcEndpointIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
         }
@@ -107990,6 +116550,9 @@ extension UnmonitorInstancesInput {
         if !(value.instanceIds?.isEmpty ?? true) {
             try writer["InstanceId"].writeList(value.instanceIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "InstanceId", isFlattened: true)
         }
+        if !(value.metricCategoryIds?.isEmpty ?? true) {
+            try writer["MetricCategoryId"].writeList(value.metricCategoryIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
         try writer["Action"].write("UnmonitorInstances")
         try writer["Version"].write("2016-11-15")
     }
@@ -108165,6 +116728,18 @@ extension AcceptTransitGatewayPeeringAttachmentOutput {
         let reader = responseReader
         var value = AcceptTransitGatewayPeeringAttachmentOutput()
         value.transitGatewayPeeringAttachment = try reader["transitGatewayPeeringAttachment"].readIfPresent(with: EC2ClientTypes.TransitGatewayPeeringAttachment.read(from:))
+        return value
+    }
+}
+
+extension AcceptTransitGatewaySseConnectAttachmentOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> AcceptTransitGatewaySseConnectAttachmentOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = AcceptTransitGatewaySseConnectAttachmentOutput()
+        value.transitGatewayAttachment = try reader["transitGatewayAttachment"].readIfPresent(with: EC2ClientTypes.TransitGatewayAttachment.read(from:))
         return value
     }
 }
@@ -108432,6 +117007,18 @@ extension AssociateIpamResourceDiscoveryOutput {
     }
 }
 
+extension AssociateKmsKeyIdOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> AssociateKmsKeyIdOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = AssociateKmsKeyIdOutput()
+        value.`return` = try reader["return"].readIfPresent()
+        return value
+    }
+}
+
 extension AssociateNatGatewayAddressOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> AssociateNatGatewayAddressOutput {
@@ -108441,6 +117028,19 @@ extension AssociateNatGatewayAddressOutput {
         var value = AssociateNatGatewayAddressOutput()
         value.natGatewayAddresses = try reader["natGatewayAddressSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.NatGatewayAddress.read(from:), memberNodeInfo: "item", isFlattened: false)
         value.natGatewayId = try reader["natGatewayId"].readIfPresent()
+        return value
+    }
+}
+
+extension AssociateNetworkingFlexCostAllocationPolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> AssociateNetworkingFlexCostAllocationPolicyOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = AssociateNetworkingFlexCostAllocationPolicyOutput()
+        value.fcaPolicyAssociationFailures = try reader["fcaPolicyAssociationFailures"].readListIfPresent(memberReadingClosure: EC2ClientTypes.FlexCostAllocationOperationFailure.read(from:), memberNodeInfo: "item", isFlattened: false)
+        value.fcaPolicyAssociations = try reader["fcaPolicyAssociations"].readListIfPresent(memberReadingClosure: EC2ClientTypes.FlexCostAllocationPolicyAssociationDescription.read(from:), memberNodeInfo: "item", isFlattened: false)
         return value
     }
 }
@@ -108624,12 +117224,15 @@ extension AttachVolumeOutput {
         var value = AttachVolumeOutput()
         value.associatedResource = try reader["associatedResource"].readIfPresent()
         value.attachTime = try reader["attachTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.availabilityZone = try reader["availabilityZone"].readIfPresent()
+        value.availabilityZoneId = try reader["availabilityZoneId"].readIfPresent()
         value.deleteOnTermination = try reader["deleteOnTermination"].readIfPresent()
         value.device = try reader["device"].readIfPresent()
         value.ebsCardIndex = try reader["ebsCardIndex"].readIfPresent()
         value.instanceId = try reader["instanceId"].readIfPresent()
         value.instanceOwningService = try reader["instanceOwningService"].readIfPresent()
         value.state = try reader["status"].readIfPresent()
+        value.trimState = try reader["trimState"].readIfPresent()
         value.volumeId = try reader["volumeId"].readIfPresent()
         return value
     }
@@ -109515,6 +118118,18 @@ extension CreateManagedPrefixListOutput {
     }
 }
 
+extension CreateMetricCategoryOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateMetricCategoryOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateMetricCategoryOutput()
+        value.metricCategory = try reader["metricCategory"].readIfPresent(with: EC2ClientTypes.MetricCategory.read(from:))
+        return value
+    }
+}
+
 extension CreateNatGatewayOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateNatGatewayOutput {
@@ -109545,6 +118160,21 @@ extension CreateNetworkAclEntryOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateNetworkAclEntryOutput {
         return CreateNetworkAclEntryOutput()
+    }
+}
+
+extension CreateNetworkingFlexCostAllocationPolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateNetworkingFlexCostAllocationPolicyOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateNetworkingFlexCostAllocationPolicyOutput()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.expectedEffectiveAt = try reader["expectedEffectiveAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.fcaPolicyArn = try reader["fcaPolicyArn"].readIfPresent()
+        value.fcaPolicyId = try reader["fcaPolicyId"].readIfPresent()
+        return value
     }
 }
 
@@ -109732,6 +118362,44 @@ extension CreateSecondaryNetworkOutput {
     }
 }
 
+extension CreateSecondaryNetworkAclOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateSecondaryNetworkAclOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateSecondaryNetworkAclOutput()
+        value.clientToken = try reader["clientToken"].readIfPresent()
+        value.secondaryNetworkAcl = try reader["secondaryNetworkAcl"].readIfPresent(with: EC2ClientTypes.SecondaryNetworkAcl.read(from:))
+        return value
+    }
+}
+
+extension CreateSecondaryNetworkAclAssociationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateSecondaryNetworkAclAssociationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateSecondaryNetworkAclAssociationOutput()
+        value.clientToken = try reader["clientToken"].readIfPresent()
+        value.secondaryNetworkAclAssociation = try reader["secondaryNetworkAclAssociation"].readIfPresent(with: EC2ClientTypes.SecondaryNetworkAclAssociation.read(from:))
+        return value
+    }
+}
+
+extension CreateSecondaryNetworkAclEntriesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateSecondaryNetworkAclEntriesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateSecondaryNetworkAclEntriesOutput()
+        value.secondaryNetworkAclEntries = try reader["secondaryNetworkAclEntrySet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.SecondaryNetworkAclEntry.read(from:), memberNodeInfo: "item", isFlattened: false)
+        return value
+    }
+}
+
 extension CreateSecondarySubnetOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateSecondarySubnetOutput {
@@ -109766,6 +118434,7 @@ extension CreateSnapshotOutput {
         let responseReader = try SmithyXML.Reader.from(data: data)
         let reader = responseReader
         var value = CreateSnapshotOutput()
+        value.associatedKmsKeys = try reader["associatedKmsKeySet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.AssociatedKmsKey.read(from:), memberNodeInfo: "item", isFlattened: false)
         value.availabilityZone = try reader["availabilityZone"].readIfPresent()
         value.completionDurationMinutes = try reader["completionDurationMinutes"].readIfPresent()
         value.completionTime = try reader["completionTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
@@ -109984,6 +118653,18 @@ extension CreateTransitGatewayMulticastDomainOutput {
     }
 }
 
+extension CreateTransitGatewayNetworkFunctionAttachmentOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateTransitGatewayNetworkFunctionAttachmentOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateTransitGatewayNetworkFunctionAttachmentOutput()
+        value.transitGatewayNetworkFunctionAttachment = try reader["transitGatewayNetworkFunctionAttachment"].readIfPresent(with: EC2ClientTypes.TransitGatewayNetworkFunctionAttachment.read(from:))
+        return value
+    }
+}
+
 extension CreateTransitGatewayPeeringAttachmentOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateTransitGatewayPeeringAttachmentOutput {
@@ -110128,6 +118809,82 @@ extension CreateVerifiedAccessTrustProviderOutput {
     }
 }
 
+extension CreateVirtualEdgeNetworkGatewayOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateVirtualEdgeNetworkGatewayOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateVirtualEdgeNetworkGatewayOutput()
+        value.clientToken = try reader["clientToken"].readIfPresent()
+        value.virtualEdgeNetworkGateway = try reader["virtualEdgeNetworkGateway"].readIfPresent(with: EC2ClientTypes.VirtualEdgeNetworkGateway.read(from:))
+        return value
+    }
+}
+
+extension CreateVirtualEdgeNetworkGatewayAllowedAdvertisementOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateVirtualEdgeNetworkGatewayAllowedAdvertisementOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateVirtualEdgeNetworkGatewayAllowedAdvertisementOutput()
+        value.virtualEdgeNetworkGatewayAllowedAdvertisement = try reader["virtualEdgeNetworkGatewayAllowedAdvertisement"].readIfPresent(with: EC2ClientTypes.VirtualEdgeNetworkGatewayAllowedAdvertisement.read(from:))
+        return value
+    }
+}
+
+extension CreateVirtualEdgeNetworkGatewayRoutesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateVirtualEdgeNetworkGatewayRoutesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateVirtualEdgeNetworkGatewayRoutesOutput()
+        value.virtualEdgeNetworkGatewayRoutes = try reader["virtualEdgeNetworkGatewayRouteSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.VirtualEdgeNetworkGatewayRoute.read(from:), memberNodeInfo: "item", isFlattened: false)
+        return value
+    }
+}
+
+extension CreateVirtualEdgeNetworkGatewayRouteTableOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateVirtualEdgeNetworkGatewayRouteTableOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateVirtualEdgeNetworkGatewayRouteTableOutput()
+        value.clientToken = try reader["clientToken"].readIfPresent()
+        value.virtualEdgeNetworkGatewayRouteTable = try reader["virtualEdgeNetworkGatewayRouteTable"].readIfPresent(with: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTable.read(from:))
+        return value
+    }
+}
+
+extension CreateVirtualEdgeNetworkGatewayRouteTableAssociationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateVirtualEdgeNetworkGatewayRouteTableAssociationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateVirtualEdgeNetworkGatewayRouteTableAssociationOutput()
+        value.clientToken = try reader["clientToken"].readIfPresent()
+        value.virtualEdgeNetworkGatewayRouteTableAssociation = try reader["virtualEdgeNetworkGatewayRouteTableAssociation"].readIfPresent(with: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociation.read(from:))
+        return value
+    }
+}
+
+extension CreateVirtualEdgeNetworkRouteServerPeerOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateVirtualEdgeNetworkRouteServerPeerOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateVirtualEdgeNetworkRouteServerPeerOutput()
+        value.clientToken = try reader["clientToken"].readIfPresent()
+        value.virtualEdgeNetworkRouteServerPeer = try reader["virtualEdgeNetworkRouteServerPeer"].readIfPresent(with: EC2ClientTypes.VirtualEdgeNetworkRouteServerPeer.read(from:))
+        return value
+    }
+}
+
 extension CreateVolumeOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateVolumeOutput {
@@ -110144,6 +118901,7 @@ extension CreateVolumeOutput {
         value.iops = try reader["iops"].readIfPresent()
         value.kmsKeyId = try reader["kmsKeyId"].readIfPresent()
         value.multiAttachEnabled = try reader["multiAttachEnabled"].readIfPresent()
+        value.multiAvailabilityZoneConfiguration = try reader["multiAvailabilityZoneConfiguration"].readIfPresent(with: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration.read(from:))
         value.`operator` = try reader["operator"].readIfPresent(with: EC2ClientTypes.OperatorResponse.read(from:))
         value.outpostArn = try reader["outpostArn"].readIfPresent()
         value.ownerId = try reader["ownerId"].readIfPresent()
@@ -110154,9 +118912,11 @@ extension CreateVolumeOutput {
         value.state = try reader["status"].readIfPresent()
         value.tags = try reader["tagSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.Tag.read(from:), memberNodeInfo: "item", isFlattened: false)
         value.throughput = try reader["throughput"].readIfPresent()
+        value.trimOnAttach = try reader["trimOnAttach"].readIfPresent()
         value.volumeArn = try reader["volumeArn"].readIfPresent()
         value.volumeId = try reader["volumeId"].readIfPresent()
         value.volumeInitializationRate = try reader["volumeInitializationRate"].readIfPresent()
+        value.volumePlacement = try reader["volumePlacement"].readIfPresent(with: EC2ClientTypes.VolumePlacementResponse.read(from:))
         value.volumeType = try reader["volumeType"].readIfPresent()
         return value
     }
@@ -110736,6 +119496,18 @@ extension DeleteManagedPrefixListOutput {
     }
 }
 
+extension DeleteMetricCategoryOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteMetricCategoryOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = DeleteMetricCategoryOutput()
+        value.metricCategoryId = try reader["metricCategoryId"].readIfPresent()
+        return value
+    }
+}
+
 extension DeleteNatGatewayOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteNatGatewayOutput {
@@ -110759,6 +119531,19 @@ extension DeleteNetworkAclEntryOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteNetworkAclEntryOutput {
         return DeleteNetworkAclEntryOutput()
+    }
+}
+
+extension DeleteNetworkingFlexCostAllocationPoliciesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteNetworkingFlexCostAllocationPoliciesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = DeleteNetworkingFlexCostAllocationPoliciesOutput()
+        value.failed = try reader["failed"].readListIfPresent(memberReadingClosure: EC2ClientTypes.FlexCostAllocationOperationFailure.read(from:), memberNodeInfo: "item", isFlattened: false)
+        value.successful = try reader["successful"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "item", isFlattened: false)
+        return value
     }
 }
 
@@ -110920,6 +119705,44 @@ extension DeleteSecondaryNetworkOutput {
         var value = DeleteSecondaryNetworkOutput()
         value.clientToken = try reader["clientToken"].readIfPresent()
         value.secondaryNetwork = try reader["secondaryNetwork"].readIfPresent(with: EC2ClientTypes.SecondaryNetwork.read(from:))
+        return value
+    }
+}
+
+extension DeleteSecondaryNetworkAclOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteSecondaryNetworkAclOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = DeleteSecondaryNetworkAclOutput()
+        value.clientToken = try reader["clientToken"].readIfPresent()
+        value.secondaryNetworkAcl = try reader["secondaryNetworkAcl"].readIfPresent(with: EC2ClientTypes.SecondaryNetworkAcl.read(from:))
+        return value
+    }
+}
+
+extension DeleteSecondaryNetworkAclAssociationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteSecondaryNetworkAclAssociationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = DeleteSecondaryNetworkAclAssociationOutput()
+        value.clientToken = try reader["clientToken"].readIfPresent()
+        value.secondaryNetworkAclAssociation = try reader["secondaryNetworkAclAssociation"].readIfPresent(with: EC2ClientTypes.SecondaryNetworkAclAssociation.read(from:))
+        return value
+    }
+}
+
+extension DeleteSecondaryNetworkAclEntriesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteSecondaryNetworkAclEntriesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = DeleteSecondaryNetworkAclEntriesOutput()
+        value.secondaryNetworkAclEntries = try reader["secondaryNetworkAclEntrySet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.SecondaryNetworkAclEntry.read(from:), memberNodeInfo: "item", isFlattened: false)
         return value
     }
 }
@@ -111122,6 +119945,18 @@ extension DeleteTransitGatewayMulticastDomainOutput {
     }
 }
 
+extension DeleteTransitGatewayNetworkFunctionAttachmentOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteTransitGatewayNetworkFunctionAttachmentOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = DeleteTransitGatewayNetworkFunctionAttachmentOutput()
+        value.transitGatewayNetworkFunctionAttachment = try reader["transitGatewayNetworkFunctionAttachment"].readIfPresent(with: EC2ClientTypes.TransitGatewayNetworkFunctionAttachment.read(from:))
+        return value
+    }
+}
+
 extension DeleteTransitGatewayPeeringAttachmentOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteTransitGatewayPeeringAttachmentOutput {
@@ -111262,6 +120097,82 @@ extension DeleteVerifiedAccessTrustProviderOutput {
         let reader = responseReader
         var value = DeleteVerifiedAccessTrustProviderOutput()
         value.verifiedAccessTrustProvider = try reader["verifiedAccessTrustProvider"].readIfPresent(with: EC2ClientTypes.VerifiedAccessTrustProvider.read(from:))
+        return value
+    }
+}
+
+extension DeleteVirtualEdgeNetworkGatewayOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteVirtualEdgeNetworkGatewayOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = DeleteVirtualEdgeNetworkGatewayOutput()
+        value.clientToken = try reader["clientToken"].readIfPresent()
+        value.virtualEdgeNetworkGateway = try reader["virtualEdgeNetworkGateway"].readIfPresent(with: EC2ClientTypes.VirtualEdgeNetworkGateway.read(from:))
+        return value
+    }
+}
+
+extension DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementOutput()
+        value.virtualEdgeNetworkGatewayAllowedAdvertisement = try reader["virtualEdgeNetworkGatewayAllowedAdvertisement"].readIfPresent(with: EC2ClientTypes.VirtualEdgeNetworkGatewayAllowedAdvertisement.read(from:))
+        return value
+    }
+}
+
+extension DeleteVirtualEdgeNetworkGatewayRoutesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteVirtualEdgeNetworkGatewayRoutesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = DeleteVirtualEdgeNetworkGatewayRoutesOutput()
+        value.virtualEdgeNetworkGatewayRoutes = try reader["virtualEdgeNetworkGatewayRouteSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.VirtualEdgeNetworkGatewayRoute.read(from:), memberNodeInfo: "item", isFlattened: false)
+        return value
+    }
+}
+
+extension DeleteVirtualEdgeNetworkGatewayRouteTableOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteVirtualEdgeNetworkGatewayRouteTableOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = DeleteVirtualEdgeNetworkGatewayRouteTableOutput()
+        value.clientToken = try reader["clientToken"].readIfPresent()
+        value.virtualEdgeNetworkGatewayRouteTable = try reader["virtualEdgeNetworkGatewayRouteTable"].readIfPresent(with: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTable.read(from:))
+        return value
+    }
+}
+
+extension DeleteVirtualEdgeNetworkGatewayRouteTableAssociationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteVirtualEdgeNetworkGatewayRouteTableAssociationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = DeleteVirtualEdgeNetworkGatewayRouteTableAssociationOutput()
+        value.clientToken = try reader["clientToken"].readIfPresent()
+        value.virtualEdgeNetworkGatewayRouteTableAssociation = try reader["virtualEdgeNetworkGatewayRouteTableAssociation"].readIfPresent(with: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociation.read(from:))
+        return value
+    }
+}
+
+extension DeleteVirtualEdgeNetworkRouteServerPeerOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteVirtualEdgeNetworkRouteServerPeerOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = DeleteVirtualEdgeNetworkRouteServerPeerOutput()
+        value.clientToken = try reader["clientToken"].readIfPresent()
+        value.virtualEdgeNetworkRouteServerPeer = try reader["virtualEdgeNetworkRouteServerPeer"].readIfPresent(with: EC2ClientTypes.VirtualEdgeNetworkRouteServerPeer.read(from:))
         return value
     }
 }
@@ -112829,6 +121740,19 @@ extension DescribeManagedPrefixListsOutput {
     }
 }
 
+extension DescribeMetricCategoriesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeMetricCategoriesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = DescribeMetricCategoriesOutput()
+        value.metricCategories = try reader["metricCategorySet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.MetricCategory.read(from:), memberNodeInfo: "item", isFlattened: false)
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
 extension DescribeMovingAddressesOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeMovingAddressesOutput {
@@ -112863,6 +121787,32 @@ extension DescribeNetworkAclsOutput {
         let reader = responseReader
         var value = DescribeNetworkAclsOutput()
         value.networkAcls = try reader["networkAclSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.NetworkAcl.read(from:), memberNodeInfo: "item", isFlattened: false)
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension DescribeNetworkingFlexCostAllocationPoliciesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeNetworkingFlexCostAllocationPoliciesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = DescribeNetworkingFlexCostAllocationPoliciesOutput()
+        value.flexCostAllocationPolicies = try reader["flexCostAllocationPolicies"].readListIfPresent(memberReadingClosure: EC2ClientTypes.FlexCostAllocationPolicyDescription.read(from:), memberNodeInfo: "item", isFlattened: false)
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension DescribeNetworkingFlexCostAllocationPolicyAssociationsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeNetworkingFlexCostAllocationPolicyAssociationsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = DescribeNetworkingFlexCostAllocationPolicyAssociationsOutput()
+        value.fcaPolicyAssociations = try reader["fcaPolicyAssociations"].readListIfPresent(memberReadingClosure: EC2ClientTypes.FlexCostAllocationPolicyAssociationDescription.read(from:), memberNodeInfo: "item", isFlattened: false)
         value.nextToken = try reader["nextToken"].readIfPresent()
         return value
     }
@@ -113189,6 +122139,45 @@ extension DescribeSecondaryInterfacesOutput {
         var value = DescribeSecondaryInterfacesOutput()
         value.nextToken = try reader["nextToken"].readIfPresent()
         value.secondaryInterfaces = try reader["secondaryInterfaceSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.SecondaryInterface.read(from:), memberNodeInfo: "item", isFlattened: false)
+        return value
+    }
+}
+
+extension DescribeSecondaryNetworkAclAssociationsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeSecondaryNetworkAclAssociationsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = DescribeSecondaryNetworkAclAssociationsOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.secondaryNetworkAclAssociations = try reader["secondaryNetworkAclAssociationSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.SecondaryNetworkAclAssociation.read(from:), memberNodeInfo: "item", isFlattened: false)
+        return value
+    }
+}
+
+extension DescribeSecondaryNetworkAclEntriesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeSecondaryNetworkAclEntriesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = DescribeSecondaryNetworkAclEntriesOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.secondaryNetworkAclEntries = try reader["secondaryNetworkAclEntrySet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.SecondaryNetworkAclEntry.read(from:), memberNodeInfo: "item", isFlattened: false)
+        return value
+    }
+}
+
+extension DescribeSecondaryNetworkAclsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeSecondaryNetworkAclsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = DescribeSecondaryNetworkAclsOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.secondaryNetworkAcls = try reader["secondaryNetworkAclSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.SecondaryNetworkAcl.read(from:), memberNodeInfo: "item", isFlattened: false)
         return value
     }
 }
@@ -113573,6 +122562,19 @@ extension DescribeTransitGatewayMulticastDomainsOutput {
     }
 }
 
+extension DescribeTransitGatewayNetworkFunctionAttachmentsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeTransitGatewayNetworkFunctionAttachmentsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = DescribeTransitGatewayNetworkFunctionAttachmentsOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.transitGatewayNetworkFunctionAttachments = try reader["transitGatewayNetworkFunctionAttachmentSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.TransitGatewayNetworkFunctionAttachment.read(from:), memberNodeInfo: "item", isFlattened: false)
+        return value
+    }
+}
+
 extension DescribeTransitGatewayPeeringAttachmentsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeTransitGatewayPeeringAttachmentsOutput {
@@ -113725,6 +122727,110 @@ extension DescribeVerifiedAccessTrustProvidersOutput {
         var value = DescribeVerifiedAccessTrustProvidersOutput()
         value.nextToken = try reader["nextToken"].readIfPresent()
         value.verifiedAccessTrustProviders = try reader["verifiedAccessTrustProviderSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.VerifiedAccessTrustProvider.read(from:), memberNodeInfo: "item", isFlattened: false)
+        return value
+    }
+}
+
+extension DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.virtualEdgeNetworkGatewayAllowedAdvertisements = try reader["virtualEdgeNetworkGatewayAllowedAdvertisementSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.VirtualEdgeNetworkGatewayAllowedAdvertisement.read(from:), memberNodeInfo: "item", isFlattened: false)
+        return value
+    }
+}
+
+extension DescribeVirtualEdgeNetworkGatewayRoutesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeVirtualEdgeNetworkGatewayRoutesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = DescribeVirtualEdgeNetworkGatewayRoutesOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.virtualEdgeNetworkGatewayRoutes = try reader["virtualEdgeNetworkGatewayRouteSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.VirtualEdgeNetworkGatewayRoute.read(from:), memberNodeInfo: "item", isFlattened: false)
+        return value
+    }
+}
+
+extension DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.virtualEdgeNetworkGatewayRouteTableAssociations = try reader["virtualEdgeNetworkGatewayRouteTableAssociationSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociation.read(from:), memberNodeInfo: "item", isFlattened: false)
+        return value
+    }
+}
+
+extension DescribeVirtualEdgeNetworkGatewayRouteTableFibOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeVirtualEdgeNetworkGatewayRouteTableFibOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = DescribeVirtualEdgeNetworkGatewayRouteTableFibOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.virtualEdgeNetworkGatewayRoutes = try reader["virtualEdgeNetworkGatewayRouteSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteFibEntry.read(from:), memberNodeInfo: "item", isFlattened: false)
+        return value
+    }
+}
+
+extension DescribeVirtualEdgeNetworkGatewayRouteTableRibOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeVirtualEdgeNetworkGatewayRouteTableRibOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = DescribeVirtualEdgeNetworkGatewayRouteTableRibOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.virtualEdgeNetworkGatewayRoutes = try reader["virtualEdgeNetworkGatewayRouteSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteRibEntry.read(from:), memberNodeInfo: "item", isFlattened: false)
+        return value
+    }
+}
+
+extension DescribeVirtualEdgeNetworkGatewayRouteTablesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeVirtualEdgeNetworkGatewayRouteTablesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = DescribeVirtualEdgeNetworkGatewayRouteTablesOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.virtualEdgeNetworkGatewayRouteTables = try reader["virtualEdgeNetworkGatewayRouteTableSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTable.read(from:), memberNodeInfo: "item", isFlattened: false)
+        return value
+    }
+}
+
+extension DescribeVirtualEdgeNetworkGatewaysOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeVirtualEdgeNetworkGatewaysOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = DescribeVirtualEdgeNetworkGatewaysOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.virtualEdgeNetworkGateways = try reader["virtualEdgeNetworkGatewaySet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.VirtualEdgeNetworkGateway.read(from:), memberNodeInfo: "item", isFlattened: false)
+        return value
+    }
+}
+
+extension DescribeVirtualEdgeNetworkRouteServerPeersOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeVirtualEdgeNetworkRouteServerPeersOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = DescribeVirtualEdgeNetworkRouteServerPeersOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.virtualEdgeNetworkRouteServerPeers = try reader["virtualEdgeNetworkRouteServerPeerSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.VirtualEdgeNetworkRouteServerPeer.read(from:), memberNodeInfo: "item", isFlattened: false)
         return value
     }
 }
@@ -114075,12 +123181,15 @@ extension DetachVolumeOutput {
         var value = DetachVolumeOutput()
         value.associatedResource = try reader["associatedResource"].readIfPresent()
         value.attachTime = try reader["attachTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.availabilityZone = try reader["availabilityZone"].readIfPresent()
+        value.availabilityZoneId = try reader["availabilityZoneId"].readIfPresent()
         value.deleteOnTermination = try reader["deleteOnTermination"].readIfPresent()
         value.device = try reader["device"].readIfPresent()
         value.ebsCardIndex = try reader["ebsCardIndex"].readIfPresent()
         value.instanceId = try reader["instanceId"].readIfPresent()
         value.instanceOwningService = try reader["instanceOwningService"].readIfPresent()
         value.state = try reader["status"].readIfPresent()
+        value.trimState = try reader["trimState"].readIfPresent()
         value.volumeId = try reader["volumeId"].readIfPresent()
         return value
     }
@@ -114138,6 +123247,30 @@ extension DisableAwsNetworkPerformanceMetricSubscriptionOutput {
         let reader = responseReader
         var value = DisableAwsNetworkPerformanceMetricSubscriptionOutput()
         value.output = try reader["output"].readIfPresent()
+        return value
+    }
+}
+
+extension DisableAwsOrganizationsFeatureOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DisableAwsOrganizationsFeatureOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = DisableAwsOrganizationsFeatureOutput()
+        value.`return` = try reader["return"].readIfPresent()
+        return value
+    }
+}
+
+extension DisableAwsOrganizationsManagementOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DisableAwsOrganizationsManagementOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = DisableAwsOrganizationsManagementOutput()
+        value.`return` = try reader["return"].readIfPresent()
         return value
     }
 }
@@ -114468,6 +123601,18 @@ extension DisassociateIpamResourceDiscoveryOutput {
     }
 }
 
+extension DisassociateKmsKeyIdOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DisassociateKmsKeyIdOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = DisassociateKmsKeyIdOutput()
+        value.`return` = try reader["return"].readIfPresent()
+        return value
+    }
+}
+
 extension DisassociateNatGatewayAddressOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DisassociateNatGatewayAddressOutput {
@@ -114477,6 +123622,19 @@ extension DisassociateNatGatewayAddressOutput {
         var value = DisassociateNatGatewayAddressOutput()
         value.natGatewayAddresses = try reader["natGatewayAddressSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.NatGatewayAddress.read(from:), memberNodeInfo: "item", isFlattened: false)
         value.natGatewayId = try reader["natGatewayId"].readIfPresent()
+        return value
+    }
+}
+
+extension DisassociateNetworkingFlexCostAllocationPolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DisassociateNetworkingFlexCostAllocationPolicyOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = DisassociateNetworkingFlexCostAllocationPolicyOutput()
+        value.fcaPolicyDisassociationFailures = try reader["fcaPolicyDisassociationFailures"].readListIfPresent(memberReadingClosure: EC2ClientTypes.FlexCostAllocationOperationFailure.read(from:), memberNodeInfo: "item", isFlattened: false)
+        value.fcaPolicyDisassociations = try reader["fcaPolicyDisassociations"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "item", isFlattened: false)
         return value
     }
 }
@@ -114633,6 +123791,30 @@ extension EnableAwsNetworkPerformanceMetricSubscriptionOutput {
         let reader = responseReader
         var value = EnableAwsNetworkPerformanceMetricSubscriptionOutput()
         value.output = try reader["output"].readIfPresent()
+        return value
+    }
+}
+
+extension EnableAwsOrganizationsFeatureOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> EnableAwsOrganizationsFeatureOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = EnableAwsOrganizationsFeatureOutput()
+        value.`return` = try reader["return"].readIfPresent()
+        return value
+    }
+}
+
+extension EnableAwsOrganizationsManagementOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> EnableAwsOrganizationsManagementOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = EnableAwsOrganizationsManagementOutput()
+        value.`return` = try reader["return"].readIfPresent()
         return value
     }
 }
@@ -114964,6 +124146,18 @@ extension ExportVerifiedAccessInstanceClientConfigurationOutput {
     }
 }
 
+extension FailoverVolumesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> FailoverVolumesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = FailoverVolumesOutput()
+        value.volumeFailovers = try reader["volumeFailoverSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.VolumeFailoverInfo.read(from:), memberNodeInfo: "item", isFlattened: false)
+        return value
+    }
+}
+
 extension GetActiveVpnTunnelStatusOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetActiveVpnTunnelStatusOutput {
@@ -115028,6 +124222,19 @@ extension GetAwsNetworkPerformanceDataOutput {
     }
 }
 
+extension GetAwsOrganizationsFeatureStateOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetAwsOrganizationsFeatureStateOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetAwsOrganizationsFeatureStateOutput()
+        value.feature = try reader["feature"].readIfPresent()
+        value.state = try reader["state"].readIfPresent()
+        return value
+    }
+}
+
 extension GetCapacityManagerAttributesOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetCapacityManagerAttributesOutput {
@@ -115081,6 +124288,19 @@ extension GetCapacityManagerMonitoredTagKeysOutput {
         var value = GetCapacityManagerMonitoredTagKeysOutput()
         value.capacityManagerTagKeys = try reader["capacityManagerTagKeySet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.CapacityManagerMonitoredTagKey.read(from:), memberNodeInfo: "item", isFlattened: false)
         value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension GetCapacityManagerSupportabilityScoresOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetCapacityManagerSupportabilityScoresOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetCapacityManagerSupportabilityScoresOutput()
+        value.aggregateScore = try reader["aggregateScore"].readIfPresent()
+        value.capacityManagerSupportabilityScores = try reader["capacityManagerSupportabilityScoreSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.CapacityManagerSupportabilityScore.read(from:), memberNodeInfo: "item", isFlattened: false)
         return value
     }
 }
@@ -115296,6 +124516,19 @@ extension GetImageBlockPublicAccessStateOutput {
         var value = GetImageBlockPublicAccessStateOutput()
         value.imageBlockPublicAccessState = try reader["imageBlockPublicAccessState"].readIfPresent()
         value.managedBy = try reader["managedBy"].readIfPresent()
+        return value
+    }
+}
+
+extension GetImageFindingsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetImageFindingsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetImageFindingsOutput()
+        value.imageFindings = try reader["imageFindingSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.ImageFinding.read(from:), memberNodeInfo: "item", isFlattened: false)
+        value.nextToken = try reader["nextToken"].readIfPresent()
         return value
     }
 }
@@ -115648,6 +124881,18 @@ extension GetManagedResourceVisibilityOutput {
         let reader = responseReader
         var value = GetManagedResourceVisibilityOutput()
         value.visibility = try reader["visibility"].readIfPresent(with: EC2ClientTypes.ManagedResourceVisibilitySettings.read(from:))
+        return value
+    }
+}
+
+extension GetNetworkingFlexCostAllocationPolicyVersionsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetNetworkingFlexCostAllocationPolicyVersionsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetNetworkingFlexCostAllocationPolicyVersionsOutput()
+        value.fcaPolicyVersions = try reader["fcaPolicyVersions"].readListIfPresent(memberReadingClosure: EC2ClientTypes.FlexCostAllocationPolicyVersion.read(from:), memberNodeInfo: "item", isFlattened: false)
         return value
     }
 }
@@ -116676,6 +125921,33 @@ extension ModifyManagedResourceVisibilityOutput {
     }
 }
 
+extension ModifyMetricCategoryOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ModifyMetricCategoryOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = ModifyMetricCategoryOutput()
+        value.metricCategory = try reader["metricCategory"].readIfPresent(with: EC2ClientTypes.MetricCategory.read(from:))
+        return value
+    }
+}
+
+extension ModifyNetworkingFlexCostAllocationPolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ModifyNetworkingFlexCostAllocationPolicyOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = ModifyNetworkingFlexCostAllocationPolicyOutput()
+        value.fcaPolicyId = try reader["fcaPolicyId"].readIfPresent()
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.version = try reader["version"].readIfPresent()
+        value.versionExpectedEffectiveAt = try reader["versionExpectedEffectiveAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
 extension ModifyNetworkInterfaceAttributeOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ModifyNetworkInterfaceAttributeOutput {
@@ -116853,6 +126125,30 @@ extension ModifyTransitGatewayMeteringPolicyOutput {
         let reader = responseReader
         var value = ModifyTransitGatewayMeteringPolicyOutput()
         value.transitGatewayMeteringPolicy = try reader["transitGatewayMeteringPolicy"].readIfPresent(with: EC2ClientTypes.TransitGatewayMeteringPolicy.read(from:))
+        return value
+    }
+}
+
+extension ModifyTransitGatewayNetworkFunctionAttachmentOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ModifyTransitGatewayNetworkFunctionAttachmentOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = ModifyTransitGatewayNetworkFunctionAttachmentOutput()
+        value.transitGatewayNetworkFunctionAttachment = try reader["transitGatewayNetworkFunctionAttachment"].readIfPresent(with: EC2ClientTypes.TransitGatewayNetworkFunctionAttachment.read(from:))
+        return value
+    }
+}
+
+extension ModifyTransitGatewayPeeringAttachmentOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ModifyTransitGatewayPeeringAttachmentOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = ModifyTransitGatewayPeeringAttachmentOutput()
+        value.transitGatewayPeeringAttachment = try reader["transitGatewayPeeringAttachment"].readIfPresent(with: EC2ClientTypes.TransitGatewayPeeringAttachment.read(from:))
         return value
     }
 }
@@ -117299,6 +126595,7 @@ extension PurchaseCapacityBlockOutput {
         var value = PurchaseCapacityBlockOutput()
         value.capacityBlocks = try reader["capacityBlockSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.CapacityBlock.read(from:), memberNodeInfo: "item", isFlattened: false)
         value.capacityReservation = try reader["capacityReservation"].readIfPresent(with: EC2ClientTypes.CapacityReservation.read(from:))
+        value.capacityReservations = try reader["capacityReservationSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.CapacityReservation.read(from:), memberNodeInfo: "item", isFlattened: false)
         return value
     }
 }
@@ -117454,6 +126751,18 @@ extension RejectTransitGatewayPeeringAttachmentOutput {
         let reader = responseReader
         var value = RejectTransitGatewayPeeringAttachmentOutput()
         value.transitGatewayPeeringAttachment = try reader["transitGatewayPeeringAttachment"].readIfPresent(with: EC2ClientTypes.TransitGatewayPeeringAttachment.read(from:))
+        return value
+    }
+}
+
+extension RejectTransitGatewaySseConnectAttachmentOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> RejectTransitGatewaySseConnectAttachmentOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = RejectTransitGatewaySseConnectAttachmentOutput()
+        value.transitGatewayAttachment = try reader["transitGatewayAttachment"].readIfPresent(with: EC2ClientTypes.TransitGatewayAttachment.read(from:))
         return value
     }
 }
@@ -118245,6 +127554,19 @@ enum AcceptTransitGatewayPeeringAttachmentOutputError {
     }
 }
 
+enum AcceptTransitGatewaySseConnectAttachmentOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum AcceptTransitGatewayVpcAttachmentOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -118518,7 +127840,33 @@ enum AssociateIpamResourceDiscoveryOutputError {
     }
 }
 
+enum AssociateKmsKeyIdOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum AssociateNatGatewayAddressOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum AssociateNetworkingFlexCostAllocationPolicyOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
@@ -119649,6 +128997,19 @@ enum CreateManagedPrefixListOutputError {
     }
 }
 
+enum CreateMetricCategoryOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum CreateNatGatewayOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -119676,6 +129037,19 @@ enum CreateNetworkAclOutputError {
 }
 
 enum CreateNetworkAclEntryOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateNetworkingFlexCostAllocationPolicyOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
@@ -119871,6 +129245,45 @@ enum CreateRouteTableOutputError {
 }
 
 enum CreateSecondaryNetworkOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateSecondaryNetworkAclOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateSecondaryNetworkAclAssociationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateSecondaryNetworkAclEntriesOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
@@ -120130,6 +129543,19 @@ enum CreateTransitGatewayMulticastDomainOutputError {
     }
 }
 
+enum CreateTransitGatewayNetworkFunctionAttachmentOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum CreateTransitGatewayPeeringAttachmentOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -120274,6 +129700,84 @@ enum CreateVerifiedAccessInstanceOutputError {
 }
 
 enum CreateVerifiedAccessTrustProviderOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateVirtualEdgeNetworkGatewayOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateVirtualEdgeNetworkGatewayAllowedAdvertisementOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateVirtualEdgeNetworkGatewayRoutesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateVirtualEdgeNetworkGatewayRouteTableOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateVirtualEdgeNetworkGatewayRouteTableAssociationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateVirtualEdgeNetworkRouteServerPeerOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
@@ -120936,6 +130440,19 @@ enum DeleteManagedPrefixListOutputError {
     }
 }
 
+enum DeleteMetricCategoryOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DeleteNatGatewayOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -120963,6 +130480,19 @@ enum DeleteNetworkAclOutputError {
 }
 
 enum DeleteNetworkAclEntryOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteNetworkingFlexCostAllocationPoliciesOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
@@ -121158,6 +130688,45 @@ enum DeleteRouteTableOutputError {
 }
 
 enum DeleteSecondaryNetworkOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteSecondaryNetworkAclOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteSecondaryNetworkAclAssociationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteSecondaryNetworkAclEntriesOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
@@ -121404,6 +130973,19 @@ enum DeleteTransitGatewayMulticastDomainOutputError {
     }
 }
 
+enum DeleteTransitGatewayNetworkFunctionAttachmentOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DeleteTransitGatewayPeeringAttachmentOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -121548,6 +131130,84 @@ enum DeleteVerifiedAccessInstanceOutputError {
 }
 
 enum DeleteVerifiedAccessTrustProviderOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteVirtualEdgeNetworkGatewayOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteVirtualEdgeNetworkGatewayRoutesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteVirtualEdgeNetworkGatewayRouteTableOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteVirtualEdgeNetworkGatewayRouteTableAssociationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteVirtualEdgeNetworkRouteServerPeerOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
@@ -123146,6 +132806,19 @@ enum DescribeManagedPrefixListsOutputError {
     }
 }
 
+enum DescribeMetricCategoriesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DescribeMovingAddressesOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -123173,6 +132846,32 @@ enum DescribeNatGatewaysOutputError {
 }
 
 enum DescribeNetworkAclsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DescribeNetworkingFlexCostAllocationPoliciesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DescribeNetworkingFlexCostAllocationPolicyAssociationsOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
@@ -123498,6 +133197,45 @@ enum DescribeScheduledInstancesOutputError {
 }
 
 enum DescribeSecondaryInterfacesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DescribeSecondaryNetworkAclAssociationsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DescribeSecondaryNetworkAclEntriesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DescribeSecondaryNetworkAclsOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
@@ -123887,6 +133625,19 @@ enum DescribeTransitGatewayMulticastDomainsOutputError {
     }
 }
 
+enum DescribeTransitGatewayNetworkFunctionAttachmentsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DescribeTransitGatewayPeeringAttachmentsOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -124031,6 +133782,110 @@ enum DescribeVerifiedAccessInstancesOutputError {
 }
 
 enum DescribeVerifiedAccessTrustProvidersOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DescribeVirtualEdgeNetworkGatewayRoutesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DescribeVirtualEdgeNetworkGatewayRouteTableFibOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DescribeVirtualEdgeNetworkGatewayRouteTableRibOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DescribeVirtualEdgeNetworkGatewayRouteTablesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DescribeVirtualEdgeNetworkGatewaysOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DescribeVirtualEdgeNetworkRouteServerPeersOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
@@ -124472,6 +134327,32 @@ enum DisableAwsNetworkPerformanceMetricSubscriptionOutputError {
     }
 }
 
+enum DisableAwsOrganizationsFeatureOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DisableAwsOrganizationsManagementOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DisableCapacityManagerOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -124823,7 +134704,33 @@ enum DisassociateIpamResourceDiscoveryOutputError {
     }
 }
 
+enum DisassociateKmsKeyIdOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DisassociateNatGatewayAddressOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DisassociateNetworkingFlexCostAllocationPolicyOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
@@ -124993,6 +134900,32 @@ enum EnableApplicationStatusCheckSuppressionOutputError {
 }
 
 enum EnableAwsNetworkPerformanceMetricSubscriptionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum EnableAwsOrganizationsFeatureOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum EnableAwsOrganizationsManagementOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
@@ -125343,6 +135276,19 @@ enum ExportVerifiedAccessInstanceClientConfigurationOutputError {
     }
 }
 
+enum FailoverVolumesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum GetActiveVpnTunnelStatusOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -125408,6 +135354,19 @@ enum GetAwsNetworkPerformanceDataOutputError {
     }
 }
 
+enum GetAwsOrganizationsFeatureStateOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum GetCapacityManagerAttributesOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -125448,6 +135407,19 @@ enum GetCapacityManagerMetricDimensionsOutputError {
 }
 
 enum GetCapacityManagerMonitoredTagKeysOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetCapacityManagerSupportabilityScoresOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
@@ -125643,6 +135615,19 @@ enum GetImageAncestryOutputError {
 }
 
 enum GetImageBlockPublicAccessStateOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetImageFindingsOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
@@ -125994,6 +135979,19 @@ enum GetManagedPrefixListEntriesOutputError {
 }
 
 enum GetManagedResourceVisibilityOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetNetworkingFlexCostAllocationPolicyVersionsOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
@@ -127046,6 +137044,32 @@ enum ModifyManagedResourceVisibilityOutputError {
     }
 }
 
+enum ModifyMetricCategoryOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ModifyNetworkingFlexCostAllocationPolicyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum ModifyNetworkInterfaceAttributeOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -127242,6 +137266,32 @@ enum ModifyTransitGatewayAttachmentNatConfigurationOutputError {
 }
 
 enum ModifyTransitGatewayMeteringPolicyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ModifyTransitGatewayNetworkFunctionAttachmentOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ModifyTransitGatewayPeeringAttachmentOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
@@ -127892,6 +137942,19 @@ enum RejectTransitGatewayMulticastDomainAssociationsOutputError {
 }
 
 enum RejectTransitGatewayPeeringAttachmentOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum RejectTransitGatewaySseConnectAttachmentOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
@@ -128708,6 +138771,14 @@ extension EC2ClientTypes.AcceleratorCountRequest {
         try writer["Max"].write(value.max)
         try writer["Min"].write(value.min)
     }
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.AcceleratorCountRequest {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.AcceleratorCountRequest()
+        value.min = try reader["Min"].readIfPresent()
+        value.max = try reader["Max"].readIfPresent()
+        return value
+    }
 }
 
 extension EC2ClientTypes.AcceleratorTotalMemoryMiB {
@@ -128733,6 +138804,14 @@ extension EC2ClientTypes.AcceleratorTotalMemoryMiBRequest {
         guard let value else { return }
         try writer["Max"].write(value.max)
         try writer["Min"].write(value.min)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.AcceleratorTotalMemoryMiBRequest {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.AcceleratorTotalMemoryMiBRequest()
+        value.min = try reader["Min"].readIfPresent()
+        value.max = try reader["Max"].readIfPresent()
+        return value
     }
 }
 
@@ -128821,6 +138900,8 @@ extension EC2ClientTypes.AccountVpcEncryptionControlExclusions {
         value.lambda = try reader["lambda"].readIfPresent()
         value.vpcLattice = try reader["vpcLattice"].readIfPresent()
         value.elasticFileSystem = try reader["elasticFileSystem"].readIfPresent()
+        value.globalAccelerator = try reader["globalAccelerator"].readIfPresent()
+        value.apiGatewayV2 = try reader["apiGatewayV2"].readIfPresent()
         return value
     }
 }
@@ -128834,6 +138915,17 @@ extension EC2ClientTypes.ActiveInstance {
         value.instanceType = try reader["instanceType"].readIfPresent()
         value.spotInstanceRequestId = try reader["spotInstanceRequestId"].readIfPresent()
         value.instanceHealth = try reader["instanceHealth"].readIfPresent()
+        return value
+    }
+}
+
+extension EC2ClientTypes.ActiveVpnTunnelAdditionalKeyExchange {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.ActiveVpnTunnelAdditionalKeyExchange {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.ActiveVpnTunnelAdditionalKeyExchange()
+        value.additionalKeyExchangeRound = try reader["additionalKeyExchangeRound"].readIfPresent()
+        value.keyExchangeMethod = try reader["keyExchangeMethod"].readIfPresent()
         return value
     }
 }
@@ -128852,6 +138944,8 @@ extension EC2ClientTypes.ActiveVpnTunnelStatus {
         value.ikeVersion = try reader["ikeVersion"].readIfPresent()
         value.provisioningStatus = try reader["provisioningStatus"].readIfPresent()
         value.provisioningStatusReason = try reader["provisioningStatusReason"].readIfPresent()
+        value.phase1AdditionalKeyExchanges = try reader["phase1AdditionalKeyExchangeSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.ActiveVpnTunnelAdditionalKeyExchange.read(from:), memberNodeInfo: "item", isFlattened: false)
+        value.phase2AdditionalKeyExchanges = try reader["phase2AdditionalKeyExchangeSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.ActiveVpnTunnelAdditionalKeyExchange.read(from:), memberNodeInfo: "item", isFlattened: false)
         return value
     }
 }
@@ -128865,6 +138959,7 @@ extension EC2ClientTypes.AddedPrincipal {
         value.principal = try reader["principal"].readIfPresent()
         value.servicePermissionId = try reader["servicePermissionId"].readIfPresent()
         value.serviceId = try reader["serviceId"].readIfPresent()
+        value.permissionType = try reader["permissionType"].readIfPresent()
         return value
     }
 }
@@ -128899,6 +138994,24 @@ extension EC2ClientTypes.AdditionalDetail {
         value.serviceName = try reader["serviceName"].readIfPresent()
         value.loadBalancers = try reader["loadBalancerSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.AnalysisComponent.read(from:), memberNodeInfo: "item", isFlattened: false)
         return value
+    }
+}
+
+extension EC2ClientTypes.AdditionalKeyExchangeMethodsListValue {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.AdditionalKeyExchangeMethodsListValue {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.AdditionalKeyExchangeMethodsListValue()
+        value.value = try reader["value"].readIfPresent()
+        return value
+    }
+}
+
+extension EC2ClientTypes.AdditionalKeyExchangeMethodsRequestListValue {
+
+    static func write(value: EC2ClientTypes.AdditionalKeyExchangeMethodsRequestListValue?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Value"].write(value.value)
     }
 }
 
@@ -128974,6 +139087,7 @@ extension EC2ClientTypes.AllowedPrincipal {
         value.servicePermissionId = try reader["servicePermissionId"].readIfPresent()
         value.tags = try reader["tagSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.Tag.read(from:), memberNodeInfo: "item", isFlattened: false)
         value.serviceId = try reader["serviceId"].readIfPresent()
+        value.permissionType = try reader["permissionType"].readIfPresent()
         return value
     }
 }
@@ -129247,6 +139361,16 @@ extension EC2ClientTypes.AssignedPrivateIpAddress {
     }
 }
 
+extension EC2ClientTypes.AssociatedKmsKey {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.AssociatedKmsKey {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.AssociatedKmsKey()
+        value.kmsKeyId = try reader["kmsKeyId"].readIfPresent()
+        return value
+    }
+}
+
 extension EC2ClientTypes.AssociatedRole {
 
     static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.AssociatedRole {
@@ -129473,6 +139597,14 @@ extension EC2ClientTypes.BaselineEbsBandwidthMbpsRequest {
         try writer["Max"].write(value.max)
         try writer["Min"].write(value.min)
     }
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.BaselineEbsBandwidthMbpsRequest {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.BaselineEbsBandwidthMbpsRequest()
+        value.min = try reader["Min"].readIfPresent()
+        value.max = try reader["Max"].readIfPresent()
+        return value
+    }
 }
 
 extension EC2ClientTypes.BaselinePerformanceFactors {
@@ -129495,6 +139627,13 @@ extension EC2ClientTypes.BaselinePerformanceFactorsRequest {
     static func write(value: EC2ClientTypes.BaselinePerformanceFactorsRequest?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
         try writer["Cpu"].write(value.cpu, with: EC2ClientTypes.CpuPerformanceFactorRequest.write(value:to:))
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.BaselinePerformanceFactorsRequest {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.BaselinePerformanceFactorsRequest()
+        value.cpu = try reader["Cpu"].readIfPresent(with: EC2ClientTypes.CpuPerformanceFactorRequest.read(from:))
+        return value
     }
 }
 
@@ -129758,6 +139897,14 @@ extension EC2ClientTypes.CapacityBlockExtensionOffering {
     }
 }
 
+extension EC2ClientTypes.CapacityBlockInstanceTypePreference {
+
+    static func write(value: EC2ClientTypes.CapacityBlockInstanceTypePreference?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["InstanceType"].write(value.instanceType)
+    }
+}
+
 extension EC2ClientTypes.CapacityBlockOffering {
 
     static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.CapacityBlockOffering {
@@ -129776,6 +139923,27 @@ extension EC2ClientTypes.CapacityBlockOffering {
         value.ultraserverType = try reader["ultraserverType"].readIfPresent()
         value.ultraserverCount = try reader["ultraserverCount"].readIfPresent()
         value.capacityBlockDurationMinutes = try reader["capacityBlockDurationMinutes"].readIfPresent()
+        value.zoneType = try reader["zoneType"].readIfPresent()
+        value.capacityBlockOfferingSegments = try reader["capacityBlockOfferingSegmentSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.CapacityBlockOfferingSegment.read(from:), memberNodeInfo: "item", isFlattened: false)
+        return value
+    }
+}
+
+extension EC2ClientTypes.CapacityBlockOfferingSegment {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.CapacityBlockOfferingSegment {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.CapacityBlockOfferingSegment()
+        value.instanceType = try reader["instanceType"].readIfPresent()
+        value.availabilityZone = try reader["availabilityZone"].readIfPresent()
+        value.availabilityZoneId = try reader["availabilityZoneId"].readIfPresent()
+        value.instanceCount = try reader["instanceCount"].readIfPresent()
+        value.startDate = try reader["startDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.endDate = try reader["endDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.capacityBlockDurationHours = try reader["capacityBlockDurationHours"].readIfPresent()
+        value.capacityBlockDurationMinutes = try reader["capacityBlockDurationMinutes"].readIfPresent()
+        value.upfrontFee = try reader["upfrontFee"].readIfPresent()
+        value.currencyCode = try reader["currencyCode"].readIfPresent()
         value.zoneType = try reader["zoneType"].readIfPresent()
         return value
     }
@@ -129862,6 +140030,18 @@ extension EC2ClientTypes.CapacityManagerMonitoredTagKey {
         value.statusMessage = try reader["statusMessage"].readIfPresent()
         value.capacityManagerProvided = try reader["capacityManagerProvided"].readIfPresent()
         value.earliestDatapointTimestamp = try reader["earliestDatapointTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension EC2ClientTypes.CapacityManagerSupportabilityScore {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.CapacityManagerSupportabilityScore {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.CapacityManagerSupportabilityScore()
+        value.instanceType = try reader["instanceType"].readIfPresent()
+        value.availabilityZoneId = try reader["availabilityZoneId"].readIfPresent()
+        value.score = try reader["score"].readIfPresent()
         return value
     }
 }
@@ -130008,6 +140188,9 @@ extension EC2ClientTypes.CapacityReservationFleet {
         value.instanceMatchCriteria = try reader["instanceMatchCriteria"].readIfPresent()
         value.allocationStrategy = try reader["allocationStrategy"].readIfPresent()
         value.instanceTypeSpecifications = try reader["instanceTypeSpecificationSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.FleetCapacityReservation.read(from:), memberNodeInfo: "item", isFlattened: false)
+        value.instanceRequirements = try reader["instanceRequirements"].readIfPresent(with: EC2ClientTypes.InstanceRequirementsRequest.read(from:))
+        value.availabilityZone = try reader["availabilityZone"].readIfPresent()
+        value.availabilityZoneId = try reader["availabilityZoneId"].readIfPresent()
         value.tags = try reader["tagSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.Tag.read(from:), memberNodeInfo: "item", isFlattened: false)
         return value
     }
@@ -130751,6 +140934,13 @@ extension EC2ClientTypes.CpuPerformanceFactorRequest {
             try writer["Reference"].writeList(value.references, memberWritingClosure: EC2ClientTypes.PerformanceFactorReferenceRequest.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
         }
     }
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.CpuPerformanceFactorRequest {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.CpuPerformanceFactorRequest()
+        value.references = try reader["Reference"].readListIfPresent(memberReadingClosure: EC2ClientTypes.PerformanceFactorReferenceRequest.read(from:), memberNodeInfo: "item", isFlattened: false)
+        return value
+    }
 }
 
 extension EC2ClientTypes.CreateFleetError {
@@ -130783,6 +140973,15 @@ extension EC2ClientTypes.CreateFleetInstance {
     }
 }
 
+extension EC2ClientTypes.CreatePeeringConnectionOptionsRequest {
+
+    static func write(value: EC2ClientTypes.CreatePeeringConnectionOptionsRequest?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["AllowMultipathResilience"].write(value.allowMultipathResilience)
+        try writer["MultipathResilienceMode"].write(value.multipathResilienceMode)
+    }
+}
+
 extension EC2ClientTypes.CreateTransitGatewayConnectRequestOptions {
 
     static func write(value: EC2ClientTypes.CreateTransitGatewayConnectRequestOptions?, to writer: SmithyFormURL.Writer) throws {
@@ -130805,7 +141004,9 @@ extension EC2ClientTypes.CreateTransitGatewayPeeringAttachmentRequestOptions {
 
     static func write(value: EC2ClientTypes.CreateTransitGatewayPeeringAttachmentRequestOptions?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
+        try writer["AllowMultipathResilience"].write(value.allowMultipathResilience)
         try writer["DynamicRouting"].write(value.dynamicRouting)
+        try writer["MultipathResilienceMode"].write(value.multipathResilienceMode)
     }
 }
 
@@ -131543,10 +141744,12 @@ extension EC2ClientTypes.EbsBlockDevice {
         try writer["Encrypted"].write(value.encrypted)
         try writer["Iops"].write(value.iops)
         try writer["KmsKeyId"].write(value.kmsKeyId)
+        try writer["MultiAvailabilityZoneConfiguration"].write(value.multiAvailabilityZoneConfiguration, with: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration.write(value:to:))
         try writer["OutpostArn"].write(value.outpostArn)
         try writer["SnapshotId"].write(value.snapshotId)
         try writer["Throughput"].write(value.throughput)
         try writer["VolumeInitializationRate"].write(value.volumeInitializationRate)
+        try writer["VolumePlacement"].write(value.volumePlacement, with: EC2ClientTypes.VolumePlacement.write(value:to:))
         try writer["VolumeSize"].write(value.volumeSize)
         try writer["VolumeType"].write(value.volumeType)
     }
@@ -131563,10 +141766,12 @@ extension EC2ClientTypes.EbsBlockDevice {
         value.throughput = try reader["throughput"].readIfPresent()
         value.outpostArn = try reader["outpostArn"].readIfPresent()
         value.availabilityZone = try reader["availabilityZone"].readIfPresent()
+        value.multiAvailabilityZoneConfiguration = try reader["multiAvailabilityZoneConfiguration"].readIfPresent(with: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration.read(from:))
         value.encrypted = try reader["encrypted"].readIfPresent()
         value.volumeInitializationRate = try reader["VolumeInitializationRate"].readIfPresent()
         value.availabilityZoneId = try reader["AvailabilityZoneId"].readIfPresent()
         value.ebsCardIndex = try reader["EbsCardIndex"].readIfPresent()
+        value.volumePlacement = try reader["VolumePlacement"].readIfPresent(with: EC2ClientTypes.VolumePlacement.read(from:))
         return value
     }
 }
@@ -131584,6 +141789,7 @@ extension EC2ClientTypes.EbsBlockDeviceResponse {
         value.snapshotId = try reader["snapshotId"].readIfPresent()
         value.volumeSize = try reader["volumeSize"].readIfPresent()
         value.volumeType = try reader["volumeType"].readIfPresent()
+        value.multiAvailabilityZoneConfiguration = try reader["multiAvailabilityZoneConfiguration"].readIfPresent(with: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration.read(from:))
         return value
     }
 }
@@ -131634,6 +141840,8 @@ extension EC2ClientTypes.EbsInstanceBlockDevice {
         value.volumeOwnerId = try reader["volumeOwnerId"].readIfPresent()
         value.`operator` = try reader["operator"].readIfPresent(with: EC2ClientTypes.OperatorResponse.read(from:))
         value.ebsCardIndex = try reader["ebsCardIndex"].readIfPresent()
+        value.multiAvailabilityZoneConfiguration = try reader["multiAvailabilityZoneConfiguration"].readIfPresent(with: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration.read(from:))
+        value.trimState = try reader["trimState"].readIfPresent()
         return value
     }
 }
@@ -132114,6 +142322,17 @@ extension EC2ClientTypes.FailedQueuedPurchaseDeletion {
     }
 }
 
+extension EC2ClientTypes.FailoverAvailabilityZone {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.FailoverAvailabilityZone {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.FailoverAvailabilityZone()
+        value.availabilityZone = try reader["availabilityZone"].readIfPresent()
+        value.availabilityZoneId = try reader["availabilityZoneId"].readIfPresent()
+        return value
+    }
+}
+
 extension EC2ClientTypes.FastLaunchLaunchTemplateSpecificationRequest {
 
     static func write(value: EC2ClientTypes.FastLaunchLaunchTemplateSpecificationRequest?, to writer: SmithyFormURL.Writer) throws {
@@ -132313,6 +142532,7 @@ extension EC2ClientTypes.FleetEbsBlockDeviceRequest {
         try writer["Encrypted"].write(value.encrypted)
         try writer["Iops"].write(value.iops)
         try writer["KmsKeyId"].write(value.kmsKeyId)
+        try writer["MultiAvailabilityZoneConfiguration"].write(value.multiAvailabilityZoneConfiguration, with: EC2ClientTypes.MultiAvailabilityZoneVolumeConfigurationRequest.write(value:to:))
         try writer["SnapshotId"].write(value.snapshotId)
         try writer["Throughput"].write(value.throughput)
         try writer["VolumeSize"].write(value.volumeSize)
@@ -132469,6 +142689,125 @@ extension EC2ClientTypes.FleetSpotMaintenanceStrategiesRequest {
     static func write(value: EC2ClientTypes.FleetSpotMaintenanceStrategiesRequest?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
         try writer["CapacityRebalance"].write(value.capacityRebalance, with: EC2ClientTypes.FleetSpotCapacityRebalanceRequest.write(value:to:))
+    }
+}
+
+extension EC2ClientTypes.FlexCostAllocationCidrMapping {
+
+    static func write(value: EC2ClientTypes.FlexCostAllocationCidrMapping?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["CidrLabel"].write(value.cidrLabel)
+        try writer["CidrRange"].write(value.cidrRange)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.FlexCostAllocationCidrMapping {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.FlexCostAllocationCidrMapping()
+        value.cidrRange = try reader["CidrRange"].readIfPresent() ?? ""
+        value.cidrLabel = try reader["CidrLabel"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension EC2ClientTypes.FlexCostAllocationCidrRangeSpecifications {
+
+    static func write(value: EC2ClientTypes.FlexCostAllocationCidrRangeSpecifications?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        if !(value.prefixes?.isEmpty ?? true) {
+            try writer["Prefixes"].writeList(value.prefixes, memberWritingClosure: EC2ClientTypes.FlexCostAllocationCidrMapping.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["PrefixesType"].write(value.prefixesType)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.FlexCostAllocationCidrRangeSpecifications {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.FlexCostAllocationCidrRangeSpecifications()
+        value.prefixesType = try reader["PrefixesType"].readIfPresent() ?? ""
+        value.prefixes = try reader["Prefixes"].readListIfPresent(memberReadingClosure: EC2ClientTypes.FlexCostAllocationCidrMapping.read(from:), memberNodeInfo: "item", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension EC2ClientTypes.FlexCostAllocationNetworkResourceScope {
+
+    static func write(value: EC2ClientTypes.FlexCostAllocationNetworkResourceScope?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        if !(value.resourceIds?.isEmpty ?? true) {
+            try writer["ResourceIds"].writeList(value.resourceIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["ResourceType"].write(value.resourceType)
+    }
+}
+
+extension EC2ClientTypes.FlexCostAllocationOperationFailure {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.FlexCostAllocationOperationFailure {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.FlexCostAllocationOperationFailure()
+        value.resourceId = try reader["resourceId"].readIfPresent()
+        value.failureCode = try reader["failureCode"].readIfPresent()
+        value.failureReason = try reader["failureReason"].readIfPresent()
+        return value
+    }
+}
+
+extension EC2ClientTypes.FlexCostAllocationPolicyAssociationDescription {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.FlexCostAllocationPolicyAssociationDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.FlexCostAllocationPolicyAssociationDescription()
+        value.fcaPolicyAssociationId = try reader["fcaPolicyAssociationId"].readIfPresent()
+        value.fcaPolicyId = try reader["fcaPolicyId"].readIfPresent()
+        value.networkResourceId = try reader["networkResourceId"].readIfPresent()
+        value.ownerAccount = try reader["ownerAccount"].readIfPresent()
+        value.associatedAt = try reader["associatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.expectedEffectiveAt = try reader["expectedEffectiveAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.associationMode = try reader["associationMode"].readIfPresent()
+        value.managedBy = try reader["managedBy"].readIfPresent()
+        return value
+    }
+}
+
+extension EC2ClientTypes.FlexCostAllocationPolicyDescription {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.FlexCostAllocationPolicyDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.FlexCostAllocationPolicyDescription()
+        value.fcaPolicyId = try reader["fcaPolicyId"].readIfPresent()
+        value.fcaPolicyArn = try reader["fcaPolicyArn"].readIfPresent()
+        value.networkResourceType = try reader["networkResourceType"].readIfPresent()
+        value.natFcaPolicyDocument = try reader["natFcaPolicyDocument"].readIfPresent(with: EC2ClientTypes.NatFlexCostAllocationPolicyDocument.read(from:))
+        value.instanceFcaPolicyDocument = try reader["instanceFcaPolicyDocument"].readIfPresent(with: EC2ClientTypes.InstanceFlexCostAllocationPolicyDocument.read(from:))
+        value.pcxFcaPolicyDocument = try reader["pcxFcaPolicyDocument"].readIfPresent(with: EC2ClientTypes.PcxFlexCostAllocationPolicyDocument.read(from:))
+        value.showBackEnabled = try reader["showBackEnabled"].readIfPresent()
+        value.ownerAccount = try reader["ownerAccount"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.latestVersion = try reader["latestVersion"].readIfPresent()
+        value.versionExpectedEffectiveAt = try reader["versionExpectedEffectiveAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.policyCreatedAt = try reader["policyCreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.managedBy = try reader["managedBy"].readIfPresent()
+        value.tags = try reader["tags"].readListIfPresent(memberReadingClosure: EC2ClientTypes.Tag.read(from:), memberNodeInfo: "item", isFlattened: false)
+        return value
+    }
+}
+
+extension EC2ClientTypes.FlexCostAllocationPolicyVersion {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.FlexCostAllocationPolicyVersion {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.FlexCostAllocationPolicyVersion()
+        value.fcaPolicyId = try reader["fcaPolicyId"].readIfPresent()
+        value.version = try reader["version"].readIfPresent()
+        value.networkResourceType = try reader["networkResourceType"].readIfPresent()
+        value.natFcaPolicyDocument = try reader["natFcaPolicyDocument"].readIfPresent(with: EC2ClientTypes.NatFlexCostAllocationPolicyDocument.read(from:))
+        value.instanceFcaPolicyDocument = try reader["instanceFcaPolicyDocument"].readIfPresent(with: EC2ClientTypes.InstanceFlexCostAllocationPolicyDocument.read(from:))
+        value.pcxFcaPolicyDocument = try reader["pcxFcaPolicyDocument"].readIfPresent(with: EC2ClientTypes.PcxFlexCostAllocationPolicyDocument.read(from:))
+        value.showBackEnabled = try reader["showBackEnabled"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.expectedEffectiveAt = try reader["expectedEffectiveAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
     }
 }
 
@@ -132924,6 +143263,17 @@ extension EC2ClientTypes.IdFormat {
     }
 }
 
+extension EC2ClientTypes.IgwFirewall {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.IgwFirewall {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.IgwFirewall()
+        value.firewallArn = try reader["firewallArn"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        return value
+    }
+}
+
 extension EC2ClientTypes.IKEVersionsListValue {
 
     static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.IKEVersionsListValue {
@@ -132974,7 +143324,9 @@ extension EC2ClientTypes.Image {
         value.freeTierEligible = try reader["freeTierEligible"].readIfPresent()
         value.publicSsmParameterName = try reader["publicSsmParameterName"].readIfPresent()
         value.imageWatermarks = try reader["imageWatermarkSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.ImageWatermark.read(from:), memberNodeInfo: "item", isFlattened: false)
+        value.scanResults = try reader["scanResults"].readIfPresent(with: EC2ClientTypes.ScanResults.read(from:))
         value.instanceTypeSpecification = try reader["instanceTypeSpecification"].readIfPresent(with: EC2ClientTypes.InstanceTypeSpecification.read(from:))
+        value.ownerOrganizationPaths = try reader["ownerOrganizationPathSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.OwnerOrganizationPath.read(from:), memberNodeInfo: "item", isFlattened: false)
         value.imageId = try reader["imageId"].readIfPresent()
         value.imageLocation = try reader["imageLocation"].readIfPresent()
         value.state = try reader["imageState"].readIfPresent()
@@ -133016,6 +143368,7 @@ extension EC2ClientTypes.ImageCriterion {
         value.deprecationTimeCondition = try reader["deprecationTimeCondition"].readIfPresent(with: EC2ClientTypes.DeprecationTimeCondition.read(from:))
         value.creationDateCondition = try reader["creationDateCondition"].readIfPresent(with: EC2ClientTypes.CreationDateCondition.read(from:))
         value.imageWatermarks = try reader["imageWatermarkSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.ImageWatermarkFilterResponse.read(from:), memberNodeInfo: "item", isFlattened: false)
+        value.scanResultCondition = try reader["scanResultCondition"].readIfPresent(with: EC2ClientTypes.ScanResultCondition.read(from:))
         return value
     }
 }
@@ -133038,6 +143391,7 @@ extension EC2ClientTypes.ImageCriterionRequest {
         if !(value.marketplaceProductCodes?.isEmpty ?? true) {
             try writer["MarketplaceProductCode"].writeList(value.marketplaceProductCodes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
         }
+        try writer["ScanResultCondition"].write(value.scanResultCondition, with: EC2ClientTypes.ScanResultConditionRequest.write(value:to:))
     }
 }
 
@@ -133051,6 +143405,23 @@ extension EC2ClientTypes.ImageDiskContainer {
         try writer["SnapshotId"].write(value.snapshotId)
         try writer["Url"].write(value.url)
         try writer["UserBucket"].write(value.userBucket, with: EC2ClientTypes.UserBucket.write(value:to:))
+    }
+}
+
+extension EC2ClientTypes.ImageFinding {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.ImageFinding {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.ImageFinding()
+        value.fixAvailable = try reader["fixAvailable"].readIfPresent()
+        value.score = try reader["score"].readIfPresent()
+        value.firstObservedAt = try reader["firstObservedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.title = try reader["title"].readIfPresent()
+        value.paths = try reader["pathSet"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "item", isFlattened: false)
+        value.severityLabel = try reader["severityLabel"].readIfPresent()
+        value.snapshotId = try reader["snapshotId"].readIfPresent()
+        return value
     }
 }
 
@@ -133693,6 +144064,29 @@ extension EC2ClientTypes.InstanceFamilyCreditSpecification {
     }
 }
 
+extension EC2ClientTypes.InstanceFlexCostAllocationPolicyDocument {
+
+    static func write(value: EC2ClientTypes.InstanceFlexCostAllocationPolicyDocument?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["CidrRangeSpecifications"].write(value.cidrRangeSpecifications, with: EC2ClientTypes.FlexCostAllocationCidrRangeSpecifications.write(value:to:))
+        if !(value.dimensions?.isEmpty ?? true) {
+            try writer["Dimensions"].writeList(value.dimensions, memberWritingClosure: SmithyReadWrite.WritingClosureBox<EC2ClientTypes.FlexCostAllocationCostDimension>().write(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        if !(value.reportingGranularity?.isEmpty ?? true) {
+            try writer["ReportingGranularity"].writeList(value.reportingGranularity, memberWritingClosure: SmithyReadWrite.WritingClosureBox<EC2ClientTypes.FlexCostAllocationReportingGranularity>().write(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.InstanceFlexCostAllocationPolicyDocument {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.InstanceFlexCostAllocationPolicyDocument()
+        value.reportingGranularity = try reader["ReportingGranularity"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<EC2ClientTypes.FlexCostAllocationReportingGranularity>().read(from:), memberNodeInfo: "item", isFlattened: false) ?? []
+        value.dimensions = try reader["Dimensions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<EC2ClientTypes.FlexCostAllocationCostDimension>().read(from:), memberNodeInfo: "item", isFlattened: false) ?? []
+        value.cidrRangeSpecifications = try reader["CidrRangeSpecifications"].readIfPresent(with: EC2ClientTypes.FlexCostAllocationCidrRangeSpecifications.read(from:))
+        return value
+    }
+}
+
 extension EC2ClientTypes.InstanceImageMetadata {
 
     static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.InstanceImageMetadata {
@@ -134127,6 +144521,38 @@ extension EC2ClientTypes.InstanceRequirementsRequest {
         try writer["TotalLocalStorageGB"].write(value.totalLocalStorageGB, with: EC2ClientTypes.TotalLocalStorageGBRequest.write(value:to:))
         try writer["VCpuCount"].write(value.vCpuCount, with: EC2ClientTypes.VCpuCountRangeRequest.write(value:to:))
     }
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.InstanceRequirementsRequest {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.InstanceRequirementsRequest()
+        value.vCpuCount = try reader["VCpuCount"].readIfPresent(with: EC2ClientTypes.VCpuCountRangeRequest.read(from:))
+        value.memoryMiB = try reader["MemoryMiB"].readIfPresent(with: EC2ClientTypes.MemoryMiBRequest.read(from:))
+        value.cpuManufacturers = try reader["CpuManufacturer"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<EC2ClientTypes.CpuManufacturer>().read(from:), memberNodeInfo: "item", isFlattened: false)
+        value.memoryGiBPerVCpu = try reader["MemoryGiBPerVCpu"].readIfPresent(with: EC2ClientTypes.MemoryGiBPerVCpuRequest.read(from:))
+        value.excludedInstanceTypes = try reader["ExcludedInstanceType"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "item", isFlattened: false)
+        value.instanceGenerations = try reader["InstanceGeneration"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<EC2ClientTypes.InstanceGeneration>().read(from:), memberNodeInfo: "item", isFlattened: false)
+        value.spotMaxPricePercentageOverLowestPrice = try reader["SpotMaxPricePercentageOverLowestPrice"].readIfPresent()
+        value.onDemandMaxPricePercentageOverLowestPrice = try reader["OnDemandMaxPricePercentageOverLowestPrice"].readIfPresent()
+        value.bareMetal = try reader["BareMetal"].readIfPresent()
+        value.burstablePerformance = try reader["BurstablePerformance"].readIfPresent()
+        value.requireHibernateSupport = try reader["RequireHibernateSupport"].readIfPresent()
+        value.networkInterfaceCount = try reader["NetworkInterfaceCount"].readIfPresent(with: EC2ClientTypes.NetworkInterfaceCountRequest.read(from:))
+        value.localStorage = try reader["LocalStorage"].readIfPresent()
+        value.localStorageTypes = try reader["LocalStorageType"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<EC2ClientTypes.LocalStorageType>().read(from:), memberNodeInfo: "item", isFlattened: false)
+        value.totalLocalStorageGB = try reader["TotalLocalStorageGB"].readIfPresent(with: EC2ClientTypes.TotalLocalStorageGBRequest.read(from:))
+        value.baselineEbsBandwidthMbps = try reader["BaselineEbsBandwidthMbps"].readIfPresent(with: EC2ClientTypes.BaselineEbsBandwidthMbpsRequest.read(from:))
+        value.acceleratorTypes = try reader["AcceleratorType"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<EC2ClientTypes.AcceleratorType>().read(from:), memberNodeInfo: "item", isFlattened: false)
+        value.acceleratorCount = try reader["AcceleratorCount"].readIfPresent(with: EC2ClientTypes.AcceleratorCountRequest.read(from:))
+        value.acceleratorManufacturers = try reader["AcceleratorManufacturer"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<EC2ClientTypes.AcceleratorManufacturer>().read(from:), memberNodeInfo: "item", isFlattened: false)
+        value.acceleratorNames = try reader["AcceleratorName"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<EC2ClientTypes.AcceleratorName>().read(from:), memberNodeInfo: "item", isFlattened: false)
+        value.acceleratorTotalMemoryMiB = try reader["AcceleratorTotalMemoryMiB"].readIfPresent(with: EC2ClientTypes.AcceleratorTotalMemoryMiBRequest.read(from:))
+        value.networkBandwidthGbps = try reader["NetworkBandwidthGbps"].readIfPresent(with: EC2ClientTypes.NetworkBandwidthGbpsRequest.read(from:))
+        value.allowedInstanceTypes = try reader["AllowedInstanceType"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "item", isFlattened: false)
+        value.maxSpotPriceAsPercentageOfOptimalOnDemandPrice = try reader["MaxSpotPriceAsPercentageOfOptimalOnDemandPrice"].readIfPresent()
+        value.baselinePerformanceFactors = try reader["BaselinePerformanceFactors"].readIfPresent(with: EC2ClientTypes.BaselinePerformanceFactorsRequest.read(from:))
+        value.requireEncryptionInTransit = try reader["RequireEncryptionInTransit"].readIfPresent()
+        return value
+    }
 }
 
 extension EC2ClientTypes.InstanceRequirementsWithMetadataRequest {
@@ -134158,6 +144584,8 @@ extension EC2ClientTypes.InstanceSecondaryInterface {
         value.secondarySubnetId = try reader["secondarySubnetId"].readIfPresent()
         value.secondaryNetworkId = try reader["secondaryNetworkId"].readIfPresent()
         value.interfaceType = try reader["interfaceType"].readIfPresent()
+        value.ipv6Addresses = try reader["ipv6AddressSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.InstanceSecondaryInterfaceIpv6Address.read(from:), memberNodeInfo: "item", isFlattened: false)
+        value.vlanMode = try reader["vlanMode"].readIfPresent()
         return value
     }
 }
@@ -134173,7 +144601,26 @@ extension EC2ClientTypes.InstanceSecondaryInterfaceAttachment {
         value.deviceIndex = try reader["deviceIndex"].readIfPresent()
         value.status = try reader["status"].readIfPresent()
         value.networkCardIndex = try reader["networkCardIndex"].readIfPresent()
+        value.enaQueueCount = try reader["enaQueueCount"].readIfPresent()
         return value
+    }
+}
+
+extension EC2ClientTypes.InstanceSecondaryInterfaceIpv6Address {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.InstanceSecondaryInterfaceIpv6Address {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.InstanceSecondaryInterfaceIpv6Address()
+        value.ipv6Address = try reader["ipv6Address"].readIfPresent()
+        return value
+    }
+}
+
+extension EC2ClientTypes.InstanceSecondaryInterfaceIpv6AddressRequest {
+
+    static func write(value: EC2ClientTypes.InstanceSecondaryInterfaceIpv6AddressRequest?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Ipv6Address"].write(value.ipv6Address)
     }
 }
 
@@ -134201,13 +144648,19 @@ extension EC2ClientTypes.InstanceSecondaryInterfaceSpecificationRequest {
         guard let value else { return }
         try writer["DeleteOnTermination"].write(value.deleteOnTermination)
         try writer["DeviceIndex"].write(value.deviceIndex)
+        try writer["EnaQueueCount"].write(value.enaQueueCount)
         try writer["InterfaceType"].write(value.interfaceType)
+        try writer["Ipv6AddressCount"].write(value.ipv6AddressCount)
+        if !(value.ipv6Addresses?.isEmpty ?? true) {
+            try writer["Ipv6Address"].writeList(value.ipv6Addresses, memberWritingClosure: EC2ClientTypes.InstanceSecondaryInterfaceIpv6AddressRequest.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
         try writer["NetworkCardIndex"].write(value.networkCardIndex)
         try writer["PrivateIpAddressCount"].write(value.privateIpAddressCount)
         if !(value.privateIpAddresses?.isEmpty ?? true) {
             try writer["PrivateIpAddress"].writeList(value.privateIpAddresses, memberWritingClosure: EC2ClientTypes.InstanceSecondaryInterfacePrivateIpAddressRequest.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
         }
         try writer["SecondarySubnetId"].write(value.secondarySubnetId)
+        try writer["VlanMode"].write(value.vlanMode)
     }
 }
 
@@ -135643,6 +146096,7 @@ extension EC2ClientTypes.LaunchTemplateEbsBlockDevice {
         value.throughput = try reader["throughput"].readIfPresent()
         value.volumeInitializationRate = try reader["volumeInitializationRate"].readIfPresent()
         value.ebsCardIndex = try reader["ebsCardIndex"].readIfPresent()
+        value.multiAvailabilityZoneConfiguration = try reader["multiAvailabilityZoneConfiguration"].readIfPresent(with: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration.read(from:))
         return value
     }
 }
@@ -135656,6 +146110,7 @@ extension EC2ClientTypes.LaunchTemplateEbsBlockDeviceRequest {
         try writer["Encrypted"].write(value.encrypted)
         try writer["Iops"].write(value.iops)
         try writer["KmsKeyId"].write(value.kmsKeyId)
+        try writer["MultiAvailabilityZoneConfiguration"].write(value.multiAvailabilityZoneConfiguration, with: EC2ClientTypes.MultiAvailabilityZoneVolumeConfigurationRequest.write(value:to:))
         try writer["SnapshotId"].write(value.snapshotId)
         try writer["Throughput"].write(value.throughput)
         try writer["VolumeInitializationRate"].write(value.volumeInitializationRate)
@@ -135901,6 +146356,10 @@ extension EC2ClientTypes.LaunchTemplateInstanceSecondaryInterfaceSpecification {
         value.secondarySubnetId = try reader["secondarySubnetId"].readIfPresent()
         value.interfaceType = try reader["interfaceType"].readIfPresent()
         value.networkCardIndex = try reader["networkCardIndex"].readIfPresent()
+        value.ipv6Addresses = try reader["ipv6AddressSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.LaunchTemplateSecondaryInterfaceIpv6Address.read(from:), memberNodeInfo: "item", isFlattened: false)
+        value.ipv6AddressCount = try reader["ipv6AddressCount"].readIfPresent()
+        value.enaQueueCount = try reader["enaQueueCount"].readIfPresent()
+        value.vlanMode = try reader["vlanMode"].readIfPresent()
         return value
     }
 }
@@ -135911,13 +146370,19 @@ extension EC2ClientTypes.LaunchTemplateInstanceSecondaryInterfaceSpecificationRe
         guard let value else { return }
         try writer["DeleteOnTermination"].write(value.deleteOnTermination)
         try writer["DeviceIndex"].write(value.deviceIndex)
+        try writer["EnaQueueCount"].write(value.enaQueueCount)
         try writer["InterfaceType"].write(value.interfaceType)
+        try writer["Ipv6AddressCount"].write(value.ipv6AddressCount)
+        if !(value.ipv6Addresses?.isEmpty ?? true) {
+            try writer["Ipv6Address"].writeList(value.ipv6Addresses, memberWritingClosure: EC2ClientTypes.LaunchTemplateSecondaryInterfaceIpv6AddressRequest.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
         try writer["NetworkCardIndex"].write(value.networkCardIndex)
         try writer["PrivateIpAddressCount"].write(value.privateIpAddressCount)
         if !(value.privateIpAddresses?.isEmpty ?? true) {
             try writer["PrivateIpAddress"].writeList(value.privateIpAddresses, memberWritingClosure: EC2ClientTypes.SecondaryInterfacePrivateIpAddressSpecificationRequest.write(value:to:), memberNodeInfo: "SecondaryInterfacePrivateIpAddressSpecification", isFlattened: true)
         }
         try writer["SecondarySubnetId"].write(value.secondarySubnetId)
+        try writer["VlanMode"].write(value.vlanMode)
     }
 }
 
@@ -136044,12 +146509,31 @@ extension EC2ClientTypes.LaunchTemplatePrivateDnsNameOptionsRequest {
     }
 }
 
+extension EC2ClientTypes.LaunchTemplateSecondaryInterfaceIpv6Address {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.LaunchTemplateSecondaryInterfaceIpv6Address {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.LaunchTemplateSecondaryInterfaceIpv6Address()
+        value.ipv6Address = try reader["ipv6Address"].readIfPresent()
+        return value
+    }
+}
+
+extension EC2ClientTypes.LaunchTemplateSecondaryInterfaceIpv6AddressRequest {
+
+    static func write(value: EC2ClientTypes.LaunchTemplateSecondaryInterfaceIpv6AddressRequest?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Ipv6Address"].write(value.ipv6Address)
+    }
+}
+
 extension EC2ClientTypes.LaunchTemplatesMonitoring {
 
     static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.LaunchTemplatesMonitoring {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = EC2ClientTypes.LaunchTemplatesMonitoring()
         value.enabled = try reader["enabled"].readIfPresent()
+        value.metricCategoryIds = try reader["metricCategoryIdSet"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "item", isFlattened: false)
         return value
     }
 }
@@ -136059,6 +146543,9 @@ extension EC2ClientTypes.LaunchTemplatesMonitoringRequest {
     static func write(value: EC2ClientTypes.LaunchTemplatesMonitoringRequest?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
         try writer["Enabled"].write(value.enabled)
+        if !(value.metricCategoryIds?.isEmpty ?? true) {
+            try writer["MetricCategoryId"].writeList(value.metricCategoryIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
     }
 }
 
@@ -136510,6 +146997,14 @@ extension EC2ClientTypes.MemoryGiBPerVCpuRequest {
         try writer["Max"].write(value.max)
         try writer["Min"].write(value.min)
     }
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.MemoryGiBPerVCpuRequest {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.MemoryGiBPerVCpuRequest()
+        value.min = try reader["Min"].readIfPresent()
+        value.max = try reader["Max"].readIfPresent()
+        return value
+    }
 }
 
 extension EC2ClientTypes.MemoryInfo {
@@ -136545,6 +147040,26 @@ extension EC2ClientTypes.MemoryMiBRequest {
         guard let value else { return }
         try writer["Max"].write(value.max)
         try writer["Min"].write(value.min)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.MemoryMiBRequest {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.MemoryMiBRequest()
+        value.min = try reader["Min"].readIfPresent() ?? 0
+        value.max = try reader["Max"].readIfPresent()
+        return value
+    }
+}
+
+extension EC2ClientTypes.MetricCategory {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.MetricCategory {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.MetricCategory()
+        value.metricCategoryId = try reader["metricCategoryId"].readIfPresent()
+        value.metrics = try reader["metricSet"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "item", isFlattened: false)
+        value.tags = try reader["tagSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.Tag.read(from:), memberNodeInfo: "item", isFlattened: false)
+        return value
     }
 }
 
@@ -136639,6 +147154,15 @@ extension EC2ClientTypes.ModifyTransitGatewayOptions {
         }
         try writer["SecurityGroupReferencingSupport"].write(value.securityGroupReferencingSupport)
         try writer["VpnEcmpSupport"].write(value.vpnEcmpSupport)
+    }
+}
+
+extension EC2ClientTypes.ModifyTransitGatewayPeeringAttachmentRequestOptions {
+
+    static func write(value: EC2ClientTypes.ModifyTransitGatewayPeeringAttachmentRequestOptions?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["AllowMultipathResilience"].write(value.allowMultipathResilience)
+        try writer["MultipathResilienceMode"].write(value.multipathResilienceMode)
     }
 }
 
@@ -136759,6 +147283,9 @@ extension EC2ClientTypes.ModifyVpnTunnelOptionsSpecification {
             try writer["IKEVersion"].writeList(value.ikeVersions, memberWritingClosure: EC2ClientTypes.IKEVersionsRequestListValue.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
         }
         try writer["LogOptions"].write(value.logOptions, with: EC2ClientTypes.VpnTunnelLogOptionsSpecification.write(value:to:))
+        if !(value.phase1AdditionalKeyExchanges?.isEmpty ?? true) {
+            try writer["Phase1AdditionalKeyExchange"].writeList(value.phase1AdditionalKeyExchanges, memberWritingClosure: EC2ClientTypes.VpnAdditionalKeyExchangeRequest.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
         if !(value.phase1DHGroupNumbers?.isEmpty ?? true) {
             try writer["Phase1DHGroupNumber"].writeList(value.phase1DHGroupNumbers, memberWritingClosure: EC2ClientTypes.Phase1DHGroupNumbersRequestListValue.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
         }
@@ -136769,6 +147296,9 @@ extension EC2ClientTypes.ModifyVpnTunnelOptionsSpecification {
             try writer["Phase1IntegrityAlgorithm"].writeList(value.phase1IntegrityAlgorithms, memberWritingClosure: EC2ClientTypes.Phase1IntegrityAlgorithmsRequestListValue.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
         }
         try writer["Phase1LifetimeSeconds"].write(value.phase1LifetimeSeconds)
+        if !(value.phase2AdditionalKeyExchanges?.isEmpty ?? true) {
+            try writer["Phase2AdditionalKeyExchange"].writeList(value.phase2AdditionalKeyExchanges, memberWritingClosure: EC2ClientTypes.VpnAdditionalKeyExchangeRequest.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
         if !(value.phase2DHGroupNumbers?.isEmpty ?? true) {
             try writer["Phase2DHGroupNumber"].writeList(value.phase2DHGroupNumbers, memberWritingClosure: EC2ClientTypes.Phase2DHGroupNumbersRequestListValue.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
         }
@@ -136794,6 +147324,7 @@ extension EC2ClientTypes.Monitoring {
     static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.Monitoring {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = EC2ClientTypes.Monitoring()
+        value.metricCategoryIds = try reader["metricCategoryIdSet"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "item", isFlattened: false)
         value.state = try reader["state"].readIfPresent()
         return value
     }
@@ -136806,6 +147337,84 @@ extension EC2ClientTypes.MovingAddressStatus {
         var value = EC2ClientTypes.MovingAddressStatus()
         value.moveStatus = try reader["moveStatus"].readIfPresent()
         value.publicIp = try reader["publicIp"].readIfPresent()
+        return value
+    }
+}
+
+extension EC2ClientTypes.MultiAvailabilityZoneStatusDetails {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.MultiAvailabilityZoneStatusDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.MultiAvailabilityZoneStatusDetails()
+        value.replicationDataState = try reader["replicationDataState"].readIfPresent()
+        value.failoverReadiness = try reader["failoverReadiness"].readIfPresent()
+        value.catchupProgress = try reader["catchupProgress"].readIfPresent()
+        value.catchupTotalBytes = try reader["catchupTotalBytes"].readIfPresent()
+        return value
+    }
+}
+
+extension EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration {
+
+    static func write(value: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["ConfigurationType"].write(value.configurationType)
+        if !(value.standbyAvailabilityZones?.isEmpty ?? true) {
+            try writer["StandbyAvailabilityZone"].writeList(value.standbyAvailabilityZones, memberWritingClosure: EC2ClientTypes.StandbyVolumeAvailabilityZone.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration()
+        value.configurationType = try reader["configurationType"].readIfPresent()
+        value.standbyAvailabilityZones = try reader["standbyAvailabilityZoneSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.StandbyVolumeAvailabilityZone.read(from:), memberNodeInfo: "item", isFlattened: false)
+        return value
+    }
+}
+
+extension EC2ClientTypes.MultiAvailabilityZoneVolumeConfigurationModifyRequest {
+
+    static func write(value: EC2ClientTypes.MultiAvailabilityZoneVolumeConfigurationModifyRequest?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["ConfigurationType"].write(value.configurationType)
+        try writer["ForceDetachStandby"].write(value.forceDetachStandby)
+        if !(value.standbyAvailabilityZones?.isEmpty ?? true) {
+            try writer["StandbyAvailabilityZone"].writeList(value.standbyAvailabilityZones, memberWritingClosure: EC2ClientTypes.StandbyVolumeAvailabilityZoneRequest.write(value:to:), memberNodeInfo: "StandbyAvailabilityZone", isFlattened: true)
+        }
+    }
+}
+
+extension EC2ClientTypes.MultiAvailabilityZoneVolumeConfigurationRequest {
+
+    static func write(value: EC2ClientTypes.MultiAvailabilityZoneVolumeConfigurationRequest?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["ConfigurationType"].write(value.configurationType)
+        if !(value.standbyAvailabilityZones?.isEmpty ?? true) {
+            try writer["StandbyAvailabilityZone"].writeList(value.standbyAvailabilityZones, memberWritingClosure: EC2ClientTypes.StandbyVolumeAvailabilityZoneRequest.write(value:to:), memberNodeInfo: "StandbyAvailabilityZone", isFlattened: true)
+        }
+    }
+}
+
+extension EC2ClientTypes.NatFlexCostAllocationPolicyDocument {
+
+    static func write(value: EC2ClientTypes.NatFlexCostAllocationPolicyDocument?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["CidrRangeSpecifications"].write(value.cidrRangeSpecifications, with: EC2ClientTypes.FlexCostAllocationCidrRangeSpecifications.write(value:to:))
+        if !(value.dimensions?.isEmpty ?? true) {
+            try writer["Dimensions"].writeList(value.dimensions, memberWritingClosure: SmithyReadWrite.WritingClosureBox<EC2ClientTypes.FlexCostAllocationCostDimension>().write(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        if !(value.reportingGranularity?.isEmpty ?? true) {
+            try writer["ReportingGranularity"].writeList(value.reportingGranularity, memberWritingClosure: SmithyReadWrite.WritingClosureBox<EC2ClientTypes.FlexCostAllocationReportingGranularity>().write(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.NatFlexCostAllocationPolicyDocument {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.NatFlexCostAllocationPolicyDocument()
+        value.reportingGranularity = try reader["ReportingGranularity"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<EC2ClientTypes.FlexCostAllocationReportingGranularity>().read(from:), memberNodeInfo: "item", isFlattened: false) ?? []
+        value.dimensions = try reader["Dimensions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<EC2ClientTypes.FlexCostAllocationCostDimension>().read(from:), memberNodeInfo: "item", isFlattened: false) ?? []
+        value.cidrRangeSpecifications = try reader["CidrRangeSpecifications"].readIfPresent(with: EC2ClientTypes.FlexCostAllocationCidrRangeSpecifications.read(from:))
         return value
     }
 }
@@ -136956,6 +147565,14 @@ extension EC2ClientTypes.NetworkBandwidthGbpsRequest {
         try writer["Max"].write(value.max)
         try writer["Min"].write(value.min)
     }
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.NetworkBandwidthGbpsRequest {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.NetworkBandwidthGbpsRequest()
+        value.min = try reader["Min"].readIfPresent()
+        value.max = try reader["Max"].readIfPresent()
+        return value
+    }
 }
 
 extension EC2ClientTypes.NetworkCardInfo {
@@ -136973,6 +147590,18 @@ extension EC2ClientTypes.NetworkCardInfo {
         value.maximumEnaQueueCount = try reader["maximumEnaQueueCount"].readIfPresent()
         value.maximumEnaQueueCountPerInterface = try reader["maximumEnaQueueCountPerInterface"].readIfPresent()
         value.interfaceTypes = try reader["interfaceTypeSet"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<EC2ClientTypes.NetworkCardInterfaceType>().read(from:), memberNodeInfo: "item", isFlattened: false)
+        return value
+    }
+}
+
+extension EC2ClientTypes.NetworkFirewallAssociation {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.NetworkFirewallAssociation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.NetworkFirewallAssociation()
+        value.firewallArn = try reader["firewallArn"].readIfPresent()
+        value.firewallOnboardingStatus = try reader["firewallOnboardingStatus"].readIfPresent()
+        value.firewallMode = try reader["firewallMode"].readIfPresent()
         return value
     }
 }
@@ -137211,6 +147840,14 @@ extension EC2ClientTypes.NetworkInterfaceCountRequest {
         try writer["Max"].write(value.max)
         try writer["Min"].write(value.min)
     }
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.NetworkInterfaceCountRequest {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.NetworkInterfaceCountRequest()
+        value.min = try reader["Min"].readIfPresent()
+        value.max = try reader["Max"].readIfPresent()
+        return value
+    }
 }
 
 extension EC2ClientTypes.NetworkInterfaceIpv6Address {
@@ -137410,6 +148047,16 @@ extension EC2ClientTypes.OutpostLag {
     }
 }
 
+extension EC2ClientTypes.OwnerOrganizationPath {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.OwnerOrganizationPath {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.OwnerOrganizationPath()
+        value.path = try reader["path"].readIfPresent()
+        return value
+    }
+}
+
 extension EC2ClientTypes.PacketHeaderStatement {
 
     static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.PacketHeaderStatement {
@@ -137552,6 +148199,29 @@ extension EC2ClientTypes.PciId {
     }
 }
 
+extension EC2ClientTypes.PcxFlexCostAllocationPolicyDocument {
+
+    static func write(value: EC2ClientTypes.PcxFlexCostAllocationPolicyDocument?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["CidrRangeSpecifications"].write(value.cidrRangeSpecifications, with: EC2ClientTypes.FlexCostAllocationCidrRangeSpecifications.write(value:to:))
+        if !(value.dimensions?.isEmpty ?? true) {
+            try writer["Dimensions"].writeList(value.dimensions, memberWritingClosure: SmithyReadWrite.WritingClosureBox<EC2ClientTypes.FlexCostAllocationCostDimension>().write(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        if !(value.reportingGranularity?.isEmpty ?? true) {
+            try writer["ReportingGranularity"].writeList(value.reportingGranularity, memberWritingClosure: SmithyReadWrite.WritingClosureBox<EC2ClientTypes.FlexCostAllocationReportingGranularity>().write(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.PcxFlexCostAllocationPolicyDocument {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.PcxFlexCostAllocationPolicyDocument()
+        value.reportingGranularity = try reader["ReportingGranularity"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<EC2ClientTypes.FlexCostAllocationReportingGranularity>().read(from:), memberNodeInfo: "item", isFlattened: false) ?? []
+        value.dimensions = try reader["Dimensions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<EC2ClientTypes.FlexCostAllocationCostDimension>().read(from:), memberNodeInfo: "item", isFlattened: false) ?? []
+        value.cidrRangeSpecifications = try reader["CidrRangeSpecifications"].readIfPresent(with: EC2ClientTypes.FlexCostAllocationCidrRangeSpecifications.read(from:))
+        return value
+    }
+}
+
 extension EC2ClientTypes.PeeringAttachmentStatus {
 
     static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.PeeringAttachmentStatus {
@@ -137571,6 +148241,8 @@ extension EC2ClientTypes.PeeringConnectionOptions {
         value.allowDnsResolutionFromRemoteVpc = try reader["allowDnsResolutionFromRemoteVpc"].readIfPresent()
         value.allowEgressFromLocalClassicLinkToRemoteVpc = try reader["allowEgressFromLocalClassicLinkToRemoteVpc"].readIfPresent()
         value.allowEgressFromLocalVpcToRemoteClassicLink = try reader["allowEgressFromLocalVpcToRemoteClassicLink"].readIfPresent()
+        value.allowMultipathResilience = try reader["allowMultipathResilience"].readIfPresent()
+        value.multipathResilienceMode = try reader["multipathResilienceMode"].readIfPresent()
         return value
     }
 }
@@ -137582,6 +148254,8 @@ extension EC2ClientTypes.PeeringConnectionOptionsRequest {
         try writer["AllowDnsResolutionFromRemoteVpc"].write(value.allowDnsResolutionFromRemoteVpc)
         try writer["AllowEgressFromLocalClassicLinkToRemoteVpc"].write(value.allowEgressFromLocalClassicLinkToRemoteVpc)
         try writer["AllowEgressFromLocalVpcToRemoteClassicLink"].write(value.allowEgressFromLocalVpcToRemoteClassicLink)
+        try writer["AllowMultipathResilience"].write(value.allowMultipathResilience)
+        try writer["MultipathResilienceMode"].write(value.multipathResilienceMode)
     }
 }
 
@@ -137618,6 +148292,13 @@ extension EC2ClientTypes.PerformanceFactorReferenceRequest {
     static func write(value: EC2ClientTypes.PerformanceFactorReferenceRequest?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
         try writer["InstanceFamily"].write(value.instanceFamily)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.PerformanceFactorReferenceRequest {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.PerformanceFactorReferenceRequest()
+        value.instanceFamily = try reader["InstanceFamily"].readIfPresent()
+        return value
     }
 }
 
@@ -138754,6 +149435,7 @@ extension EC2ClientTypes.Route {
         value.coreNetworkArn = try reader["coreNetworkArn"].readIfPresent()
         value.odbNetworkArn = try reader["odbNetworkArn"].readIfPresent()
         value.ipAddress = try reader["ipAddress"].readIfPresent()
+        value.igwFirewall = try reader["igwFirewall"].readIfPresent(with: EC2ClientTypes.IgwFirewall.read(from:))
         return value
     }
 }
@@ -138990,11 +149672,15 @@ extension EC2ClientTypes.RunInstancesMonitoringEnabled {
     static func write(value: EC2ClientTypes.RunInstancesMonitoringEnabled?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
         try writer["Enabled"].write(value.enabled)
+        if !(value.metricCategoryIds?.isEmpty ?? true) {
+            try writer["MetricCategoryId"].writeList(value.metricCategoryIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
     }
 
     static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.RunInstancesMonitoringEnabled {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = EC2ClientTypes.RunInstancesMonitoringEnabled()
+        value.metricCategoryIds = try reader["MetricCategoryId"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "item", isFlattened: false)
         value.enabled = try reader["enabled"].readIfPresent() ?? false
         return value
     }
@@ -139028,6 +149714,52 @@ extension EC2ClientTypes.S3Storage {
         value.`prefix` = try reader["prefix"].readIfPresent()
         value.uploadPolicy = try reader["uploadPolicy"].readIfPresent()
         value.uploadPolicySignature = try reader["uploadPolicySignature"].readIfPresent()
+        return value
+    }
+}
+
+extension EC2ClientTypes.ScanResultCondition {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.ScanResultCondition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.ScanResultCondition()
+        value.maxDaysSinceLastFindingScan = try reader["maxDaysSinceLastFindingScan"].readIfPresent()
+        value.maximumSeverityLabel = try reader["maximumSeverityLabel"].readIfPresent()
+        value.maxDaysSinceInformationalFixAvailable = try reader["maxDaysSinceInformationalFixAvailable"].readIfPresent()
+        value.maxDaysSinceLowFixAvailable = try reader["maxDaysSinceLowFixAvailable"].readIfPresent()
+        value.maxDaysSinceMediumFixAvailable = try reader["maxDaysSinceMediumFixAvailable"].readIfPresent()
+        value.maxDaysSinceHighFixAvailable = try reader["maxDaysSinceHighFixAvailable"].readIfPresent()
+        value.maxDaysSinceCriticalFixAvailable = try reader["maxDaysSinceCriticalFixAvailable"].readIfPresent()
+        return value
+    }
+}
+
+extension EC2ClientTypes.ScanResultConditionRequest {
+
+    static func write(value: EC2ClientTypes.ScanResultConditionRequest?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["MaxDaysSinceCriticalFixAvailable"].write(value.maxDaysSinceCriticalFixAvailable)
+        try writer["MaxDaysSinceHighFixAvailable"].write(value.maxDaysSinceHighFixAvailable)
+        try writer["MaxDaysSinceInformationalFixAvailable"].write(value.maxDaysSinceInformationalFixAvailable)
+        try writer["MaxDaysSinceLastFindingScan"].write(value.maxDaysSinceLastFindingScan)
+        try writer["MaxDaysSinceLowFixAvailable"].write(value.maxDaysSinceLowFixAvailable)
+        try writer["MaxDaysSinceMediumFixAvailable"].write(value.maxDaysSinceMediumFixAvailable)
+        try writer["MaximumSeverityLabel"].write(value.maximumSeverityLabel)
+    }
+}
+
+extension EC2ClientTypes.ScanResults {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.ScanResults {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.ScanResults()
+        value.highestFindingSeverityLabel = try reader["highestFindingSeverityLabel"].readIfPresent()
+        value.findingScanDate = try reader["findingScanDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.informationalFixAvailableSince = try reader["informationalFixAvailableSince"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.lowFixAvailableSince = try reader["lowFixAvailableSince"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.mediumFixAvailableSince = try reader["mediumFixAvailableSince"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.highFixAvailableSince = try reader["highFixAvailableSince"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.criticalFixAvailableSince = try reader["criticalFixAvailableSince"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         return value
     }
 }
@@ -139245,6 +149977,8 @@ extension EC2ClientTypes.SecondaryInterface {
         value.sourceDestCheck = try reader["sourceDestCheck"].readIfPresent()
         value.status = try reader["status"].readIfPresent()
         value.tags = try reader["tagSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.Tag.read(from:), memberNodeInfo: "item", isFlattened: false)
+        value.ipv6Addresses = try reader["ipv6AddressSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.SecondaryInterfaceIpv6Address.read(from:), memberNodeInfo: "item", isFlattened: false)
+        value.vlanMode = try reader["vlanMode"].readIfPresent()
         return value
     }
 }
@@ -139258,6 +149992,7 @@ extension EC2ClientTypes.SecondaryInterfaceAttachment {
         value.attachTime = try reader["attachTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.deleteOnTermination = try reader["deleteOnTermination"].readIfPresent()
         value.deviceIndex = try reader["deviceIndex"].readIfPresent()
+        value.enaQueueCount = try reader["enaQueueCount"].readIfPresent()
         value.instanceId = try reader["instanceId"].readIfPresent()
         value.instanceOwnerId = try reader["instanceOwnerId"].readIfPresent()
         value.networkCardIndex = try reader["networkCardIndex"].readIfPresent()
@@ -139272,6 +150007,16 @@ extension EC2ClientTypes.SecondaryInterfaceIpv4Address {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = EC2ClientTypes.SecondaryInterfaceIpv4Address()
         value.privateIpAddress = try reader["privateIpAddress"].readIfPresent()
+        return value
+    }
+}
+
+extension EC2ClientTypes.SecondaryInterfaceIpv6Address {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.SecondaryInterfaceIpv6Address {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.SecondaryInterfaceIpv6Address()
+        value.ipv6Address = try reader["ipv6Address"].readIfPresent()
         return value
     }
 }
@@ -139303,11 +150048,136 @@ extension EC2ClientTypes.SecondaryNetwork {
         value.secondaryNetworkArn = try reader["secondaryNetworkArn"].readIfPresent()
         value.ownerId = try reader["ownerId"].readIfPresent()
         value.type = try reader["type"].readIfPresent()
+        value.vlanMode = try reader["vlanMode"].readIfPresent()
         value.state = try reader["state"].readIfPresent()
         value.stateReason = try reader["stateReason"].readIfPresent()
         value.ipv4CidrBlockAssociations = try reader["ipv4CidrBlockAssociationSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.SecondaryNetworkIpv4CidrBlockAssociation.read(from:), memberNodeInfo: "item", isFlattened: false)
         value.tags = try reader["tagSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.Tag.read(from:), memberNodeInfo: "item", isFlattened: false)
+        value.availabilityZone = try reader["availabilityZone"].readIfPresent()
+        value.availabilityZoneId = try reader["availabilityZoneId"].readIfPresent()
+        value.defaultNativeVlan = try reader["defaultNativeVlan"].readIfPresent()
         return value
+    }
+}
+
+extension EC2ClientTypes.SecondaryNetworkAcl {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.SecondaryNetworkAcl {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.SecondaryNetworkAcl()
+        value.secondaryNetworkAclId = try reader["secondaryNetworkAclId"].readIfPresent()
+        value.secondaryNetworkAclArn = try reader["secondaryNetworkAclArn"].readIfPresent()
+        value.secondaryNetworkId = try reader["secondaryNetworkId"].readIfPresent()
+        value.ownerId = try reader["ownerId"].readIfPresent()
+        value.availabilityZoneId = try reader["availabilityZoneId"].readIfPresent()
+        value.availabilityZone = try reader["availabilityZone"].readIfPresent()
+        value.addressType = try reader["addressType"].readIfPresent()
+        value.state = try reader["state"].readIfPresent()
+        value.stateReason = try reader["stateReason"].readIfPresent()
+        value.tags = try reader["tagSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.Tag.read(from:), memberNodeInfo: "item", isFlattened: false)
+        return value
+    }
+}
+
+extension EC2ClientTypes.SecondaryNetworkAclAssociation {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.SecondaryNetworkAclAssociation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.SecondaryNetworkAclAssociation()
+        value.secondaryNetworkAclAssociationId = try reader["secondaryNetworkAclAssociationId"].readIfPresent()
+        value.secondaryNetworkAclAssociationArn = try reader["secondaryNetworkAclAssociationArn"].readIfPresent()
+        value.secondaryNetworkAclId = try reader["secondaryNetworkAclId"].readIfPresent()
+        value.secondarySubnetId = try reader["secondarySubnetId"].readIfPresent()
+        value.ownerId = try reader["ownerId"].readIfPresent()
+        value.availabilityZoneId = try reader["availabilityZoneId"].readIfPresent()
+        value.availabilityZone = try reader["availabilityZone"].readIfPresent()
+        value.state = try reader["state"].readIfPresent()
+        value.stateReason = try reader["stateReason"].readIfPresent()
+        value.tags = try reader["tagSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.Tag.read(from:), memberNodeInfo: "item", isFlattened: false)
+        return value
+    }
+}
+
+extension EC2ClientTypes.SecondaryNetworkAclEntry {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.SecondaryNetworkAclEntry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.SecondaryNetworkAclEntry()
+        value.secondaryNetworkAclId = try reader["secondaryNetworkAclId"].readIfPresent()
+        value.ruleNumber = try reader["ruleNumber"].readIfPresent()
+        value.`protocol` = try reader["protocol"].readIfPresent()
+        value.portRange = try reader["portRange"].readIfPresent(with: EC2ClientTypes.SecondaryNetworkAclEntryPortRange.read(from:))
+        value.icmpTypeCode = try reader["icmpTypeCode"].readIfPresent(with: EC2ClientTypes.SecondaryNetworkAclEntryIcmpTypeCode.read(from:))
+        value.ipv4CidrBlock = try reader["ipv4CidrBlock"].readIfPresent()
+        value.ipv6CidrBlock = try reader["ipv6CidrBlock"].readIfPresent()
+        value.direction = try reader["direction"].readIfPresent()
+        value.action = try reader["action"].readIfPresent()
+        value.ownerId = try reader["ownerId"].readIfPresent()
+        return value
+    }
+}
+
+extension EC2ClientTypes.SecondaryNetworkAclEntryIcmpTypeCode {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.SecondaryNetworkAclEntryIcmpTypeCode {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.SecondaryNetworkAclEntryIcmpTypeCode()
+        value.code = try reader["code"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        return value
+    }
+}
+
+extension EC2ClientTypes.SecondaryNetworkAclEntryIcmpTypeCodeRequest {
+
+    static func write(value: EC2ClientTypes.SecondaryNetworkAclEntryIcmpTypeCodeRequest?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Code"].write(value.code)
+        try writer["Type"].write(value.type)
+    }
+}
+
+extension EC2ClientTypes.SecondaryNetworkAclEntryKeyRequest {
+
+    static func write(value: EC2ClientTypes.SecondaryNetworkAclEntryKeyRequest?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Direction"].write(value.direction)
+        try writer["RuleNumber"].write(value.ruleNumber)
+    }
+}
+
+extension EC2ClientTypes.SecondaryNetworkAclEntryPortRange {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.SecondaryNetworkAclEntryPortRange {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.SecondaryNetworkAclEntryPortRange()
+        value.from = try reader["from"].readIfPresent()
+        value.to = try reader["to"].readIfPresent()
+        return value
+    }
+}
+
+extension EC2ClientTypes.SecondaryNetworkAclEntryPortRangeRequest {
+
+    static func write(value: EC2ClientTypes.SecondaryNetworkAclEntryPortRangeRequest?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["From"].write(value.from)
+        try writer["To"].write(value.to)
+    }
+}
+
+extension EC2ClientTypes.SecondaryNetworkAclEntryRequest {
+
+    static func write(value: EC2ClientTypes.SecondaryNetworkAclEntryRequest?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Action"].write(value.action)
+        try writer["Direction"].write(value.direction)
+        try writer["IcmpTypeCode"].write(value.icmpTypeCode, with: EC2ClientTypes.SecondaryNetworkAclEntryIcmpTypeCodeRequest.write(value:to:))
+        try writer["Ipv4CidrBlock"].write(value.ipv4CidrBlock)
+        try writer["Ipv6CidrBlock"].write(value.ipv6CidrBlock)
+        try writer["PortRange"].write(value.portRange, with: EC2ClientTypes.SecondaryNetworkAclEntryPortRangeRequest.write(value:to:))
+        try writer["Protocol"].write(value.`protocol`)
+        try writer["RuleNumber"].write(value.ruleNumber)
     }
 }
 
@@ -139340,6 +150210,7 @@ extension EC2ClientTypes.SecondarySubnet {
         value.state = try reader["state"].readIfPresent()
         value.stateReason = try reader["stateReason"].readIfPresent()
         value.tags = try reader["tagSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.Tag.read(from:), memberNodeInfo: "item", isFlattened: false)
+        value.ipv6CidrBlockAssociations = try reader["ipv6CidrBlockAssociationSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.SecondarySubnetIpv6CidrBlockAssociation.read(from:), memberNodeInfo: "item", isFlattened: false)
         return value
     }
 }
@@ -139351,6 +150222,19 @@ extension EC2ClientTypes.SecondarySubnetIpv4CidrBlockAssociation {
         var value = EC2ClientTypes.SecondarySubnetIpv4CidrBlockAssociation()
         value.associationId = try reader["associationId"].readIfPresent()
         value.cidrBlock = try reader["cidrBlock"].readIfPresent()
+        value.state = try reader["state"].readIfPresent()
+        value.stateReason = try reader["stateReason"].readIfPresent()
+        return value
+    }
+}
+
+extension EC2ClientTypes.SecondarySubnetIpv6CidrBlockAssociation {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.SecondarySubnetIpv6CidrBlockAssociation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.SecondarySubnetIpv6CidrBlockAssociation()
+        value.associationId = try reader["associationId"].readIfPresent()
+        value.ipv6CidrBlock = try reader["ipv6CidrBlock"].readIfPresent()
         value.state = try reader["state"].readIfPresent()
         value.stateReason = try reader["stateReason"].readIfPresent()
         return value
@@ -139611,6 +150495,7 @@ extension EC2ClientTypes.Snapshot {
         value.completionDurationMinutes = try reader["completionDurationMinutes"].readIfPresent()
         value.completionTime = try reader["completionTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.fullSnapshotSizeInBytes = try reader["fullSnapshotSizeInBytes"].readIfPresent()
+        value.associatedKmsKeys = try reader["associatedKmsKeySet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.AssociatedKmsKey.read(from:), memberNodeInfo: "item", isFlattened: false)
         value.snapshotId = try reader["snapshotId"].readIfPresent()
         value.volumeId = try reader["volumeId"].readIfPresent()
         value.state = try reader["status"].readIfPresent()
@@ -140133,6 +151018,32 @@ extension EC2ClientTypes.StaleSecurityGroup {
     }
 }
 
+extension EC2ClientTypes.StandbyVolumeAvailabilityZone {
+
+    static func write(value: EC2ClientTypes.StandbyVolumeAvailabilityZone?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["AvailabilityZone"].write(value.availabilityZone)
+        try writer["AvailabilityZoneId"].write(value.availabilityZoneId)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.StandbyVolumeAvailabilityZone {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.StandbyVolumeAvailabilityZone()
+        value.availabilityZone = try reader["availabilityZone"].readIfPresent()
+        value.availabilityZoneId = try reader["availabilityZoneId"].readIfPresent()
+        return value
+    }
+}
+
+extension EC2ClientTypes.StandbyVolumeAvailabilityZoneRequest {
+
+    static func write(value: EC2ClientTypes.StandbyVolumeAvailabilityZoneRequest?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["AvailabilityZone"].write(value.availabilityZone)
+        try writer["AvailabilityZoneId"].write(value.availabilityZoneId)
+    }
+}
+
 extension EC2ClientTypes.StateReason {
 
     static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.StateReason {
@@ -140204,6 +151115,7 @@ extension EC2ClientTypes.Subnet {
         value.privateDnsNameOptionsOnLaunch = try reader["privateDnsNameOptionsOnLaunch"].readIfPresent(with: EC2ClientTypes.PrivateDnsNameOptionsOnLaunch.read(from:))
         value.blockPublicAccessStates = try reader["blockPublicAccessStates"].readIfPresent(with: EC2ClientTypes.BlockPublicAccessStates.read(from:))
         value.type = try reader["type"].readIfPresent()
+        value.networkFirewallConnectivityType = try reader["networkFirewallConnectivityType"].readIfPresent()
         value.subnetId = try reader["subnetId"].readIfPresent()
         value.state = try reader["state"].readIfPresent()
         value.vpcId = try reader["vpcId"].readIfPresent()
@@ -140588,6 +151500,14 @@ extension EC2ClientTypes.TotalLocalStorageGBRequest {
         guard let value else { return }
         try writer["Max"].write(value.max)
         try writer["Min"].write(value.min)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.TotalLocalStorageGBRequest {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.TotalLocalStorageGBRequest()
+        value.min = try reader["Min"].readIfPresent()
+        value.max = try reader["Max"].readIfPresent()
+        return value
     }
 }
 
@@ -141073,6 +151993,25 @@ extension EC2ClientTypes.TransitGatewayNatRuleRequest {
     }
 }
 
+extension EC2ClientTypes.TransitGatewayNetworkFunctionAttachment {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.TransitGatewayNetworkFunctionAttachment {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.TransitGatewayNetworkFunctionAttachment()
+        value.transitGatewayAttachmentId = try reader["transitGatewayAttachmentId"].readIfPresent()
+        value.transitGatewayId = try reader["transitGatewayId"].readIfPresent()
+        value.transitGatewayOwnerId = try reader["transitGatewayOwnerId"].readIfPresent()
+        value.resourceOwnerId = try reader["resourceOwnerId"].readIfPresent()
+        value.resourceId = try reader["resourceId"].readIfPresent()
+        value.availabilityZones = try reader["availabilityZoneSet"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "item", isFlattened: false)
+        value.availabilityZoneIds = try reader["availabilityZoneIdSet"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "item", isFlattened: false)
+        value.state = try reader["state"].readIfPresent()
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.tags = try reader["tagSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.Tag.read(from:), memberNodeInfo: "item", isFlattened: false)
+        return value
+    }
+}
+
 extension EC2ClientTypes.TransitGatewayOptions {
 
     static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.TransitGatewayOptions {
@@ -141118,6 +152057,11 @@ extension EC2ClientTypes.TransitGatewayPeeringAttachmentOptions {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = EC2ClientTypes.TransitGatewayPeeringAttachmentOptions()
         value.dynamicRouting = try reader["dynamicRouting"].readIfPresent()
+        value.requesterAllowMultipathResilience = try reader["requesterAllowMultipathResilience"].readIfPresent()
+        value.requesterMultipathResilienceMode = try reader["requesterMultipathResilienceMode"].readIfPresent()
+        value.accepterAllowMultipathResilience = try reader["accepterAllowMultipathResilience"].readIfPresent()
+        value.accepterMultipathResilienceMode = try reader["accepterMultipathResilienceMode"].readIfPresent()
+        value.multipathResilienceStatus = try reader["multipathResilienceStatus"].readIfPresent()
         return value
     }
 }
@@ -141450,6 +152394,8 @@ extension EC2ClientTypes.TunnelOption {
         value.startupAction = try reader["startupAction"].readIfPresent()
         value.logOptions = try reader["logOptions"].readIfPresent(with: EC2ClientTypes.VpnTunnelLogOptions.read(from:))
         value.enableTunnelLifecycleControl = try reader["enableTunnelLifecycleControl"].readIfPresent()
+        value.phase1AdditionalKeyExchanges = try reader["phase1AdditionalKeyExchangeSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.VpnAdditionalKeyExchange.read(from:), memberNodeInfo: "item", isFlattened: false)
+        value.phase2AdditionalKeyExchanges = try reader["phase2AdditionalKeyExchangeSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.VpnAdditionalKeyExchange.read(from:), memberNodeInfo: "item", isFlattened: false)
         return value
     }
 }
@@ -141623,6 +152569,14 @@ extension EC2ClientTypes.VCpuCountRangeRequest {
         guard let value else { return }
         try writer["Max"].write(value.max)
         try writer["Min"].write(value.min)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.VCpuCountRangeRequest {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.VCpuCountRangeRequest()
+        value.min = try reader["Min"].readIfPresent() ?? 0
+        value.max = try reader["Max"].readIfPresent()
+        return value
     }
 }
 
@@ -142033,6 +152987,284 @@ extension EC2ClientTypes.VgwTelemetry {
     }
 }
 
+extension EC2ClientTypes.VirtualEdgeNetworkGateway {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.VirtualEdgeNetworkGateway {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.VirtualEdgeNetworkGateway()
+        value.virtualEdgeNetworkGatewayId = try reader["virtualEdgeNetworkGatewayId"].readIfPresent()
+        value.virtualEdgeNetworkGatewayArn = try reader["virtualEdgeNetworkGatewayArn"].readIfPresent()
+        value.ownerId = try reader["ownerId"].readIfPresent()
+        value.secondaryNetworkId = try reader["secondaryNetworkId"].readIfPresent()
+        value.availabilityZoneId = try reader["availabilityZoneId"].readIfPresent()
+        value.availabilityZone = try reader["availabilityZone"].readIfPresent()
+        value.state = try reader["state"].readIfPresent()
+        value.stateReason = try reader["stateReason"].readIfPresent()
+        value.tags = try reader["tagSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.Tag.read(from:), memberNodeInfo: "item", isFlattened: false)
+        return value
+    }
+}
+
+extension EC2ClientTypes.VirtualEdgeNetworkGatewayAllowedAdvertisement {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.VirtualEdgeNetworkGatewayAllowedAdvertisement {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.VirtualEdgeNetworkGatewayAllowedAdvertisement()
+        value.virtualEdgeNetworkGatewayId = try reader["virtualEdgeNetworkGatewayId"].readIfPresent()
+        value.ipamPoolId = try reader["ipamPoolId"].readIfPresent()
+        value.ipv4CidrBlock = try reader["ipv4CidrBlock"].readIfPresent()
+        value.ipv6CidrBlock = try reader["ipv6CidrBlock"].readIfPresent()
+        value.ownerId = try reader["ownerId"].readIfPresent()
+        value.state = try reader["state"].readIfPresent()
+        value.stateReason = try reader["stateReason"].readIfPresent()
+        value.types = try reader["typeSet"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<EC2ClientTypes.VirtualEdgeNetworkGatewayAllowedAdvertisementType>().read(from:), memberNodeInfo: "item", isFlattened: false)
+        return value
+    }
+}
+
+extension EC2ClientTypes.VirtualEdgeNetworkGatewayRoute {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.VirtualEdgeNetworkGatewayRoute {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.VirtualEdgeNetworkGatewayRoute()
+        value.virtualEdgeNetworkGatewayRouteTableId = try reader["virtualEdgeNetworkGatewayRouteTableId"].readIfPresent()
+        value.ipv4DestinationCidrBlock = try reader["ipv4DestinationCidrBlock"].readIfPresent()
+        value.ipv6DestinationCidrBlock = try reader["ipv6DestinationCidrBlock"].readIfPresent()
+        value.targetType = try reader["targetType"].readIfPresent()
+        value.targets = try reader["targetSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTarget.read(from:), memberNodeInfo: "item", isFlattened: false)
+        value.reachabilityScopes = try reader["reachabilityScopeSet"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<EC2ClientTypes.VirtualEdgeNetworkGatewayRouteReachabilityScope>().read(from:), memberNodeInfo: "item", isFlattened: false)
+        value.routePreference = try reader["routePreference"].readIfPresent()
+        value.mtu = try reader["mtu"].readIfPresent()
+        value.ownerId = try reader["ownerId"].readIfPresent()
+        return value
+    }
+}
+
+extension EC2ClientTypes.VirtualEdgeNetworkGatewayRouteFibEntry {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.VirtualEdgeNetworkGatewayRouteFibEntry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.VirtualEdgeNetworkGatewayRouteFibEntry()
+        value.ipv4DestinationCidrBlock = try reader["ipv4DestinationCidrBlock"].readIfPresent()
+        value.ipv6DestinationCidrBlock = try reader["ipv6DestinationCidrBlock"].readIfPresent()
+        value.targetType = try reader["targetType"].readIfPresent()
+        value.targets = try reader["targetSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTarget.read(from:), memberNodeInfo: "item", isFlattened: false)
+        value.mtu = try reader["mtu"].readIfPresent()
+        return value
+    }
+}
+
+extension EC2ClientTypes.VirtualEdgeNetworkGatewayRouteRequest {
+
+    static func write(value: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteRequest?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Ipv4DestinationCidrBlock"].write(value.ipv4DestinationCidrBlock)
+        try writer["Ipv6DestinationCidrBlock"].write(value.ipv6DestinationCidrBlock)
+        if !(value.reachabilityScopes?.isEmpty ?? true) {
+            try writer["ReachabilityScope"].writeList(value.reachabilityScopes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<EC2ClientTypes.VirtualEdgeNetworkGatewayRouteReachabilityScope>().write(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["RoutePreference"].write(value.routePreference)
+        try writer["TargetType"].write(value.targetType)
+        if !(value.targets?.isEmpty ?? true) {
+            try writer["Target"].writeList(value.targets, memberWritingClosure: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTargetRequest.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+    }
+}
+
+extension EC2ClientTypes.VirtualEdgeNetworkGatewayRouteRibEntry {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.VirtualEdgeNetworkGatewayRouteRibEntry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.VirtualEdgeNetworkGatewayRouteRibEntry()
+        value.ipv4DestinationCidrBlock = try reader["ipv4DestinationCidrBlock"].readIfPresent()
+        value.ipv6DestinationCidrBlock = try reader["ipv6DestinationCidrBlock"].readIfPresent()
+        value.targetType = try reader["targetType"].readIfPresent()
+        value.targets = try reader["targetSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTarget.read(from:), memberNodeInfo: "item", isFlattened: false)
+        value.announcementTarget = try reader["announcementTarget"].readIfPresent()
+        value.borderScope = try reader["borderScope"].readIfPresent()
+        value.internetScope = try reader["internetScope"].readIfPresent()
+        value.prependCount = try reader["prependCount"].readIfPresent()
+        value.routePreference = try reader["routePreference"].readIfPresent()
+        value.origin = try reader["origin"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.asPathLength = try reader["asPathLength"].readIfPresent()
+        value.med = try reader["med"].readIfPresent()
+        value.localPref = try reader["localPref"].readIfPresent()
+        value.mtu = try reader["mtu"].readIfPresent()
+        value.filtered = try reader["filtered"].readIfPresent()
+        value.filteredReason = try reader["filteredReason"].readIfPresent()
+        return value
+    }
+}
+
+extension EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTable {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTable {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTable()
+        value.virtualEdgeNetworkGatewayRouteTableId = try reader["virtualEdgeNetworkGatewayRouteTableId"].readIfPresent()
+        value.virtualEdgeNetworkGatewayRouteTableArn = try reader["virtualEdgeNetworkGatewayRouteTableArn"].readIfPresent()
+        value.virtualEdgeNetworkGatewayId = try reader["virtualEdgeNetworkGatewayId"].readIfPresent()
+        value.ownerId = try reader["ownerId"].readIfPresent()
+        value.addressType = try reader["addressType"].readIfPresent()
+        value.availabilityZoneId = try reader["availabilityZoneId"].readIfPresent()
+        value.availabilityZone = try reader["availabilityZone"].readIfPresent()
+        value.state = try reader["state"].readIfPresent()
+        value.stateReason = try reader["stateReason"].readIfPresent()
+        value.tags = try reader["tagSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.Tag.read(from:), memberNodeInfo: "item", isFlattened: false)
+        return value
+    }
+}
+
+extension EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociation {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociation()
+        value.virtualEdgeNetworkGatewayRouteTableAssociationId = try reader["virtualEdgeNetworkGatewayRouteTableAssociationId"].readIfPresent()
+        value.virtualEdgeNetworkGatewayRouteTableAssociationArn = try reader["virtualEdgeNetworkGatewayRouteTableAssociationArn"].readIfPresent()
+        value.virtualEdgeNetworkGatewayRouteTableId = try reader["virtualEdgeNetworkGatewayRouteTableId"].readIfPresent()
+        value.secondarySubnetId = try reader["secondarySubnetId"].readIfPresent()
+        value.ownerId = try reader["ownerId"].readIfPresent()
+        value.availabilityZoneId = try reader["availabilityZoneId"].readIfPresent()
+        value.availabilityZone = try reader["availabilityZone"].readIfPresent()
+        value.bgpOptions = try reader["bgpOptions"].readIfPresent(with: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociationBgpOptions.read(from:))
+        value.state = try reader["state"].readIfPresent()
+        value.stateReason = try reader["stateReason"].readIfPresent()
+        value.tags = try reader["tagSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.Tag.read(from:), memberNodeInfo: "item", isFlattened: false)
+        return value
+    }
+}
+
+extension EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociationBgpOptions {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociationBgpOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociationBgpOptions()
+        value.routePropagationEnabled = try reader["routePropagationEnabled"].readIfPresent()
+        value.routeFilter = try reader["routeFilter"].readIfPresent(with: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociationRouteFilter.read(from:))
+        return value
+    }
+}
+
+extension EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociationBgpOptionsRequest {
+
+    static func write(value: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociationBgpOptionsRequest?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["RouteFilter"].write(value.routeFilter, with: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociationRouteFilterRequest.write(value:to:))
+        try writer["RoutePropagationEnabled"].write(value.routePropagationEnabled)
+    }
+}
+
+extension EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociationRouteFilter {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociationRouteFilter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociationRouteFilter()
+        value.maxPrefixLength = try reader["maxPrefixLength"].readIfPresent()
+        return value
+    }
+}
+
+extension EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociationRouteFilterRequest {
+
+    static func write(value: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociationRouteFilterRequest?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["MaxPrefixLength"].write(value.maxPrefixLength)
+    }
+}
+
+extension EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTarget {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTarget {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTarget()
+        value.secondarySubnetId = try reader["secondarySubnetId"].readIfPresent()
+        value.secondaryInterfaceId = try reader["secondaryInterfaceId"].readIfPresent()
+        value.ipv4Address = try reader["ipv4Address"].readIfPresent()
+        value.ipv6Address = try reader["ipv6Address"].readIfPresent()
+        value.weight = try reader["weight"].readIfPresent()
+        return value
+    }
+}
+
+extension EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTargetRequest {
+
+    static func write(value: EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTargetRequest?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Ipv4Address"].write(value.ipv4Address)
+        try writer["Ipv6Address"].write(value.ipv6Address)
+        try writer["SecondaryInterfaceId"].write(value.secondaryInterfaceId)
+        try writer["SecondarySubnetId"].write(value.secondarySubnetId)
+        try writer["Weight"].write(value.weight)
+    }
+}
+
+extension EC2ClientTypes.VirtualEdgeNetworkRouteServerPeer {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.VirtualEdgeNetworkRouteServerPeer {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.VirtualEdgeNetworkRouteServerPeer()
+        value.virtualEdgeNetworkRouteServerPeerId = try reader["virtualEdgeNetworkRouteServerPeerId"].readIfPresent()
+        value.virtualEdgeNetworkRouteServerPeerArn = try reader["virtualEdgeNetworkRouteServerPeerArn"].readIfPresent()
+        value.secondarySubnetId = try reader["secondarySubnetId"].readIfPresent()
+        value.ownerId = try reader["ownerId"].readIfPresent()
+        value.availabilityZoneId = try reader["availabilityZoneId"].readIfPresent()
+        value.availabilityZone = try reader["availabilityZone"].readIfPresent()
+        value.amazonSideAsn = try reader["amazonSideAsn"].readIfPresent()
+        value.ipv4PeerAddressRange = try reader["ipv4PeerAddressRange"].readIfPresent()
+        value.ipv6PeerAddressRange = try reader["ipv6PeerAddressRange"].readIfPresent()
+        value.bgpOptions = try reader["bgpOptions"].readIfPresent(with: EC2ClientTypes.VirtualEdgeNetworkRouteServerPeerBgpOptions.read(from:))
+        value.state = try reader["state"].readIfPresent()
+        value.stateReason = try reader["stateReason"].readIfPresent()
+        value.tags = try reader["tagSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.Tag.read(from:), memberNodeInfo: "item", isFlattened: false)
+        value.routeServerEndpoint = try reader["routeServerEndpoint"].readIfPresent()
+        return value
+    }
+}
+
+extension EC2ClientTypes.VirtualEdgeNetworkRouteServerPeerBfdConfiguration {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.VirtualEdgeNetworkRouteServerPeerBfdConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.VirtualEdgeNetworkRouteServerPeerBfdConfiguration()
+        value.duration = try reader["duration"].readIfPresent()
+        value.multiplier = try reader["multiplier"].readIfPresent()
+        return value
+    }
+}
+
+extension EC2ClientTypes.VirtualEdgeNetworkRouteServerPeerBfdConfigurationRequest {
+
+    static func write(value: EC2ClientTypes.VirtualEdgeNetworkRouteServerPeerBfdConfigurationRequest?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Duration"].write(value.duration)
+        try writer["Multiplier"].write(value.multiplier)
+    }
+}
+
+extension EC2ClientTypes.VirtualEdgeNetworkRouteServerPeerBgpOptions {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.VirtualEdgeNetworkRouteServerPeerBgpOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.VirtualEdgeNetworkRouteServerPeerBgpOptions()
+        value.peerAsn = try reader["peerAsn"].readIfPresent()
+        value.peerLivenessDetection = try reader["peerLivenessDetection"].readIfPresent()
+        value.bfdConfiguration = try reader["bfdConfiguration"].readIfPresent(with: EC2ClientTypes.VirtualEdgeNetworkRouteServerPeerBfdConfiguration.read(from:))
+        return value
+    }
+}
+
+extension EC2ClientTypes.VirtualEdgeNetworkRouteServerPeerBgpOptionsRequest {
+
+    static func write(value: EC2ClientTypes.VirtualEdgeNetworkRouteServerPeerBgpOptionsRequest?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["BfdConfiguration"].write(value.bfdConfiguration, with: EC2ClientTypes.VirtualEdgeNetworkRouteServerPeerBfdConfigurationRequest.write(value:to:))
+        try writer["PeerAsn"].write(value.peerAsn)
+        try writer["PeerLivenessDetection"].write(value.peerLivenessDetection)
+    }
+}
+
 extension EC2ClientTypes.Volume {
 
     static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.Volume {
@@ -142050,8 +153282,11 @@ extension EC2ClientTypes.Volume {
         value.sseType = try reader["sseType"].readIfPresent()
         value.`operator` = try reader["operator"].readIfPresent(with: EC2ClientTypes.OperatorResponse.read(from:))
         value.volumeInitializationRate = try reader["volumeInitializationRate"].readIfPresent()
+        value.volumePlacement = try reader["volumePlacement"].readIfPresent(with: EC2ClientTypes.VolumePlacementResponse.read(from:))
         value.volumeArn = try reader["volumeArn"].readIfPresent()
         value.ownerId = try reader["ownerId"].readIfPresent()
+        value.multiAvailabilityZoneConfiguration = try reader["multiAvailabilityZoneConfiguration"].readIfPresent(with: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration.read(from:))
+        value.trimOnAttach = try reader["trimOnAttach"].readIfPresent()
         value.volumeId = try reader["volumeId"].readIfPresent()
         value.size = try reader["size"].readIfPresent()
         value.snapshotId = try reader["snapshotId"].readIfPresent()
@@ -142074,6 +153309,9 @@ extension EC2ClientTypes.VolumeAttachment {
         value.associatedResource = try reader["associatedResource"].readIfPresent()
         value.instanceOwningService = try reader["instanceOwningService"].readIfPresent()
         value.ebsCardIndex = try reader["ebsCardIndex"].readIfPresent()
+        value.availabilityZone = try reader["availabilityZone"].readIfPresent()
+        value.availabilityZoneId = try reader["availabilityZoneId"].readIfPresent()
+        value.trimState = try reader["trimState"].readIfPresent()
         value.volumeId = try reader["volumeId"].readIfPresent()
         value.instanceId = try reader["instanceId"].readIfPresent()
         value.device = try reader["device"].readIfPresent()
@@ -142088,6 +153326,22 @@ extension EC2ClientTypes.VolumeDetail {
     static func write(value: EC2ClientTypes.VolumeDetail?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
         try writer["Size"].write(value.size)
+    }
+}
+
+extension EC2ClientTypes.VolumeFailoverInfo {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.VolumeFailoverInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.VolumeFailoverInfo()
+        value.volumeId = try reader["volumeId"].readIfPresent()
+        value.sourceActiveAvailabilityZone = try reader["sourceActiveAvailabilityZone"].readIfPresent()
+        value.sourceActiveAvailabilityZoneId = try reader["sourceActiveAvailabilityZoneId"].readIfPresent()
+        value.sourceStandbyAvailabilityZones = try reader["sourceStandbyAvailabilityZoneSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.FailoverAvailabilityZone.read(from:), memberNodeInfo: "item", isFlattened: false)
+        value.targetActiveAvailabilityZone = try reader["targetActiveAvailabilityZone"].readIfPresent()
+        value.targetActiveAvailabilityZoneId = try reader["targetActiveAvailabilityZoneId"].readIfPresent()
+        value.targetStandbyAvailabilityZones = try reader["targetStandbyAvailabilityZoneSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.FailoverAvailabilityZone.read(from:), memberNodeInfo: "item", isFlattened: false)
+        return value
     }
 }
 
@@ -142113,6 +153367,38 @@ extension EC2ClientTypes.VolumeModification {
         value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.`operator` = try reader["operator"].readIfPresent(with: EC2ClientTypes.OperatorResponse.read(from:))
+        value.originalMultiAvailabilityZoneConfiguration = try reader["originalMultiAvailabilityZoneConfiguration"].readIfPresent(with: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration.read(from:))
+        value.targetMultiAvailabilityZoneConfiguration = try reader["targetMultiAvailabilityZoneConfiguration"].readIfPresent(with: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration.read(from:))
+        value.targetTrimOnAttach = try reader["targetTrimOnAttach"].readIfPresent()
+        value.originalTrimOnAttach = try reader["originalTrimOnAttach"].readIfPresent()
+        return value
+    }
+}
+
+extension EC2ClientTypes.VolumePlacement {
+
+    static func write(value: EC2ClientTypes.VolumePlacement?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["GroupId"].write(value.groupId)
+        try writer["PartitionNumber"].write(value.partitionNumber)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.VolumePlacement {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.VolumePlacement()
+        value.groupId = try reader["GroupId"].readIfPresent()
+        value.partitionNumber = try reader["PartitionNumber"].readIfPresent()
+        return value
+    }
+}
+
+extension EC2ClientTypes.VolumePlacementResponse {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.VolumePlacementResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.VolumePlacementResponse()
+        value.groupId = try reader["groupId"].readIfPresent()
+        value.partitionNumber = try reader["partitionNumber"].readIfPresent()
         return value
     }
 }
@@ -142137,6 +153423,7 @@ extension EC2ClientTypes.VolumeRecycleBinInfo {
         value.createTime = try reader["createTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.recycleBinEnterTime = try reader["recycleBinEnterTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.recycleBinExitTime = try reader["recycleBinExitTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.multiAvailabilityZoneConfiguration = try reader["multiAvailabilityZoneConfiguration"].readIfPresent(with: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration.read(from:))
         return value
     }
 }
@@ -142217,6 +153504,7 @@ extension EC2ClientTypes.VolumeStatusItem {
         value.initializationStatusDetails = try reader["initializationStatusDetails"].readIfPresent(with: EC2ClientTypes.InitializationStatusDetails.read(from:))
         value.availabilityZoneId = try reader["availabilityZoneId"].readIfPresent()
         value.`operator` = try reader["operator"].readIfPresent(with: EC2ClientTypes.OperatorResponse.read(from:))
+        value.multiAvailabilityZoneStatusDetails = try reader["multiAvailabilityZoneStatusDetails"].readIfPresent(with: EC2ClientTypes.MultiAvailabilityZoneStatusDetails.read(from:))
         return value
     }
 }
@@ -142234,6 +153522,7 @@ extension EC2ClientTypes.Vpc {
         value.encryptionControl = try reader["encryptionControl"].readIfPresent(with: EC2ClientTypes.VpcEncryptionControl.read(from:))
         value.tags = try reader["tagSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.Tag.read(from:), memberNodeInfo: "item", isFlattened: false)
         value.blockPublicAccessStates = try reader["blockPublicAccessStates"].readIfPresent(with: EC2ClientTypes.BlockPublicAccessStates.read(from:))
+        value.networkFirewallAssociations = try reader["networkFirewallAssociationSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.NetworkFirewallAssociation.read(from:), memberNodeInfo: "item", isFlattened: false)
         value.vpcId = try reader["vpcId"].readIfPresent()
         value.state = try reader["state"].readIfPresent()
         value.cidrBlock = try reader["cidrBlock"].readIfPresent()
@@ -142343,8 +153632,10 @@ extension EC2ClientTypes.VpcEncryptionControlConfiguration {
 
     static func write(value: EC2ClientTypes.VpcEncryptionControlConfiguration?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
+        try writer["ApiGatewayV2Exclusion"].write(value.apiGatewayV2Exclusion)
         try writer["EgressOnlyInternetGatewayExclusion"].write(value.egressOnlyInternetGatewayExclusion)
         try writer["ElasticFileSystemExclusion"].write(value.elasticFileSystemExclusion)
+        try writer["GlobalAcceleratorExclusion"].write(value.globalAcceleratorExclusion)
         try writer["InternetGatewayExclusion"].write(value.internetGatewayExclusion)
         try writer["LambdaExclusion"].write(value.lambdaExclusion)
         try writer["Mode"].write(value.mode)
@@ -142379,6 +153670,8 @@ extension EC2ClientTypes.VpcEncryptionControlExclusions {
         value.lambda = try reader["lambda"].readIfPresent(with: EC2ClientTypes.VpcEncryptionControlExclusion.read(from:))
         value.vpcLattice = try reader["vpcLattice"].readIfPresent(with: EC2ClientTypes.VpcEncryptionControlExclusion.read(from:))
         value.elasticFileSystem = try reader["elasticFileSystem"].readIfPresent(with: EC2ClientTypes.VpcEncryptionControlExclusion.read(from:))
+        value.globalAccelerator = try reader["globalAccelerator"].readIfPresent(with: EC2ClientTypes.VpcEncryptionControlExclusion.read(from:))
+        value.apiGatewayV2 = try reader["apiGatewayV2"].readIfPresent(with: EC2ClientTypes.VpcEncryptionControlExclusion.read(from:))
         return value
     }
 }
@@ -142470,6 +153763,8 @@ extension EC2ClientTypes.VpcEndpointConnection {
         value.tags = try reader["tagSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.Tag.read(from:), memberNodeInfo: "item", isFlattened: false)
         value.vpcEndpointRegion = try reader["vpcEndpointRegion"].readIfPresent()
         value.payerResponsibilities = try reader["payerResponsibilitySet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.PayerResponsibilityEntry.read(from:), memberNodeInfo: "item", isFlattened: false)
+        value.transitGatewayAttachmentId = try reader["transitGatewayAttachmentId"].readIfPresent()
+        value.transitGatewayAttachmentOwner = try reader["transitGatewayAttachmentOwner"].readIfPresent()
         return value
     }
 }
@@ -142501,6 +153796,7 @@ extension EC2ClientTypes.VpcPeeringConnection {
         value.status = try reader["status"].readIfPresent(with: EC2ClientTypes.VpcPeeringConnectionStateReason.read(from:))
         value.tags = try reader["tagSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.Tag.read(from:), memberNodeInfo: "item", isFlattened: false)
         value.vpcPeeringConnectionId = try reader["vpcPeeringConnectionId"].readIfPresent()
+        value.multipathResilienceStatus = try reader["multipathResilienceStatus"].readIfPresent()
         return value
     }
 }
@@ -142513,6 +153809,8 @@ extension EC2ClientTypes.VpcPeeringConnectionOptionsDescription {
         value.allowDnsResolutionFromRemoteVpc = try reader["allowDnsResolutionFromRemoteVpc"].readIfPresent()
         value.allowEgressFromLocalClassicLinkToRemoteVpc = try reader["allowEgressFromLocalClassicLinkToRemoteVpc"].readIfPresent()
         value.allowEgressFromLocalVpcToRemoteClassicLink = try reader["allowEgressFromLocalVpcToRemoteClassicLink"].readIfPresent()
+        value.allowMultipathResilience = try reader["allowMultipathResilience"].readIfPresent()
+        value.multipathResilienceMode = try reader["multipathResilienceMode"].readIfPresent()
         return value
     }
 }
@@ -142541,6 +153839,30 @@ extension EC2ClientTypes.VpcPeeringConnectionVpcInfo {
         value.vpcId = try reader["vpcId"].readIfPresent()
         value.region = try reader["region"].readIfPresent()
         return value
+    }
+}
+
+extension EC2ClientTypes.VpnAdditionalKeyExchange {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.VpnAdditionalKeyExchange {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.VpnAdditionalKeyExchange()
+        value.additionalKeyExchangeRound = try reader["additionalKeyExchangeRound"].readIfPresent()
+        value.keyExchangeMethods = try reader["keyExchangeMethodSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.AdditionalKeyExchangeMethodsListValue.read(from:), memberNodeInfo: "item", isFlattened: false)
+        value.requirement = try reader["requirement"].readIfPresent()
+        return value
+    }
+}
+
+extension EC2ClientTypes.VpnAdditionalKeyExchangeRequest {
+
+    static func write(value: EC2ClientTypes.VpnAdditionalKeyExchangeRequest?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["AdditionalKeyExchangeRound"].write(value.additionalKeyExchangeRound)
+        if !(value.keyExchangeMethods?.isEmpty ?? true) {
+            try writer["KeyExchangeMethod"].writeList(value.keyExchangeMethods, memberWritingClosure: EC2ClientTypes.AdditionalKeyExchangeMethodsRequestListValue.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["Requirement"].write(value.requirement)
     }
 }
 
@@ -142695,6 +154017,9 @@ extension EC2ClientTypes.VpnTunnelOptionsSpecification {
             try writer["IKEVersion"].writeList(value.ikeVersions, memberWritingClosure: EC2ClientTypes.IKEVersionsRequestListValue.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
         }
         try writer["LogOptions"].write(value.logOptions, with: EC2ClientTypes.VpnTunnelLogOptionsSpecification.write(value:to:))
+        if !(value.phase1AdditionalKeyExchanges?.isEmpty ?? true) {
+            try writer["Phase1AdditionalKeyExchange"].writeList(value.phase1AdditionalKeyExchanges, memberWritingClosure: EC2ClientTypes.VpnAdditionalKeyExchangeRequest.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
         if !(value.phase1DHGroupNumbers?.isEmpty ?? true) {
             try writer["Phase1DHGroupNumber"].writeList(value.phase1DHGroupNumbers, memberWritingClosure: EC2ClientTypes.Phase1DHGroupNumbersRequestListValue.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
         }
@@ -142705,6 +154030,9 @@ extension EC2ClientTypes.VpnTunnelOptionsSpecification {
             try writer["Phase1IntegrityAlgorithm"].writeList(value.phase1IntegrityAlgorithms, memberWritingClosure: EC2ClientTypes.Phase1IntegrityAlgorithmsRequestListValue.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
         }
         try writer["Phase1LifetimeSeconds"].write(value.phase1LifetimeSeconds)
+        if !(value.phase2AdditionalKeyExchanges?.isEmpty ?? true) {
+            try writer["Phase2AdditionalKeyExchange"].writeList(value.phase2AdditionalKeyExchanges, memberWritingClosure: EC2ClientTypes.VpnAdditionalKeyExchangeRequest.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
         if !(value.phase2DHGroupNumbers?.isEmpty ?? true) {
             try writer["Phase2DHGroupNumber"].writeList(value.phase2DHGroupNumbers, memberWritingClosure: EC2ClientTypes.Phase2DHGroupNumbersRequestListValue.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
         }

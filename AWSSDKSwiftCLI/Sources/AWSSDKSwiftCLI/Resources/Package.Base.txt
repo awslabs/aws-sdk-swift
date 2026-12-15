@@ -20,7 +20,9 @@ extension Target.Dependency {
     static var ClientRuntime: Self { .product(name: "ClientRuntime", package: "smithy-swift") }
     static var Smithy: Self { .product(name: "Smithy", package: "smithy-swift") }
     static var SmithyAWSJSON: Self { .product(name: "SmithyAWSJSON", package: "smithy-swift") }
+    static var SmithyAWSQuery: Self { .product(name: "SmithyAWSQuery", package: "smithy-swift") }
     static var SmithyRPCv2CBOR: Self { .product(name: "SmithyRPCv2CBOR", package: "smithy-swift") }
+    static var SmithyRestJSON1: Self { .product(name: "SmithyRestJSON1", package: "smithy-swift") }
     static var SmithyCBOR: Self { .product(name: "SmithyCBOR", package: "smithy-swift") }
     static var SmithyChecksumsAPI: Self { .product(name: "SmithyChecksumsAPI", package: "smithy-swift") }
     static var SmithyChecksums: Self { .product(name: "SmithyChecksums", package: "smithy-swift") }
@@ -202,6 +204,7 @@ private var runtimeTargets: [Target] {
                 .SmithyIdentity,
                 .SmithyIdentityAPI,
                 .SmithyHTTPAPI,
+                .SmithyHTTPAuthAPI,
                 .AWSSDKCommon,
             ] + internalClientDependencies,
             path: "Sources/Core/\("AWSSDKIdentity".withScope)/Sources/AWSSDKIdentity"
@@ -273,8 +276,13 @@ private var runtimeTestTargets: [Target] {
             name: "AWSSDKIdentityTests",
             dependencies: [
                 .AWSSDKIdentity,
+                .ClientRuntime,
                 .Smithy,
+                .SmithyHTTPAPI,
+                .SmithyHTTPAuthAPI,
                 .SmithyIdentity,
+                .SmithyRetries,
+                .SmithyRetriesAPI,
             ],
             path: "Sources/Core/\("AWSSDKIdentity".withScope)/Tests/AWSSDKIdentityTests",
             resources: [.process("Resources")]

@@ -152,38 +152,6 @@ extension PaginatorSequence where OperationStackInput == ListGuestUsersInput, Op
     }
 }
 extension WickrClient {
-    /// Paginate over `[ListNetworksOutput]` results.
-    ///
-    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
-    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
-    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
-    /// - Parameters:
-    ///     - input: A `[ListNetworksInput]` to start pagination
-    /// - Returns: An `AsyncSequence` that can iterate over `ListNetworksOutput`
-    public func listNetworksPaginated(input: ListNetworksInput) -> ClientRuntime.PaginatorSequence<ListNetworksInput, ListNetworksOutput> {
-        return ClientRuntime.PaginatorSequence<ListNetworksInput, ListNetworksOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listNetworks(input:))
-    }
-}
-
-extension ListNetworksInput: ClientRuntime.PaginateToken {
-    public func usingPaginationToken(_ token: Swift.String) -> ListNetworksInput {
-        return ListNetworksInput(
-            maxResults: self.maxResults,
-            nextToken: token,
-            sortDirection: self.sortDirection,
-            sortFields: self.sortFields
-        )}
-}
-
-extension PaginatorSequence where OperationStackInput == ListNetworksInput, OperationStackOutput == ListNetworksOutput {
-    /// This paginator transforms the `AsyncSequence` returned by `listNetworksPaginated`
-    /// to access the nested member `[WickrClientTypes.Network]`
-    /// - Returns: `[WickrClientTypes.Network]`
-    public func networks() async throws -> [WickrClientTypes.Network] {
-        return try await self.asyncCompactMap { item in item.networks }
-    }
-}
-extension WickrClient {
     /// Paginate over `[ListSecurityGroupsOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service

@@ -14,7 +14,6 @@ import SmithyStreams
 @_spi(SmithyReadWrite) import SmithyXML
 
 public struct AWSS3ErrorWith200StatusXMLMiddleware<OperationStackInput, OperationStackOutput> {
-    public let id: String = "AWSS3ErrorWith200StatusXMLMiddleware"
     private let errorStatusCode: HTTPStatusCode = .internalServerError
 
     public init() {}

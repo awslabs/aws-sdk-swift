@@ -42,6 +42,68 @@ extension PaginatorSequence where OperationStackInput == ListCertificateAuthorit
     }
 }
 extension ACMPCAClient {
+    /// Paginate over `[ListCertificateAuthorityAssociationsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListCertificateAuthorityAssociationsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListCertificateAuthorityAssociationsOutput`
+    public func listCertificateAuthorityAssociationsPaginated(input: ListCertificateAuthorityAssociationsInput) -> ClientRuntime.PaginatorSequence<ListCertificateAuthorityAssociationsInput, ListCertificateAuthorityAssociationsOutput> {
+        return ClientRuntime.PaginatorSequence<ListCertificateAuthorityAssociationsInput, ListCertificateAuthorityAssociationsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listCertificateAuthorityAssociations(input:))
+    }
+}
+
+extension ListCertificateAuthorityAssociationsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListCertificateAuthorityAssociationsInput {
+        return ListCertificateAuthorityAssociationsInput(
+            certificateAuthorityArn: self.certificateAuthorityArn,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListCertificateAuthorityAssociationsInput, OperationStackOutput == ListCertificateAuthorityAssociationsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listCertificateAuthorityAssociationsPaginated`
+    /// to access the nested member `[ACMPCAClientTypes.Association]`
+    /// - Returns: `[ACMPCAClientTypes.Association]`
+    public func associations() async throws -> [ACMPCAClientTypes.Association] {
+        return try await self.asyncCompactMap { item in item.associations }
+    }
+}
+extension ACMPCAClient {
+    /// Paginate over `[ListCertificateAuthorityReplicasOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListCertificateAuthorityReplicasInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListCertificateAuthorityReplicasOutput`
+    public func listCertificateAuthorityReplicasPaginated(input: ListCertificateAuthorityReplicasInput) -> ClientRuntime.PaginatorSequence<ListCertificateAuthorityReplicasInput, ListCertificateAuthorityReplicasOutput> {
+        return ClientRuntime.PaginatorSequence<ListCertificateAuthorityReplicasInput, ListCertificateAuthorityReplicasOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listCertificateAuthorityReplicas(input:))
+    }
+}
+
+extension ListCertificateAuthorityReplicasInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListCertificateAuthorityReplicasInput {
+        return ListCertificateAuthorityReplicasInput(
+            certificateAuthorityArn: self.certificateAuthorityArn,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListCertificateAuthorityReplicasInput, OperationStackOutput == ListCertificateAuthorityReplicasOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listCertificateAuthorityReplicasPaginated`
+    /// to access the nested member `[ACMPCAClientTypes.Replica]`
+    /// - Returns: `[ACMPCAClientTypes.Replica]`
+    public func replicas() async throws -> [ACMPCAClientTypes.Replica] {
+        return try await self.asyncCompactMap { item in item.replicas }
+    }
+}
+extension ACMPCAClient {
     /// Paginate over `[ListPermissionsOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service

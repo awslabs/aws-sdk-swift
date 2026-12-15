@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.notifications#Notifications",
+    "modelPath": "codegen/sdk-codegen/aws-models/notifications.json"
+}

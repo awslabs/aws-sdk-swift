@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.medialive#MediaLive",
+    "modelPath": "codegen/sdk-codegen/aws-models/medialive.json"
+}

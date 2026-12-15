@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.personalizeruntime#AmazonPersonalizeRuntime",
+    "modelPath": "codegen/sdk-codegen/aws-models/personalize-runtime.json"
+}

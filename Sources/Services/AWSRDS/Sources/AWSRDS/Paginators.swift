@@ -44,6 +44,39 @@ extension PaginatorSequence where OperationStackInput == DescribeBlueGreenDeploy
     }
 }
 extension RDSClient {
+    /// Paginate over `[DescribeBranchesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeBranchesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeBranchesOutput`
+    public func describeBranchesPaginated(input: DescribeBranchesInput) -> ClientRuntime.PaginatorSequence<DescribeBranchesInput, DescribeBranchesOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeBranchesInput, DescribeBranchesOutput>(input: input, inputKey: \.marker, outputKey: \.marker, paginationFunction: self.describeBranches(input:))
+    }
+}
+
+extension DescribeBranchesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeBranchesInput {
+        return DescribeBranchesInput(
+            branchName: self.branchName,
+            dbClusterIdentifier: self.dbClusterIdentifier,
+            filters: self.filters,
+            marker: token,
+            maxRecords: self.maxRecords
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeBranchesInput, OperationStackOutput == DescribeBranchesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeBranchesPaginated`
+    /// to access the nested member `[RDSClientTypes.Branch]`
+    /// - Returns: `[RDSClientTypes.Branch]`
+    public func branches() async throws -> [RDSClientTypes.Branch] {
+        return try await self.asyncCompactMap { item in item.branches }
+    }
+}
+extension RDSClient {
     /// Paginate over `[DescribeCertificatesOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -73,6 +106,72 @@ extension PaginatorSequence where OperationStackInput == DescribeCertificatesInp
     /// - Returns: `[RDSClientTypes.Certificate]`
     public func certificates() async throws -> [RDSClientTypes.Certificate] {
         return try await self.asyncCompactMap { item in item.certificates }
+    }
+}
+extension RDSClient {
+    /// Paginate over `[DescribeDataGroupRestoreWindowsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeDataGroupRestoreWindowsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeDataGroupRestoreWindowsOutput`
+    public func describeDataGroupRestoreWindowsPaginated(input: DescribeDataGroupRestoreWindowsInput) -> ClientRuntime.PaginatorSequence<DescribeDataGroupRestoreWindowsInput, DescribeDataGroupRestoreWindowsOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeDataGroupRestoreWindowsInput, DescribeDataGroupRestoreWindowsOutput>(input: input, inputKey: \.marker, outputKey: \.marker, paginationFunction: self.describeDataGroupRestoreWindows(input:))
+    }
+}
+
+extension DescribeDataGroupRestoreWindowsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeDataGroupRestoreWindowsInput {
+        return DescribeDataGroupRestoreWindowsInput(
+            dataGroupIdentifier: self.dataGroupIdentifier,
+            dbClusterAutomatedBackupsArn: self.dbClusterAutomatedBackupsArn,
+            marker: token,
+            maxRecords: self.maxRecords,
+            restoreToTime: self.restoreToTime
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeDataGroupRestoreWindowsInput, OperationStackOutput == DescribeDataGroupRestoreWindowsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeDataGroupRestoreWindowsPaginated`
+    /// to access the nested member `[RDSClientTypes.DataGroupRestoreWindow]`
+    /// - Returns: `[RDSClientTypes.DataGroupRestoreWindow]`
+    public func dataGroupRestoreWindows() async throws -> [RDSClientTypes.DataGroupRestoreWindow] {
+        return try await self.asyncCompactMap { item in item.dataGroupRestoreWindows }
+    }
+}
+extension RDSClient {
+    /// Paginate over `[DescribeDataGroupsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeDataGroupsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeDataGroupsOutput`
+    public func describeDataGroupsPaginated(input: DescribeDataGroupsInput) -> ClientRuntime.PaginatorSequence<DescribeDataGroupsInput, DescribeDataGroupsOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeDataGroupsInput, DescribeDataGroupsOutput>(input: input, inputKey: \.marker, outputKey: \.marker, paginationFunction: self.describeDataGroups(input:))
+    }
+}
+
+extension DescribeDataGroupsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeDataGroupsInput {
+        return DescribeDataGroupsInput(
+            dataGroupIdentifier: self.dataGroupIdentifier,
+            dbClusterIdentifier: self.dbClusterIdentifier,
+            filters: self.filters,
+            marker: token,
+            maxRecords: self.maxRecords
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeDataGroupsInput, OperationStackOutput == DescribeDataGroupsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeDataGroupsPaginated`
+    /// to access the nested member `[RDSClientTypes.DataGroup]`
+    /// - Returns: `[RDSClientTypes.DataGroup]`
+    public func dataGroups() async throws -> [RDSClientTypes.DataGroup] {
+        return try await self.asyncCompactMap { item in item.dataGroups }
     }
 }
 extension RDSClient {
@@ -207,6 +306,139 @@ extension PaginatorSequence where OperationStackInput == DescribeDBClusterEndpoi
     }
 }
 extension RDSClient {
+    /// Paginate over `[DescribeDBClusterGroupAutomatedBackupMembersOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeDBClusterGroupAutomatedBackupMembersInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeDBClusterGroupAutomatedBackupMembersOutput`
+    public func describeDBClusterGroupAutomatedBackupMembersPaginated(input: DescribeDBClusterGroupAutomatedBackupMembersInput) -> ClientRuntime.PaginatorSequence<DescribeDBClusterGroupAutomatedBackupMembersInput, DescribeDBClusterGroupAutomatedBackupMembersOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeDBClusterGroupAutomatedBackupMembersInput, DescribeDBClusterGroupAutomatedBackupMembersOutput>(input: input, inputKey: \.marker, outputKey: \.marker, paginationFunction: self.describeDBClusterGroupAutomatedBackupMembers(input:))
+    }
+}
+
+extension DescribeDBClusterGroupAutomatedBackupMembersInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeDBClusterGroupAutomatedBackupMembersInput {
+        return DescribeDBClusterGroupAutomatedBackupMembersInput(
+            dbClusterGroupIdentifier: self.dbClusterGroupIdentifier,
+            dbClusterGroupResourceId: self.dbClusterGroupResourceId,
+            dbClusterResourceId: self.dbClusterResourceId,
+            marker: token,
+            maxRecords: self.maxRecords,
+            restoreToTime: self.restoreToTime
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeDBClusterGroupAutomatedBackupMembersInput, OperationStackOutput == DescribeDBClusterGroupAutomatedBackupMembersOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeDBClusterGroupAutomatedBackupMembersPaginated`
+    /// to access the nested member `[RDSClientTypes.DBClusterGroupAutomatedBackupMember]`
+    /// - Returns: `[RDSClientTypes.DBClusterGroupAutomatedBackupMember]`
+    public func dbClusterGroupAutomatedBackupMembers() async throws -> [RDSClientTypes.DBClusterGroupAutomatedBackupMember] {
+        return try await self.asyncCompactMap { item in item.dbClusterGroupAutomatedBackupMembers }
+    }
+}
+extension RDSClient {
+    /// Paginate over `[DescribeDBClusterGroupAutomatedBackupsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeDBClusterGroupAutomatedBackupsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeDBClusterGroupAutomatedBackupsOutput`
+    public func describeDBClusterGroupAutomatedBackupsPaginated(input: DescribeDBClusterGroupAutomatedBackupsInput) -> ClientRuntime.PaginatorSequence<DescribeDBClusterGroupAutomatedBackupsInput, DescribeDBClusterGroupAutomatedBackupsOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeDBClusterGroupAutomatedBackupsInput, DescribeDBClusterGroupAutomatedBackupsOutput>(input: input, inputKey: \.marker, outputKey: \.marker, paginationFunction: self.describeDBClusterGroupAutomatedBackups(input:))
+    }
+}
+
+extension DescribeDBClusterGroupAutomatedBackupsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeDBClusterGroupAutomatedBackupsInput {
+        return DescribeDBClusterGroupAutomatedBackupsInput(
+            dbClusterGroupIdentifier: self.dbClusterGroupIdentifier,
+            dbClusterGroupResourceId: self.dbClusterGroupResourceId,
+            filters: self.filters,
+            marker: token,
+            maxRecords: self.maxRecords
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeDBClusterGroupAutomatedBackupsInput, OperationStackOutput == DescribeDBClusterGroupAutomatedBackupsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeDBClusterGroupAutomatedBackupsPaginated`
+    /// to access the nested member `[RDSClientTypes.DBClusterGroupAutomatedBackup]`
+    /// - Returns: `[RDSClientTypes.DBClusterGroupAutomatedBackup]`
+    public func dbClusterGroupAutomatedBackups() async throws -> [RDSClientTypes.DBClusterGroupAutomatedBackup] {
+        return try await self.asyncCompactMap { item in item.dbClusterGroupAutomatedBackups }
+    }
+}
+extension RDSClient {
+    /// Paginate over `[DescribeDBClusterGroupsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeDBClusterGroupsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeDBClusterGroupsOutput`
+    public func describeDBClusterGroupsPaginated(input: DescribeDBClusterGroupsInput) -> ClientRuntime.PaginatorSequence<DescribeDBClusterGroupsInput, DescribeDBClusterGroupsOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeDBClusterGroupsInput, DescribeDBClusterGroupsOutput>(input: input, inputKey: \.marker, outputKey: \.marker, paginationFunction: self.describeDBClusterGroups(input:))
+    }
+}
+
+extension DescribeDBClusterGroupsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeDBClusterGroupsInput {
+        return DescribeDBClusterGroupsInput(
+            dbClusterGroupIdentifier: self.dbClusterGroupIdentifier,
+            filters: self.filters,
+            marker: token,
+            maxRecords: self.maxRecords
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeDBClusterGroupsInput, OperationStackOutput == DescribeDBClusterGroupsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeDBClusterGroupsPaginated`
+    /// to access the nested member `[RDSClientTypes.DBClusterGroup]`
+    /// - Returns: `[RDSClientTypes.DBClusterGroup]`
+    public func dbClusterGroups() async throws -> [RDSClientTypes.DBClusterGroup] {
+        return try await self.asyncCompactMap { item in item.dbClusterGroups }
+    }
+}
+extension RDSClient {
+    /// Paginate over `[DescribeDBClusterGroupSnapshotsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeDBClusterGroupSnapshotsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeDBClusterGroupSnapshotsOutput`
+    public func describeDBClusterGroupSnapshotsPaginated(input: DescribeDBClusterGroupSnapshotsInput) -> ClientRuntime.PaginatorSequence<DescribeDBClusterGroupSnapshotsInput, DescribeDBClusterGroupSnapshotsOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeDBClusterGroupSnapshotsInput, DescribeDBClusterGroupSnapshotsOutput>(input: input, inputKey: \.marker, outputKey: \.marker, paginationFunction: self.describeDBClusterGroupSnapshots(input:))
+    }
+}
+
+extension DescribeDBClusterGroupSnapshotsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeDBClusterGroupSnapshotsInput {
+        return DescribeDBClusterGroupSnapshotsInput(
+            dbClusterGroupIdentifier: self.dbClusterGroupIdentifier,
+            dbClusterGroupSnapshotIdentifier: self.dbClusterGroupSnapshotIdentifier,
+            filters: self.filters,
+            marker: token,
+            maxRecords: self.maxRecords,
+            snapshotType: self.snapshotType
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeDBClusterGroupSnapshotsInput, OperationStackOutput == DescribeDBClusterGroupSnapshotsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeDBClusterGroupSnapshotsPaginated`
+    /// to access the nested member `[RDSClientTypes.DBClusterGroupSnapshot]`
+    /// - Returns: `[RDSClientTypes.DBClusterGroupSnapshot]`
+    public func dbClusterGroupSnapshots() async throws -> [RDSClientTypes.DBClusterGroupSnapshot] {
+        return try await self.asyncCompactMap { item in item.dbClusterGroupSnapshots }
+    }
+}
+extension RDSClient {
     /// Paginate over `[DescribeDBClusterParameterGroupsOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -302,6 +534,38 @@ extension PaginatorSequence where OperationStackInput == DescribeDBClustersInput
     /// - Returns: `[RDSClientTypes.DBCluster]`
     public func dbClusters() async throws -> [RDSClientTypes.DBCluster] {
         return try await self.asyncCompactMap { item in item.dbClusters }
+    }
+}
+extension RDSClient {
+    /// Paginate over `[DescribeDBClusterSnapshotDataGroupsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeDBClusterSnapshotDataGroupsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeDBClusterSnapshotDataGroupsOutput`
+    public func describeDBClusterSnapshotDataGroupsPaginated(input: DescribeDBClusterSnapshotDataGroupsInput) -> ClientRuntime.PaginatorSequence<DescribeDBClusterSnapshotDataGroupsInput, DescribeDBClusterSnapshotDataGroupsOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeDBClusterSnapshotDataGroupsInput, DescribeDBClusterSnapshotDataGroupsOutput>(input: input, inputKey: \.marker, outputKey: \.marker, paginationFunction: self.describeDBClusterSnapshotDataGroups(input:))
+    }
+}
+
+extension DescribeDBClusterSnapshotDataGroupsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeDBClusterSnapshotDataGroupsInput {
+        return DescribeDBClusterSnapshotDataGroupsInput(
+            dataGroupIdentifier: self.dataGroupIdentifier,
+            dbClusterSnapshotIdentifier: self.dbClusterSnapshotIdentifier,
+            marker: token,
+            maxRecords: self.maxRecords
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeDBClusterSnapshotDataGroupsInput, OperationStackOutput == DescribeDBClusterSnapshotDataGroupsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeDBClusterSnapshotDataGroupsPaginated`
+    /// to access the nested member `[RDSClientTypes.DBClusterSnapshotDataGroup]`
+    /// - Returns: `[RDSClientTypes.DBClusterSnapshotDataGroup]`
+    public func dbClusterSnapshotDataGroups() async throws -> [RDSClientTypes.DBClusterSnapshotDataGroup] {
+        return try await self.asyncCompactMap { item in item.dbClusterSnapshotDataGroups }
     }
 }
 extension RDSClient {

@@ -8,13 +8,10 @@
     "AWSSDKIdentity",
     "ClientRuntime",
     "Smithy",
-    "SmithyEventStreams",
-    "SmithyEventStreamsAPI",
     "SmithyHTTPAPI",
     "SmithyHTTPAuthAPI",
     "SmithyIdentity",
-    "SmithyJSON",
-    "SmithyReadWrite",
+    "SmithyRestJSON1",
     "SmithyRetries",
     "SmithyRetriesAPI"
   ]

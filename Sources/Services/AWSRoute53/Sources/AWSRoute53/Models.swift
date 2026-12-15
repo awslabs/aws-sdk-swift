@@ -81,6 +81,7 @@ extension Route53ClientTypes {
 
     public enum AccountLimitType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case maxHealthChecksByOwner
+        case maxHealthCheckSourcesByOwner
         case maxHostedZonesByOwner
         case maxReusableDelegationSetsByOwner
         case maxTrafficPoliciesByOwner
@@ -90,6 +91,7 @@ extension Route53ClientTypes {
         public static var allCases: [AccountLimitType] {
             return [
                 .maxHealthChecksByOwner,
+                .maxHealthCheckSourcesByOwner,
                 .maxHostedZonesByOwner,
                 .maxReusableDelegationSetsByOwner,
                 .maxTrafficPoliciesByOwner,
@@ -105,6 +107,7 @@ extension Route53ClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .maxHealthChecksByOwner: return "MAX_HEALTH_CHECKS_BY_OWNER"
+            case .maxHealthCheckSourcesByOwner: return "MAX_HEALTH_CHECK_SOURCES_BY_OWNER"
             case .maxHostedZonesByOwner: return "MAX_HOSTED_ZONES_BY_OWNER"
             case .maxReusableDelegationSetsByOwner: return "MAX_REUSABLE_DELEGATION_SETS_BY_OWNER"
             case .maxTrafficPoliciesByOwner: return "MAX_TRAFFIC_POLICIES_BY_OWNER"
@@ -122,6 +125,8 @@ extension Route53ClientTypes {
         /// The limit that you requested. Valid values include the following:
         ///
         /// * MAX_HEALTH_CHECKS_BY_OWNER: The maximum number of health checks that you can create using the current account.
+        ///
+        /// * MAX_HEALTH_CHECK_SOURCES_BY_OWNER: The maximum number of health check sources that you can create using the current account.
         ///
         /// * MAX_HOSTED_ZONES_BY_OWNER: The maximum number of hosted zones that you can create using the current account.
         ///
@@ -615,7 +620,7 @@ extension Route53ClientTypes {
         /// Amazon S3 bucket that is configured as a static website Specify the domain name of the Amazon S3 website endpoint that you created the bucket in, for example, s3-website.us-east-2.amazonaws.com. For more information about valid values, see the table [Amazon S3 Website Endpoints](https://docs.aws.amazon.com/general/latest/gr/s3.html#s3_website_region_endpoints) in the Amazon Web Services General Reference. For more information about using S3 buckets for websites, see [Getting Started with Amazon Route 53](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/getting-started.html) in the Amazon Route 53 Developer Guide. Another Route 53 resource record set Specify the value of the Name element for a resource record set in the current hosted zone. If you're creating an alias record that has the same name as the hosted zone (known as the zone apex), you can't specify the domain name for a record for which the value of Type is CNAME. This is because the alias record must have the same type as the record that you're routing traffic to, and creating a CNAME record for the zone apex isn't supported even for an alias record.
         /// This member is required.
         public var dnsName: Swift.String?
-        /// Applies only to alias, failover alias, geolocation alias, latency alias, and weighted alias resource record sets: When EvaluateTargetHealth is true, an alias resource record set inherits the health of the referenced Amazon Web Services resource, such as an ELB load balancer or another resource record set in the hosted zone. Note the following: CloudFront distributions You can't set EvaluateTargetHealth to true when the alias target is a CloudFront distribution. Elastic Beanstalk environments that have regionalized subdomains If you specify an Elastic Beanstalk environment in DNSName and the environment contains an ELB load balancer, Elastic Load Balancing routes queries only to the healthy Amazon EC2 instances that are registered with the load balancer. (An environment automatically contains an ELB load balancer if it includes more than one Amazon EC2 instance.) If you set EvaluateTargetHealth to true and either no Amazon EC2 instances are healthy or the load balancer itself is unhealthy, Route 53 routes queries to other available resources that are healthy, if any. If the environment contains a single Amazon EC2 instance, there are no special requirements. ELB load balancers Health checking behavior depends on the type of load balancer:
+        /// Applies only to alias, az-affinity alias, failover alias, geolocation alias, latency alias, and weighted alias resource record sets: When EvaluateTargetHealth is true, an alias resource record set inherits the health of the referenced Amazon Web Services resource, such as an ELB load balancer or another resource record set in the hosted zone. Note the following: CloudFront distributions You can't set EvaluateTargetHealth to true when the alias target is a CloudFront distribution. Elastic Beanstalk environments that have regionalized subdomains If you specify an Elastic Beanstalk environment in DNSName and the environment contains an ELB load balancer, Elastic Load Balancing routes queries only to the healthy Amazon EC2 instances that are registered with the load balancer. (An environment automatically contains an ELB load balancer if it includes more than one Amazon EC2 instance.) If you set EvaluateTargetHealth to true and either no Amazon EC2 instances are healthy or the load balancer itself is unhealthy, Route 53 routes queries to other available resources that are healthy, if any. If the environment contains a single Amazon EC2 instance, there are no special requirements. ELB load balancers Health checking behavior depends on the type of load balancer:
         ///
         /// * Classic Load Balancers: If you specify an ELB Classic Load Balancer in DNSName, Elastic Load Balancing routes queries only to the healthy Amazon EC2 instances that are registered with the load balancer. If you set EvaluateTargetHealth to true and either no EC2 instances are healthy or the load balancer itself is unhealthy, Route 53 routes queries to other resources.
         ///
@@ -1228,7 +1233,7 @@ public struct ChangeCidrCollectionOutput: Swift.Sendable {
     }
 }
 
-/// This exception contains a list of messages that might contain one or more error messages. Each error message indicates one error in the change batch.
+/// This exception contains a list of messages that might contain one or more error messages. Each error message indicates one error in the change batch. Route 53 also returns this error when the change batch creates, updates, or deletes a resource record set whose name and type have a resource record set protection. To make the change, first delete the protection by using DeleteResourceRecordSetProtections.
 public struct InvalidChangeBatch: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
@@ -1307,6 +1312,86 @@ extension Route53ClientTypes {
             case .upsert: return "UPSERT"
             case let .sdkUnknown(s): return s
             }
+        }
+    }
+}
+
+extension Route53ClientTypes {
+
+    public enum AZAffinityLocationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case availabilityzone
+        case availabilityzonegroup
+        case global
+        case partition
+        case region
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AZAffinityLocationType] {
+            return [
+                .availabilityzone,
+                .availabilityzonegroup,
+                .global,
+                .partition,
+                .region
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .availabilityzone: return "AvailabilityZone"
+            case .availabilityzonegroup: return "AvailabilityZoneGroup"
+            case .global: return "Global"
+            case .partition: return "Partition"
+            case .region: return "Region"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Route53ClientTypes {
+
+    /// Specifies the location that an AZ-affinity resource record set answers DNS queries from. For the location types, from most to least specific, see LocationType. A query matches a location when Route 53 VPC Resolver reports that the query came from an Availability Zone (AZ) in that location. If Route 53 doesn't know which AZ a query came from, the query matches only the record for the Global location type. AZ-affinity routing chooses which record to return. It doesn't restrict which clients can get a record. You must specify both LocationType and LocationId. To have Route 53 fall back to a less specific location when a resource is unhealthy, associate a health check with each record, or set EvaluateTargetHealth to true for alias records. If every record that matches a query is unhealthy, Route 53 responds with the most specific one.
+    public struct AZAffinity: Swift.Sendable {
+        /// The ID of the location. You can specify only generally available Availability Zones and Zone Groups. Zone Group, Region, and partition IDs must belong to a partition that you can use. Specify the ID in lowercase, in the format that corresponds to LocationType:
+        ///
+        /// * For AvailabilityZone, the Availability Zone ID (not the Availability Zone name or a Local Zone ID), such as use1-az1.
+        ///
+        /// * For AvailabilityZoneGroup, the Zone Group that an Availability Zone belongs to (not a Local Zone group), such as us-east-1-zg-1.
+        ///
+        /// * For Region, the Region code, such as us-east-1.
+        ///
+        /// * For Partition, the partition name, such as aws.
+        ///
+        /// * For Global, the value global.
+        public var locationId: Swift.String?
+        /// The level of the location that LocationId identifies. Valid values, from most to least specific:
+        ///
+        /// * AvailabilityZone: A single Availability Zone.
+        ///
+        /// * AvailabilityZoneGroup: A Zone Group, which is a group of Availability Zones in an Amazon Web Services Region.
+        ///
+        /// * Region: An entire Amazon Web Services Region.
+        ///
+        /// * Partition: An entire Amazon Web Services partition.
+        ///
+        /// * Global: All locations.
+        ///
+        ///
+        /// We recommend that you create a record for the Global location type so that every query gets an answer. Route 53 responds with it when a query matches no more specific record, or when it's the only healthy record that matches. Without a Global record, Route 53 returns a "no answer" response to queries that don't match any other record.
+        public var locationType: Route53ClientTypes.AZAffinityLocationType?
+
+        public init(
+            locationId: Swift.String? = nil,
+            locationType: Route53ClientTypes.AZAffinityLocationType? = nil
+        ) {
+            self.locationId = locationId
+            self.locationType = locationType
         }
     }
 }
@@ -1693,6 +1778,8 @@ extension Route53ClientTypes {
         ///
         /// * For information about creating failover resource record sets in a private hosted zone, see [Configuring Failover in a Private Hosted Zone](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-private-hosted-zones.html) in the Amazon Route 53 Developer Guide.
         public var aliasTarget: Route53ClientTypes.AliasTarget?
+        /// AZ-affinity resource record sets only: The location that this resource record set answers DNS queries from, such as an Availability Zone (AZ) or an Amazon Web Services Region. For each query, Route 53 starts with the most specific location that the query matches and falls back to a less specific location when there's no record for that location or the record is unhealthy (its health check fails or, for an alias record that has EvaluateTargetHealth set to true, its target is unhealthy). You must also specify SetIdentifier, and you can't specify another routing policy element, such as Weight, in the same resource record set. For more information, see [AZ-affinity routing](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-azaffinity.html) in the Amazon Route 53 Developer Guide.
+        public var azAffinity: Route53ClientTypes.AZAffinity?
         /// The object that is specified in resource record set object when you are linking a resource record set to a CIDR location. A LocationName with an asterisk “*” can be used to create a default CIDR record. CollectionId is still required for default record.
         public var cidrRoutingConfig: Route53ClientTypes.CidrRoutingConfig?
         /// Failover resource record sets only: To configure failover, you add the Failover element to two resource record sets. For one resource record set, you specify PRIMARY as the value for Failover; for the other resource record set, you specify SECONDARY. In addition, you include the HealthCheckId element and specify the health check that you want Amazon Route 53 to perform for each resource record set. Except where noted, the following failover behaviors assume that you have included the HealthCheckId element in both resource record sets:
@@ -1849,6 +1936,7 @@ extension Route53ClientTypes {
 
         public init(
             aliasTarget: Route53ClientTypes.AliasTarget? = nil,
+            azAffinity: Route53ClientTypes.AZAffinity? = nil,
             cidrRoutingConfig: Route53ClientTypes.CidrRoutingConfig? = nil,
             failover: Route53ClientTypes.ResourceRecordSetFailover? = nil,
             geoLocation: Route53ClientTypes.GeoLocation? = nil,
@@ -1865,6 +1953,7 @@ extension Route53ClientTypes {
             weight: Swift.Int? = nil
         ) {
             self.aliasTarget = aliasTarget
+            self.azAffinity = azAffinity
             self.cidrRoutingConfig = cidrRoutingConfig
             self.failover = failover
             self.geoLocation = geoLocation
@@ -1961,6 +2050,29 @@ public struct ChangeResourceRecordSetsOutput: Swift.Sendable {
     }
 }
 
+/// No health check source exists with the specified ID. Verify that the ID is correct and that the health check source hasn't been deleted.
+public struct NoSuchHealthCheckSource: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "NoSuchHealthCheckSource" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
 /// The limit on the number of requests per second was exceeded.
 public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
@@ -2019,12 +2131,14 @@ extension Route53ClientTypes {
 
     public enum TagResourceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case healthcheck
+        case healthchecksource
         case hostedzone
         case sdkUnknown(Swift.String)
 
         public static var allCases: [TagResourceType] {
             return [
                 .healthcheck,
+                .healthchecksource,
                 .hostedzone
             ]
         }
@@ -2037,6 +2151,7 @@ extension Route53ClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .healthcheck: return "healthcheck"
+            case .healthchecksource: return "healthchecksource"
             case .hostedzone: return "hostedzone"
             case let .sdkUnknown(s): return s
             }
@@ -2046,7 +2161,7 @@ extension Route53ClientTypes {
 
 /// A complex type that contains information about the tags that you want to add, edit, or delete.
 public struct ChangeTagsForResourceInput: Swift.Sendable {
-    /// A complex type that contains a list of the tags that you want to add to the specified health check or hosted zone and/or the tags that you want to edit Value for. You can add a maximum of 10 tags to a health check or a hosted zone.
+    /// A complex type that contains a list of the tags that you want to add to the specified health check, health check source, or hosted zone and/or the tags that you want to edit Value for. You can add a maximum of 10 tags to a health check, a health check source, or a hosted zone.
     public var addTags: [Route53ClientTypes.Tag]?
     /// A complex type that contains a list of the tags that you want to delete from the specified health check or hosted zone. You can specify up to 10 keys.
     public var removeTagKeys: [Swift.String]?
@@ -2056,6 +2171,8 @@ public struct ChangeTagsForResourceInput: Swift.Sendable {
     /// The type of the resource.
     ///
     /// * The resource type for health checks is healthcheck.
+    ///
+    /// * The resource type for health check sources is healthchecksource.
     ///
     /// * The resource type for hosted zones is hostedzone.
     /// This member is required.
@@ -2190,7 +2307,7 @@ public struct HealthCheckAlreadyExists: ClientRuntime.ModeledError, AWSClientRun
     }
 }
 
-/// This health check can't be created because the current account has reached the limit on the number of active health checks. For information about default limits, see [Limits](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/DNSLimitations.html) in the Amazon Route 53 Developer Guide. For information about how to get the current limit for an account, see [GetAccountLimit](https://docs.aws.amazon.com/Route53/latest/APIReference/API_GetAccountLimit.html). To request a higher limit, [create a case](http://aws.amazon.com/route53-request) with the Amazon Web Services Support Center. You have reached the maximum number of active health checks for an Amazon Web Services account. To request a higher limit, [create a case](http://aws.amazon.com/route53-request) with the Amazon Web Services Support Center.
+/// This health check can't be created because the current account has reached the limit on the number of active health checks, or because the health check source for a private health check has reached its limit on active health checks. In the second case, specify a different health check source. For information about default limits, see [Limits](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/DNSLimitations.html) in the Amazon Route 53 Developer Guide. For information about how to get the current limit for an account, see [GetAccountLimit](https://docs.aws.amazon.com/Route53/latest/APIReference/API_GetAccountLimit.html). To request a higher limit, [create a case](http://aws.amazon.com/route53-request) with the Amazon Web Services Support Center.
 public struct TooManyHealthChecks: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
@@ -2210,6 +2327,35 @@ public struct TooManyHealthChecks: ClientRuntime.ModeledError, AWSClientRuntime.
         message: Swift.String? = nil
     ) {
         self.properties.message = message
+    }
+}
+
+extension Route53ClientTypes {
+
+    public enum EndpointType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case `private`
+        case `public`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [EndpointType] {
+            return [
+                .private,
+                .public
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .private: return "PRIVATE"
+            case .public: return "PUBLIC"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
@@ -2360,6 +2506,15 @@ extension Route53ClientTypes {
         public var disabled: Swift.Bool?
         /// Specify whether you want Amazon Route 53 to send the value of FullyQualifiedDomainName to the endpoint in the client_hello message during TLS negotiation. This allows the endpoint to respond to HTTPS health check requests with the applicable SSL/TLS certificate. Some endpoints require that HTTPS requests include the host name in the client_hello message. If you don't enable SNI, the status of the health check will be SSL alert handshake_failure. A health check can also have that status for other reasons. If SNI is enabled and you're still getting the error, check the SSL/TLS configuration on your endpoint and confirm that your certificate is valid. The SSL/TLS certificate on your endpoint includes a domain name in the Common Name field and possibly several more in the Subject Alternative Names field. One of the domain names in the certificate should match the value that you specify for FullyQualifiedDomainName. If the endpoint responds to the client_hello message with a certificate that does not include the domain name that you specified in FullyQualifiedDomainName, a health checker will retry the handshake. In the second attempt, the health checker will omit FullyQualifiedDomainName from the client_hello message.
         public var enableSNI: Swift.Bool?
+        /// Specifies whether the health check targets a public endpoint or a private endpoint in a virtual private cloud (VPC). Valid values:
+        ///
+        /// * PUBLIC: The health check targets an endpoint that is reachable over the internet. This is the default.
+        ///
+        /// * PRIVATE: The health check targets a private endpoint in your virtual private cloud. You must also specify HealthCheckSourceId. PRIVATE isn't supported for health checks with a Type of CALCULATED, CLOUDWATCH_METRIC, or RECOVERY_CONTROL.
+        ///
+        ///
+        /// You can't change the value of EndpointType after you create a health check.
+        public var endpointType: Route53ClientTypes.EndpointType?
         /// The number of consecutive health checks that an endpoint must pass or fail for Amazon Route 53 to change the current status of the endpoint from unhealthy to healthy or vice versa. For more information, see [How Amazon Route 53 Determines Whether an Endpoint Is Healthy](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-determining-health-of-endpoints.html) in the Amazon Route 53 Developer Guide. FailureThreshold is not supported when you specify a value for Type of RECOVERY_CONTROL. Otherwise, if you don't specify a value for FailureThreshold, the default value is three health checks.
         public var failureThreshold: Swift.Int?
         /// Amazon Route 53 behavior depends on whether you specify a value for IPAddress. If you specify a value for IPAddress: Amazon Route 53 sends health check requests to the specified IPv4 or IPv6 address and passes the value of FullyQualifiedDomainName in the Host header for all health checks except TCP health checks. This is typically the fully qualified DNS name of the endpoint on which you want Route 53 to perform health checks. When Route 53 checks the health of an endpoint, here is how it constructs the Host header:
@@ -2373,6 +2528,8 @@ extension Route53ClientTypes {
         ///
         /// If you don't specify a value for FullyQualifiedDomainName, Route 53 substitutes the value of IPAddress in the Host header in each of the preceding cases. If you don't specify a value for IPAddress: Route 53 sends a DNS request to the domain that you specify for FullyQualifiedDomainName at the interval that you specify for RequestInterval. Using an IPv4 address that DNS returns, Route 53 then checks the health of the endpoint. If you don't specify a value for IPAddress, Route 53 uses only IPv4 to send health checks to the endpoint. If there's no resource record set with a type of A for the name that you specify for FullyQualifiedDomainName, the health check fails with a "DNS resolution failed" error. If you want to check the health of weighted, latency, or failover resource record sets and you choose to specify the endpoint only by FullyQualifiedDomainName, we recommend that you create a separate health check for each endpoint. For example, create a health check for each HTTP server that is serving content for www.example.com. For the value of FullyQualifiedDomainName, specify the domain name of the server (such as us-east-2-www.example.com), not the name of the resource record sets (www.example.com). In this configuration, if you create a health check for which the value of FullyQualifiedDomainName matches the name of the resource record sets and you then associate the health check with those resource record sets, health check results will be unpredictable. In addition, if the value that you specify for Type is HTTP, HTTPS, HTTP_STR_MATCH, or HTTPS_STR_MATCH, Route 53 passes the value of FullyQualifiedDomainName in the Host header, as it does when you specify a value for IPAddress. If the value of Type is TCP, Route 53 doesn't pass a Host header.
         public var fullyQualifiedDomainName: Swift.String?
+        /// The ID of the health check source that Route 53 uses to send health checks to a private endpoint. Required when EndpointType is PRIVATE. You can change HealthCheckSourceId on an existing private health check. You can't add it to a public health check. Each health check source supports a limited number of active health checks. If you reach that limit, specify a different health check source.
+        public var healthCheckSourceId: Swift.String?
         /// The number of child health checks that are associated with a CALCULATED health check that Amazon Route 53 must consider healthy for the CALCULATED health check to be considered healthy. To specify the child health checks that you want to associate with a CALCULATED health check, use the [ChildHealthChecks](https://docs.aws.amazon.com/Route53/latest/APIReference/API_UpdateHealthCheck.html#Route53-UpdateHealthCheck-request-ChildHealthChecks) element. Note the following:
         ///
         /// * If you specify a number greater than the number of child health checks, Route 53 always considers this health check to be unhealthy.
@@ -2396,7 +2553,7 @@ extension Route53ClientTypes {
         /// * IPv6 address: eight groups of four hexadecimal values, separated by colons (:), for example, 2001:0db8:85a3:0000:0000:abcd:0001:2345. You can also shorten IPv6 addresses as described in RFC 5952, for example, 2001:db8:85a3::abcd:1:2345.
         ///
         ///
-        /// If the endpoint is an EC2 instance, we recommend that you create an Elastic IP address, associate it with your EC2 instance, and specify the Elastic IP address for IPAddress. This ensures that the IP address of your instance will never change. For more information, see [FullyQualifiedDomainName](https://docs.aws.amazon.com/Route53/latest/APIReference/API_UpdateHealthCheck.html#Route53-UpdateHealthCheck-request-FullyQualifiedDomainName). Constraints: Route 53 can't check the health of endpoints for which the IP address is in local, private, non-routable, or multicast ranges. For more information about IP addresses for which you can't create health checks, see the following documents:
+        /// For a public health check, if the endpoint is an EC2 instance, we recommend that you create an Elastic IP address, associate it with your EC2 instance, and specify the Elastic IP address for IPAddress. This ensures that the IP address of your instance will never change. For more information, see [FullyQualifiedDomainName](https://docs.aws.amazon.com/Route53/latest/APIReference/API_UpdateHealthCheck.html#Route53-UpdateHealthCheck-request-FullyQualifiedDomainName). Constraints: For a public health check (EndpointType of PUBLIC, the default), Route 53 can't check the health of endpoints for which the IP address is in local, private, non-routable, or multicast ranges. For more information about IP addresses for which you can't create public health checks, see the following documents:
         ///
         /// * [RFC 5735, Special Use IPv4 Addresses](https://tools.ietf.org/html/rfc5735)
         ///
@@ -2405,7 +2562,7 @@ extension Route53ClientTypes {
         /// * [RFC 5156, Special-Use IPv6 Addresses](https://tools.ietf.org/html/rfc5156)
         ///
         ///
-        /// When the value of Type is CALCULATED or CLOUDWATCH_METRIC, omit IPAddress.
+        /// For a private endpoint health check (EndpointType of PRIVATE), if you specify IPAddress, it must be a private IPv4 or IPv6 address. Route 53 sends health checks to it from the health check source that you specify in HealthCheckSourceId. When the value of Type is CALCULATED or CLOUDWATCH_METRIC, omit IPAddress.
         public var ipAddress: Swift.String?
         /// Specify whether you want Amazon Route 53 to measure the latency between health checkers in multiple Amazon Web Services regions and your endpoint, and to display CloudWatch latency graphs on the Health Checks page in the Route 53 console. MeasureLatency is not supported when you specify a value for Type of RECOVERY_CONTROL. You can't change the value of MeasureLatency after you create a health check.
         public var measureLatency: Swift.Bool?
@@ -2449,8 +2606,10 @@ extension Route53ClientTypes {
             childHealthChecks: [Swift.String]? = nil,
             disabled: Swift.Bool? = nil,
             enableSNI: Swift.Bool? = nil,
+            endpointType: Route53ClientTypes.EndpointType? = nil,
             failureThreshold: Swift.Int? = nil,
             fullyQualifiedDomainName: Swift.String? = nil,
+            healthCheckSourceId: Swift.String? = nil,
             healthThreshold: Swift.Int? = nil,
             insufficientDataHealthStatus: Route53ClientTypes.InsufficientDataHealthStatus? = nil,
             inverted: Swift.Bool? = nil,
@@ -2468,8 +2627,10 @@ extension Route53ClientTypes {
             self.childHealthChecks = childHealthChecks
             self.disabled = disabled
             self.enableSNI = enableSNI
+            self.endpointType = endpointType
             self.failureThreshold = failureThreshold
             self.fullyQualifiedDomainName = fullyQualifiedDomainName
+            self.healthCheckSourceId = healthCheckSourceId
             self.healthThreshold = healthThreshold
             self.insufficientDataHealthStatus = insufficientDataHealthStatus
             self.inverted = inverted
@@ -2735,6 +2896,190 @@ public struct CreateHealthCheckOutput: Swift.Sendable {
     }
 }
 
+/// The health check source that you're attempting to create already exists. Route 53 returns this error when you submit a request that has the same value for CallerReference as an existing health check source and one or more values that differ from the existing health check source. To create another health check source, specify a new value for CallerReference. To find the existing health check source, call ListHealthCheckSources.
+public struct HealthCheckSourceAlreadyExists: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "HealthCheckSourceAlreadyExists" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// You can't create this health check source because the current account has reached its maximum number of health check sources. The maximum includes every health check source that hasn't reached DELETE_COMPLETED status, including a health check source with a status of CREATE_FAILED. For information about default limits, see [Limits](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/DNSLimitations.html) in the Amazon Route 53 Developer Guide. For information about how to get the current limit for an account, see [GetAccountLimit](https://docs.aws.amazon.com/Route53/latest/APIReference/API_GetAccountLimit.html). To request a higher limit, [create a case](http://aws.amazon.com/route53-request) with the Amazon Web Services Support Center.
+public struct TooManyHealthCheckSources: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "TooManyHealthCheckSources" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+extension Route53ClientTypes {
+
+    /// A complex type that identifies one subnet for a health check source and the security groups that Route 53 associates with the network interfaces that it creates in that subnet.
+    public struct SubnetConfiguration: Swift.Sendable {
+        /// The ID of the Availability Zone that contains the subnet, for example use1-az1. Specify the Availability Zone ID, not the Availability Zone name.
+        /// This member is required.
+        public var availabilityZoneId: Swift.String?
+        /// The IDs of the security groups in the same virtual private cloud (VPC) to associate with the network interfaces that Route 53 creates in this subnet. The security groups must allow outbound traffic to the endpoints that the health checks monitor.
+        /// This member is required.
+        public var securityGroupIdList: [Swift.String]?
+        /// The ID of the subnet that Route 53 uses to send health check requests.
+        /// This member is required.
+        public var subnetId: Swift.String?
+
+        public init(
+            availabilityZoneId: Swift.String? = nil,
+            securityGroupIdList: [Swift.String]? = nil,
+            subnetId: Swift.String? = nil
+        ) {
+            self.availabilityZoneId = availabilityZoneId
+            self.securityGroupIdList = securityGroupIdList
+            self.subnetId = subnetId
+        }
+    }
+}
+
+extension Route53ClientTypes {
+
+    /// A complex type that contains the virtual private cloud (VPC), subnets, and security groups for a health check source. You can't change these values after you create the source.
+    public struct HealthCheckSourceConfig: Swift.Sendable {
+        /// A complex type that contains two or three SubnetConfiguration elements, one in each Availability Zone that Route 53 uses for private endpoint health checks in the Amazon Web Services Region. The Availability Zones must be distinct. Route 53 creates network interfaces in each subnet and sends health check requests from all of them.
+        /// This member is required.
+        public var subnetConfigurationList: [Route53ClientTypes.SubnetConfiguration]?
+        /// The ID of the virtual private cloud (VPC) that contains the subnets for the health check source. All subnets in SubnetConfigurationList must belong to this VPC.
+        /// This member is required.
+        public var vpcId: Swift.String?
+
+        public init(
+            subnetConfigurationList: [Route53ClientTypes.SubnetConfiguration]? = nil,
+            vpcId: Swift.String? = nil
+        ) {
+            self.subnetConfigurationList = subnetConfigurationList
+            self.vpcId = vpcId
+        }
+    }
+}
+
+/// Contains the virtual private cloud (VPC), subnets, and security groups that are required to create a health check source, and a caller reference that identifies the request.
+public struct CreateHealthCheckSourceInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that ensures that the operation completes no more than one time. If you retry a CreateHealthCheckSource request with the same CallerReference and the same settings as a previous request, Route 53 returns the existing health check source without creating a duplicate. If that health check source has a status of CREATE_FAILED, Route 53 tries to create it again. To create a new health check source after a failure, specify a new value for CallerReference. If a health check source with the same CallerReference already exists and the settings differ, Route 53 returns a HealthCheckSourceAlreadyExists error.
+    public var callerReference: Swift.String?
+    /// A complex type that contains the virtual private cloud (VPC), subnets, and security groups for the health check source.
+    /// This member is required.
+    public var healthCheckSourceConfig: Route53ClientTypes.HealthCheckSourceConfig?
+    /// A complex type that contains a list of the tags that you want to apply to the health check source when you create it.
+    public var tags: [Route53ClientTypes.Tag]?
+
+    public init(
+        callerReference: Swift.String? = nil,
+        healthCheckSourceConfig: Route53ClientTypes.HealthCheckSourceConfig? = nil,
+        tags: [Route53ClientTypes.Tag]? = nil
+    ) {
+        self.callerReference = callerReference
+        self.healthCheckSourceConfig = healthCheckSourceConfig
+        self.tags = tags
+    }
+}
+
+extension Route53ClientTypes {
+
+    public enum HealthCheckSourceStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case createCompleted
+        case createFailed
+        case createInProgress
+        case createPending
+        case deleteCompleted
+        case deleteFailed
+        case deleteInProgress
+        case deletePending
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [HealthCheckSourceStatus] {
+            return [
+                .createCompleted,
+                .createFailed,
+                .createInProgress,
+                .createPending,
+                .deleteCompleted,
+                .deleteFailed,
+                .deleteInProgress,
+                .deletePending
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .createCompleted: return "CREATE_COMPLETED"
+            case .createFailed: return "CREATE_FAILED"
+            case .createInProgress: return "CREATE_IN_PROGRESS"
+            case .createPending: return "CREATE_PENDING"
+            case .deleteCompleted: return "DELETE_COMPLETED"
+            case .deleteFailed: return "DELETE_FAILED"
+            case .deleteInProgress: return "DELETE_IN_PROGRESS"
+            case .deletePending: return "DELETE_PENDING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+/// Returns the ID, status, and location URL of the new health check source.
+public struct CreateHealthCheckSourceOutput: Swift.Sendable {
+    /// The ID of the new health check source. Route 53 assigns this ID when it creates the source.
+    /// This member is required.
+    public var healthCheckSourceId: Swift.String?
+    /// The current status of the health check source. Immediately after you create a health check source, the status is CREATE_PENDING. If the request is a retry with the same CallerReference, the status is the current status of the existing health check source.
+    /// This member is required.
+    public var healthCheckSourceStatus: Route53ClientTypes.HealthCheckSourceStatus?
+    /// The unique URL representing the new health check source.
+    /// This member is required.
+    public var location: Swift.String?
+
+    public init(
+        healthCheckSourceId: Swift.String? = nil,
+        healthCheckSourceStatus: Route53ClientTypes.HealthCheckSourceStatus? = nil,
+        location: Swift.String? = nil
+    ) {
+        self.healthCheckSourceId = healthCheckSourceId
+        self.healthCheckSourceStatus = healthCheckSourceStatus
+        self.location = location
+    }
+}
+
 /// You can create a hosted zone that has the same name as an existing hosted zone (example.com is common), but there is a limit to the number of hosted zones that have the same name. If you get this error, Amazon Route 53 has reached that limit. If you own the domain name and Route 53 generates this error, contact Customer Support.
 public struct DelegationSetNotAvailable: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
@@ -2881,18 +3226,142 @@ public struct TooManyHostedZones: ClientRuntime.ModeledError, AWSClientRuntime.A
 
 extension Route53ClientTypes {
 
+    public enum ChangeGuardrailName: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case activeDelegationCheck
+        case activeRecordCheck
+        case aliasTargetCheck
+        case nsDelegationAuthorityCheck
+        case nsFormatCheck
+        case nsOcclusionCheck
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ChangeGuardrailName] {
+            return [
+                .activeDelegationCheck,
+                .activeRecordCheck,
+                .aliasTargetCheck,
+                .nsDelegationAuthorityCheck,
+                .nsFormatCheck,
+                .nsOcclusionCheck
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .activeDelegationCheck: return "ACTIVE_DELEGATION_CHECK"
+            case .activeRecordCheck: return "ACTIVE_RECORD_CHECK"
+            case .aliasTargetCheck: return "ALIAS_TARGET_CHECK"
+            case .nsDelegationAuthorityCheck: return "NS_DELEGATION_AUTHORITY_CHECK"
+            case .nsFormatCheck: return "NS_FORMAT_CHECK"
+            case .nsOcclusionCheck: return "NS_OCCLUSION_CHECK"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Route53ClientTypes {
+
+    public enum ChangeGuardrailStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ChangeGuardrailStatus] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Route53ClientTypes {
+
+    /// A Change Guardrail and its status. A Change Guardrail checks each change to the records in a hosted zone, and rejects the change if the check fails. When you submit a ChangeResourceRecordSets request, Route 53 checks each change against every guardrail that is turned on. If a check fails, Route 53 rejects the whole request and returns an error that identifies the guardrail. If every check passes, Route 53 applies the changes. For example, suppose that ALIAS_TARGET_CHECK is turned on, and an alias record points to www.example.com. If you try to delete www.example.com, Route 53 rejects the request. To delete the record, first delete or change the alias record.
+    public struct ChangeGuardrail: Swift.Sendable {
+        /// The name of the guardrail. Valid values are the following: NS_FORMAT_CHECK This guardrail rejects an NS record whose value looks like a Route 53 name server but isn't one. NS_DELEGATION_AUTHORITY_CHECK This guardrail rejects an NS record that delegates a subdomain to Route 53 name servers that don't host it. This guardrail applies only to public hosted zones. NS_OCCLUSION_CHECK This guardrail rejects a change that leaves records under a delegated subdomain, where resolvers never use them. ALIAS_TARGET_CHECK This guardrail rejects deleting a record that an alias record in the same hosted zone points to. ACTIVE_RECORD_CHECK This guardrail rejects deleting a record that still receives DNS queries, if no other record with the same name and type remains to answer them. ACTIVE_DELEGATION_CHECK This guardrail rejects deleting the NS record for a subdomain while resolvers are still referred to it. The tier of the hosted zone determines which guardrails it includes and which ones you can turn on.
+        /// This member is required.
+        public var name: Route53ClientTypes.ChangeGuardrailName?
+        /// The status of the guardrail. Valid values are the following: ENABLED ENABLED means that the guardrail is turned on. DISABLED DISABLED means that the guardrail is turned off.
+        /// This member is required.
+        public var status: Route53ClientTypes.ChangeGuardrailStatus?
+
+        public init(
+            name: Route53ClientTypes.ChangeGuardrailName? = nil,
+            status: Route53ClientTypes.ChangeGuardrailStatus? = nil
+        ) {
+            self.name = name
+            self.status = status
+        }
+    }
+}
+
+extension Route53ClientTypes {
+
+    public enum HostedZoneTier: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case advanced
+        case standard
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [HostedZoneTier] {
+            return [
+                .advanced,
+                .standard
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .advanced: return "ADVANCED"
+            case .standard: return "STANDARD"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Route53ClientTypes {
+
     /// A complex type that contains an optional comment about your hosted zone. If you don't want to specify a comment, omit both the HostedZoneConfig and Comment elements.
     public struct HostedZoneConfig: Swift.Sendable {
         /// Any comments that you want to include about the hosted zone.
         public var comment: Swift.String?
+        /// The tier of the hosted zone. The tier controls which features you get and which optional features you can turn on. Valid values are the following: STANDARD STANDARD is the default tier for new hosted zones. ADVANCED ADVANCED is a tier that includes Change History and offers more optional features. If you don't specify a tier when you create a hosted zone, Route 53 uses STANDARD. Route 53 always returns this value. For pricing information, see Amazon Route 53 pricing on the [AWS website](https://aws.amazon.com/route53/pricing/).
+        public var hostedZoneTier: Route53ClientTypes.HostedZoneTier?
         /// A value that indicates whether this is a private hosted zone.
         public var privateZone: Swift.Bool
 
         public init(
             comment: Swift.String? = nil,
+            hostedZoneTier: Route53ClientTypes.HostedZoneTier? = nil,
             privateZone: Swift.Bool = false
         ) {
             self.comment = comment
+            self.hostedZoneTier = hostedZoneTier
             self.privateZone = privateZone
         }
     }
@@ -2903,8 +3372,12 @@ public struct CreateHostedZoneInput: Swift.Sendable {
     /// A unique string that identifies the request and that allows failed CreateHostedZone requests to be retried without the risk of executing the operation twice. You must use a unique CallerReference string every time you submit a CreateHostedZone request. CallerReference can be any unique string, for example, a date/time stamp.
     /// This member is required.
     public var callerReference: Swift.String?
+    /// Specify the optional Change Guardrails to turn on for the hosted zone. Each entry specifies the name and status of a guardrail. For the guardrail names and statuses, see ChangeGuardrail. Route 53 turns on the guardrails that the tier of the hosted zone includes, so you don't need to specify them. If you turn on a guardrail that the tier doesn't offer, Route 53 returns an InvalidInput error.
+    public var changeGuardrails: [Route53ClientTypes.ChangeGuardrail]?
     /// If you want to associate a reusable delegation set with this hosted zone, the ID that Amazon Route 53 assigned to the reusable delegation set when you created it. For more information about reusable delegation sets, see [CreateReusableDelegationSet](https://docs.aws.amazon.com/Route53/latest/APIReference/API_CreateReusableDelegationSet.html). If you are using a reusable delegation set to create a public hosted zone for a subdomain, make sure that the parent hosted zone doesn't use one or more of the same name servers. If you have overlapping nameservers, the operation will cause a ConflictingDomainsExist error.
     public var delegationSetId: Swift.String?
+    /// Specifies whether to enable public DNS fallback for the hosted zone. When public DNS fallback is enabled and a query for a domain name in the private hosted zone matches no existing name (NXDOMAIN), Route 53 retries the query against public DNS instead of returning a negative response. Fallback does not occur when the name exists but has no record of the requested type. Set to true to enable public DNS fallback, or false to disable it. The default is false. Public DNS fallback is supported only for private hosted zones. If you specify true for a public hosted zone, the request fails with an InvalidInput error.
+    public var enablePublicDNSFallback: Swift.Bool?
     /// (Optional) A complex type that contains the following optional values:
     ///
     /// * For public and private hosted zones, an optional comment
@@ -2922,13 +3395,17 @@ public struct CreateHostedZoneInput: Swift.Sendable {
 
     public init(
         callerReference: Swift.String? = nil,
+        changeGuardrails: [Route53ClientTypes.ChangeGuardrail]? = nil,
         delegationSetId: Swift.String? = nil,
+        enablePublicDNSFallback: Swift.Bool? = nil,
         hostedZoneConfig: Route53ClientTypes.HostedZoneConfig? = nil,
         name: Swift.String? = nil,
         vpc: Route53ClientTypes.VPC? = nil
     ) {
         self.callerReference = callerReference
+        self.changeGuardrails = changeGuardrails
         self.delegationSetId = delegationSetId
+        self.enablePublicDNSFallback = enablePublicDNSFallback
         self.hostedZoneConfig = hostedZoneConfig
         self.name = name
         self.vpc = vpc
@@ -2961,6 +3438,61 @@ extension Route53ClientTypes {
 
 extension Route53ClientTypes {
 
+    public enum FeatureEnablement: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FeatureEnablement] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Route53ClientTypes {
+
+    /// The status of Change History for the hosted zone.
+    public struct ChangeHistoryFeature: Swift.Sendable {
+        /// The earliest date and time from which you can read the change history of the hosted zone. Route 53 returns this value only when Status is ENABLED.
+        public var retentionStartsAt: Foundation.Date?
+        /// Indicates whether Change History is turned on for the hosted zone. Valid values are the following:
+        ///
+        /// * ENABLED: Change History is turned on for the hosted zone.
+        ///
+        /// * DISABLED: Change History is turned off for the hosted zone.
+        ///
+        ///
+        /// Route 53 turns Change History on or off when the hosted zone moves to or from a tier that includes it.
+        public var status: Route53ClientTypes.FeatureEnablement?
+
+        public init(
+            retentionStartsAt: Foundation.Date? = nil,
+            status: Route53ClientTypes.FeatureEnablement? = nil
+        ) {
+            self.retentionStartsAt = retentionStartsAt
+            self.status = status
+        }
+    }
+}
+
+extension Route53ClientTypes {
+
     /// Contains information about why certain features failed to be enabled or configured for the hosted zone.
     public struct HostedZoneFailureReasons: Swift.Sendable {
         /// The reason why accelerated recovery failed to be enabled or disabled for the hosted zone, if applicable.
@@ -2976,19 +3508,74 @@ extension Route53ClientTypes {
 
 extension Route53ClientTypes {
 
+    public enum FeatureStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case disabling
+        case enabled
+        case enabling
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FeatureStatus] {
+            return [
+                .disabled,
+                .disabling,
+                .enabled,
+                .enabling
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .disabling: return "DISABLING"
+            case .enabled: return "ENABLED"
+            case .enabling: return "ENABLING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Route53ClientTypes {
+
     /// Represents the features configuration for a hosted zone, including the status of various features and any associated failure reasons.
     public struct HostedZoneFeatures: Swift.Sendable {
         /// The current status of accelerated recovery for the hosted zone.
         public var acceleratedRecoveryStatus: Route53ClientTypes.AcceleratedRecoveryStatus?
+        /// The name and status of each Change Guardrail for the hosted zone. For the guardrail names and statuses, see ChangeGuardrail.
+        public var changeGuardrails: [Route53ClientTypes.ChangeGuardrail]?
+        /// The status of Change History for the hosted zone, and the earliest time from which you can read its change history.
+        public var changeHistory: Route53ClientTypes.ChangeHistoryFeature?
         /// Information about any failures that occurred when attempting to enable or configure features for the hosted zone.
         public var failureReasons: Route53ClientTypes.HostedZoneFailureReasons?
+        /// The current status of public DNS fallback for the hosted zone. Valid values:
+        ///
+        /// * ENABLED: Public DNS fallback is enabled.
+        ///
+        /// * DISABLED: Public DNS fallback is disabled.
+        ///
+        /// * ENABLING: A request to enable public DNS fallback is still propagating.
+        ///
+        /// * DISABLING: A request to disable public DNS fallback is still propagating.
+        public var publicDNSFallbackStatus: Route53ClientTypes.FeatureStatus?
 
         public init(
             acceleratedRecoveryStatus: Route53ClientTypes.AcceleratedRecoveryStatus? = nil,
-            failureReasons: Route53ClientTypes.HostedZoneFailureReasons? = nil
+            changeGuardrails: [Route53ClientTypes.ChangeGuardrail]? = nil,
+            changeHistory: Route53ClientTypes.ChangeHistoryFeature? = nil,
+            failureReasons: Route53ClientTypes.HostedZoneFailureReasons? = nil,
+            publicDNSFallbackStatus: Route53ClientTypes.FeatureStatus? = nil
         ) {
             self.acceleratedRecoveryStatus = acceleratedRecoveryStatus
+            self.changeGuardrails = changeGuardrails
+            self.changeHistory = changeHistory
             self.failureReasons = failureReasons
+            self.publicDNSFallbackStatus = publicDNSFallbackStatus
         }
     }
 }
@@ -3454,6 +4041,148 @@ public struct CreateQueryLoggingConfigOutput: Swift.Sendable {
         self.location = location
         self.queryLoggingConfig = queryLoggingConfig
     }
+}
+
+extension Route53ClientTypes {
+
+    /// Describes one entry in a CreateResourceRecordSetProtections or DeleteResourceRecordSetProtections request that Route 53 couldn't process.
+    public struct ProtectionError: Swift.Sendable {
+        /// The reason that the entry failed. Valid values include the following:
+        ///
+        /// * InvalidInput means that the entry isn't valid. For example, the name isn't a valid DNS name, the name isn't in the hosted zone, the record type can't be protected, or the same name and type appear more than once in the request.
+        ///
+        /// * ProtectionAlreadyExists means that a protection already exists for the name and type.
+        ///
+        /// * ProtectionNotFound means that no protection exists for the name and type.
+        /// This member is required.
+        public var code: Swift.String?
+        /// A message that explains why Route 53 couldn't process the entry.
+        /// This member is required.
+        public var message: Swift.String?
+        /// The name in the failing entry.
+        /// This member is required.
+        public var recordName: Swift.String?
+        /// The record type in the failing entry.
+        /// This member is required.
+        public var recordType: Route53ClientTypes.RRType?
+
+        public init(
+            code: Swift.String? = nil,
+            message: Swift.String? = nil,
+            recordName: Swift.String? = nil,
+            recordType: Route53ClientTypes.RRType? = nil
+        ) {
+            self.code = code
+            self.message = message
+            self.recordName = recordName
+            self.recordType = recordType
+        }
+    }
+}
+
+/// One or more entries in the request couldn't be processed, so Route 53 didn't create or delete any of the protections in the request. The Errors element lists the failing entries and the reason that each one failed.
+public struct InvalidResourceRecordSetProtectionBatch: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The entries that failed, with the reason that each one failed.
+        /// This member is required.
+        public internal(set) var errors: [Route53ClientTypes.ProtectionError]? = nil
+        /// A message that explains why Route 53 couldn't process the CreateResourceRecordSetProtections or DeleteResourceRecordSetProtections request.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "InvalidResourceRecordSetProtectionBatch" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        errors: [Route53ClientTypes.ProtectionError]? = nil,
+        message: Swift.String? = nil
+    ) {
+        self.properties.errors = errors
+        self.properties.message = message
+    }
+}
+
+/// A protection already exists for every name and type in the request, so Route 53 didn't create any protections. The Errors element lists each entry.
+public struct ProtectionAlreadyExists: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The entries that already have a protection.
+        /// This member is required.
+        public internal(set) var errors: [Route53ClientTypes.ProtectionError]? = nil
+        /// A message that explains that a protection already exists for every name and type in the CreateResourceRecordSetProtections request.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ProtectionAlreadyExists" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        errors: [Route53ClientTypes.ProtectionError]? = nil,
+        message: Swift.String? = nil
+    ) {
+        self.properties.errors = errors
+        self.properties.message = message
+    }
+}
+
+extension Route53ClientTypes {
+
+    /// A protection to create for the resource record sets in a hosted zone that have the specified name and type.
+    public struct ResourceRecordSetProtectionConfig: Swift.Sendable {
+        /// An optional comment about the protection, for example, the reason that the resource record sets are protected. The comment can be up to 256 characters long. If you don't specify a comment, the protection doesn't have a comment. When Route 53 rejects a ChangeResourceRecordSets request because of this protection, the error message includes the comment, so don't include sensitive information.
+        public var comment: Swift.String?
+        /// The name of the resource record sets to protect, for example, www.example.com. The name must be the name of the hosted zone or a subdomain of it.
+        /// This member is required.
+        public var recordName: Swift.String?
+        /// The DNS record type of the resource record sets to protect. You can't protect records of type DNAME or of the DNSSEC record types that Route 53 manages.
+        /// This member is required.
+        public var recordType: Route53ClientTypes.RRType?
+
+        public init(
+            comment: Swift.String? = nil,
+            recordName: Swift.String? = nil,
+            recordType: Route53ClientTypes.RRType? = nil
+        ) {
+            self.comment = comment
+            self.recordName = recordName
+            self.recordType = recordType
+        }
+    }
+}
+
+public struct CreateResourceRecordSetProtectionsInput: Swift.Sendable {
+    /// The ID of the hosted zone that contains the resource record sets that you want to protect.
+    /// This member is required.
+    public var hostedZoneId: Swift.String?
+    /// The protections to create. Each entry specifies a resource record set name and type, and an optional comment. The list must contain at least one entry and can contain up to 100 entries. Each name and type can appear only once in the list.
+    /// This member is required.
+    public var protections: [Route53ClientTypes.ResourceRecordSetProtectionConfig]?
+
+    public init(
+        hostedZoneId: Swift.String? = nil,
+        protections: [Route53ClientTypes.ResourceRecordSetProtectionConfig]? = nil
+    ) {
+        self.hostedZoneId = hostedZoneId
+        self.protections = protections
+    }
+}
+
+public struct CreateResourceRecordSetProtectionsOutput: Swift.Sendable {
+
+    public init() { }
 }
 
 /// A delegation set with the same owner and caller reference combination has already been created.
@@ -4175,6 +4904,37 @@ public struct DeleteHealthCheckOutput: Swift.Sendable {
     public init() { }
 }
 
+/// Contains the ID of the health check source that you want to delete.
+public struct DeleteHealthCheckSourceInput: Swift.Sendable {
+    /// The ID of the health check source that you want to delete.
+    /// This member is required.
+    public var healthCheckSourceId: Swift.String?
+
+    public init(
+        healthCheckSourceId: Swift.String? = nil
+    ) {
+        self.healthCheckSourceId = healthCheckSourceId
+    }
+}
+
+/// Contains the ID and status of the health check source that DeleteHealthCheckSource deletes.
+public struct DeleteHealthCheckSourceOutput: Swift.Sendable {
+    /// The ID of the health check source that is being deleted.
+    /// This member is required.
+    public var healthCheckSourceId: Swift.String?
+    /// The status of the health check source after Route 53 accepts the delete request. The value is DELETE_PENDING, or the current status if deletion of the health check source was already in progress.
+    /// This member is required.
+    public var healthCheckSourceStatus: Route53ClientTypes.HealthCheckSourceStatus?
+
+    public init(
+        healthCheckSourceId: Swift.String? = nil,
+        healthCheckSourceStatus: Route53ClientTypes.HealthCheckSourceStatus? = nil
+    ) {
+        self.healthCheckSourceId = healthCheckSourceId
+        self.healthCheckSourceStatus = healthCheckSourceStatus
+    }
+}
+
 /// The hosted zone contains resource records that are not SOA or NS records.
 public struct HostedZoneNotEmpty: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
@@ -4290,6 +5050,49 @@ public struct DeleteQueryLoggingConfigInput: Swift.Sendable {
 }
 
 public struct DeleteQueryLoggingConfigOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+extension Route53ClientTypes {
+
+    /// The name and type that identify a resource record set protection.
+    public struct ResourceRecordSetProtectionKey: Swift.Sendable {
+        /// The name of the protected resource record sets.
+        /// This member is required.
+        public var recordName: Swift.String?
+        /// The DNS record type of the protected resource record sets.
+        /// This member is required.
+        public var recordType: Route53ClientTypes.RRType?
+
+        public init(
+            recordName: Swift.String? = nil,
+            recordType: Route53ClientTypes.RRType? = nil
+        ) {
+            self.recordName = recordName
+            self.recordType = recordType
+        }
+    }
+}
+
+public struct DeleteResourceRecordSetProtectionsInput: Swift.Sendable {
+    /// The ID of the hosted zone that contains the protections that you want to delete.
+    /// This member is required.
+    public var hostedZoneId: Swift.String?
+    /// The name and type of each protection to delete. The list must contain at least one entry and can contain up to 100 entries. Each name and type can appear only once in the list.
+    /// This member is required.
+    public var protections: [Route53ClientTypes.ResourceRecordSetProtectionKey]?
+
+    public init(
+        hostedZoneId: Swift.String? = nil,
+        protections: [Route53ClientTypes.ResourceRecordSetProtectionKey]? = nil
+    ) {
+        self.hostedZoneId = hostedZoneId
+        self.protections = protections
+    }
+}
+
+public struct DeleteResourceRecordSetProtectionsOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -4681,6 +5484,8 @@ public struct GetAccountLimitInput: Swift.Sendable {
     /// The limit that you want to get. Valid values include the following:
     ///
     /// * MAX_HEALTH_CHECKS_BY_OWNER: The maximum number of health checks that you can create using the current account.
+    ///
+    /// * MAX_HEALTH_CHECK_SOURCES_BY_OWNER: The maximum number of health check sources that you can create using the current account.
     ///
     /// * MAX_HOSTED_ZONES_BY_OWNER: The maximum number of hosted zones that you can create using the current account.
     ///
@@ -5075,6 +5880,143 @@ public struct GetHealthCheckLastFailureReasonOutput: Swift.Sendable {
     }
 }
 
+/// Contains the ID of the health check source that you want to get information about.
+public struct GetHealthCheckSourceInput: Swift.Sendable {
+    /// The ID of the health check source that you want to get information about.
+    /// This member is required.
+    public var healthCheckSourceId: Swift.String?
+
+    public init(
+        healthCheckSourceId: Swift.String? = nil
+    ) {
+        self.healthCheckSourceId = healthCheckSourceId
+    }
+}
+
+extension Route53ClientTypes {
+
+    public enum HealthCheckSourceStatusReasonCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case ec2LimitExceeded
+        case insufficientSubnetIps
+        case internalError
+        case invalidConfiguration
+        case invalidSecurityGroup
+        case invalidSubnet
+        case slrMissingOrNotAssumable
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [HealthCheckSourceStatusReasonCode] {
+            return [
+                .ec2LimitExceeded,
+                .insufficientSubnetIps,
+                .internalError,
+                .invalidConfiguration,
+                .invalidSecurityGroup,
+                .invalidSubnet,
+                .slrMissingOrNotAssumable
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .ec2LimitExceeded: return "EC2_LIMIT_EXCEEDED"
+            case .insufficientSubnetIps: return "INSUFFICIENT_SUBNET_IPS"
+            case .internalError: return "INTERNAL_ERROR"
+            case .invalidConfiguration: return "INVALID_CONFIGURATION"
+            case .invalidSecurityGroup: return "INVALID_SECURITY_GROUP"
+            case .invalidSubnet: return "INVALID_SUBNET"
+            case .slrMissingOrNotAssumable: return "SLR_MISSING_OR_NOT_ASSUMABLE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Route53ClientTypes {
+
+    /// A complex type that contains information about a health check source: its ID, its status, and the virtual private cloud (VPC), subnets, and security groups from which Route 53 sends health check requests to private endpoints.
+    public struct HealthCheckSource: Swift.Sendable {
+        /// The virtual private cloud (VPC), subnets, and security groups for the health check source.
+        /// This member is required.
+        public var healthCheckSourceConfig: Route53ClientTypes.HealthCheckSourceConfig?
+        /// The ID of the health check source. Route 53 assigns this ID when it creates the source.
+        /// This member is required.
+        public var healthCheckSourceId: Swift.String?
+        /// The current status of the health check source. The health check source status can have one of the following values:
+        ///
+        /// * CREATE_PENDING - Route 53 accepted the request to create the source and hasn't started creating it. You can't use the source in a health check until its status is CREATE_COMPLETED.
+        ///
+        /// * CREATE_IN_PROGRESS - Route 53 is creating the source. You can't use the source in a health check until its status is CREATE_COMPLETED.
+        ///
+        /// * CREATE_COMPLETED - The source is ready to use.
+        ///
+        /// * CREATE_FAILED - Route 53 couldn't create the source. StatusReasonCode and StatusReason explain why.
+        ///
+        /// * DELETE_PENDING - Route 53 accepted the request to delete the source and hasn't started deleting it.
+        ///
+        /// * DELETE_IN_PROGRESS - Route 53 is deleting the source.
+        ///
+        /// * DELETE_COMPLETED - Route 53 has deleted the source. You can't retrieve a health check source in this status: GetHealthCheckSource returns NoSuchHealthCheckSource.
+        ///
+        /// * DELETE_FAILED - Route 53 couldn't delete the source. StatusReasonCode and StatusReason explain why.
+        ///
+        ///
+        /// If the status is CREATE_FAILED, fix the cause that StatusReasonCode indicates, and then either retry CreateHealthCheckSource with the same CallerReference and settings, or delete the source and create a new one. If the status is DELETE_FAILED, retry the DeleteHealthCheckSource request.
+        /// This member is required.
+        public var healthCheckSourceStatus: Route53ClientTypes.HealthCheckSourceStatus?
+        /// A description of why the health check source has a status of CREATE_FAILED or DELETE_FAILED, and what you can do about it. The text corresponds to the value of StatusReasonCode. Route 53 returns this member only when StatusReasonCode is present.
+        public var statusReason: Swift.String?
+        /// A code that indicates why the health check source has a status of CREATE_FAILED or DELETE_FAILED. Route 53 returns this member only when the status is one of those values. The code can have one of the following values:
+        ///
+        /// * INSUFFICIENT_SUBNET_IPS - One of the specified subnets doesn't have enough free private IP addresses. Check the available IP addresses in each subnet, and delete network interfaces that you don't need.
+        ///
+        /// * EC2_LIMIT_EXCEEDED - Your account reached an Amazon virtual private cloud (VPC) quota for network interfaces or security groups. Delete network interfaces that you don't need, specify fewer security groups, or request a quota increase.
+        ///
+        /// * INVALID_SUBNET - One of the specified subnets doesn't exist or isn't valid, or an AvailabilityZoneId doesn't match the Availability Zone of its subnet. Check that each subnet ID is correct, that the subnet exists, and that each AvailabilityZoneId matches its subnet.
+        ///
+        /// * INVALID_SECURITY_GROUP - One of the specified security groups doesn't exist or isn't valid. Check that each security group ID is correct and that the security group exists.
+        ///
+        /// * INVALID_CONFIGURATION - The combination of VPC, subnets, and security groups isn't valid. Check that VpcId is correct and exists, that each subnet is in that VPC, and that the security groups for each subnet are in the same VPC as that subnet.
+        ///
+        /// * SLR_MISSING_OR_NOT_ASSUMABLE - Route 53 couldn't assume its service-linked role in your account. In IAM, check that the service-linked role for Route 53 private endpoint health checks exists and that no deletion task for it is in progress.
+        ///
+        /// * INTERNAL_ERROR - Route 53 encountered an internal error. Contact Amazon Web Services Support and provide the health check source ID.
+        public var statusReasonCode: Route53ClientTypes.HealthCheckSourceStatusReasonCode?
+
+        public init(
+            healthCheckSourceConfig: Route53ClientTypes.HealthCheckSourceConfig? = nil,
+            healthCheckSourceId: Swift.String? = nil,
+            healthCheckSourceStatus: Route53ClientTypes.HealthCheckSourceStatus? = nil,
+            statusReason: Swift.String? = nil,
+            statusReasonCode: Route53ClientTypes.HealthCheckSourceStatusReasonCode? = nil
+        ) {
+            self.healthCheckSourceConfig = healthCheckSourceConfig
+            self.healthCheckSourceId = healthCheckSourceId
+            self.healthCheckSourceStatus = healthCheckSourceStatus
+            self.statusReason = statusReason
+            self.statusReasonCode = statusReasonCode
+        }
+    }
+}
+
+/// Contains the health check source that GetHealthCheckSource returns.
+public struct GetHealthCheckSourceOutput: Swift.Sendable {
+    /// A complex type that contains information about the specified health check source.
+    /// This member is required.
+    public var healthCheckSource: Route53ClientTypes.HealthCheckSource?
+
+    public init(
+        healthCheckSource: Route53ClientTypes.HealthCheckSource? = nil
+    ) {
+        self.healthCheckSource = healthCheckSource
+    }
+}
+
 /// A request to get the status for a health check.
 public struct GetHealthCheckStatusInput: Swift.Sendable {
     /// The ID for the health check that you want the current status for. When you created the health check, CreateHealthCheck returned the ID in the response, in the HealthCheckId element. If you want to check the status of a calculated health check, you must use the Amazon Route 53 console or the CloudWatch console. You can't use GetHealthCheckStatus to get the status of a calculated health check.
@@ -5132,6 +6074,139 @@ public struct GetHostedZoneOutput: Swift.Sendable {
         self.delegationSet = delegationSet
         self.hostedZone = hostedZone
         self.vpCs = vpCs
+    }
+}
+
+/// This error occurs when a feature that the operation requires isn't turned on for the hosted zone. For example, the tier of the hosted zone doesn't include Change History. To resolve this error, turn on the feature, or move the hosted zone to a tier that includes it.
+public struct FeatureNotEnabled: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// A message that explains which feature isn't turned on.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "FeatureNotEnabled" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+public struct GetHostedZoneChangeBatchInput: Swift.Sendable {
+    /// The ID of the change batch that you want to get. This is the ID that ChangeResourceRecordSets returns in ChangeInfo/Id. You can specify the ID with or without the /change/ prefix.
+    /// This member is required.
+    public var changeId: Swift.String?
+    /// The ID of the hosted zone that contains the change batch.
+    /// This member is required.
+    public var hostedZoneId: Swift.String?
+
+    public init(
+        changeId: Swift.String? = nil,
+        hostedZoneId: Swift.String? = nil
+    ) {
+        self.changeId = changeId
+        self.hostedZoneId = hostedZoneId
+    }
+}
+
+extension Route53ClientTypes {
+
+    public enum ChangeHistoryOperation: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case changeresourcerecordsets
+        case createhostedzone
+        case deletehostedzone
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ChangeHistoryOperation] {
+            return [
+                .changeresourcerecordsets,
+                .createhostedzone,
+                .deletehostedzone
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .changeresourcerecordsets: return "ChangeResourceRecordSets"
+            case .createhostedzone: return "CreateHostedZone"
+            case .deletehostedzone: return "DeleteHostedZone"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Route53ClientTypes {
+
+    /// A summary of one change batch in the change history of a hosted zone.
+    public struct ChangeBatchSummary: Swift.Sendable {
+        /// The number of changes in the change batch. For CreateHostedZone, the value is 0.
+        /// This member is required.
+        public var changeCount: Swift.Int?
+        /// The ID of the change batch. This is the same ID that ChangeResourceRecordSets returns in ChangeInfo/Id and that you pass to GetChange.
+        /// This member is required.
+        public var changeId: Swift.String?
+        /// The comment that was submitted with the change batch, if any.
+        public var comment: Swift.String?
+        /// The Route 53 API operation that submitted the change batch: ChangeResourceRecordSets or CreateHostedZone. New values might be added, so ignore values that your code doesn't recognize.
+        /// This member is required.
+        public var operation: Route53ClientTypes.ChangeHistoryOperation?
+        /// The request ID of the call that submitted the change batch. CloudTrail records the same value in requestID, so you can use it to find the CloudTrail event for the change. This element is absent when there was no request.
+        public var requestId: Swift.String?
+        /// The date and time, in UTC, when the change batch was submitted.
+        /// This member is required.
+        public var submittedAt: Foundation.Date?
+        /// The Amazon Resource Name of the principal that submitted the request, for example, arn:aws:sts::111122223333:assumed-role/Admin/my-session. This element is absent when Route 53 has no principal to record for the change.
+        public var submittedBy: Swift.String?
+
+        public init(
+            changeCount: Swift.Int? = nil,
+            changeId: Swift.String? = nil,
+            comment: Swift.String? = nil,
+            operation: Route53ClientTypes.ChangeHistoryOperation? = nil,
+            requestId: Swift.String? = nil,
+            submittedAt: Foundation.Date? = nil,
+            submittedBy: Swift.String? = nil
+        ) {
+            self.changeCount = changeCount
+            self.changeId = changeId
+            self.comment = comment
+            self.operation = operation
+            self.requestId = requestId
+            self.submittedAt = submittedAt
+            self.submittedBy = submittedBy
+        }
+    }
+}
+
+public struct GetHostedZoneChangeBatchOutput: Swift.Sendable {
+    /// The changes in the change batch. Each resource record set is in the same form that ListResourceRecordSets returns. For example, the name is in lowercase and ends with a dot.
+    /// This member is required.
+    public var changeBatch: Route53ClientTypes.ChangeBatch?
+    /// A summary of the change batch, including who submitted it and when.
+    /// This member is required.
+    public var changeBatchSummary: Route53ClientTypes.ChangeBatchSummary?
+
+    public init(
+        changeBatch: Route53ClientTypes.ChangeBatch? = nil,
+        changeBatchSummary: Route53ClientTypes.ChangeBatchSummary? = nil
+    ) {
+        self.changeBatch = changeBatch
+        self.changeBatchSummary = changeBatchSummary
     }
 }
 
@@ -5776,6 +6851,199 @@ public struct ListHealthChecksOutput: Swift.Sendable {
     }
 }
 
+/// Contains the parameters for retrieving a list of the health checks that use a specified health check source.
+public struct ListHealthChecksBySourceInput: Swift.Sendable {
+    /// The ID of the health check source whose health checks you want to list.
+    /// This member is required.
+    public var healthCheckSourceId: Swift.String?
+    /// The NextMarker value from the previous response, if the value of IsTruncated was true. Specify it to get the next group of health checks. If IsTruncated was false, there are no more health checks to get.
+    public var marker: Swift.String?
+    /// The maximum number of health checks that you want ListHealthChecksBySource to return. Route 53 returns a maximum of 1000 health checks. If you specify a value greater than 1000, Route 53 returns only the first 1000.
+    public var maxItems: Swift.Int?
+
+    public init(
+        healthCheckSourceId: Swift.String? = nil,
+        marker: Swift.String? = nil,
+        maxItems: Swift.Int? = nil
+    ) {
+        self.healthCheckSourceId = healthCheckSourceId
+        self.marker = marker
+        self.maxItems = maxItems
+    }
+}
+
+/// Contains the health checks and pagination information that ListHealthChecksBySource returns.
+public struct ListHealthChecksBySourceOutput: Swift.Sendable {
+    /// A complex type that contains one HealthCheck element for each health check that uses the specified health check source.
+    /// This member is required.
+    public var healthChecks: [Route53ClientTypes.HealthCheck]?
+    /// Specifies whether there are more health checks to list. If the value is true, specify the NextMarker value for marker to get the next group of health checks.
+    /// This member is required.
+    public var isTruncated: Swift.Bool
+    /// The value that you specified for the marker parameter in the call to ListHealthChecksBySource that produced the current response. This value is present for the second and subsequent calls to ListHealthChecksBySource.
+    public var marker: Swift.String?
+    /// The value that you specified for the maxitems parameter in the call to ListHealthChecksBySource that produced the current response.
+    /// This member is required.
+    public var maxItems: Swift.Int?
+    /// The identifier of the first health check in the next group of health checks. If IsTruncated is true, specify this value in the marker parameter of another ListHealthChecksBySource request.
+    public var nextMarker: Swift.String?
+
+    public init(
+        healthChecks: [Route53ClientTypes.HealthCheck]? = nil,
+        isTruncated: Swift.Bool = false,
+        marker: Swift.String? = nil,
+        maxItems: Swift.Int? = nil,
+        nextMarker: Swift.String? = nil
+    ) {
+        self.healthChecks = healthChecks
+        self.isTruncated = isTruncated
+        self.marker = marker
+        self.maxItems = maxItems
+        self.nextMarker = nextMarker
+    }
+}
+
+/// Contains the parameters for retrieving a list of the health check sources that are associated with the current Amazon Web Services account.
+public struct ListHealthCheckSourcesInput: Swift.Sendable {
+    /// The maximum number of health check sources that you want ListHealthCheckSources to return. Route 53 returns a maximum of 100 health check sources. If you specify a value greater than 100, Route 53 returns only the first 100.
+    public var maxResults: Swift.Int?
+    /// The NextToken value from the previous response, if it included one. Specify it to get the next group of health check sources.
+    public var nextToken: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+/// Contains the health check sources and pagination information that ListHealthCheckSources returns.
+public struct ListHealthCheckSourcesOutput: Swift.Sendable {
+    /// A complex type that contains one HealthCheckSource element for each health check source that is associated with the current Amazon Web Services account.
+    /// This member is required.
+    public var healthCheckSources: [Route53ClientTypes.HealthCheckSource]?
+    /// A pagination token. If there are more health check sources to list, specify this value for NextToken in the next request.
+    public var nextToken: Swift.String?
+
+    public init(
+        healthCheckSources: [Route53ClientTypes.HealthCheckSource]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.healthCheckSources = healthCheckSources
+        self.nextToken = nextToken
+    }
+}
+
+/// The value that you specified to get the second or subsequent page of results is invalid.
+public struct InvalidPaginationToken: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "InvalidPaginationToken" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+extension Route53ClientTypes {
+
+    public enum ChangeHistorySortOrder: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case ascending
+        case descending
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ChangeHistorySortOrder] {
+            return [
+                .ascending,
+                .descending
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .ascending: return "ASCENDING"
+            case .descending: return "DESCENDING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct ListHostedZoneChangeBatchesInput: Swift.Sendable {
+    /// The ID of the hosted zone that you want to list change batches for.
+    /// This member is required.
+    public var hostedZoneId: Swift.String?
+    /// The maximum number of change batches that you want Route 53 to return in this response. Specify a value from 1 to 1,000. If you don't specify a value, Route 53 returns up to 100 change batches.
+    public var maxResults: Swift.Int?
+    /// If the response to a previous ListHostedZoneChangeBatches request included a NextToken element, specify that value here to get the next page of results. If the previous request included any of the following parameters, include them with exactly the same values: SubmittedAfter, SubmittedBefore, SortOrder, and StartAfterChangeId. If you don't, Route 53 returns an InvalidInput error. If you don't specify NextToken, Route 53 returns the first page of results. A NextToken expires 24 hours after Route 53 returns it, and you can use it only with the hosted zone that it was returned for.
+    public var nextToken: Swift.String?
+    /// The order in which you want Route 53 to return change batches. Valid values:
+    ///
+    /// * DESCENDING – Newest first. This is the default.
+    ///
+    /// * ASCENDING – Oldest first.
+    public var sortOrder: Route53ClientTypes.ChangeHistorySortOrder?
+    /// Returns the change batches after the specified change batch, not including it. Use this to read new change batches since the last change batch that you processed. If you specify StartAfterChangeId, you must also specify SortOrderASCENDING, and you can't specify SubmittedAfter or SubmittedBefore. If the change batch has expired, is from before RetentionStartsAt, or isn't in the hosted zone, Route 53 returns an InvalidInput error.
+    public var startAfterChangeId: Swift.String?
+    /// The start of the time range, in ISO 8601 format with a UTC offset, for example 2026-12-01T00:00:00Z or 2026-12-01T05:30:00.123+05:30. You can specify up to nine fractional digits. Route 53 rounds a value with more than millisecond precision up to the next millisecond. The range includes SubmittedAfter. If you don't specify a value, the range starts at RetentionStartsAt. If you specify a value that's earlier than RetentionStartsAt, Route 53 returns an InvalidInput error that includes the earliest time that you can specify. Because submit times can be slightly out of order, a returned SubmittedAt can fall just outside the range that you requested.
+    public var submittedAfter: Swift.String?
+    /// The end of the time range, in ISO 8601 format with a UTC offset, for example 2026-12-02T00:00:00Z or 2026-12-02T05:30:00.123+05:30. You can specify up to nine fractional digits. Route 53 rounds a value with more than millisecond precision up to the next millisecond. The range excludes SubmittedBefore. The value must be at least one millisecond later than SubmittedAfter, or later than RetentionStartsAt if you omit SubmittedAfter. If the range ends within a few seconds of the current time, a later request for the same range might return more change batches.
+    public var submittedBefore: Swift.String?
+
+    public init(
+        hostedZoneId: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        sortOrder: Route53ClientTypes.ChangeHistorySortOrder? = nil,
+        startAfterChangeId: Swift.String? = nil,
+        submittedAfter: Swift.String? = nil,
+        submittedBefore: Swift.String? = nil
+    ) {
+        self.hostedZoneId = hostedZoneId
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.sortOrder = sortOrder
+        self.startAfterChangeId = startAfterChangeId
+        self.submittedAfter = submittedAfter
+        self.submittedBefore = submittedBefore
+    }
+}
+
+public struct ListHostedZoneChangeBatchesOutput: Swift.Sendable {
+    /// A summary of each change batch on this page of results. The list is empty if there are no change batches in the range that you specified.
+    /// This member is required.
+    public var changeBatchSummaries: [Route53ClientTypes.ChangeBatchSummary]?
+    /// If there might be more change batches to list, a token that you can specify in the NextToken parameter of another request to get the next page of results. If there are no more change batches to list, the response doesn't include NextToken.
+    public var nextToken: Swift.String?
+
+    public init(
+        changeBatchSummaries: [Route53ClientTypes.ChangeBatchSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.changeBatchSummaries = changeBatchSummaries
+        self.nextToken = nextToken
+    }
+}
+
 extension Route53ClientTypes {
 
     public enum HostedZoneType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
@@ -5916,29 +7184,6 @@ public struct ListHostedZonesByNameOutput: Swift.Sendable {
     }
 }
 
-/// The value that you specified to get the second or subsequent page of results is invalid.
-public struct InvalidPaginationToken: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
-
-    public struct Properties: Swift.Sendable {
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "InvalidPaginationToken" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public var message: Swift.String?
-    public var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    ) {
-        self.properties.message = message
-    }
-}
-
 /// Lists all the private hosted zones that a specified VPC is associated with, regardless of which Amazon Web Services account created the hosted zones.
 public struct ListHostedZonesByVPCInput: Swift.Sendable {
     /// (Optional) The maximum number of hosted zones that you want Amazon Route 53 to return. If the specified VPC is associated with more than MaxItems hosted zones, the response includes a NextToken element. NextToken contains an encrypted token that identifies the first hosted zone that Route 53 will return if you submit another request.
@@ -6063,6 +7308,179 @@ public struct ListQueryLoggingConfigsOutput: Swift.Sendable {
     ) {
         self.nextToken = nextToken
         self.queryLoggingConfigs = queryLoggingConfigs
+    }
+}
+
+public struct ListResourceRecordSetChangesInput: Swift.Sendable {
+    /// The ID of the hosted zone that you want to list changes for.
+    /// This member is required.
+    public var hostedZoneId: Swift.String?
+    /// The maximum number of changes that you want Route 53 to return in this response. Specify a value from 1 to 100. If you don't specify a value, Route 53 returns up to 100 changes.
+    public var maxResults: Swift.Int?
+    /// If the response to a previous ListResourceRecordSetChanges request included a NextToken element, specify that value here to get the next page of results. If the previous request included any of the following parameters, include them with exactly the same values: SubmittedAfter, SubmittedBefore, SortOrder, RecordName, and RecordType. If you don't, Route 53 returns an InvalidInput error. If you don't specify NextToken, Route 53 returns the first page of results. A NextToken expires 24 hours after Route 53 returns it, and you can use it only with the hosted zone that it was returned for.
+    public var nextToken: Swift.String?
+    /// The name of the resource record sets that you want to list changes for, for example, www.example.com. The name must be the name of the hosted zone or a subdomain of it. If you specify RecordName, you must also specify RecordType. If you specify neither, the results include every change in the hosted zone.
+    public var recordName: Swift.String?
+    /// The DNS record type of the resource record sets that you want to list changes for. If you specify RecordType, you must also specify RecordName.
+    public var recordType: Route53ClientTypes.RRType?
+    /// The order in which you want Route 53 to return changes. Valid values:
+    ///
+    /// * DESCENDING – Newest first. This is the default.
+    ///
+    /// * ASCENDING – Oldest first.
+    public var sortOrder: Route53ClientTypes.ChangeHistorySortOrder?
+    /// The start of the time range, in ISO 8601 format with a UTC offset, for example 2026-12-01T00:00:00Z or 2026-12-01T05:30:00.123+05:30. You can specify up to nine fractional digits. Route 53 rounds a value with more than millisecond precision up to the next millisecond. The range includes SubmittedAfter. If you don't specify a value, the range starts at RetentionStartsAt. If you specify a value that's earlier than RetentionStartsAt, Route 53 returns an InvalidInput error that includes the earliest time that you can specify. Because submit times can be slightly out of order, a returned SubmittedAt can fall just outside the range that you requested.
+    public var submittedAfter: Swift.String?
+    /// The end of the time range, in ISO 8601 format with a UTC offset, for example 2026-12-02T00:00:00Z or 2026-12-02T05:30:00.123+05:30. You can specify up to nine fractional digits. Route 53 rounds a value with more than millisecond precision up to the next millisecond. The range excludes SubmittedBefore. The value must be at least one millisecond later than SubmittedAfter, or later than RetentionStartsAt if you omit SubmittedAfter. If the range ends within a few seconds of the current time, a later request for the same range might return more changes.
+    public var submittedBefore: Swift.String?
+
+    public init(
+        hostedZoneId: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        recordName: Swift.String? = nil,
+        recordType: Route53ClientTypes.RRType? = nil,
+        sortOrder: Route53ClientTypes.ChangeHistorySortOrder? = nil,
+        submittedAfter: Swift.String? = nil,
+        submittedBefore: Swift.String? = nil
+    ) {
+        self.hostedZoneId = hostedZoneId
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.recordName = recordName
+        self.recordType = recordType
+        self.sortOrder = sortOrder
+        self.submittedAfter = submittedAfter
+        self.submittedBefore = submittedBefore
+    }
+}
+
+extension Route53ClientTypes {
+
+    /// One change to a resource record set in the change history of a hosted zone, with the resource record set that the change wrote or deleted.
+    public struct ResourceRecordSetChange: Swift.Sendable {
+        /// The action in the change: CREATE, DELETE, or UPSERT.
+        /// This member is required.
+        public var action: Route53ClientTypes.ChangeAction?
+        /// The ID of the change batch that contains the change. To get every change in the change batch, specify this ID in GetHostedZoneChangeBatch.
+        /// This member is required.
+        public var changeId: Swift.String?
+        /// The Route 53 API operation that submitted the change. New values might be added, so ignore values that your code doesn't recognize.
+        /// This member is required.
+        public var operation: Route53ClientTypes.ChangeHistoryOperation?
+        /// The request ID of the call that submitted the change. CloudTrail records the same value in requestID. This element is absent when there was no request.
+        public var requestId: Swift.String?
+        /// The resource record set that the change wrote or deleted, in the same form that ListResourceRecordSets returns. For example, the name is in lowercase and ends with a dot. For an UPSERT or a DELETE, the response doesn't contain the values that the resource record set had before the change.
+        /// This member is required.
+        public var resourceRecordSet: Route53ClientTypes.ResourceRecordSet?
+        /// The date and time, in UTC, when the change batch that contains the change was submitted.
+        /// This member is required.
+        public var submittedAt: Foundation.Date?
+        /// The Amazon Resource Name of the principal that submitted the request. This element is absent when Route 53 has no principal to record for the change.
+        public var submittedBy: Swift.String?
+
+        public init(
+            action: Route53ClientTypes.ChangeAction? = nil,
+            changeId: Swift.String? = nil,
+            operation: Route53ClientTypes.ChangeHistoryOperation? = nil,
+            requestId: Swift.String? = nil,
+            resourceRecordSet: Route53ClientTypes.ResourceRecordSet? = nil,
+            submittedAt: Foundation.Date? = nil,
+            submittedBy: Swift.String? = nil
+        ) {
+            self.action = action
+            self.changeId = changeId
+            self.operation = operation
+            self.requestId = requestId
+            self.resourceRecordSet = resourceRecordSet
+            self.submittedAt = submittedAt
+            self.submittedBy = submittedBy
+        }
+    }
+}
+
+public struct ListResourceRecordSetChangesOutput: Swift.Sendable {
+    /// If there might be more changes to list, a token that you can specify in the NextToken parameter of another request to get the next page of results. If there are no more changes to list, the response doesn't include NextToken.
+    public var nextToken: Swift.String?
+    /// The changes on this page of results. The list is empty if there are no changes that match the request.
+    /// This member is required.
+    public var resourceRecordSetChanges: [Route53ClientTypes.ResourceRecordSetChange]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        resourceRecordSetChanges: [Route53ClientTypes.ResourceRecordSetChange]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.resourceRecordSetChanges = resourceRecordSetChanges
+    }
+}
+
+public struct ListResourceRecordSetProtectionsInput: Swift.Sendable {
+    /// The ID of the hosted zone that contains the protections that you want to list.
+    /// This member is required.
+    public var hostedZoneId: Swift.String?
+    /// The maximum number of protections that you want Route 53 to return in this response. If you don't specify a value, or if you specify a value greater than 300, Route 53 returns up to 300 protections.
+    public var maxResults: Swift.Int?
+    /// If the response to a previous ListResourceRecordSetProtections request included a NextToken element, specify that value here to get the next page of results.
+    public var nextToken: Swift.String?
+    /// The first resource record set name that you want Route 53 to list protections for. If you don't specify a value, the list starts with the first protection in the hosted zone. If you specify NextToken, Route 53 ignores StartRecordName.
+    public var startRecordName: Swift.String?
+    /// The first resource record set type, within the name specified by StartRecordName, that you want Route 53 to list protections for. If you specify StartRecordType, you must also specify StartRecordName. If you specify NextToken, Route 53 ignores StartRecordType.
+    public var startRecordType: Route53ClientTypes.RRType?
+
+    public init(
+        hostedZoneId: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        startRecordName: Swift.String? = nil,
+        startRecordType: Route53ClientTypes.RRType? = nil
+    ) {
+        self.hostedZoneId = hostedZoneId
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.startRecordName = startRecordName
+        self.startRecordType = startRecordType
+    }
+}
+
+extension Route53ClientTypes {
+
+    /// A protection for the resource record sets in a hosted zone that have the specified name and type. While the protection exists, Route 53 rejects ChangeResourceRecordSets requests that create, update, or delete those resource record sets.
+    public struct ResourceRecordSetProtection: Swift.Sendable {
+        /// The comment that was specified when the protection was created, if any.
+        public var comment: Swift.String?
+        /// The name of the protected resource record sets.
+        /// This member is required.
+        public var recordName: Swift.String?
+        /// The DNS record type of the protected resource record sets.
+        /// This member is required.
+        public var recordType: Route53ClientTypes.RRType?
+
+        public init(
+            comment: Swift.String? = nil,
+            recordName: Swift.String? = nil,
+            recordType: Route53ClientTypes.RRType? = nil
+        ) {
+            self.comment = comment
+            self.recordName = recordName
+            self.recordType = recordType
+        }
+    }
+}
+
+public struct ListResourceRecordSetProtectionsOutput: Swift.Sendable {
+    /// If there are more protections to list, a token that you can specify in the NextToken parameter of another request to get the next page of results. If there are no more protections to list, the response doesn't include NextToken.
+    public var nextToken: Swift.String?
+    /// The protections in the hosted zone. The list is empty if the hosted zone has no protections.
+    /// This member is required.
+    public var resourceRecordSetProtections: [Route53ClientTypes.ResourceRecordSetProtection]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        resourceRecordSetProtections: [Route53ClientTypes.ResourceRecordSetProtection]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.resourceRecordSetProtections = resourceRecordSetProtections
     }
 }
 
@@ -6204,6 +7622,8 @@ public struct ListTagsForResourceInput: Swift.Sendable {
     ///
     /// * The resource type for health checks is healthcheck.
     ///
+    /// * The resource type for health check sources is healthchecksource.
+    ///
     /// * The resource type for hosted zones is hostedzone.
     /// This member is required.
     public var resourceType: Route53ClientTypes.TagResourceType?
@@ -6226,6 +7646,8 @@ extension Route53ClientTypes {
         /// The type of the resource.
         ///
         /// * The resource type for health checks is healthcheck.
+        ///
+        /// * The resource type for health check sources is healthchecksource.
         ///
         /// * The resource type for hosted zones is hostedzone.
         public var resourceType: Route53ClientTypes.TagResourceType?
@@ -6265,6 +7687,8 @@ public struct ListTagsForResourcesInput: Swift.Sendable {
     /// The type of the resources.
     ///
     /// * The resource type for health checks is healthcheck.
+    ///
+    /// * The resource type for health check sources is healthchecksource.
     ///
     /// * The resource type for hosted zones is hostedzone.
     /// This member is required.
@@ -6818,6 +8242,8 @@ public struct UpdateHealthCheckInput: Swift.Sendable {
     /// The ID for the health check for which you want detailed information. When you created the health check, CreateHealthCheck returned the ID in the response, in the HealthCheckId element.
     /// This member is required.
     public var healthCheckId: Swift.String?
+    /// The ID of the health check source from which Route 53 sends requests to the endpoint. Applies only to health checks that have an EndpointType of PRIVATE. The health check source must be in the same account and have a status of CREATE_COMPLETED. Each health check source supports a limited number of active health checks. If you reach that limit, specify a different health check source.
+    public var healthCheckSourceId: Swift.String?
     /// A sequential counter that Amazon Route 53 sets to 1 when you create a health check and increments by 1 each time you update settings for the health check. We recommend that you use GetHealthCheck or ListHealthChecks to get the current value of HealthCheckVersion for the health check that you want to update, and that you include that value in your UpdateHealthCheck request. This prevents Route 53 from overwriting an intervening update:
     ///
     /// * If the value in the UpdateHealthCheck request matches the value of HealthCheckVersion in the health check, Route 53 updates the health check with the new settings.
@@ -6847,20 +8273,23 @@ public struct UpdateHealthCheckInput: Swift.Sendable {
     /// * IPv6 address: eight groups of four hexadecimal values, separated by colons (:), for example, 2001:0db8:85a3:0000:0000:abcd:0001:2345. You can also shorten IPv6 addresses as described in RFC 5952, for example, 2001:db8:85a3::abcd:1:2345.
     ///
     ///
-    /// If the endpoint is an EC2 instance, we recommend that you create an Elastic IP address, associate it with your EC2 instance, and specify the Elastic IP address for IPAddress. This ensures that the IP address of your instance never changes. For more information, see the applicable documentation:
+    /// For a public health check, if the endpoint is an EC2 instance, we recommend that you create an Elastic IP address, associate it with your EC2 instance, and specify the Elastic IP address for IPAddress. This ensures that the IP address of your instance never changes. For more information, see the applicable documentation:
     ///
     /// * Linux: [Elastic IP Addresses (EIP)](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/elastic-ip-addresses-eip.html) in the Amazon EC2 User Guide for Linux Instances
     ///
     /// * Windows: [Elastic IP Addresses (EIP)](https://docs.aws.amazon.com/AWSEC2/latest/WindowsGuide/elastic-ip-addresses-eip.html) in the Amazon EC2 User Guide for Windows Instances
     ///
     ///
-    /// If a health check already has a value for IPAddress, you can change the value. However, you can't update an existing health check to add or remove the value of IPAddress. For more information, see [FullyQualifiedDomainName](https://docs.aws.amazon.com/Route53/latest/APIReference/API_UpdateHealthCheck.html#Route53-UpdateHealthCheck-request-FullyQualifiedDomainName). Constraints: Route 53 can't check the health of endpoints for which the IP address is in local, private, non-routable, or multicast ranges. For more information about IP addresses for which you can't create health checks, see the following documents:
+    /// If a health check already has a value for IPAddress, you can change the value. However, you can't update an existing health check to add or remove the value of IPAddress. For more information, see [FullyQualifiedDomainName](https://docs.aws.amazon.com/Route53/latest/APIReference/API_UpdateHealthCheck.html#Route53-UpdateHealthCheck-request-FullyQualifiedDomainName). Constraints: For a public health check (EndpointType of PUBLIC, the default), Route 53 can't check the health of endpoints for which the IP address is in local, private, non-routable, or multicast ranges. For more information about IP addresses for which you can't create public health checks, see the following documents:
     ///
     /// * [RFC 5735, Special Use IPv4 Addresses](https://tools.ietf.org/html/rfc5735)
     ///
     /// * [RFC 6598, IANA-Reserved IPv4 Prefix for Shared Address Space](https://tools.ietf.org/html/rfc6598)
     ///
     /// * [RFC 5156, Special-Use IPv6 Addresses](https://tools.ietf.org/html/rfc5156)
+    ///
+    ///
+    /// For a private endpoint health check (EndpointType of PRIVATE), if you specify IPAddress, it must be a private IPv4 or IPv6 address. Route 53 sends health checks to it from the health check source that you specify in HealthCheckSourceId.
     public var ipAddress: Swift.String?
     /// The port on the endpoint that you want Amazon Route 53 to perform health checks on. Don't specify a value for Port when you specify a value for Type of CLOUDWATCH_METRIC or CALCULATED.
     public var port: Swift.Int?
@@ -6889,6 +8318,7 @@ public struct UpdateHealthCheckInput: Swift.Sendable {
         failureThreshold: Swift.Int? = nil,
         fullyQualifiedDomainName: Swift.String? = nil,
         healthCheckId: Swift.String? = nil,
+        healthCheckSourceId: Swift.String? = nil,
         healthCheckVersion: Swift.Int? = nil,
         healthThreshold: Swift.Int? = nil,
         insufficientDataHealthStatus: Route53ClientTypes.InsufficientDataHealthStatus? = nil,
@@ -6907,6 +8337,7 @@ public struct UpdateHealthCheckInput: Swift.Sendable {
         self.failureThreshold = failureThreshold
         self.fullyQualifiedDomainName = fullyQualifiedDomainName
         self.healthCheckId = healthCheckId
+        self.healthCheckSourceId = healthCheckSourceId
         self.healthCheckVersion = healthCheckVersion
         self.healthThreshold = healthThreshold
         self.insufficientDataHealthStatus = insufficientDataHealthStatus
@@ -6964,22 +8395,71 @@ public struct UpdateHostedZoneCommentOutput: Swift.Sendable {
 }
 
 public struct UpdateHostedZoneFeaturesInput: Swift.Sendable {
+    /// Specify the Change Guardrails to turn on or off for the hosted zone. Each entry specifies the name of a guardrail and one of the following statuses:
+    ///
+    /// * ENABLED: Turns on the guardrail.
+    ///
+    /// * DISABLED: Turns off the guardrail.
+    ///
+    ///
+    /// Guardrails that aren't in the request keep their current status. You can turn on an optional guardrail only if the tier of the hosted zone offers it. You can't turn off a guardrail that the tier includes, such as NS_FORMAT_CHECK. In either case, Route 53 returns an InvalidInput error.
+    public var changeGuardrails: [Route53ClientTypes.ChangeGuardrail]?
+    /// Specifies whether to validate the request without changing any features. Route 53 returns the same errors as for a real request, but doesn't change the hosted zone. The default is false.
+    public var dryRun: Swift.Bool?
     /// Specifies whether to enable accelerated recovery for the hosted zone. Set to true to enable accelerated recovery, or false to disable it.
     public var enableAcceleratedRecovery: Swift.Bool?
+    /// Specifies whether to enable public DNS fallback for the hosted zone. Set to true to enable public DNS fallback, or false to disable it. Public DNS fallback applies to the entire hosted zone and to all VPCs that are associated with it. To check whether a change has propagated, call GetHostedZone and review PublicDNSFallbackStatus in the response. Public DNS fallback is supported only for private hosted zones.
+    public var enablePublicDNSFallback: Swift.Bool?
     /// The ID of the hosted zone for which you want to update features. This is the unique identifier for your hosted zone.
     /// This member is required.
     public var hostedZoneId: Swift.String?
 
     public init(
+        changeGuardrails: [Route53ClientTypes.ChangeGuardrail]? = nil,
+        dryRun: Swift.Bool? = false,
         enableAcceleratedRecovery: Swift.Bool? = nil,
+        enablePublicDNSFallback: Swift.Bool? = nil,
         hostedZoneId: Swift.String? = nil
     ) {
+        self.changeGuardrails = changeGuardrails
+        self.dryRun = dryRun
         self.enableAcceleratedRecovery = enableAcceleratedRecovery
+        self.enablePublicDNSFallback = enablePublicDNSFallback
         self.hostedZoneId = hostedZoneId
     }
 }
 
 public struct UpdateHostedZoneFeaturesOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct UpdateHostedZoneTierInput: Swift.Sendable {
+    /// Specifies whether to validate the request without changing the tier. Route 53 returns the same errors as for a real request, but doesn't change the hosted zone. The default is false.
+    public var dryRun: Swift.Bool?
+    /// Specify the ID of the hosted zone whose tier you want to change.
+    /// This member is required.
+    public var hostedZoneId: Swift.String?
+    /// Specify the tier to move the hosted zone to. Valid values are the following:
+    ///
+    /// * STANDARD: The default tier for new hosted zones.
+    ///
+    /// * ADVANCED: A tier that includes Change History and offers more optional features.
+    /// This member is required.
+    public var hostedZoneTier: Route53ClientTypes.HostedZoneTier?
+
+    public init(
+        dryRun: Swift.Bool? = false,
+        hostedZoneId: Swift.String? = nil,
+        hostedZoneTier: Route53ClientTypes.HostedZoneTier? = nil
+    ) {
+        self.dryRun = dryRun
+        self.hostedZoneId = hostedZoneId
+        self.hostedZoneTier = hostedZoneTier
+    }
+}
+
+public struct UpdateHostedZoneTierOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -7155,6 +8635,13 @@ extension CreateHealthCheckInput {
     }
 }
 
+extension CreateHealthCheckSourceInput {
+
+    static func urlPathProvider(_ value: CreateHealthCheckSourceInput) -> Swift.String? {
+        return "/2013-04-01/healthchecksource"
+    }
+}
+
 extension CreateHostedZoneInput {
 
     static func urlPathProvider(_ value: CreateHostedZoneInput) -> Swift.String? {
@@ -7173,6 +8660,16 @@ extension CreateQueryLoggingConfigInput {
 
     static func urlPathProvider(_ value: CreateQueryLoggingConfigInput) -> Swift.String? {
         return "/2013-04-01/queryloggingconfig"
+    }
+}
+
+extension CreateResourceRecordSetProtectionsInput {
+
+    static func urlPathProvider(_ value: CreateResourceRecordSetProtectionsInput) -> Swift.String? {
+        guard let hostedZoneId = value.hostedZoneId else {
+            return nil
+        }
+        return "/2013-04-01/hostedzone/\(hostedZoneId.urlPercentEncoding())/rrsetprotection"
     }
 }
 
@@ -7250,6 +8747,16 @@ extension DeleteHealthCheckInput {
     }
 }
 
+extension DeleteHealthCheckSourceInput {
+
+    static func urlPathProvider(_ value: DeleteHealthCheckSourceInput) -> Swift.String? {
+        guard let healthCheckSourceId = value.healthCheckSourceId else {
+            return nil
+        }
+        return "/2013-04-01/healthchecksource/\(healthCheckSourceId.urlPercentEncoding())"
+    }
+}
+
 extension DeleteHostedZoneInput {
 
     static func urlPathProvider(_ value: DeleteHostedZoneInput) -> Swift.String? {
@@ -7280,6 +8787,16 @@ extension DeleteQueryLoggingConfigInput {
             return nil
         }
         return "/2013-04-01/queryloggingconfig/\(id.urlPercentEncoding())"
+    }
+}
+
+extension DeleteResourceRecordSetProtectionsInput {
+
+    static func urlPathProvider(_ value: DeleteResourceRecordSetProtectionsInput) -> Swift.String? {
+        guard let hostedZoneId = value.hostedZoneId else {
+            return nil
+        }
+        return "/2013-04-01/hostedzone/\(hostedZoneId.urlPercentEncoding())/rrsetprotection/delete"
     }
 }
 
@@ -7447,6 +8964,16 @@ extension GetHealthCheckLastFailureReasonInput {
     }
 }
 
+extension GetHealthCheckSourceInput {
+
+    static func urlPathProvider(_ value: GetHealthCheckSourceInput) -> Swift.String? {
+        guard let healthCheckSourceId = value.healthCheckSourceId else {
+            return nil
+        }
+        return "/2013-04-01/healthchecksource/\(healthCheckSourceId.urlPercentEncoding())"
+    }
+}
+
 extension GetHealthCheckStatusInput {
 
     static func urlPathProvider(_ value: GetHealthCheckStatusInput) -> Swift.String? {
@@ -7464,6 +8991,19 @@ extension GetHostedZoneInput {
             return nil
         }
         return "/2013-04-01/hostedzone/\(id.urlPercentEncoding())"
+    }
+}
+
+extension GetHostedZoneChangeBatchInput {
+
+    static func urlPathProvider(_ value: GetHostedZoneChangeBatchInput) -> Swift.String? {
+        guard let hostedZoneId = value.hostedZoneId else {
+            return nil
+        }
+        guard let changeId = value.changeId else {
+            return nil
+        }
+        return "/2013-04-01/hostedzone/\(hostedZoneId.urlPercentEncoding())/changebatches/\(changeId.urlPercentEncoding())"
     }
 }
 
@@ -7683,6 +9223,97 @@ extension ListHealthChecksInput {
     }
 }
 
+extension ListHealthChecksBySourceInput {
+
+    static func urlPathProvider(_ value: ListHealthChecksBySourceInput) -> Swift.String? {
+        guard let healthCheckSourceId = value.healthCheckSourceId else {
+            return nil
+        }
+        return "/2013-04-01/healthchecks/source/\(healthCheckSourceId.urlPercentEncoding())"
+    }
+}
+
+extension ListHealthChecksBySourceInput {
+
+    static func queryItemProvider(_ value: ListHealthChecksBySourceInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let marker = value.marker {
+            let markerQueryItem = Smithy.URIQueryItem(name: "marker".urlPercentEncoding(), value: Swift.String(marker).urlPercentEncoding())
+            items.append(markerQueryItem)
+        }
+        if let maxItems = value.maxItems {
+            let maxItemsQueryItem = Smithy.URIQueryItem(name: "maxitems".urlPercentEncoding(), value: Swift.String(maxItems).urlPercentEncoding())
+            items.append(maxItemsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListHealthCheckSourcesInput {
+
+    static func urlPathProvider(_ value: ListHealthCheckSourcesInput) -> Swift.String? {
+        return "/2013-04-01/healthchecksource"
+    }
+}
+
+extension ListHealthCheckSourcesInput {
+
+    static func queryItemProvider(_ value: ListHealthCheckSourcesInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nexttoken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxresults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListHostedZoneChangeBatchesInput {
+
+    static func urlPathProvider(_ value: ListHostedZoneChangeBatchesInput) -> Swift.String? {
+        guard let hostedZoneId = value.hostedZoneId else {
+            return nil
+        }
+        return "/2013-04-01/hostedzone/\(hostedZoneId.urlPercentEncoding())/changebatches"
+    }
+}
+
+extension ListHostedZoneChangeBatchesInput {
+
+    static func queryItemProvider(_ value: ListHostedZoneChangeBatchesInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let submittedAfter = value.submittedAfter {
+            let submittedAfterQueryItem = Smithy.URIQueryItem(name: "submittedafter".urlPercentEncoding(), value: Swift.String(submittedAfter).urlPercentEncoding())
+            items.append(submittedAfterQueryItem)
+        }
+        if let submittedBefore = value.submittedBefore {
+            let submittedBeforeQueryItem = Smithy.URIQueryItem(name: "submittedbefore".urlPercentEncoding(), value: Swift.String(submittedBefore).urlPercentEncoding())
+            items.append(submittedBeforeQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nexttoken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxresults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let sortOrder = value.sortOrder {
+            let sortOrderQueryItem = Smithy.URIQueryItem(name: "sortorder".urlPercentEncoding(), value: Swift.String(sortOrder.rawValue).urlPercentEncoding())
+            items.append(sortOrderQueryItem)
+        }
+        if let startAfterChangeId = value.startAfterChangeId {
+            let startAfterChangeIdQueryItem = Smithy.URIQueryItem(name: "startafterchangeid".urlPercentEncoding(), value: Swift.String(startAfterChangeId).urlPercentEncoding())
+            items.append(startAfterChangeIdQueryItem)
+        }
+        return items
+    }
+}
+
 extension ListHostedZonesInput {
 
     static func urlPathProvider(_ value: ListHostedZonesInput) -> Swift.String? {
@@ -7798,6 +9429,86 @@ extension ListQueryLoggingConfigsInput {
         if let maxResults = value.maxResults {
             let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxresults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
             items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListResourceRecordSetChangesInput {
+
+    static func urlPathProvider(_ value: ListResourceRecordSetChangesInput) -> Swift.String? {
+        guard let hostedZoneId = value.hostedZoneId else {
+            return nil
+        }
+        return "/2013-04-01/hostedzone/\(hostedZoneId.urlPercentEncoding())/rrsetchanges"
+    }
+}
+
+extension ListResourceRecordSetChangesInput {
+
+    static func queryItemProvider(_ value: ListResourceRecordSetChangesInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let recordName = value.recordName {
+            let recordNameQueryItem = Smithy.URIQueryItem(name: "recordname".urlPercentEncoding(), value: Swift.String(recordName).urlPercentEncoding())
+            items.append(recordNameQueryItem)
+        }
+        if let submittedAfter = value.submittedAfter {
+            let submittedAfterQueryItem = Smithy.URIQueryItem(name: "submittedafter".urlPercentEncoding(), value: Swift.String(submittedAfter).urlPercentEncoding())
+            items.append(submittedAfterQueryItem)
+        }
+        if let submittedBefore = value.submittedBefore {
+            let submittedBeforeQueryItem = Smithy.URIQueryItem(name: "submittedbefore".urlPercentEncoding(), value: Swift.String(submittedBefore).urlPercentEncoding())
+            items.append(submittedBeforeQueryItem)
+        }
+        if let recordType = value.recordType {
+            let recordTypeQueryItem = Smithy.URIQueryItem(name: "recordtype".urlPercentEncoding(), value: Swift.String(recordType.rawValue).urlPercentEncoding())
+            items.append(recordTypeQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nexttoken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxresults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let sortOrder = value.sortOrder {
+            let sortOrderQueryItem = Smithy.URIQueryItem(name: "sortorder".urlPercentEncoding(), value: Swift.String(sortOrder.rawValue).urlPercentEncoding())
+            items.append(sortOrderQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListResourceRecordSetProtectionsInput {
+
+    static func urlPathProvider(_ value: ListResourceRecordSetProtectionsInput) -> Swift.String? {
+        guard let hostedZoneId = value.hostedZoneId else {
+            return nil
+        }
+        return "/2013-04-01/hostedzone/\(hostedZoneId.urlPercentEncoding())/rrsetprotection"
+    }
+}
+
+extension ListResourceRecordSetProtectionsInput {
+
+    static func queryItemProvider(_ value: ListResourceRecordSetProtectionsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nexttoken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxresults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let startRecordType = value.startRecordType {
+            let startRecordTypeQueryItem = Smithy.URIQueryItem(name: "type".urlPercentEncoding(), value: Swift.String(startRecordType.rawValue).urlPercentEncoding())
+            items.append(startRecordTypeQueryItem)
+        }
+        if let startRecordName = value.startRecordName {
+            let startRecordNameQueryItem = Smithy.URIQueryItem(name: "name".urlPercentEncoding(), value: Swift.String(startRecordName).urlPercentEncoding())
+            items.append(startRecordNameQueryItem)
         }
         return items
     }
@@ -8140,6 +9851,16 @@ extension UpdateHostedZoneFeaturesInput {
     }
 }
 
+extension UpdateHostedZoneTierInput {
+
+    static func urlPathProvider(_ value: UpdateHostedZoneTierInput) -> Swift.String? {
+        guard let hostedZoneId = value.hostedZoneId else {
+            return nil
+        }
+        return "/2013-04-01/hostedzone/\(hostedZoneId.urlPercentEncoding())/tier"
+    }
+}
+
 extension UpdateTrafficPolicyCommentInput {
 
     static func urlPathProvider(_ value: UpdateTrafficPolicyCommentInput) -> Swift.String? {
@@ -8216,12 +9937,24 @@ extension CreateHealthCheckInput {
     }
 }
 
+extension CreateHealthCheckSourceInput {
+
+    static func write(value: CreateHealthCheckSourceInput?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["CallerReference"].write(value.callerReference)
+        try writer["HealthCheckSourceConfig"].write(value.healthCheckSourceConfig, with: Route53ClientTypes.HealthCheckSourceConfig.write(value:to:))
+        try writer["Tags"].writeList(value.tags, memberWritingClosure: Route53ClientTypes.Tag.write(value:to:), memberNodeInfo: "Tag", isFlattened: false)
+    }
+}
+
 extension CreateHostedZoneInput {
 
     static func write(value: CreateHostedZoneInput?, to writer: SmithyXML.Writer) throws {
         guard let value else { return }
         try writer["CallerReference"].write(value.callerReference)
+        try writer["ChangeGuardrails"].writeList(value.changeGuardrails, memberWritingClosure: Route53ClientTypes.ChangeGuardrail.write(value:to:), memberNodeInfo: "ChangeGuardrail", isFlattened: false)
         try writer["DelegationSetId"].write(value.delegationSetId)
+        try writer["EnablePublicDNSFallback"].write(value.enablePublicDNSFallback)
         try writer["HostedZoneConfig"].write(value.hostedZoneConfig, with: Route53ClientTypes.HostedZoneConfig.write(value:to:))
         try writer["Name"].write(value.name)
         try writer["VPC"].write(value.vpc, with: Route53ClientTypes.VPC.write(value:to:))
@@ -8246,6 +9979,14 @@ extension CreateQueryLoggingConfigInput {
         guard let value else { return }
         try writer["CloudWatchLogsLogGroupArn"].write(value.cloudWatchLogsLogGroupArn)
         try writer["HostedZoneId"].write(value.hostedZoneId)
+    }
+}
+
+extension CreateResourceRecordSetProtectionsInput {
+
+    static func write(value: CreateResourceRecordSetProtectionsInput?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["Protections"].writeList(value.protections, memberWritingClosure: Route53ClientTypes.ResourceRecordSetProtectionConfig.write(value:to:), memberNodeInfo: "ResourceRecordSetProtectionConfig", isFlattened: false)
     }
 }
 
@@ -8297,6 +10038,14 @@ extension CreateVPCAssociationAuthorizationInput {
     }
 }
 
+extension DeleteResourceRecordSetProtectionsInput {
+
+    static func write(value: DeleteResourceRecordSetProtectionsInput?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["Protections"].writeList(value.protections, memberWritingClosure: Route53ClientTypes.ResourceRecordSetProtectionKey.write(value:to:), memberNodeInfo: "ResourceRecordSetProtectionKey", isFlattened: false)
+    }
+}
+
 extension DeleteVPCAssociationAuthorizationInput {
 
     static func write(value: DeleteVPCAssociationAuthorizationInput?, to writer: SmithyXML.Writer) throws {
@@ -8332,6 +10081,7 @@ extension UpdateHealthCheckInput {
         try writer["EnableSNI"].write(value.enableSNI)
         try writer["FailureThreshold"].write(value.failureThreshold)
         try writer["FullyQualifiedDomainName"].write(value.fullyQualifiedDomainName)
+        try writer["HealthCheckSourceId"].write(value.healthCheckSourceId)
         try writer["HealthCheckVersion"].write(value.healthCheckVersion)
         try writer["HealthThreshold"].write(value.healthThreshold)
         try writer["IPAddress"].write(value.ipAddress)
@@ -8357,7 +10107,19 @@ extension UpdateHostedZoneFeaturesInput {
 
     static func write(value: UpdateHostedZoneFeaturesInput?, to writer: SmithyXML.Writer) throws {
         guard let value else { return }
+        try writer["ChangeGuardrails"].writeList(value.changeGuardrails, memberWritingClosure: Route53ClientTypes.ChangeGuardrail.write(value:to:), memberNodeInfo: "ChangeGuardrail", isFlattened: false)
+        try writer["DryRun"].write(value.dryRun)
         try writer["EnableAcceleratedRecovery"].write(value.enableAcceleratedRecovery)
+        try writer["EnablePublicDNSFallback"].write(value.enablePublicDNSFallback)
+    }
+}
+
+extension UpdateHostedZoneTierInput {
+
+    static func write(value: UpdateHostedZoneTierInput?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        try writer["HostedZoneTier"].write(value.hostedZoneTier)
     }
 }
 
@@ -8464,6 +10226,22 @@ extension CreateHealthCheckOutput {
     }
 }
 
+extension CreateHealthCheckSourceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateHealthCheckSourceOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateHealthCheckSourceOutput()
+        if let locationHeaderValue = httpResponse.headers.value(for: "Location") {
+            value.location = locationHeaderValue
+        }
+        value.healthCheckSourceId = try reader["HealthCheckSourceId"].readIfPresent() ?? ""
+        value.healthCheckSourceStatus = try reader["HealthCheckSourceStatus"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
 extension CreateHostedZoneOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateHostedZoneOutput {
@@ -8510,6 +10288,13 @@ extension CreateQueryLoggingConfigOutput {
         }
         value.queryLoggingConfig = try reader["QueryLoggingConfig"].readIfPresent(with: Route53ClientTypes.QueryLoggingConfig.read(from:))
         return value
+    }
+}
+
+extension CreateResourceRecordSetProtectionsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateResourceRecordSetProtectionsOutput {
+        return CreateResourceRecordSetProtectionsOutput()
     }
 }
 
@@ -8612,6 +10397,19 @@ extension DeleteHealthCheckOutput {
     }
 }
 
+extension DeleteHealthCheckSourceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteHealthCheckSourceOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = DeleteHealthCheckSourceOutput()
+        value.healthCheckSourceId = try reader["HealthCheckSourceId"].readIfPresent() ?? ""
+        value.healthCheckSourceStatus = try reader["HealthCheckSourceStatus"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
 extension DeleteHostedZoneOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteHostedZoneOutput {
@@ -8640,6 +10438,13 @@ extension DeleteQueryLoggingConfigOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteQueryLoggingConfigOutput {
         return DeleteQueryLoggingConfigOutput()
+    }
+}
+
+extension DeleteResourceRecordSetProtectionsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteResourceRecordSetProtectionsOutput {
+        return DeleteResourceRecordSetProtectionsOutput()
     }
 }
 
@@ -8805,6 +10610,18 @@ extension GetHealthCheckLastFailureReasonOutput {
     }
 }
 
+extension GetHealthCheckSourceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetHealthCheckSourceOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetHealthCheckSourceOutput()
+        value.healthCheckSource = try reader["HealthCheckSource"].readIfPresent(with: Route53ClientTypes.HealthCheckSource.read(from:))
+        return value
+    }
+}
+
 extension GetHealthCheckStatusOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetHealthCheckStatusOutput {
@@ -8827,6 +10644,19 @@ extension GetHostedZoneOutput {
         value.delegationSet = try reader["DelegationSet"].readIfPresent(with: Route53ClientTypes.DelegationSet.read(from:))
         value.hostedZone = try reader["HostedZone"].readIfPresent(with: Route53ClientTypes.HostedZone.read(from:))
         value.vpCs = try reader["VPCs"].readListIfPresent(memberReadingClosure: Route53ClientTypes.VPC.read(from:), memberNodeInfo: "VPC", isFlattened: false)
+        return value
+    }
+}
+
+extension GetHostedZoneChangeBatchOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetHostedZoneChangeBatchOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetHostedZoneChangeBatchOutput()
+        value.changeBatch = try reader["ChangeBatch"].readIfPresent(with: Route53ClientTypes.ChangeBatch.read(from:))
+        value.changeBatchSummary = try reader["ChangeBatchSummary"].readIfPresent(with: Route53ClientTypes.ChangeBatchSummary.read(from:))
         return value
     }
 }
@@ -9001,6 +10831,48 @@ extension ListHealthChecksOutput {
     }
 }
 
+extension ListHealthChecksBySourceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListHealthChecksBySourceOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListHealthChecksBySourceOutput()
+        value.healthChecks = try reader["HealthChecks"].readListIfPresent(memberReadingClosure: Route53ClientTypes.HealthCheck.read(from:), memberNodeInfo: "HealthCheck", isFlattened: false) ?? []
+        value.isTruncated = try reader["IsTruncated"].readIfPresent() ?? false
+        value.marker = try reader["Marker"].readIfPresent()
+        value.maxItems = try reader["MaxItems"].readIfPresent() ?? 0
+        value.nextMarker = try reader["NextMarker"].readIfPresent()
+        return value
+    }
+}
+
+extension ListHealthCheckSourcesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListHealthCheckSourcesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListHealthCheckSourcesOutput()
+        value.healthCheckSources = try reader["HealthCheckSources"].readListIfPresent(memberReadingClosure: Route53ClientTypes.HealthCheckSource.read(from:), memberNodeInfo: "HealthCheckSource", isFlattened: false) ?? []
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListHostedZoneChangeBatchesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListHostedZoneChangeBatchesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListHostedZoneChangeBatchesOutput()
+        value.changeBatchSummaries = try reader["ChangeBatchSummaries"].readListIfPresent(memberReadingClosure: Route53ClientTypes.ChangeBatchSummary.read(from:), memberNodeInfo: "ChangeBatchSummary", isFlattened: false) ?? []
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
 extension ListHostedZonesOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListHostedZonesOutput {
@@ -9058,6 +10930,32 @@ extension ListQueryLoggingConfigsOutput {
         var value = ListQueryLoggingConfigsOutput()
         value.nextToken = try reader["NextToken"].readIfPresent()
         value.queryLoggingConfigs = try reader["QueryLoggingConfigs"].readListIfPresent(memberReadingClosure: Route53ClientTypes.QueryLoggingConfig.read(from:), memberNodeInfo: "QueryLoggingConfig", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension ListResourceRecordSetChangesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListResourceRecordSetChangesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListResourceRecordSetChangesOutput()
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        value.resourceRecordSetChanges = try reader["ResourceRecordSetChanges"].readListIfPresent(memberReadingClosure: Route53ClientTypes.ResourceRecordSetChange.read(from:), memberNodeInfo: "ResourceRecordSetChange", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension ListResourceRecordSetProtectionsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListResourceRecordSetProtectionsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListResourceRecordSetProtectionsOutput()
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        value.resourceRecordSetProtections = try reader["ResourceRecordSetProtections"].readListIfPresent(memberReadingClosure: Route53ClientTypes.ResourceRecordSetProtection.read(from:), memberNodeInfo: "ResourceRecordSetProtection", isFlattened: false) ?? []
         return value
     }
 }
@@ -9261,6 +11159,13 @@ extension UpdateHostedZoneFeaturesOutput {
     }
 }
 
+extension UpdateHostedZoneTierOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateHostedZoneTierOutput {
+        return UpdateHostedZoneTierOutput()
+    }
+}
+
 extension UpdateTrafficPolicyCommentOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateTrafficPolicyCommentOutput {
@@ -9372,6 +11277,7 @@ enum ChangeTagsForResourceOutputError {
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
             case "NoSuchHealthCheck": return try NoSuchHealthCheck.makeError(baseError: baseError)
+            case "NoSuchHealthCheckSource": return try NoSuchHealthCheckSource.makeError(baseError: baseError)
             case "NoSuchHostedZone": return try NoSuchHostedZone.makeError(baseError: baseError)
             case "PriorRequestNotComplete": return try PriorRequestNotComplete.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
@@ -9408,6 +11314,23 @@ enum CreateHealthCheckOutputError {
             case "HealthCheckAlreadyExists": return try HealthCheckAlreadyExists.makeError(baseError: baseError)
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
             case "TooManyHealthChecks": return try TooManyHealthChecks.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateHealthCheckSourceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "HealthCheckSourceAlreadyExists": return try HealthCheckSourceAlreadyExists.makeError(baseError: baseError)
+            case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
+            case "InvalidVPCId": return try InvalidVPCId.makeError(baseError: baseError)
+            case "TooManyHealthCheckSources": return try TooManyHealthCheckSources.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -9472,6 +11395,25 @@ enum CreateQueryLoggingConfigOutputError {
             case "NoSuchCloudWatchLogsLogGroup": return try NoSuchCloudWatchLogsLogGroup.makeError(baseError: baseError)
             case "NoSuchHostedZone": return try NoSuchHostedZone.makeError(baseError: baseError)
             case "QueryLoggingConfigAlreadyExists": return try QueryLoggingConfigAlreadyExists.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateResourceRecordSetProtectionsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
+            case "InvalidResourceRecordSetProtectionBatch": return try InvalidResourceRecordSetProtectionBatch.makeError(baseError: baseError)
+            case "LimitsExceeded": return try LimitsExceeded.makeError(baseError: baseError)
+            case "NoSuchHostedZone": return try NoSuchHostedZone.makeError(baseError: baseError)
+            case "PriorRequestNotComplete": return try PriorRequestNotComplete.makeError(baseError: baseError)
+            case "ProtectionAlreadyExists": return try ProtectionAlreadyExists.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -9621,6 +11563,22 @@ enum DeleteHealthCheckOutputError {
     }
 }
 
+enum DeleteHealthCheckSourceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
+            case "NoSuchHealthCheckSource": return try NoSuchHealthCheckSource.makeError(baseError: baseError)
+            case "PriorRequestNotComplete": return try PriorRequestNotComplete.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DeleteHostedZoneOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -9669,6 +11627,23 @@ enum DeleteQueryLoggingConfigOutputError {
             case "ConcurrentModification": return try ConcurrentModification.makeError(baseError: baseError)
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
             case "NoSuchQueryLoggingConfig": return try NoSuchQueryLoggingConfig.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteResourceRecordSetProtectionsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
+            case "InvalidResourceRecordSetProtectionBatch": return try InvalidResourceRecordSetProtectionBatch.makeError(baseError: baseError)
+            case "NoSuchHostedZone": return try NoSuchHostedZone.makeError(baseError: baseError)
+            case "PriorRequestNotComplete": return try PriorRequestNotComplete.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -9920,6 +11895,21 @@ enum GetHealthCheckLastFailureReasonOutputError {
     }
 }
 
+enum GetHealthCheckSourceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
+            case "NoSuchHealthCheckSource": return try NoSuchHealthCheckSource.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum GetHealthCheckStatusOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -9944,6 +11934,23 @@ enum GetHostedZoneOutputError {
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
+            case "NoSuchHostedZone": return try NoSuchHostedZone.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetHostedZoneChangeBatchOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "FeatureNotEnabled": return try FeatureNotEnabled.makeError(baseError: baseError)
+            case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
+            case "NoSuchChange": return try NoSuchChange.makeError(baseError: baseError)
             case "NoSuchHostedZone": return try NoSuchHostedZone.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -10143,6 +12150,52 @@ enum ListHealthChecksOutputError {
     }
 }
 
+enum ListHealthChecksBySourceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
+            case "NoSuchHealthCheckSource": return try NoSuchHealthCheckSource.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListHealthCheckSourcesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListHostedZoneChangeBatchesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "FeatureNotEnabled": return try FeatureNotEnabled.makeError(baseError: baseError)
+            case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
+            case "InvalidPaginationToken": return try InvalidPaginationToken.makeError(baseError: baseError)
+            case "NoSuchHostedZone": return try NoSuchHostedZone.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum ListHostedZonesOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -10205,6 +12258,39 @@ enum ListQueryLoggingConfigsOutputError {
     }
 }
 
+enum ListResourceRecordSetChangesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "FeatureNotEnabled": return try FeatureNotEnabled.makeError(baseError: baseError)
+            case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
+            case "InvalidPaginationToken": return try InvalidPaginationToken.makeError(baseError: baseError)
+            case "NoSuchHostedZone": return try NoSuchHostedZone.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListResourceRecordSetProtectionsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
+            case "InvalidPaginationToken": return try InvalidPaginationToken.makeError(baseError: baseError)
+            case "NoSuchHostedZone": return try NoSuchHostedZone.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum ListResourceRecordSetsOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -10244,6 +12330,7 @@ enum ListTagsForResourceOutputError {
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
             case "NoSuchHealthCheck": return try NoSuchHealthCheck.makeError(baseError: baseError)
+            case "NoSuchHealthCheckSource": return try NoSuchHealthCheckSource.makeError(baseError: baseError)
             case "NoSuchHostedZone": return try NoSuchHostedZone.makeError(baseError: baseError)
             case "PriorRequestNotComplete": return try PriorRequestNotComplete.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
@@ -10262,6 +12349,7 @@ enum ListTagsForResourcesOutputError {
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
             case "NoSuchHealthCheck": return try NoSuchHealthCheck.makeError(baseError: baseError)
+            case "NoSuchHealthCheckSource": return try NoSuchHealthCheckSource.makeError(baseError: baseError)
             case "NoSuchHostedZone": return try NoSuchHostedZone.makeError(baseError: baseError)
             case "PriorRequestNotComplete": return try PriorRequestNotComplete.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
@@ -10419,6 +12507,22 @@ enum UpdateHostedZoneFeaturesOutputError {
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
             case "LimitsExceeded": return try LimitsExceeded.makeError(baseError: baseError)
+            case "NoSuchHostedZone": return try NoSuchHostedZone.makeError(baseError: baseError)
+            case "PriorRequestNotComplete": return try PriorRequestNotComplete.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateHostedZoneTierOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
             case "NoSuchHostedZone": return try NoSuchHostedZone.makeError(baseError: baseError)
             case "PriorRequestNotComplete": return try PriorRequestNotComplete.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -10695,6 +12799,19 @@ extension NoSuchHealthCheck {
     }
 }
 
+extension NoSuchHealthCheckSource {
+
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> NoSuchHealthCheckSource {
+        let reader = baseError.errorBodyReader
+        var value = NoSuchHealthCheckSource()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ThrottlingException {
 
     static func makeError(baseError: ClientRuntime.RestXMLError) throws -> ThrottlingException {
@@ -10739,6 +12856,32 @@ extension TooManyHealthChecks {
     static func makeError(baseError: ClientRuntime.RestXMLError) throws -> TooManyHealthChecks {
         let reader = baseError.errorBodyReader
         var value = TooManyHealthChecks()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension HealthCheckSourceAlreadyExists {
+
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> HealthCheckSourceAlreadyExists {
+        let reader = baseError.errorBodyReader
+        var value = HealthCheckSourceAlreadyExists()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension TooManyHealthCheckSources {
+
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> TooManyHealthCheckSources {
+        let reader = baseError.errorBodyReader
+        var value = TooManyHealthCheckSources()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -10909,6 +13052,34 @@ extension QueryLoggingConfigAlreadyExists {
         let reader = baseError.errorBodyReader
         var value = QueryLoggingConfigAlreadyExists()
         value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InvalidResourceRecordSetProtectionBatch {
+
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> InvalidResourceRecordSetProtectionBatch {
+        let reader = baseError.errorBodyReader
+        var value = InvalidResourceRecordSetProtectionBatch()
+        value.properties.errors = try reader["Errors"].readListIfPresent(memberReadingClosure: Route53ClientTypes.ProtectionError.read(from:), memberNodeInfo: "ProtectionError", isFlattened: false) ?? []
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ProtectionAlreadyExists {
+
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> ProtectionAlreadyExists {
+        let reader = baseError.errorBodyReader
+        var value = ProtectionAlreadyExists()
+        value.properties.errors = try reader["Errors"].readListIfPresent(memberReadingClosure: Route53ClientTypes.ProtectionError.read(from:), memberNodeInfo: "ProtectionError", isFlattened: false) ?? []
+        value.properties.message = try reader["Message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -11293,6 +13464,19 @@ extension IncompatibleVersion {
     }
 }
 
+extension FeatureNotEnabled {
+
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> FeatureNotEnabled {
+        let reader = baseError.errorBodyReader
+        var value = FeatureNotEnabled()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension HostedZoneNotPrivate {
 
     static func makeError(baseError: ClientRuntime.RestXMLError) throws -> HostedZoneNotPrivate {
@@ -11405,12 +13589,37 @@ extension Route53ClientTypes.AliasTarget {
     }
 }
 
+extension Route53ClientTypes.AZAffinity {
+
+    static func write(value: Route53ClientTypes.AZAffinity?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["LocationId"].write(value.locationId)
+        try writer["LocationType"].write(value.locationType)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.AZAffinity {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Route53ClientTypes.AZAffinity()
+        value.locationType = try reader["LocationType"].readIfPresent()
+        value.locationId = try reader["LocationId"].readIfPresent()
+        return value
+    }
+}
+
 extension Route53ClientTypes.Change {
 
     static func write(value: Route53ClientTypes.Change?, to writer: SmithyXML.Writer) throws {
         guard let value else { return }
         try writer["Action"].write(value.action)
         try writer["ResourceRecordSet"].write(value.resourceRecordSet, with: Route53ClientTypes.ResourceRecordSet.write(value:to:))
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.Change {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Route53ClientTypes.Change()
+        value.action = try reader["Action"].readIfPresent() ?? .sdkUnknown("")
+        value.resourceRecordSet = try reader["ResourceRecordSet"].readIfPresent(with: Route53ClientTypes.ResourceRecordSet.read(from:))
+        return value
     }
 }
 
@@ -11420,6 +13629,58 @@ extension Route53ClientTypes.ChangeBatch {
         guard let value else { return }
         try writer["Changes"].writeList(value.changes, memberWritingClosure: Route53ClientTypes.Change.write(value:to:), memberNodeInfo: "Change", isFlattened: false)
         try writer["Comment"].write(value.comment)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.ChangeBatch {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Route53ClientTypes.ChangeBatch()
+        value.comment = try reader["Comment"].readIfPresent()
+        value.changes = try reader["Changes"].readListIfPresent(memberReadingClosure: Route53ClientTypes.Change.read(from:), memberNodeInfo: "Change", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension Route53ClientTypes.ChangeBatchSummary {
+
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.ChangeBatchSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Route53ClientTypes.ChangeBatchSummary()
+        value.changeId = try reader["ChangeId"].readIfPresent() ?? ""
+        value.operation = try reader["Operation"].readIfPresent() ?? .sdkUnknown("")
+        value.submittedAt = try reader["SubmittedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.submittedBy = try reader["SubmittedBy"].readIfPresent()
+        value.requestId = try reader["RequestId"].readIfPresent()
+        value.comment = try reader["Comment"].readIfPresent()
+        value.changeCount = try reader["ChangeCount"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension Route53ClientTypes.ChangeGuardrail {
+
+    static func write(value: Route53ClientTypes.ChangeGuardrail?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+        try writer["Status"].write(value.status)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.ChangeGuardrail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Route53ClientTypes.ChangeGuardrail()
+        value.name = try reader["Name"].readIfPresent() ?? .sdkUnknown("")
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension Route53ClientTypes.ChangeHistoryFeature {
+
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.ChangeHistoryFeature {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Route53ClientTypes.ChangeHistoryFeature()
+        value.status = try reader["Status"].readIfPresent()
+        value.retentionStartsAt = try reader["RetentionStartsAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
     }
 }
 
@@ -11646,8 +13907,10 @@ extension Route53ClientTypes.HealthCheckConfig {
         try writer["ChildHealthChecks"].writeList(value.childHealthChecks, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "ChildHealthCheck", isFlattened: false)
         try writer["Disabled"].write(value.disabled)
         try writer["EnableSNI"].write(value.enableSNI)
+        try writer["EndpointType"].write(value.endpointType)
         try writer["FailureThreshold"].write(value.failureThreshold)
         try writer["FullyQualifiedDomainName"].write(value.fullyQualifiedDomainName)
+        try writer["HealthCheckSourceId"].write(value.healthCheckSourceId)
         try writer["HealthThreshold"].write(value.healthThreshold)
         try writer["IPAddress"].write(value.ipAddress)
         try writer["InsufficientDataHealthStatus"].write(value.insufficientDataHealthStatus)
@@ -11683,6 +13946,8 @@ extension Route53ClientTypes.HealthCheckConfig {
         value.alarmIdentifier = try reader["AlarmIdentifier"].readIfPresent(with: Route53ClientTypes.AlarmIdentifier.read(from:))
         value.insufficientDataHealthStatus = try reader["InsufficientDataHealthStatus"].readIfPresent()
         value.routingControlArn = try reader["RoutingControlArn"].readIfPresent()
+        value.endpointType = try reader["EndpointType"].readIfPresent()
+        value.healthCheckSourceId = try reader["HealthCheckSourceId"].readIfPresent()
         return value
     }
 }
@@ -11695,6 +13960,37 @@ extension Route53ClientTypes.HealthCheckObservation {
         value.region = try reader["Region"].readIfPresent()
         value.ipAddress = try reader["IPAddress"].readIfPresent()
         value.statusReport = try reader["StatusReport"].readIfPresent(with: Route53ClientTypes.StatusReport.read(from:))
+        return value
+    }
+}
+
+extension Route53ClientTypes.HealthCheckSource {
+
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.HealthCheckSource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Route53ClientTypes.HealthCheckSource()
+        value.healthCheckSourceId = try reader["HealthCheckSourceId"].readIfPresent() ?? ""
+        value.healthCheckSourceStatus = try reader["HealthCheckSourceStatus"].readIfPresent() ?? .sdkUnknown("")
+        value.healthCheckSourceConfig = try reader["HealthCheckSourceConfig"].readIfPresent(with: Route53ClientTypes.HealthCheckSourceConfig.read(from:))
+        value.statusReasonCode = try reader["StatusReasonCode"].readIfPresent()
+        value.statusReason = try reader["StatusReason"].readIfPresent()
+        return value
+    }
+}
+
+extension Route53ClientTypes.HealthCheckSourceConfig {
+
+    static func write(value: Route53ClientTypes.HealthCheckSourceConfig?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["SubnetConfigurationList"].writeList(value.subnetConfigurationList, memberWritingClosure: Route53ClientTypes.SubnetConfiguration.write(value:to:), memberNodeInfo: "SubnetConfiguration", isFlattened: false)
+        try writer["VpcId"].write(value.vpcId)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.HealthCheckSourceConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Route53ClientTypes.HealthCheckSourceConfig()
+        value.vpcId = try reader["VpcId"].readIfPresent() ?? ""
+        value.subnetConfigurationList = try reader["SubnetConfigurationList"].readListIfPresent(memberReadingClosure: Route53ClientTypes.SubnetConfiguration.read(from:), memberNodeInfo: "SubnetConfiguration", isFlattened: false) ?? []
         return value
     }
 }
@@ -11720,6 +14016,7 @@ extension Route53ClientTypes.HostedZoneConfig {
     static func write(value: Route53ClientTypes.HostedZoneConfig?, to writer: SmithyXML.Writer) throws {
         guard let value else { return }
         try writer["Comment"].write(value.comment)
+        try writer["HostedZoneTier"].write(value.hostedZoneTier)
         try writer["PrivateZone"].write(value.privateZone)
     }
 
@@ -11728,6 +14025,7 @@ extension Route53ClientTypes.HostedZoneConfig {
         var value = Route53ClientTypes.HostedZoneConfig()
         value.comment = try reader["Comment"].readIfPresent()
         value.privateZone = try reader["PrivateZone"].readIfPresent() ?? false
+        value.hostedZoneTier = try reader["HostedZoneTier"].readIfPresent()
         return value
     }
 }
@@ -11748,7 +14046,10 @@ extension Route53ClientTypes.HostedZoneFeatures {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = Route53ClientTypes.HostedZoneFeatures()
         value.acceleratedRecoveryStatus = try reader["AcceleratedRecoveryStatus"].readIfPresent()
+        value.publicDNSFallbackStatus = try reader["PublicDNSFallbackStatus"].readIfPresent()
+        value.changeHistory = try reader["ChangeHistory"].readIfPresent(with: Route53ClientTypes.ChangeHistoryFeature.read(from:))
         value.failureReasons = try reader["FailureReasons"].readIfPresent(with: Route53ClientTypes.HostedZoneFailureReasons.read(from:))
+        value.changeGuardrails = try reader["ChangeGuardrails"].readListIfPresent(memberReadingClosure: Route53ClientTypes.ChangeGuardrail.read(from:), memberNodeInfo: "ChangeGuardrail", isFlattened: false)
         return value
     }
 }
@@ -11833,6 +14134,19 @@ extension Route53ClientTypes.LocationSummary {
     }
 }
 
+extension Route53ClientTypes.ProtectionError {
+
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.ProtectionError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Route53ClientTypes.ProtectionError()
+        value.recordName = try reader["RecordName"].readIfPresent() ?? ""
+        value.recordType = try reader["RecordType"].readIfPresent() ?? .sdkUnknown("")
+        value.code = try reader["Code"].readIfPresent() ?? ""
+        value.message = try reader["Message"].readIfPresent() ?? ""
+        return value
+    }
+}
+
 extension Route53ClientTypes.QueryLoggingConfig {
 
     static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.QueryLoggingConfig {
@@ -11864,6 +14178,7 @@ extension Route53ClientTypes.ResourceRecordSet {
 
     static func write(value: Route53ClientTypes.ResourceRecordSet?, to writer: SmithyXML.Writer) throws {
         guard let value else { return }
+        try writer["AZAffinity"].write(value.azAffinity, with: Route53ClientTypes.AZAffinity.write(value:to:))
         try writer["AliasTarget"].write(value.aliasTarget, with: Route53ClientTypes.AliasTarget.write(value:to:))
         try writer["CidrRoutingConfig"].write(value.cidrRoutingConfig, with: Route53ClientTypes.CidrRoutingConfig.write(value:to:))
         try writer["Failover"].write(value.failover)
@@ -11899,7 +14214,55 @@ extension Route53ClientTypes.ResourceRecordSet {
         value.trafficPolicyInstanceId = try reader["TrafficPolicyInstanceId"].readIfPresent()
         value.cidrRoutingConfig = try reader["CidrRoutingConfig"].readIfPresent(with: Route53ClientTypes.CidrRoutingConfig.read(from:))
         value.geoProximityLocation = try reader["GeoProximityLocation"].readIfPresent(with: Route53ClientTypes.GeoProximityLocation.read(from:))
+        value.azAffinity = try reader["AZAffinity"].readIfPresent(with: Route53ClientTypes.AZAffinity.read(from:))
         return value
+    }
+}
+
+extension Route53ClientTypes.ResourceRecordSetChange {
+
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.ResourceRecordSetChange {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Route53ClientTypes.ResourceRecordSetChange()
+        value.changeId = try reader["ChangeId"].readIfPresent() ?? ""
+        value.operation = try reader["Operation"].readIfPresent() ?? .sdkUnknown("")
+        value.submittedAt = try reader["SubmittedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.submittedBy = try reader["SubmittedBy"].readIfPresent()
+        value.requestId = try reader["RequestId"].readIfPresent()
+        value.action = try reader["Action"].readIfPresent() ?? .sdkUnknown("")
+        value.resourceRecordSet = try reader["ResourceRecordSet"].readIfPresent(with: Route53ClientTypes.ResourceRecordSet.read(from:))
+        return value
+    }
+}
+
+extension Route53ClientTypes.ResourceRecordSetProtection {
+
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.ResourceRecordSetProtection {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Route53ClientTypes.ResourceRecordSetProtection()
+        value.recordName = try reader["RecordName"].readIfPresent() ?? ""
+        value.recordType = try reader["RecordType"].readIfPresent() ?? .sdkUnknown("")
+        value.comment = try reader["Comment"].readIfPresent()
+        return value
+    }
+}
+
+extension Route53ClientTypes.ResourceRecordSetProtectionConfig {
+
+    static func write(value: Route53ClientTypes.ResourceRecordSetProtectionConfig?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["Comment"].write(value.comment)
+        try writer["RecordName"].write(value.recordName)
+        try writer["RecordType"].write(value.recordType)
+    }
+}
+
+extension Route53ClientTypes.ResourceRecordSetProtectionKey {
+
+    static func write(value: Route53ClientTypes.ResourceRecordSetProtectionKey?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["RecordName"].write(value.recordName)
+        try writer["RecordType"].write(value.recordType)
     }
 }
 
@@ -11933,6 +14296,25 @@ extension Route53ClientTypes.StatusReport {
         var value = Route53ClientTypes.StatusReport()
         value.status = try reader["Status"].readIfPresent()
         value.checkedTime = try reader["CheckedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension Route53ClientTypes.SubnetConfiguration {
+
+    static func write(value: Route53ClientTypes.SubnetConfiguration?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["AvailabilityZoneId"].write(value.availabilityZoneId)
+        try writer["SecurityGroupIdList"].writeList(value.securityGroupIdList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "SecurityGroupId", isFlattened: false)
+        try writer["SubnetId"].write(value.subnetId)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.SubnetConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Route53ClientTypes.SubnetConfiguration()
+        value.subnetId = try reader["SubnetId"].readIfPresent() ?? ""
+        value.availabilityZoneId = try reader["AvailabilityZoneId"].readIfPresent() ?? ""
+        value.securityGroupIdList = try reader["SecurityGroupIdList"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "SecurityGroupId", isFlattened: false) ?? []
         return value
     }
 }

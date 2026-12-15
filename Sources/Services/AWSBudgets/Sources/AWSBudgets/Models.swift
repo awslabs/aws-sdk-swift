@@ -93,6 +93,7 @@ extension BudgetsClientTypes {
 extension BudgetsClientTypes {
 
     public enum ActionType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case blockservice
         case iam
         case scp
         case ssm
@@ -100,6 +101,7 @@ extension BudgetsClientTypes {
 
         public static var allCases: [ActionType] {
             return [
+                .blockservice,
                 .iam,
                 .scp,
                 .ssm
@@ -113,6 +115,7 @@ extension BudgetsClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .blockservice: return "BLOCK_SERVICE"
             case .iam: return "APPLY_IAM_POLICY"
             case .scp: return "APPLY_SCP_POLICY"
             case .ssm: return "RUN_SSM_DOCUMENTS"
@@ -147,6 +150,48 @@ extension BudgetsClientTypes {
             case .manual: return "MANUAL"
             case let .sdkUnknown(s): return s
             }
+        }
+    }
+}
+
+extension BudgetsClientTypes {
+
+    public enum BlockedService: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case bedrock
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [BlockedService] {
+            return [
+                .bedrock
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .bedrock: return "BEDROCK"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BudgetsClientTypes {
+
+    /// The block service action definition details. A BLOCK_SERVICE action blocks new requests to the specified service when the action runs. You can use this action only with a COST budget whose metric is PublicOnDemandCost or EstimatedContractedCost.
+    public struct BlockServiceActionDefinition: Swift.Sendable {
+        /// The service to block.
+        /// This member is required.
+        public var service: BudgetsClientTypes.BlockedService?
+
+        public init(
+            service: BudgetsClientTypes.BlockedService? = nil
+        ) {
+            self.service = service
         }
     }
 }
@@ -259,6 +304,8 @@ extension BudgetsClientTypes {
 
     /// Specifies all of the type-specific parameters.
     public struct Definition: Swift.Sendable {
+        /// The block service action definition details.
+        public var blockServiceActionDefinition: BudgetsClientTypes.BlockServiceActionDefinition?
         /// The Identity and Access Management (IAM) action definition details.
         public var iamActionDefinition: BudgetsClientTypes.IamActionDefinition?
         /// The service control policies (SCPs) action definition details.
@@ -267,10 +314,12 @@ extension BudgetsClientTypes {
         public var ssmActionDefinition: BudgetsClientTypes.SsmActionDefinition?
 
         public init(
+            blockServiceActionDefinition: BudgetsClientTypes.BlockServiceActionDefinition? = nil,
             iamActionDefinition: BudgetsClientTypes.IamActionDefinition? = nil,
             scpActionDefinition: BudgetsClientTypes.ScpActionDefinition? = nil,
             ssmActionDefinition: BudgetsClientTypes.SsmActionDefinition? = nil
         ) {
+            self.blockServiceActionDefinition = blockServiceActionDefinition
             self.iamActionDefinition = iamActionDefinition
             self.scpActionDefinition = scpActionDefinition
             self.ssmActionDefinition = ssmActionDefinition
@@ -874,6 +923,58 @@ extension BudgetsClientTypes {
 
 extension BudgetsClientTypes {
 
+    /// The type of a budget limit dimension.
+    public enum BudgetLimitDimensionType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case dimension
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [BudgetLimitDimensionType] {
+            return [
+                .dimension
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .dimension: return "DIMENSION"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BudgetsClientTypes {
+
+    /// A dimension that a budget limit applies to separately for each value.
+    public struct BudgetLimitDimension: Swift.Sendable {
+        /// The key of the dimension. The key must be the same value as the budget's SpendAttributions. Valid values are the following:
+        ///
+        /// * IDENTITY_CENTER_USER – Applies separately to each IAM Identity Center user.
+        ///
+        /// * IAM_PRINCIPAL – Applies separately to each IAM user or role.
+        /// This member is required.
+        public var key: Swift.String?
+        /// The type of the dimension. The only valid value is DIMENSION.
+        /// This member is required.
+        public var type: BudgetsClientTypes.BudgetLimitDimensionType?
+
+        public init(
+            key: Swift.String? = nil,
+            type: BudgetsClientTypes.BudgetLimitDimensionType? = nil
+        ) {
+            self.key = key
+            self.type = type
+        }
+    }
+}
+
+extension BudgetsClientTypes {
+
     /// The type of a budget. It must be one of the following types: COST, USAGE, RI_UTILIZATION, RI_COVERAGE, SAVINGS_PLANS_UTILIZATION, or SAVINGS_PLANS_COVERAGE.
     public enum BudgetType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case cost
@@ -1068,6 +1169,9 @@ extension BudgetsClientTypes {
         case costCategoryName
         case databaseEngine
         case deploymentOption
+        case iamPrincipal
+        case identityCenterGroup
+        case identityCenterUser
         case instanceType
         case instanceTypeFamily
         case invoicingEntity
@@ -1105,6 +1209,9 @@ extension BudgetsClientTypes {
                 .costCategoryName,
                 .databaseEngine,
                 .deploymentOption,
+                .iamPrincipal,
+                .identityCenterGroup,
+                .identityCenterUser,
                 .instanceType,
                 .instanceTypeFamily,
                 .invoicingEntity,
@@ -1148,6 +1255,9 @@ extension BudgetsClientTypes {
             case .costCategoryName: return "COST_CATEGORY_NAME"
             case .databaseEngine: return "DATABASE_ENGINE"
             case .deploymentOption: return "DEPLOYMENT_OPTION"
+            case .iamPrincipal: return "IAM_PRINCIPAL"
+            case .identityCenterGroup: return "IDENTITY_CENTER_GROUP"
+            case .identityCenterUser: return "IDENTITY_CENTER_USER"
             case .instanceType: return "INSTANCE_TYPE"
             case .instanceTypeFamily: return "INSTANCE_TYPE_FAMILY"
             case .invoicingEntity: return "INVOICING_ENTITY"
@@ -1196,6 +1306,66 @@ extension BudgetsClientTypes {
 
         public init(
             key: BudgetsClientTypes.Dimension? = nil,
+            matchOptions: [BudgetsClientTypes.MatchOption]? = nil,
+            values: [Swift.String]? = nil
+        ) {
+            self.key = key
+            self.matchOptions = matchOptions
+            self.values = values
+        }
+    }
+}
+
+extension BudgetsClientTypes {
+
+    /// The name of an IAM Identity Center user attribute.
+    public enum IdentityCenterAttributeName: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case costcenter
+        case department
+        case division
+        case organization
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [IdentityCenterAttributeName] {
+            return [
+                .costcenter,
+                .department,
+                .division,
+                .organization
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .costcenter: return "costCenter"
+            case .department: return "department"
+            case .division: return "division"
+            case .organization: return "organization"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BudgetsClientTypes {
+
+    /// The IAM Identity Center user attribute values used for filtering the costs by key and value pairs.
+    public struct IdentityCenterAttributeValues: Swift.Sendable {
+        /// The name of the Identity Center user attribute to filter on. Valid values are organization, division, department, and costCenter.
+        /// This member is required.
+        public var key: BudgetsClientTypes.IdentityCenterAttributeName?
+        /// The match options that you can use to filter your results.
+        public var matchOptions: [BudgetsClientTypes.MatchOption]?
+        /// The specific values of the Identity Center user attribute. You can specify 1 to 200 values. Each value is 1 to 1,024 characters long and can't contain control characters.
+        public var values: [Swift.String]?
+
+        public init(
+            key: BudgetsClientTypes.IdentityCenterAttributeName? = nil,
             matchOptions: [BudgetsClientTypes.MatchOption]? = nil,
             values: [Swift.String]? = nil
         ) {
@@ -1308,6 +1478,7 @@ extension BudgetsClientTypes {
         case billingViewNoAccess
         case billingViewUnhealthy
         case filterInvalid
+        case identityCenterPreferenceChanged
         case multiYearHistoricalDataDisabled
         case sdkUnknown(Swift.String)
 
@@ -1316,6 +1487,7 @@ extension BudgetsClientTypes {
                 .billingViewNoAccess,
                 .billingViewUnhealthy,
                 .filterInvalid,
+                .identityCenterPreferenceChanged,
                 .multiYearHistoricalDataDisabled
             ]
         }
@@ -1330,6 +1502,7 @@ extension BudgetsClientTypes {
             case .billingViewNoAccess: return "BILLING_VIEW_NO_ACCESS"
             case .billingViewUnhealthy: return "BILLING_VIEW_UNHEALTHY"
             case .filterInvalid: return "FILTER_INVALID"
+            case .identityCenterPreferenceChanged: return "IDENTITY_CENTER_PREFERENCE_CHANGED"
             case .multiYearHistoricalDataDisabled: return "MULTI_YEAR_HISTORICAL_DATA_DISABLED"
             case let .sdkUnknown(s): return s
             }
@@ -1354,6 +1527,8 @@ extension BudgetsClientTypes {
         /// * FILTER_INVALID: The filter contains reference to an account you do not have access to.
         ///
         /// * MULTI_YEAR_HISTORICAL_DATA_DISABLED: The budget is not being updated. Enable multi-year historical data in your Cost Management preferences.
+        ///
+        /// * IDENTITY_CENTER_PREFERENCE_CHANGED: The IAM Identity Center instance that the budget uses no longer matches the instance in your account's Cost Management preferences.
         public var statusReason: BudgetsClientTypes.HealthStatusReason?
 
         public init(
@@ -1373,10 +1548,12 @@ extension BudgetsClientTypes {
     public enum Metric: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case amortizedCost
         case blendedCost
+        case estimatedContractedCost
         case hours
         case netAmortizedCost
         case netUnblendedCost
         case normalizedUsageAmount
+        case publicOnDemandCost
         case unblendedCost
         case usageQuantity
         case sdkUnknown(Swift.String)
@@ -1385,10 +1562,12 @@ extension BudgetsClientTypes {
             return [
                 .amortizedCost,
                 .blendedCost,
+                .estimatedContractedCost,
                 .hours,
                 .netAmortizedCost,
                 .netUnblendedCost,
                 .normalizedUsageAmount,
+                .publicOnDemandCost,
                 .unblendedCost,
                 .usageQuantity
             ]
@@ -1403,14 +1582,73 @@ extension BudgetsClientTypes {
             switch self {
             case .amortizedCost: return "AmortizedCost"
             case .blendedCost: return "BlendedCost"
+            case .estimatedContractedCost: return "EstimatedContractedCost"
             case .hours: return "Hours"
             case .netAmortizedCost: return "NetAmortizedCost"
             case .netUnblendedCost: return "NetUnblendedCost"
             case .normalizedUsageAmount: return "NormalizedUsageAmount"
+            case .publicOnDemandCost: return "PublicOnDemandCost"
             case .unblendedCost: return "UnblendedCost"
             case .usageQuantity: return "UsageQuantity"
             case let .sdkUnknown(s): return s
             }
+        }
+    }
+}
+
+extension BudgetsClientTypes {
+
+    /// The kind of principal whose spend counts toward a budget. Valid values are IDENTITY_CENTER_USER and IAM_PRINCIPAL.
+    public enum SpendAttribution: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case iamPrincipal
+        case identityCenterUser
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SpendAttribution] {
+            return [
+                .iamPrincipal,
+                .identityCenterUser
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .iamPrincipal: return "IAM_PRINCIPAL"
+            case .identityCenterUser: return "IDENTITY_CENTER_USER"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BudgetsClientTypes {
+
+    /// A read-only summary of a budget's spend for the current budget period.
+    public struct SpendSummary: Swift.Sendable {
+        /// The time when Amazon Web Services Budgets last updated the spend for the current period.
+        public var lastUpdatedTime: Foundation.Date?
+        /// The number of budget limits that have been reached in the current period. Amazon Web Services Budgets doesn't return this field for a budget that has no BudgetLimitDimensions.
+        public var limitsReached: Swift.Int?
+        /// The number of principals that have spend in the current period. Amazon Web Services Budgets doesn't return this field for a budget without BudgetLimitDimensions.
+        public var principalsWithSpend: Swift.Int?
+        /// The total spend of the budget in the current period.
+        public var totalSpend: BudgetsClientTypes.Spend?
+
+        public init(
+            lastUpdatedTime: Foundation.Date? = nil,
+            limitsReached: Swift.Int? = nil,
+            principalsWithSpend: Swift.Int? = nil,
+            totalSpend: BudgetsClientTypes.Spend? = nil
+        ) {
+            self.lastUpdatedTime = lastUpdatedTime
+            self.limitsReached = limitsReached
+            self.principalsWithSpend = principalsWithSpend
+            self.totalSpend = totalSpend
         }
     }
 }
@@ -1443,6 +1681,7 @@ extension BudgetsClientTypes {
         case daily
         case monthly
         case quarterly
+        case weekly
         case sdkUnknown(Swift.String)
 
         public static var allCases: [TimeUnit] {
@@ -1451,7 +1690,8 @@ extension BudgetsClientTypes {
                 .custom,
                 .daily,
                 .monthly,
-                .quarterly
+                .quarterly,
+                .weekly
             ]
         }
 
@@ -1467,6 +1707,7 @@ extension BudgetsClientTypes {
             case .daily: return "DAILY"
             case .monthly: return "MONTHLY"
             case .quarterly: return "QUARTERLY"
+            case .weekly: return "WEEKLY"
             case let .sdkUnknown(s): return s
             }
         }
@@ -1550,6 +1791,8 @@ extension BudgetsClientTypes {
         /// The comparison that's used for this notification.
         /// This member is required.
         public var comparisonOperator: BudgetsClientTypes.ComparisonOperator?
+        /// The number of budget limits that are at or above the notification threshold in the current period. Amazon Web Services Budgets returns this field only for a budget that has BudgetLimitDimensions set and uses the PublicOnDemandCost or EstimatedContractedCost metric. Amazon Web Services Budgets ignores this field in a request.
+        public var inAlarmCount: Swift.Int?
         /// Specifies whether this notification is in alarm. If a budget notification is in the ALARM state, you passed the set threshold for the budget.
         public var notificationState: BudgetsClientTypes.NotificationState?
         /// Specifies whether the notification is for how much you have spent (ACTUAL) or for how much that you're forecasted to spend (FORECASTED).
@@ -1563,12 +1806,14 @@ extension BudgetsClientTypes {
 
         public init(
             comparisonOperator: BudgetsClientTypes.ComparisonOperator? = nil,
+            inAlarmCount: Swift.Int? = nil,
             notificationState: BudgetsClientTypes.NotificationState? = nil,
             notificationType: BudgetsClientTypes.NotificationType? = nil,
             threshold: Swift.Double = 0.0,
             thresholdType: BudgetsClientTypes.ThresholdType? = nil
         ) {
             self.comparisonOperator = comparisonOperator
+            self.inAlarmCount = inAlarmCount
             self.notificationState = notificationState
             self.notificationType = notificationType
             self.threshold = threshold
@@ -2072,16 +2317,20 @@ public struct DescribeBudgetActionsForAccountInput: Swift.Sendable {
     public var accountId: Swift.String?
     /// An integer that represents how many entries a paginated response contains. The maximum is 100.
     public var maxResults: Swift.Int?
+    /// The metrics to filter by. If you specify this parameter, the response includes only the actions for budgets that use one of the specified metrics.
+    public var metrics: [BudgetsClientTypes.Metric]?
     /// A generic string.
     public var nextToken: Swift.String?
 
     public init(
         accountId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
+        metrics: [BudgetsClientTypes.Metric]? = nil,
         nextToken: Swift.String? = nil
     ) {
         self.accountId = accountId
         self.maxResults = maxResults
+        self.metrics = metrics
         self.nextToken = nextToken
     }
 }
@@ -2173,16 +2422,20 @@ public struct DescribeBudgetNotificationsForAccountInput: Swift.Sendable {
     public var accountId: Swift.String?
     /// An integer that represents how many budgets a paginated response contains. The default is 50.
     public var maxResults: Swift.Int?
+    /// The metrics to filter by. If you specify this parameter, the response includes only the notifications for budgets that use one of the specified metrics.
+    public var metrics: [BudgetsClientTypes.Metric]?
     /// A generic string.
     public var nextToken: Swift.String?
 
     public init(
         accountId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
+        metrics: [BudgetsClientTypes.Metric]? = nil,
         nextToken: Swift.String? = nil
     ) {
         self.accountId = accountId
         self.maxResults = maxResults
+        self.metrics = metrics
         self.nextToken = nextToken
     }
 }
@@ -2280,6 +2533,8 @@ public struct DescribeBudgetsInput: Swift.Sendable {
     public var accountId: Swift.String?
     /// An integer that represents how many budgets a paginated response contains. The default is 100.
     public var maxResults: Swift.Int?
+    /// The metrics to filter by. If you specify this parameter, the response includes only budgets that use one of the specified metrics.
+    public var metrics: [BudgetsClientTypes.Metric]?
     /// The pagination token that you include in your request to indicate the next set of results that you want to retrieve.
     public var nextToken: Swift.String?
     /// Specifies whether the response includes the filter expression associated with the budgets. By showing the filter expression, you can see detailed filtering logic applied to the budgets, such as Amazon Web Services services or tags that are being tracked.
@@ -2288,13 +2543,274 @@ public struct DescribeBudgetsInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
+        metrics: [BudgetsClientTypes.Metric]? = nil,
         nextToken: Swift.String? = nil,
         showFilterExpression: Swift.Bool? = nil
     ) {
         self.accountId = accountId
         self.maxResults = maxResults
+        self.metrics = metrics
         self.nextToken = nextToken
         self.showFilterExpression = showFilterExpression
+    }
+}
+
+extension BudgetsClientTypes {
+
+    /// How to group the spend of a budget. A group definition has the same shape as the group definition of the Cost Explorer GetCostAndUsage operation.
+    public struct GroupDefinition: Swift.Sendable {
+        /// The key to group by. The key must be the same value as the budget's SpendAttributions. Valid values are IDENTITY_CENTER_USER and IAM_PRINCIPAL.
+        /// This member is required.
+        public var key: Swift.String?
+        /// The type of the group. The only valid value is DIMENSION.
+        /// This member is required.
+        public var type: BudgetsClientTypes.BudgetLimitDimensionType?
+
+        public init(
+            key: Swift.String? = nil,
+            type: BudgetsClientTypes.BudgetLimitDimensionType? = nil
+        ) {
+            self.key = key
+            self.type = type
+        }
+    }
+}
+
+extension BudgetsClientTypes {
+
+    /// Specifies whether spend has reached its budget limit. Valid values are WITHIN_LIMIT and LIMIT_REACHED.
+    public enum LimitStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case limitReached
+        case withinLimit
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [LimitStatus] {
+            return [
+                .limitReached,
+                .withinLimit
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .limitReached: return "LIMIT_REACHED"
+            case .withinLimit: return "WITHIN_LIMIT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BudgetsClientTypes {
+
+    /// One row of a budget's spend for the current period. The row is the spend of one limit, or of one principal's share when you group by the budget's SpendAttributions key.
+    public struct SpendGroup: Swift.Sendable {
+        /// The values that identify the row, one for each entry in GroupDefinitions, in the same order. When you group by the budget's SpendAttributions key, the value is the ID of the principal. The list is empty for the total spend of a budget without BudgetLimitDimensions.
+        public var keys: [Swift.String]?
+        /// The time of the most recent usage that counts toward the row. Amazon Web Services Budgets doesn't return this field when the budget has no BudgetLimitDimensions or when the budget has no usage in the current period yet.
+        public var lastUsageTime: Foundation.Date?
+        /// Specifies whether the spend has reached the budget limit that the row counts toward. That limit is the principal's own limit, or the limit of the whole budget.
+        public var limitStatus: BudgetsClientTypes.LimitStatus?
+        /// The spend of the row in the current period.
+        public var spend: BudgetsClientTypes.Spend?
+
+        public init(
+            keys: [Swift.String]? = nil,
+            lastUsageTime: Foundation.Date? = nil,
+            limitStatus: BudgetsClientTypes.LimitStatus? = nil,
+            spend: BudgetsClientTypes.Spend? = nil
+        ) {
+            self.keys = keys
+            self.lastUsageTime = lastUsageTime
+            self.limitStatus = limitStatus
+            self.spend = spend
+        }
+    }
+}
+
+/// Response of DescribeBudgetSpend
+public struct DescribeBudgetSpendOutput: Swift.Sendable {
+    /// The budget limit of the budget.
+    public var budgetLimit: BudgetsClientTypes.Spend?
+    /// The dimension that the budget limit applies to. With this value and BudgetLimit, you can tell whether a row is a principal's own limit or a share of a limit for all principals.
+    public var budgetLimitDimensions: [BudgetsClientTypes.BudgetLimitDimension]?
+    /// The grouping that the response uses. The Keys of each row in SpendByGroup follow this order.
+    public var groupDefinitions: [BudgetsClientTypes.GroupDefinition]?
+    /// The time when Amazon Web Services Budgets last updated the spend for the current period.
+    public var lastUpdatedTime: Foundation.Date?
+    /// The pagination token in the service response that indicates the next set of results that you can retrieve.
+    public var nextToken: Swift.String?
+    /// The rows of spend for the current period.
+    public var spendByGroup: [BudgetsClientTypes.SpendGroup]?
+    /// The current period of the budget.
+    public var timePeriod: BudgetsClientTypes.TimePeriod?
+
+    public init(
+        budgetLimit: BudgetsClientTypes.Spend? = nil,
+        budgetLimitDimensions: [BudgetsClientTypes.BudgetLimitDimension]? = nil,
+        groupDefinitions: [BudgetsClientTypes.GroupDefinition]? = nil,
+        lastUpdatedTime: Foundation.Date? = nil,
+        nextToken: Swift.String? = nil,
+        spendByGroup: [BudgetsClientTypes.SpendGroup]? = nil,
+        timePeriod: BudgetsClientTypes.TimePeriod? = nil
+    ) {
+        self.budgetLimit = budgetLimit
+        self.budgetLimitDimensions = budgetLimitDimensions
+        self.groupDefinitions = groupDefinitions
+        self.lastUpdatedTime = lastUpdatedTime
+        self.nextToken = nextToken
+        self.spendByGroup = spendByGroup
+        self.timePeriod = timePeriod
+    }
+}
+
+extension BudgetsClientTypes {
+
+    /// The kind of principal that you can query spend for.
+    public enum SpendPrincipalType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case iamPrincipal
+        case identityCenterUser
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SpendPrincipalType] {
+            return [
+                .iamPrincipal,
+                .identityCenterUser
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .iamPrincipal: return "IAM_PRINCIPAL"
+            case .identityCenterUser: return "IDENTITY_CENTER_USER"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BudgetsClientTypes {
+
+    /// A principal whose spend you want to query.
+    public struct SpendPrincipal: Swift.Sendable {
+        /// The ID of the principal. The value depends on the principal type:
+        ///
+        /// * For an Identity Center user, specify the user ID.
+        ///
+        /// * For an IAM principal, specify the ARN of the IAM root user, IAM user or role, or the STS assumed-role or federated-user ARN.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The kind of principal. Valid values are IDENTITY_CENTER_USER and IAM_PRINCIPAL.
+        /// This member is required.
+        public var type: BudgetsClientTypes.SpendPrincipalType?
+
+        public init(
+            id: Swift.String? = nil,
+            type: BudgetsClientTypes.SpendPrincipalType? = nil
+        ) {
+            self.id = id
+            self.type = type
+        }
+    }
+}
+
+/// Request of DescribeBudgetSpendForPrincipal
+public struct DescribeBudgetSpendForPrincipalInput: Swift.Sendable {
+    /// The accountId that is associated with the budgets.
+    /// This member is required.
+    public var accountId: Swift.String?
+    /// The maximum number of results to return in one page. Valid range is 1 to 1000. If you don't specify MaxResults, the default is 100.
+    public var maxResults: Swift.Int?
+    /// The pagination token that you include in your request to indicate the next set of results that you want to retrieve.
+    public var nextToken: Swift.String?
+    /// The principal whose spend you want to describe.
+    /// This member is required.
+    public var principal: BudgetsClientTypes.SpendPrincipal?
+
+    public init(
+        accountId: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        principal: BudgetsClientTypes.SpendPrincipal? = nil
+    ) {
+        self.accountId = accountId
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.principal = principal
+    }
+}
+
+extension BudgetsClientTypes {
+
+    /// A principal's spend in one budget for that budget's current period.
+    public struct PerBudgetSpendItem: Swift.Sendable {
+        /// The budget limit that applies to the principal.
+        public var budgetLimit: BudgetsClientTypes.Spend?
+        /// The dimension that the budget limit applies to.
+        public var budgetLimitDimensions: [BudgetsClientTypes.BudgetLimitDimension]?
+        /// The name of the budget.
+        public var budgetName: Swift.String?
+        /// The values of the budget's BudgetLimitDimensions, in the same order. For a budget with a limit for each principal, this is the ID of the principal. For a budget with one limit for all principals, the list is empty.
+        public var keys: [Swift.String]?
+        /// The time when Amazon Web Services Budgets last updated the spend for the current period.
+        public var lastUpdatedTime: Foundation.Date?
+        /// The time of the principal's most recent usage that counts toward the budget.
+        public var lastUsageTime: Foundation.Date?
+        /// Specifies whether the principal's spend has reached the budget limit.
+        public var limitStatus: BudgetsClientTypes.LimitStatus?
+        /// The principal's spend in the budget for the current period.
+        public var spend: BudgetsClientTypes.Spend?
+        /// The current period of the budget.
+        public var timePeriod: BudgetsClientTypes.TimePeriod?
+
+        public init(
+            budgetLimit: BudgetsClientTypes.Spend? = nil,
+            budgetLimitDimensions: [BudgetsClientTypes.BudgetLimitDimension]? = nil,
+            budgetName: Swift.String? = nil,
+            keys: [Swift.String]? = nil,
+            lastUpdatedTime: Foundation.Date? = nil,
+            lastUsageTime: Foundation.Date? = nil,
+            limitStatus: BudgetsClientTypes.LimitStatus? = nil,
+            spend: BudgetsClientTypes.Spend? = nil,
+            timePeriod: BudgetsClientTypes.TimePeriod? = nil
+        ) {
+            self.budgetLimit = budgetLimit
+            self.budgetLimitDimensions = budgetLimitDimensions
+            self.budgetName = budgetName
+            self.keys = keys
+            self.lastUpdatedTime = lastUpdatedTime
+            self.lastUsageTime = lastUsageTime
+            self.limitStatus = limitStatus
+            self.spend = spend
+            self.timePeriod = timePeriod
+        }
+    }
+}
+
+/// Response of DescribeBudgetSpendForPrincipal
+public struct DescribeBudgetSpendForPrincipalOutput: Swift.Sendable {
+    /// The pagination token in the service response that indicates the next set of results that you can retrieve.
+    public var nextToken: Swift.String?
+    /// The principal's spend in each budget. Each item has the budget's own current period.
+    /// This member is required.
+    public var spendByBudget: [BudgetsClientTypes.PerBudgetSpendItem]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        spendByBudget: [BudgetsClientTypes.PerBudgetSpendItem]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.spendByBudget = spendByBudget
     }
 }
 
@@ -2705,6 +3221,8 @@ extension BudgetsClientTypes {
         public var costCategories: BudgetsClientTypes.CostCategoryValues?
         /// The specific Dimension to use for Expression.
         public var dimensions: BudgetsClientTypes.ExpressionDimensionValues?
+        /// The filter that limits results based on the attributes of IAM Identity Center users.
+        public var identityCenterAttributes: BudgetsClientTypes.IdentityCenterAttributeValues?
         /// Return results that don't match a Dimension object.
         @Indirect public var not: BudgetsClientTypes.Expression?
         /// Return results that match either Dimension object.
@@ -2718,6 +3236,7 @@ extension BudgetsClientTypes {
             and: [BudgetsClientTypes.Expression]? = nil,
             costCategories: BudgetsClientTypes.CostCategoryValues? = nil,
             dimensions: BudgetsClientTypes.ExpressionDimensionValues? = nil,
+            identityCenterAttributes: BudgetsClientTypes.IdentityCenterAttributeValues? = nil,
             not: BudgetsClientTypes.Expression? = nil,
             or: [BudgetsClientTypes.Expression]? = nil,
             productAttributes: BudgetsClientTypes.ProductAttributeValues? = nil,
@@ -2726,6 +3245,7 @@ extension BudgetsClientTypes {
             self.and = and
             self.costCategories = costCategories
             self.dimensions = dimensions
+            self.identityCenterAttributes = identityCenterAttributes
             self.not = not
             self.or = or
             self.productAttributes = productAttributes
@@ -2744,6 +3264,8 @@ extension BudgetsClientTypes {
         public var billingViewArn: Swift.String?
         /// The total amount of cost, usage, RI utilization, RI coverage, Savings Plans utilization, or Savings Plans coverage that you want to track with your budget. BudgetLimit is required for cost or usage budgets, but optional for RI or Savings Plans utilization or coverage budgets. RI and Savings Plans utilization or coverage budgets default to 100. This is the only valid value for RI or Savings Plans utilization or coverage budgets. You can't use BudgetLimit with PlannedBudgetLimits for CreateBudget and UpdateBudget actions.
         public var budgetLimit: BudgetsClientTypes.Spend?
+        /// The dimension that the budget limit applies to. When you set a dimension, the BudgetLimit applies to each value of that dimension separately instead of to the budget as a whole. For example, with the IDENTITY_CENTER_USER key, each IAM Identity Center user gets their own limit of BudgetLimit. If you don't set BudgetLimitDimensions, the limit applies to the total spend of the budget. You can specify at most one dimension. The dimension key must be the same value as the budget's SpendAttributions.
+        public var budgetLimitDimensions: [BudgetsClientTypes.BudgetLimitDimension]?
         /// The name of a budget. The name must be unique within an account. The : and \ characters, and the "/action/" substring, aren't allowed in BudgetName. Budget names are validated for content. Names that contain phone numbers, URLs, or email addresses combined with certain terms may be rejected.
         /// This member is required.
         public var budgetName: Swift.String?
@@ -2778,6 +3300,10 @@ extension BudgetsClientTypes {
         public var metrics: [BudgetsClientTypes.Metric]?
         /// A map containing multiple BudgetLimit, including current or future limits. PlannedBudgetLimits is available for cost or usage budget and supports both monthly and quarterly TimeUnit. For monthly budgets, provide 12 months of PlannedBudgetLimits values. This must start from the current month and include the next 11 months. The key is the start of the month, UTC in epoch seconds. For quarterly budgets, provide four quarters of PlannedBudgetLimits value entries in standard calendar quarter increments. This must start from the current quarter and include the next three quarters. The key is the start of the quarter, UTC in epoch seconds. If the planned budget expires before 12 months for monthly or four quarters for quarterly, provide the PlannedBudgetLimits values only for the remaining periods. If the budget begins at a date in the future, provide PlannedBudgetLimits values from the start date of the budget. After all of the BudgetLimit values in PlannedBudgetLimits are used, the budget continues to use the last limit as the BudgetLimit. At that point, the planned budget provides the same experience as a fixed budget. DescribeBudget and DescribeBudgets response along with PlannedBudgetLimits also contain BudgetLimit representing the current month or quarter limit present in PlannedBudgetLimits. This only applies to budgets that are created with PlannedBudgetLimits. Budgets that are created without PlannedBudgetLimits only contain BudgetLimit. They don't contain PlannedBudgetLimits.
         public var plannedBudgetLimits: [Swift.String: BudgetsClientTypes.Spend]?
+        /// The kind of principal whose spend counts toward the budget. You can specify exactly one value.
+        public var spendAttributions: [BudgetsClientTypes.SpendAttribution]?
+        /// A read-only summary of the budget's spend for the current period. DescribeBudget and DescribeBudgets return this field for budgets that use the PublicOnDemandCost or EstimatedContractedCost metric. You can't set it in CreateBudget or UpdateBudget.
+        public var spendSummary: BudgetsClientTypes.SpendSummary?
         /// The period of time that's covered by a budget. You set the start date and end date. The start date must come before the end date. The end date must come before 06/15/87 00:00 UTC. If you create your budget and don't specify a start date, Amazon Web Services defaults to the start of your chosen time period (DAILY, MONTHLY, QUARTERLY, ANNUALLY, or CUSTOM). For example, if you created your budget on January 24, 2018, chose DAILY, and didn't set a start date, Amazon Web Services set your start date to 01/24/18 00:00 UTC. If you chose MONTHLY, Amazon Web Services set your start date to 01/01/18 00:00 UTC. If you didn't specify an end date, Amazon Web Services set your end date to 06/15/87 00:00 UTC. The defaults are the same for the Billing and Cost Management console and the API. You can change either date with the UpdateBudget operation. After the end date, Amazon Web Services deletes the budget and all the associated notifications and subscribers.
         public var timePeriod: BudgetsClientTypes.TimePeriod?
         /// The length of time until a budget resets the actual and forecasted spend.
@@ -2788,6 +3314,7 @@ extension BudgetsClientTypes {
             autoAdjustData: BudgetsClientTypes.AutoAdjustData? = nil,
             billingViewArn: Swift.String? = nil,
             budgetLimit: BudgetsClientTypes.Spend? = nil,
+            budgetLimitDimensions: [BudgetsClientTypes.BudgetLimitDimension]? = nil,
             budgetName: Swift.String? = nil,
             budgetType: BudgetsClientTypes.BudgetType? = nil,
             calculatedSpend: BudgetsClientTypes.CalculatedSpend? = nil,
@@ -2798,12 +3325,15 @@ extension BudgetsClientTypes {
             lastUpdatedTime: Foundation.Date? = nil,
             metrics: [BudgetsClientTypes.Metric]? = nil,
             plannedBudgetLimits: [Swift.String: BudgetsClientTypes.Spend]? = nil,
+            spendAttributions: [BudgetsClientTypes.SpendAttribution]? = nil,
+            spendSummary: BudgetsClientTypes.SpendSummary? = nil,
             timePeriod: BudgetsClientTypes.TimePeriod? = nil,
             timeUnit: BudgetsClientTypes.TimeUnit? = nil
         ) {
             self.autoAdjustData = autoAdjustData
             self.billingViewArn = billingViewArn
             self.budgetLimit = budgetLimit
+            self.budgetLimitDimensions = budgetLimitDimensions
             self.budgetName = budgetName
             self.budgetType = budgetType
             self.calculatedSpend = calculatedSpend
@@ -2814,6 +3344,8 @@ extension BudgetsClientTypes {
             self.lastUpdatedTime = lastUpdatedTime
             self.metrics = metrics
             self.plannedBudgetLimits = plannedBudgetLimits
+            self.spendAttributions = spendAttributions
+            self.spendSummary = spendSummary
             self.timePeriod = timePeriod
             self.timeUnit = timeUnit
         }
@@ -2864,6 +3396,40 @@ extension BudgetsClientTypes {
             self.metrics = metrics
             self.timeUnit = timeUnit
         }
+    }
+}
+
+/// Request of DescribeBudgetSpend
+public struct DescribeBudgetSpendInput: Swift.Sendable {
+    /// The accountId that is associated with the budget.
+    /// This member is required.
+    public var accountId: Swift.String?
+    /// The name of the budget whose spend you want to describe.
+    /// This member is required.
+    public var budgetName: Swift.String?
+    /// The principals to return spend for. Specify one Dimensions clause whose key is the budget's SpendAttributions value, with the EQUALS match option and 1 to 20 principal IDs. If you don't specify FilterExpression, Amazon Web Services Budgets returns spend for every principal that has spend in the budget.
+    public var filterExpression: BudgetsClientTypes.Expression?
+    /// How to group the spend. You can specify no entry or one entry. To get one row for each principal, specify one DIMENSION entry whose key is the budget's SpendAttributions value. If you don't specify GroupBy, the response uses the budget's BudgetLimitDimensions.
+    public var groupBy: [BudgetsClientTypes.GroupDefinition]?
+    /// The maximum number of results to return in one page. Valid range is 1 to 1000. If you don't specify MaxResults, the default is 100.
+    public var maxResults: Swift.Int?
+    /// The pagination token that you include in your request to indicate the next set of results that you want to retrieve.
+    public var nextToken: Swift.String?
+
+    public init(
+        accountId: Swift.String? = nil,
+        budgetName: Swift.String? = nil,
+        filterExpression: BudgetsClientTypes.Expression? = nil,
+        groupBy: [BudgetsClientTypes.GroupDefinition]? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.accountId = accountId
+        self.budgetName = budgetName
+        self.filterExpression = filterExpression
+        self.groupBy = groupBy
+        self.maxResults = maxResults
+        self.nextToken = nextToken
     }
 }
 

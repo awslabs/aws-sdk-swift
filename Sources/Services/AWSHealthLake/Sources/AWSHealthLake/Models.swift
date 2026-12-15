@@ -1317,7 +1317,7 @@ extension HealthLakeClientTypes {
 
 extension HealthLakeClientTypes {
 
-    /// The backup configuration for the data store.
+    /// The backup configuration for the data store. Backup is in preview and is available only to allowlisted accounts.
     public struct BackupConfiguration: Swift.Sendable {
         /// Specifies whether tags are included in backups.
         public var backupTagsEnabled: Swift.Bool
@@ -1373,7 +1373,7 @@ extension HealthLakeClientTypes {
 
 extension HealthLakeClientTypes {
 
-    /// Configuration for continuous backup (point-in-time) restore.
+    /// Configuration for continuous backup (point-in-time) restore. Restore is in preview and is available only to allowlisted accounts.
     public struct ContinuousBackupRestoreConfiguration: Swift.Sendable {
         /// The point in time to restore the data store to, specified as a UTC timestamp.
         public var restorePointTime: Foundation.Date?
@@ -1615,7 +1615,7 @@ extension HealthLakeClientTypes {
 public struct CreateFHIRDatastoreInput: Swift.Sendable {
     /// The analytics configuration for the data store.
     public var analyticsConfiguration: HealthLakeClientTypes.AnalyticsConfiguration?
-    /// The backup configuration for the data store.
+    /// The backup configuration for the data store. Backup is in preview and is available only to allowlisted accounts.
     public var backupConfiguration: HealthLakeClientTypes.BackupConfiguration?
     /// An optional user-provided token to ensure API idempotency.
     public var clientToken: Swift.String?
@@ -1738,7 +1738,7 @@ public struct CreateFHIRDatastoreOutput: Swift.Sendable {
 
 extension HealthLakeClientTypes {
 
-    /// The backup status information for the data store.
+    /// The backup status information for the data store. Backup is in preview and is available only to allowlisted accounts.
     public struct DatastoreBackupStatus: Swift.Sendable {
         /// The time backup was enabled on the data store.
         public var backupEnabledAt: Foundation.Date?
@@ -1848,7 +1848,7 @@ extension HealthLakeClientTypes {
     public struct DatastoreProperties: Swift.Sendable {
         /// The analytics configuration for the data store.
         public var analyticsConfiguration: HealthLakeClientTypes.AnalyticsConfiguration?
-        /// The backup status information for the data store.
+        /// The backup status information for the data store. Backup is in preview and is available only to allowlisted accounts.
         public var backupStatusInfo: HealthLakeClientTypes.DatastoreBackupStatus?
         /// The time the data store was created.
         public var createdAt: Foundation.Date?
@@ -2771,7 +2771,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
 extension HealthLakeClientTypes {
 
-    /// Specifies the type and parameters for the restore operation.
+    /// Specifies the type and parameters for the restore operation. Restore is in preview and is available only to allowlisted accounts.
     public enum RestoreConfiguration: Swift.Sendable {
         /// Configuration for restoring from continuous backup to a specific point in time.
         case continuousbackuprestoreconfiguration(HealthLakeClientTypes.ContinuousBackupRestoreConfiguration)
@@ -3029,7 +3029,7 @@ public struct UntagResourceOutput: Swift.Sendable {
 public struct UpdateFHIRDatastoreInput: Swift.Sendable {
     /// The analytics configuration for the data store.
     public var analyticsConfiguration: HealthLakeClientTypes.AnalyticsConfiguration?
-    /// The backup configuration for the data store.
+    /// The backup configuration for the data store. Backup is in preview and is available only to allowlisted accounts.
     public var backupConfiguration: HealthLakeClientTypes.BackupConfiguration?
     /// The data store identifier.
     /// This member is required.

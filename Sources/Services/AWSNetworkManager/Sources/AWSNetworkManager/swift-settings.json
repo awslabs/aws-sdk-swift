@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.networkmanager#NetworkManager",
+    "modelPath": "codegen/sdk-codegen/aws-models/networkmanager.json"
+}

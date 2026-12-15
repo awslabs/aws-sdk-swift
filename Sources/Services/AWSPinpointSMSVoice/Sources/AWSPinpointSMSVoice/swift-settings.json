@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.pinpointsmsvoice#PinpointSMSVoice",
+    "modelPath": "codegen/sdk-codegen/aws-models/pinpoint-sms-voice.json"
+}

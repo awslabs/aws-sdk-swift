@@ -189,3 +189,217 @@ extension PaginatorSequence where OperationStackInput == ListAccountLinksInput, 
         return try await self.asyncCompactMap { item in item.accountLinks }
     }
 }
+extension WorkSpacesClient {
+    /// Paginate over `[ListAccountModelsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListAccountModelsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListAccountModelsOutput`
+    public func listAccountModelsPaginated(input: ListAccountModelsInput) -> ClientRuntime.PaginatorSequence<ListAccountModelsInput, ListAccountModelsOutput> {
+        return ClientRuntime.PaginatorSequence<ListAccountModelsInput, ListAccountModelsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listAccountModels(input:))
+    }
+}
+
+extension ListAccountModelsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListAccountModelsInput {
+        return ListAccountModelsInput(
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListAccountModelsInput, OperationStackOutput == ListAccountModelsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listAccountModelsPaginated`
+    /// to access the nested member `[WorkSpacesClientTypes.AccountModel]`
+    /// - Returns: `[WorkSpacesClientTypes.AccountModel]`
+    public func models() async throws -> [WorkSpacesClientTypes.AccountModel] {
+        return try await self.asyncCompactMap { item in item.models }
+    }
+}
+extension WorkSpacesClient {
+    /// Paginate over `[ListAgentEnforcedPoliciesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListAgentEnforcedPoliciesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListAgentEnforcedPoliciesOutput`
+    public func listAgentEnforcedPoliciesPaginated(input: ListAgentEnforcedPoliciesInput) -> ClientRuntime.PaginatorSequence<ListAgentEnforcedPoliciesInput, ListAgentEnforcedPoliciesOutput> {
+        return ClientRuntime.PaginatorSequence<ListAgentEnforcedPoliciesInput, ListAgentEnforcedPoliciesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listAgentEnforcedPolicies(input:))
+    }
+}
+
+extension ListAgentEnforcedPoliciesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListAgentEnforcedPoliciesInput {
+        return ListAgentEnforcedPoliciesInput(
+            maxResults: self.maxResults,
+            nextToken: token,
+            owner: self.owner
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListAgentEnforcedPoliciesInput, OperationStackOutput == ListAgentEnforcedPoliciesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listAgentEnforcedPoliciesPaginated`
+    /// to access the nested member `[WorkSpacesClientTypes.AgentEnforcedPolicyListSummary]`
+    /// - Returns: `[WorkSpacesClientTypes.AgentEnforcedPolicyListSummary]`
+    public func policySummaries() async throws -> [WorkSpacesClientTypes.AgentEnforcedPolicyListSummary] {
+        return try await self.asyncCompactMap { item in item.policySummaries }
+    }
+}
+extension WorkSpacesClient {
+    /// Paginate over `[ListAgenticConnectorsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListAgenticConnectorsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListAgenticConnectorsOutput`
+    public func listAgenticConnectorsPaginated(input: ListAgenticConnectorsInput) -> ClientRuntime.PaginatorSequence<ListAgenticConnectorsInput, ListAgenticConnectorsOutput> {
+        return ClientRuntime.PaginatorSequence<ListAgenticConnectorsInput, ListAgenticConnectorsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listAgenticConnectors(input:))
+    }
+}
+
+extension ListAgenticConnectorsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListAgenticConnectorsInput {
+        return ListAgenticConnectorsInput(
+            activationStatus: self.activationStatus,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListAgenticConnectorsInput, OperationStackOutput == ListAgenticConnectorsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listAgenticConnectorsPaginated`
+    /// to access the nested member `[WorkSpacesClientTypes.AgenticConnectorSummary]`
+    /// - Returns: `[WorkSpacesClientTypes.AgenticConnectorSummary]`
+    public func agenticConnectorSummaries() async throws -> [WorkSpacesClientTypes.AgenticConnectorSummary] {
+        return try await self.asyncCompactMap { item in item.agenticConnectorSummaries }
+    }
+}
+extension WorkSpacesClient {
+    /// Paginate over `[ListAgenticContextsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListAgenticContextsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListAgenticContextsOutput`
+    public func listAgenticContextsPaginated(input: ListAgenticContextsInput) -> ClientRuntime.PaginatorSequence<ListAgenticContextsInput, ListAgenticContextsOutput> {
+        return ClientRuntime.PaginatorSequence<ListAgenticContextsInput, ListAgenticContextsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listAgenticContexts(input:))
+    }
+}
+
+extension ListAgenticContextsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListAgenticContextsInput {
+        return ListAgenticContextsInput(
+            contextType: self.contextType,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListAgenticContextsInput, OperationStackOutput == ListAgenticContextsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listAgenticContextsPaginated`
+    /// to access the nested member `[WorkSpacesClientTypes.AgenticContextSummary]`
+    /// - Returns: `[WorkSpacesClientTypes.AgenticContextSummary]`
+    public func agenticContextSummaries() async throws -> [WorkSpacesClientTypes.AgenticContextSummary] {
+        return try await self.asyncCompactMap { item in item.agenticContextSummaries }
+    }
+}
+extension WorkSpacesClient {
+    /// Paginate over `[ListAgenticPersonaConfigurationsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListAgenticPersonaConfigurationsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListAgenticPersonaConfigurationsOutput`
+    public func listAgenticPersonaConfigurationsPaginated(input: ListAgenticPersonaConfigurationsInput) -> ClientRuntime.PaginatorSequence<ListAgenticPersonaConfigurationsInput, ListAgenticPersonaConfigurationsOutput> {
+        return ClientRuntime.PaginatorSequence<ListAgenticPersonaConfigurationsInput, ListAgenticPersonaConfigurationsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listAgenticPersonaConfigurations(input:))
+    }
+}
+
+extension ListAgenticPersonaConfigurationsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListAgenticPersonaConfigurationsInput {
+        return ListAgenticPersonaConfigurationsInput(
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListAgenticPersonaConfigurationsInput, OperationStackOutput == ListAgenticPersonaConfigurationsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listAgenticPersonaConfigurationsPaginated`
+    /// to access the nested member `[WorkSpacesClientTypes.AgenticPersonaConfigurationSummary]`
+    /// - Returns: `[WorkSpacesClientTypes.AgenticPersonaConfigurationSummary]`
+    public func agenticPersonaConfigurationSummaries() async throws -> [WorkSpacesClientTypes.AgenticPersonaConfigurationSummary] {
+        return try await self.asyncCompactMap { item in item.agenticPersonaConfigurationSummaries }
+    }
+}
+extension WorkSpacesClient {
+    /// Paginate over `[ListSupportedModelsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListSupportedModelsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListSupportedModelsOutput`
+    public func listSupportedModelsPaginated(input: ListSupportedModelsInput) -> ClientRuntime.PaginatorSequence<ListSupportedModelsInput, ListSupportedModelsOutput> {
+        return ClientRuntime.PaginatorSequence<ListSupportedModelsInput, ListSupportedModelsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listSupportedModels(input:))
+    }
+}
+
+extension ListSupportedModelsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListSupportedModelsInput {
+        return ListSupportedModelsInput(
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListSupportedModelsInput, OperationStackOutput == ListSupportedModelsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listSupportedModelsPaginated`
+    /// to access the nested member `[WorkSpacesClientTypes.ModelSummary]`
+    /// - Returns: `[WorkSpacesClientTypes.ModelSummary]`
+    public func modelSummaries() async throws -> [WorkSpacesClientTypes.ModelSummary] {
+        return try await self.asyncCompactMap { item in item.modelSummaries }
+    }
+}
+extension WorkSpacesClient {
+    /// Paginate over `[ListWorkspaceEnforcedPoliciesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListWorkspaceEnforcedPoliciesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListWorkspaceEnforcedPoliciesOutput`
+    public func listWorkspaceEnforcedPoliciesPaginated(input: ListWorkspaceEnforcedPoliciesInput) -> ClientRuntime.PaginatorSequence<ListWorkspaceEnforcedPoliciesInput, ListWorkspaceEnforcedPoliciesOutput> {
+        return ClientRuntime.PaginatorSequence<ListWorkspaceEnforcedPoliciesInput, ListWorkspaceEnforcedPoliciesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listWorkspaceEnforcedPolicies(input:))
+    }
+}
+
+extension ListWorkspaceEnforcedPoliciesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListWorkspaceEnforcedPoliciesInput {
+        return ListWorkspaceEnforcedPoliciesInput(
+            maxResults: self.maxResults,
+            nextToken: token,
+            owner: self.owner
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListWorkspaceEnforcedPoliciesInput, OperationStackOutput == ListWorkspaceEnforcedPoliciesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listWorkspaceEnforcedPoliciesPaginated`
+    /// to access the nested member `[WorkSpacesClientTypes.WorkspaceEnforcedPolicyListSummary]`
+    /// - Returns: `[WorkSpacesClientTypes.WorkspaceEnforcedPolicyListSummary]`
+    public func policySummaries() async throws -> [WorkSpacesClientTypes.WorkspaceEnforcedPolicyListSummary] {
+        return try await self.asyncCompactMap { item in item.policySummaries }
+    }
+}

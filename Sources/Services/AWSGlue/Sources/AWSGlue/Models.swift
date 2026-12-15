@@ -516,6 +516,33 @@ extension GlueClientTypes {
 
 extension GlueClientTypes {
 
+    /// The type of upgrade analysis. For auto-upgrade jobs, this value is AUTO_UPGRADE.
+    public enum AnalysisType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case autoUpgrade
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AnalysisType] {
+            return [
+                .autoUpgrade
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .autoUpgrade: return "AUTO_UPGRADE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GlueClientTypes {
+
     /// A failed annotation.
     public struct AnnotationError: Swift.Sendable {
         /// The reason why the annotation failed.
@@ -633,16 +660,280 @@ extension GlueClientTypes {
 
 extension GlueClientTypes {
 
-    /// A reference to a form type that is included in an asset type.
-    public struct AssetTypeFormReference: Swift.Sendable {
-        /// The identifier of the referenced form type.
-        /// This member is required.
+    /// A form to set on an asset, consisting of the form type identifier and its JSON content.
+    public struct AssetFormInput: Swift.Sendable {
+        /// The JSON content of the form, conforming to the schema of the specified form type.
+        public var content: Swift.String?
+        /// The identifier of the form type that defines this form's schema. This field is required.
         public var formTypeIdentifier: Swift.String?
 
         public init(
+            content: Swift.String? = nil,
             formTypeIdentifier: Swift.String? = nil
         ) {
+            self.content = content
             self.formTypeIdentifier = formTypeIdentifier
+        }
+    }
+}
+
+extension GlueClientTypes {
+
+    /// The export setting for the data catalog.
+    public enum ExportSetting: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ExportSetting] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GlueClientTypes {
+
+    /// The export setting for asset metadata.
+    public struct AssetsExport: Swift.Sendable {
+        /// Whether asset metadata is exported to S3 Tables. Valid values are ENABLED and DISABLED.
+        public var s3TablesExport: GlueClientTypes.ExportSetting?
+
+        public init(
+            s3TablesExport: GlueClientTypes.ExportSetting? = nil
+        ) {
+            self.s3TablesExport = s3TablesExport
+        }
+    }
+}
+
+extension GlueClientTypes {
+
+    /// The current status of the data catalog export.
+    public enum ExportStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case disabling
+        case enabled
+        case enabling
+        case failed
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ExportStatus] {
+            return [
+                .disabled,
+                .disabling,
+                .enabled,
+                .enabling,
+                .failed
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .disabling: return "DISABLING"
+            case .enabled: return "ENABLED"
+            case .enabling: return "ENABLING"
+            case .failed: return "FAILED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GlueClientTypes {
+
+    /// The state of an export to S3 Tables. Glue sets this state.
+    public struct S3TablesExportState: Swift.Sendable {
+        /// The current status of the export. Valid values are ENABLING, ENABLED, DISABLING, DISABLED, and FAILED.
+        public var status: GlueClientTypes.ExportStatus?
+
+        public init(
+            status: GlueClientTypes.ExportStatus? = nil
+        ) {
+            self.status = status
+        }
+    }
+}
+
+extension GlueClientTypes {
+
+    /// The export setting and current export state for asset metadata.
+    public struct AssetsExportResult: Swift.Sendable {
+        /// Whether asset metadata is exported to S3 Tables. Valid values are ENABLED and DISABLED.
+        public var s3TablesExport: GlueClientTypes.ExportSetting?
+        /// The current state of the asset metadata export to S3 Tables.
+        public var s3TablesExportState: GlueClientTypes.S3TablesExportState?
+
+        public init(
+            s3TablesExport: GlueClientTypes.ExportSetting? = nil,
+            s3TablesExportState: GlueClientTypes.S3TablesExportState? = nil
+        ) {
+            self.s3TablesExport = s3TablesExport
+            self.s3TablesExportState = s3TablesExportState
+        }
+    }
+}
+
+extension GlueClientTypes {
+
+    /// Contains details about an error.
+    public struct ErrorDetail: Swift.Sendable {
+        /// The code associated with this error.
+        public var errorCode: Swift.String?
+        /// A message describing the error.
+        public var errorMessage: Swift.String?
+
+        public init(
+            errorCode: Swift.String? = nil,
+            errorMessage: Swift.String? = nil
+        ) {
+            self.errorCode = errorCode
+            self.errorMessage = errorMessage
+        }
+    }
+}
+
+extension GlueClientTypes {
+
+    public enum CrawlerProvisioningStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case failed
+        case provisioned
+        case provisioning
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CrawlerProvisioningStatus] {
+            return [
+                .failed,
+                .provisioned,
+                .provisioning
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .failed: return "FAILED"
+            case .provisioned: return "PROVISIONED"
+            case .provisioning: return "PROVISIONING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GlueClientTypes {
+
+    /// Details of a crawler that Glue creates and manages to synchronize a federated catalog.
+    public struct ManagedCrawlerDetails: Swift.Sendable {
+        /// The ARN of the managed crawler.
+        public var crawlerArn: Swift.String?
+        /// The error that occurred when provisioning the managed crawler failed.
+        public var error: GlueClientTypes.ErrorDetail?
+        /// The provisioning status of the managed crawler: PROVISIONING, PROVISIONED, or FAILED.
+        /// This member is required.
+        public var status: GlueClientTypes.CrawlerProvisioningStatus?
+
+        public init(
+            crawlerArn: Swift.String? = nil,
+            error: GlueClientTypes.ErrorDetail? = nil,
+            status: GlueClientTypes.CrawlerProvisioningStatus? = nil
+        ) {
+            self.crawlerArn = crawlerArn
+            self.error = error
+            self.status = status
+        }
+    }
+}
+
+extension GlueClientTypes {
+
+    public enum SyncStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SyncStatus] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GlueClientTypes {
+
+    /// Configuration for synchronizing assets from the external data source.
+    public struct AssetsSyncConfiguration: Swift.Sendable {
+        /// Details of the managed crawler that performs assets synchronization.
+        public var managedCrawlerDetails: GlueClientTypes.ManagedCrawlerDetails?
+        /// How often assets are synchronized, in minutes. The minimum is 1440 (one day) and the maximum is 10080 (seven days).
+        public var refreshIntervalMinutes: Swift.Int?
+        /// Whether assets synchronization is ENABLED or DISABLED.
+        /// This member is required.
+        public var status: GlueClientTypes.SyncStatus?
+
+        public init(
+            managedCrawlerDetails: GlueClientTypes.ManagedCrawlerDetails? = nil,
+            refreshIntervalMinutes: Swift.Int? = nil,
+            status: GlueClientTypes.SyncStatus? = nil
+        ) {
+            self.managedCrawlerDetails = managedCrawlerDetails
+            self.refreshIntervalMinutes = refreshIntervalMinutes
+            self.status = status
+        }
+    }
+}
+
+extension GlueClientTypes {
+
+    /// A form that is included in an asset type, identified by the form type that defines its schema.
+    public struct AssetTypeFormOutput: Swift.Sendable {
+        /// The identifier of the form type that defines the form's schema.
+        public var formTypeId: Swift.String?
+
+        public init(
+            formTypeId: Swift.String? = nil
+        ) {
+            self.formTypeId = formTypeId
         }
     }
 }
@@ -825,23 +1116,23 @@ public struct AssociateGlossaryTermsInput: Swift.Sendable {
 
 public struct AssociateGlossaryTermsOutput: Swift.Sendable {
     /// The unique identifier of the asset.
-    public var assetIdentifier: Swift.String?
+    public var assetId: Swift.String?
     /// The glossary terms now associated with the asset.
     public var glossaryTerms: [Swift.String]?
     /// The identifier of the item within the iterable form, if applicable.
-    public var itemIdentifier: Swift.String?
+    public var itemId: Swift.String?
     /// The name of the iterable form, if the association targets an item.
     public var iterableFormName: Swift.String?
 
     public init(
-        assetIdentifier: Swift.String? = nil,
+        assetId: Swift.String? = nil,
         glossaryTerms: [Swift.String]? = nil,
-        itemIdentifier: Swift.String? = nil,
+        itemId: Swift.String? = nil,
         iterableFormName: Swift.String? = nil
     ) {
-        self.assetIdentifier = assetIdentifier
+        self.assetId = assetId
         self.glossaryTerms = glossaryTerms
-        self.itemIdentifier = itemIdentifier
+        self.itemId = itemId
         self.iterableFormName = iterableFormName
     }
 }
@@ -1174,30 +1465,12 @@ extension GlueClientTypes {
 
 extension GlueClientTypes {
 
-    /// The OAuth2 client app used for the connection.
-    public struct OAuth2ClientApplication: Swift.Sendable {
-        /// The reference to the SaaS-side client app that is Amazon Web Services managed.
-        public var awsManagedClientApplicationReference: Swift.String?
-        /// The client application clientID if the ClientAppType is USER_MANAGED.
-        public var userManagedClientApplicationClientId: Swift.String?
-
-        public init(
-            awsManagedClientApplicationReference: Swift.String? = nil,
-            userManagedClientApplicationClientId: Swift.String? = nil
-        ) {
-            self.awsManagedClientApplicationReference = awsManagedClientApplicationReference
-            self.userManagedClientApplicationClientId = userManagedClientApplicationClientId
-        }
-    }
-}
-
-extension GlueClientTypes {
-
     public enum OAuth2GrantType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case authorizationCode
         case clientCredentials
         case jwtBearer
         case refreshToken
+        case tokenExchange
         case sdkUnknown(Swift.String)
 
         public static var allCases: [OAuth2GrantType] {
@@ -1205,7 +1478,8 @@ extension GlueClientTypes {
                 .authorizationCode,
                 .clientCredentials,
                 .jwtBearer,
-                .refreshToken
+                .refreshToken,
+                .tokenExchange
             ]
         }
 
@@ -1220,8 +1494,51 @@ extension GlueClientTypes {
             case .clientCredentials: return "CLIENT_CREDENTIALS"
             case .jwtBearer: return "JWT_BEARER"
             case .refreshToken: return "REFRESH_TOKEN"
+            case .tokenExchange: return "TOKEN_EXCHANGE"
             case let .sdkUnknown(s): return s
             }
+        }
+    }
+}
+
+extension GlueClientTypes {
+
+    /// Credential broker settings used to obtain OAuth tokens for a connection.
+    public struct CredentialBrokerProperties: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the credential broker OAuth credential provider used to obtain credentials for this connection.
+        public var credentialProviderArn: Swift.String?
+        /// The OAuth2 grant type the credential broker uses to obtain tokens. Must be one of CLIENT_CREDENTIALS, TOKEN_EXCHANGE, JWT_BEARER, or AUTHORIZATION_CODE.
+        public var oAuth2GrantType: GlueClientTypes.OAuth2GrantType?
+        /// The list of OAuth scopes requested from the credential broker. If omitted, the credential provider's default scopes are used.
+        public var scopes: [Swift.String]?
+
+        public init(
+            credentialProviderArn: Swift.String? = nil,
+            oAuth2GrantType: GlueClientTypes.OAuth2GrantType? = nil,
+            scopes: [Swift.String]? = nil
+        ) {
+            self.credentialProviderArn = credentialProviderArn
+            self.oAuth2GrantType = oAuth2GrantType
+            self.scopes = scopes
+        }
+    }
+}
+
+extension GlueClientTypes {
+
+    /// The OAuth2 client app used for the connection.
+    public struct OAuth2ClientApplication: Swift.Sendable {
+        /// The reference to the SaaS-side client app that is Amazon Web Services managed.
+        public var awsManagedClientApplicationReference: Swift.String?
+        /// The client application clientID if the ClientAppType is USER_MANAGED.
+        public var userManagedClientApplicationClientId: Swift.String?
+
+        public init(
+            awsManagedClientApplicationReference: Swift.String? = nil,
+            userManagedClientApplicationClientId: Swift.String? = nil
+        ) {
+            self.awsManagedClientApplicationReference = awsManagedClientApplicationReference
+            self.userManagedClientApplicationClientId = userManagedClientApplicationClientId
         }
     }
 }
@@ -1259,6 +1576,8 @@ extension GlueClientTypes {
     public struct AuthenticationConfiguration: Swift.Sendable {
         /// A structure containing the authentication configuration.
         public var authenticationType: GlueClientTypes.AuthenticationType?
+        /// Credential broker settings used to obtain OAuth tokens for this connection.
+        public var credentialBrokerProperties: GlueClientTypes.CredentialBrokerProperties?
         /// The Amazon Resource Name (ARN) of the KMS key used to encrypt sensitive authentication information. This key is used to protect credentials and other sensitive data stored within the authentication configuration.
         public var kmsKeyArn: Swift.String?
         /// The properties for OAuth2 authentication.
@@ -1268,11 +1587,13 @@ extension GlueClientTypes {
 
         public init(
             authenticationType: GlueClientTypes.AuthenticationType? = nil,
+            credentialBrokerProperties: GlueClientTypes.CredentialBrokerProperties? = nil,
             kmsKeyArn: Swift.String? = nil,
             oAuth2Properties: GlueClientTypes.OAuth2Properties? = nil,
             secretArn: Swift.String? = nil
         ) {
             self.authenticationType = authenticationType
+            self.credentialBrokerProperties = credentialBrokerProperties
             self.kmsKeyArn = kmsKeyArn
             self.oAuth2Properties = oAuth2Properties
             self.secretArn = secretArn
@@ -1388,6 +1709,8 @@ extension GlueClientTypes {
         public var authenticationType: GlueClientTypes.AuthenticationType?
         /// The credentials used when the authentication type is basic authentication.
         public var basicAuthenticationCredentials: GlueClientTypes.BasicAuthenticationCredentials?
+        /// Credential broker settings used to obtain OAuth tokens for this connection.
+        public var credentialBrokerProperties: GlueClientTypes.CredentialBrokerProperties?
         /// The credentials used when the authentication type is custom authentication.
         public var customAuthenticationCredentials: [Swift.String: Swift.String]?
         /// The ARN of the KMS key used to encrypt the connection. Only taken an as input in the request and stored in the Secret Manager.
@@ -1400,6 +1723,7 @@ extension GlueClientTypes {
         public init(
             authenticationType: GlueClientTypes.AuthenticationType? = nil,
             basicAuthenticationCredentials: GlueClientTypes.BasicAuthenticationCredentials? = nil,
+            credentialBrokerProperties: GlueClientTypes.CredentialBrokerProperties? = nil,
             customAuthenticationCredentials: [Swift.String: Swift.String]? = nil,
             kmsKeyArn: Swift.String? = nil,
             oAuth2Properties: GlueClientTypes.OAuth2PropertiesInput? = nil,
@@ -1407,6 +1731,7 @@ extension GlueClientTypes {
         ) {
             self.authenticationType = authenticationType
             self.basicAuthenticationCredentials = basicAuthenticationCredentials
+            self.credentialBrokerProperties = credentialBrokerProperties
             self.customAuthenticationCredentials = customAuthenticationCredentials
             self.kmsKeyArn = kmsKeyArn
             self.oAuth2Properties = oAuth2Properties
@@ -1430,6 +1755,75 @@ extension GlueClientTypes {
         ) {
             self.evaluationContext = evaluationContext
             self.isEnabled = isEnabled
+        }
+    }
+}
+
+extension GlueClientTypes {
+
+    /// The current phase of the auto-upgrade lifecycle for a job configured with GlueVersion=auto.
+    public enum AutoUpgradeStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case observing
+        case stopped
+        case upgradeFailed
+        case upgradeSucceeded
+        case upgrading
+        case waitingForConsent
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AutoUpgradeStatus] {
+            return [
+                .observing,
+                .stopped,
+                .upgradeFailed,
+                .upgradeSucceeded,
+                .upgrading,
+                .waitingForConsent
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .observing: return "OBSERVING"
+            case .stopped: return "STOPPED"
+            case .upgradeFailed: return "UPGRADE_FAILED"
+            case .upgradeSucceeded: return "UPGRADE_SUCCEEDED"
+            case .upgrading: return "UPGRADING"
+            case .waitingForConsent: return "WAITING_FOR_CONSENT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GlueClientTypes {
+
+    /// The auto-upgrade assessment information for a job configured with glueVersion=auto.
+    public struct AutoUpgradeMetadata: Swift.Sendable {
+        /// The unique identifier of the auto-upgrade assessment analysis.
+        public var analysisId: Swift.String?
+        /// The source Glue runtime version the job was running before auto-version was enabled.
+        public var sourceVersion: Swift.String?
+        /// The current auto-upgrade lifecycle status (OBSERVING, UPGRADING, UPGRADE_SUCCEEDED, UPGRADE_FAILED, STOPPED, WAITING_FOR_CONSENT).
+        public var status: GlueClientTypes.AutoUpgradeStatus?
+        /// The target Glue runtime version the job is being upgraded to.
+        public var targetVersion: Swift.String?
+
+        public init(
+            analysisId: Swift.String? = nil,
+            sourceVersion: Swift.String? = nil,
+            status: GlueClientTypes.AutoUpgradeStatus? = nil,
+            targetVersion: Swift.String? = nil
+        ) {
+            self.analysisId = analysisId
+            self.sourceVersion = sourceVersion
+            self.status = status
+            self.targetVersion = targetVersion
         }
     }
 }
@@ -1768,25 +2162,6 @@ public struct BatchCreatePartitionInput: Swift.Sendable {
         self.databaseName = databaseName
         self.partitionInputList = partitionInputList
         self.tableName = tableName
-    }
-}
-
-extension GlueClientTypes {
-
-    /// Contains details about an error.
-    public struct ErrorDetail: Swift.Sendable {
-        /// The code associated with this error.
-        public var errorCode: Swift.String?
-        /// A message describing the error.
-        public var errorMessage: Swift.String?
-
-        public init(
-            errorCode: Swift.String? = nil,
-            errorMessage: Swift.String? = nil
-        ) {
-            self.errorCode = errorCode
-            self.errorMessage = errorMessage
-        }
     }
 }
 
@@ -2754,6 +3129,22 @@ extension GlueClientTypes {
 
 extension GlueClientTypes {
 
+    /// Specifies a lineage source from which the crawler synchronizes lineage.
+    public struct LineageTarget: Swift.Sendable {
+        /// The name of the connection to use to connect to the lineage source.
+        /// This member is required.
+        public var connectionName: Swift.String?
+
+        public init(
+            connectionName: Swift.String? = nil
+        ) {
+            self.connectionName = connectionName
+        }
+    }
+}
+
+extension GlueClientTypes {
+
     /// Specifies an Amazon DocumentDB or MongoDB data store to crawl.
     public struct MongoDBTarget: Swift.Sendable {
         /// The name of the connection to use to connect to the Amazon DocumentDB or MongoDB target.
@@ -2826,6 +3217,8 @@ extension GlueClientTypes {
         public var icebergTargets: [GlueClientTypes.IcebergTarget]?
         /// Specifies JDBC targets.
         public var jdbcTargets: [GlueClientTypes.JdbcTarget]?
+        /// Specifies lineage targets.
+        public var lineageTargets: [GlueClientTypes.LineageTarget]?
         /// Specifies Amazon DocumentDB or MongoDB targets.
         public var mongoDBTargets: [GlueClientTypes.MongoDBTarget]?
         /// Specifies Amazon Simple Storage Service (Amazon S3) targets.
@@ -2838,6 +3231,7 @@ extension GlueClientTypes {
             hudiTargets: [GlueClientTypes.HudiTarget]? = nil,
             icebergTargets: [GlueClientTypes.IcebergTarget]? = nil,
             jdbcTargets: [GlueClientTypes.JdbcTarget]? = nil,
+            lineageTargets: [GlueClientTypes.LineageTarget]? = nil,
             mongoDBTargets: [GlueClientTypes.MongoDBTarget]? = nil,
             s3Targets: [GlueClientTypes.S3Target]? = nil
         ) {
@@ -2847,6 +3241,7 @@ extension GlueClientTypes {
             self.hudiTargets = hudiTargets
             self.icebergTargets = icebergTargets
             self.jdbcTargets = jdbcTargets
+            self.lineageTargets = lineageTargets
             self.mongoDBTargets = mongoDBTargets
             self.s3Targets = s3Targets
         }
@@ -3215,6 +3610,35 @@ extension GlueClientTypes {
 
 extension GlueClientTypes {
 
+    public enum DataQualityEvaluationRunMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case evaluationConfig
+        case onDemand
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DataQualityEvaluationRunMode] {
+            return [
+                .evaluationConfig,
+                .onDemand
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .evaluationConfig: return "EVALUATION_CONFIG"
+            case .onDemand: return "ON_DEMAND"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GlueClientTypes {
+
     /// Describes the data quality metric value according to the analysis of historical data.
     public struct DataQualityMetricValues: Swift.Sendable {
         /// The actual value of the data quality metric.
@@ -3371,10 +3795,14 @@ extension GlueClientTypes {
         public var analyzerResults: [GlueClientTypes.DataQualityAnalyzerResult]?
         /// The date and time when this data quality run completed.
         public var completedOn: Foundation.Date?
+        /// The name of the data quality evaluation configuration that started the evaluation run, returned when EvaluationRunMode is EVALUATION_CONFIG.
+        public var dataQualityEvaluationConfig: Swift.String?
         /// The table associated with the data quality result, if any.
         public var dataSource: GlueClientTypes.DataSource?
         /// In the context of a job in Glue Studio, each node in the canvas is typically assigned some sort of name and data quality nodes will have names. In the case of multiple nodes, the evaluationContext can differentiate the nodes.
         public var evaluationContext: Swift.String?
+        /// How the evaluation run that produced the result started: ON_DEMAND for a run started by StartDataQualityRulesetEvaluationRun, or EVALUATION_CONFIG for a run started by a data quality evaluation configuration. Not returned for results that no evaluation run produced, such as results from any ETL job.
+        public var evaluationRunMode: GlueClientTypes.DataQualityEvaluationRunMode?
         /// The job name associated with the data quality result, if any.
         public var jobName: Swift.String?
         /// The job run ID associated with the data quality result, if any.
@@ -3400,8 +3828,10 @@ extension GlueClientTypes {
             aggregatedMetrics: GlueClientTypes.DataQualityAggregatedMetrics? = nil,
             analyzerResults: [GlueClientTypes.DataQualityAnalyzerResult]? = nil,
             completedOn: Foundation.Date? = nil,
+            dataQualityEvaluationConfig: Swift.String? = nil,
             dataSource: GlueClientTypes.DataSource? = nil,
             evaluationContext: Swift.String? = nil,
+            evaluationRunMode: GlueClientTypes.DataQualityEvaluationRunMode? = nil,
             jobName: Swift.String? = nil,
             jobRunId: Swift.String? = nil,
             observations: [GlueClientTypes.DataQualityObservation]? = nil,
@@ -3416,8 +3846,10 @@ extension GlueClientTypes {
             self.aggregatedMetrics = aggregatedMetrics
             self.analyzerResults = analyzerResults
             self.completedOn = completedOn
+            self.dataQualityEvaluationConfig = dataQualityEvaluationConfig
             self.dataSource = dataSource
             self.evaluationContext = evaluationContext
+            self.evaluationRunMode = evaluationRunMode
             self.jobName = jobName
             self.jobRunId = jobRunId
             self.observations = observations
@@ -3468,6 +3900,8 @@ extension GlueClientTypes {
         public var aggregatedMetrics: GlueClientTypes.DataQualityAggregatedMetrics?
         /// A list of DataQualityAnalyzerResult objects representing the results for each analyzer.
         public var analyzerResults: [GlueClientTypes.DataQualityAnalyzerResult]?
+        /// The name of the data quality evaluation configuration that started the evaluation run, returned when EvaluationRunMode is EVALUATION_CONFIG.
+        public var dataQualityEvaluationConfig: Swift.String?
         /// The table associated with the data quality result, if any.
         public var dataSource: GlueClientTypes.DataSource?
         /// A map of user-provided descriptors that add contextual metadata and configuration to the data quality result, such as database name, table name, team, or environment.
@@ -3476,6 +3910,8 @@ extension GlueClientTypes {
         public var dimensions: [Swift.String: Swift.String]?
         /// The evaluation context for the data quality result. This value identifies a specific data quality result, or a series of related results, within a run.
         public var evaluationContext: Swift.String?
+        /// How the evaluation run that produced the result started: ON_DEMAND for a run started by StartDataQualityRulesetEvaluationRun, or EVALUATION_CONFIG for a run started by a data quality evaluation configuration. Not returned for results that no evaluation run produced, such as results from any ETL job.
+        public var evaluationRunMode: GlueClientTypes.DataQualityEvaluationRunMode?
         /// The date and time when this data quality run completed.
         public var executionCompletedOn: Foundation.Date?
         /// The date and time when this data quality run started.
@@ -3499,10 +3935,12 @@ extension GlueClientTypes {
         public init(
             aggregatedMetrics: GlueClientTypes.DataQualityAggregatedMetrics? = nil,
             analyzerResults: [GlueClientTypes.DataQualityAnalyzerResult]? = nil,
+            dataQualityEvaluationConfig: Swift.String? = nil,
             dataSource: GlueClientTypes.DataSource? = nil,
             descriptors: [Swift.String: Swift.String]? = nil,
             dimensions: [Swift.String: Swift.String]? = nil,
             evaluationContext: Swift.String? = nil,
+            evaluationRunMode: GlueClientTypes.DataQualityEvaluationRunMode? = nil,
             executionCompletedOn: Foundation.Date? = nil,
             executionStartedOn: Foundation.Date? = nil,
             observations: [GlueClientTypes.DataQualityObservation]? = nil,
@@ -3515,10 +3953,12 @@ extension GlueClientTypes {
         ) {
             self.aggregatedMetrics = aggregatedMetrics
             self.analyzerResults = analyzerResults
+            self.dataQualityEvaluationConfig = dataQualityEvaluationConfig
             self.dataSource = dataSource
             self.descriptors = descriptors
             self.dimensions = dimensions
             self.evaluationContext = evaluationContext
+            self.evaluationRunMode = evaluationRunMode
             self.executionCompletedOn = executionCompletedOn
             self.executionStartedOn = executionStartedOn
             self.observations = observations
@@ -4007,15 +4447,25 @@ extension GlueClientTypes {
     public enum WorkerType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case g025x
         case g12x
+        case g12xGraviton
         case g16x
+        case g16xGraviton
         case g1x
+        case g1xGraviton
         case g2x
+        case g2xGraviton
         case g4x
+        case g4xGraviton
         case g8x
+        case g8xGraviton
         case r1x
+        case r1xGraviton
         case r2x
+        case r2xGraviton
         case r4x
+        case r4xGraviton
         case r8x
+        case r8xGraviton
         case standard
         case z2x
         case sdkUnknown(Swift.String)
@@ -4024,15 +4474,25 @@ extension GlueClientTypes {
             return [
                 .g025x,
                 .g12x,
+                .g12xGraviton,
                 .g16x,
+                .g16xGraviton,
                 .g1x,
+                .g1xGraviton,
                 .g2x,
+                .g2xGraviton,
                 .g4x,
+                .g4xGraviton,
                 .g8x,
+                .g8xGraviton,
                 .r1x,
+                .r1xGraviton,
                 .r2x,
+                .r2xGraviton,
                 .r4x,
+                .r4xGraviton,
                 .r8x,
+                .r8xGraviton,
                 .standard,
                 .z2x
             ]
@@ -4047,15 +4507,25 @@ extension GlueClientTypes {
             switch self {
             case .g025x: return "G.025X"
             case .g12x: return "G.12X"
+            case .g12xGraviton: return "G.12X.GRAVITON"
             case .g16x: return "G.16X"
+            case .g16xGraviton: return "G.16X.GRAVITON"
             case .g1x: return "G.1X"
+            case .g1xGraviton: return "G.1X.GRAVITON"
             case .g2x: return "G.2X"
+            case .g2xGraviton: return "G.2X.GRAVITON"
             case .g4x: return "G.4X"
+            case .g4xGraviton: return "G.4X.GRAVITON"
             case .g8x: return "G.8X"
+            case .g8xGraviton: return "G.8X.GRAVITON"
             case .r1x: return "R.1X"
+            case .r1xGraviton: return "R.1X.GRAVITON"
             case .r2x: return "R.2X"
+            case .r2xGraviton: return "R.2X.GRAVITON"
             case .r4x: return "R.4X"
+            case .r4xGraviton: return "R.4X.GRAVITON"
             case .r8x: return "R.8X"
+            case .r8xGraviton: return "R.8X.GRAVITON"
             case .standard: return "Standard"
             case .z2x: return "Z.2X"
             case let .sdkUnknown(s): return s
@@ -11738,6 +12208,54 @@ extension GlueClientTypes {
 
 extension GlueClientTypes {
 
+    /// Configuration for synchronizing lineage from the external data source.
+    public struct LineageSyncConfiguration: Swift.Sendable {
+        /// Details of the managed crawler that performs lineage synchronization.
+        public var managedCrawlerDetails: GlueClientTypes.ManagedCrawlerDetails?
+        /// How often lineage is synchronized, in minutes. The minimum is 1440 (one day) and the maximum is 10080 (seven days).
+        public var refreshIntervalMinutes: Swift.Int?
+        /// Whether lineage synchronization is ENABLED or DISABLED.
+        /// This member is required.
+        public var status: GlueClientTypes.SyncStatus?
+
+        public init(
+            managedCrawlerDetails: GlueClientTypes.ManagedCrawlerDetails? = nil,
+            refreshIntervalMinutes: Swift.Int? = nil,
+            status: GlueClientTypes.SyncStatus? = nil
+        ) {
+            self.managedCrawlerDetails = managedCrawlerDetails
+            self.refreshIntervalMinutes = refreshIntervalMinutes
+            self.status = status
+        }
+    }
+}
+
+extension GlueClientTypes {
+
+    /// Configures how a federated catalog is kept in sync with its external data source.
+    public struct SyncConfiguration: Swift.Sendable {
+        /// Configuration for synchronizing assets, such as databases and tables.
+        public var assetsSyncConfiguration: GlueClientTypes.AssetsSyncConfiguration?
+        /// Configuration for synchronizing lineage.
+        public var lineageSyncConfiguration: GlueClientTypes.LineageSyncConfiguration?
+        /// The ARN of the IAM role that Glue assumes to synchronize the federated catalog.
+        /// This member is required.
+        public var roleArn: Swift.String?
+
+        public init(
+            assetsSyncConfiguration: GlueClientTypes.AssetsSyncConfiguration? = nil,
+            lineageSyncConfiguration: GlueClientTypes.LineageSyncConfiguration? = nil,
+            roleArn: Swift.String? = nil
+        ) {
+            self.assetsSyncConfiguration = assetsSyncConfiguration
+            self.lineageSyncConfiguration = lineageSyncConfiguration
+            self.roleArn = roleArn
+        }
+    }
+}
+
+extension GlueClientTypes {
+
     /// A catalog that points to an entity outside the Glue Data Catalog.
     public struct FederatedCatalog: Swift.Sendable {
         /// The name of the connection to an external data source, for example a Redshift-federated catalog.
@@ -11746,15 +12264,19 @@ extension GlueClientTypes {
         public var connectionType: Swift.String?
         /// A unique identifier for the federated catalog.
         public var identifier: Swift.String?
+        /// Configuration for synchronizing assets and lineage from the external data source into the federated catalog.
+        public var syncConfiguration: GlueClientTypes.SyncConfiguration?
 
         public init(
             connectionName: Swift.String? = nil,
             connectionType: Swift.String? = nil,
-            identifier: Swift.String? = nil
+            identifier: Swift.String? = nil,
+            syncConfiguration: GlueClientTypes.SyncConfiguration? = nil
         ) {
             self.connectionName = connectionName
             self.connectionType = connectionType
             self.identifier = identifier
+            self.syncConfiguration = syncConfiguration
         }
     }
 }
@@ -13126,6 +13648,295 @@ public struct CreateDatabaseInput: Swift.Sendable {
 public struct CreateDatabaseOutput: Swift.Sendable {
 
     public init() { }
+}
+
+extension GlueClientTypes {
+
+    /// Additional run options for each evaluation of a data quality evaluation configuration.
+    public struct DataQualityEvaluationConfigAdditionalRunOptions: Swift.Sendable {
+        /// Specifies whether to enable CloudWatch metrics.
+        public var cloudWatchMetricsEnabled: Swift.Bool?
+        /// Set the evaluation method for composite rules in the ruleset to ROW/COLUMN
+        public var compositeRuleEvaluationMethod: GlueClientTypes.DQCompositeRuleEvaluationMethod?
+        /// A custom prefix for the CloudWatch log group names. When specified, evaluation run logs are written to /error and /output instead of the default /aws-glue/data-quality/error and /aws-glue/data-quality/output log groups.
+        public var customLogGroupPrefix: Swift.String?
+        /// The configuration for writing rule results to a Glue Data Catalog table.
+        public var dataQualityRuleResults: GlueClientTypes.DataQualityRuleResultsOptions?
+        /// The observation mode for the evaluation run. Specifies how anomaly detection bounds are calculated.
+        public var observationMode: GlueClientTypes.ObservationMode?
+        /// The configuration for writing observation results to a Glue Data Catalog table.
+        public var observationResults: GlueClientTypes.ObservationResultsOptions?
+        /// The scope of the observation for the evaluation run. Specifies whether anomaly detection is enabled or disabled.
+        public var observationScope: GlueClientTypes.ObservationConfiguration?
+        /// The configuration for writing profiling results to a Glue Data Catalog table.
+        public var profilingResults: GlueClientTypes.ProfilingResultsOptions?
+        /// Prefix for Amazon S3 to store results.
+        public var resultsS3Prefix: Swift.String?
+        /// The configuration for writing row-level evaluation results to a Glue Data Catalog table.
+        public var rowLevelResults: GlueClientTypes.RowLevelResultsOptions?
+
+        public init(
+            cloudWatchMetricsEnabled: Swift.Bool? = nil,
+            compositeRuleEvaluationMethod: GlueClientTypes.DQCompositeRuleEvaluationMethod? = nil,
+            customLogGroupPrefix: Swift.String? = nil,
+            dataQualityRuleResults: GlueClientTypes.DataQualityRuleResultsOptions? = nil,
+            observationMode: GlueClientTypes.ObservationMode? = nil,
+            observationResults: GlueClientTypes.ObservationResultsOptions? = nil,
+            observationScope: GlueClientTypes.ObservationConfiguration? = nil,
+            profilingResults: GlueClientTypes.ProfilingResultsOptions? = nil,
+            resultsS3Prefix: Swift.String? = nil,
+            rowLevelResults: GlueClientTypes.RowLevelResultsOptions? = nil
+        ) {
+            self.cloudWatchMetricsEnabled = cloudWatchMetricsEnabled
+            self.compositeRuleEvaluationMethod = compositeRuleEvaluationMethod
+            self.customLogGroupPrefix = customLogGroupPrefix
+            self.dataQualityRuleResults = dataQualityRuleResults
+            self.observationMode = observationMode
+            self.observationResults = observationResults
+            self.observationScope = observationScope
+            self.profilingResults = profilingResults
+            self.resultsS3Prefix = resultsS3Prefix
+            self.rowLevelResults = rowLevelResults
+        }
+    }
+}
+
+extension GlueClientTypes {
+
+    /// Identifies the Glue Data Catalog tables that a data quality evaluation configuration applies to.
+    public struct DataQualityEvaluationConfigGlueTables: Swift.Sendable {
+        /// Options for reading the table. The following keys are supported:
+        ///
+        /// * pushDownPredicate: to filter on partitions without having to list and read all the files in your dataset.
+        ///
+        /// * catalogPartitionPredicate: to use server-side partition pruning using partition indexes in the Glue Data Catalog.
+        public var additionalOptions: [Swift.String: Swift.String]?
+        /// A unique identifier for the Glue Data Catalog.
+        /// This member is required.
+        public var catalogId: Swift.String?
+        /// The name of the connection to the Glue Data Catalog.
+        public var connectionName: Swift.String?
+        /// A database name in the Glue Data Catalog.
+        public var databaseName: Swift.String?
+        /// SQL Query of SparkSQL format that can be used to pre-process the data for the table in Glue Data Catalog, before running the Data Quality Operation. For the CATALOG and DATABASE levels, use the {{DATABASE_NAME}} and {{TABLE_NAME}} placeholders, which are filled in for each table.
+        public var preProcessingQuery: Swift.String?
+        /// For the CATALOG and DATABASE levels, a glob pattern, such as orders_*, that selects tables. If you don't specify a pattern, every table at the level is in scope. For the TABLE level, the name of the table.
+        public var tableNamePattern: Swift.String?
+
+        public init(
+            additionalOptions: [Swift.String: Swift.String]? = nil,
+            catalogId: Swift.String? = nil,
+            connectionName: Swift.String? = nil,
+            databaseName: Swift.String? = nil,
+            preProcessingQuery: Swift.String? = nil,
+            tableNamePattern: Swift.String? = nil
+        ) {
+            self.additionalOptions = additionalOptions
+            self.catalogId = catalogId
+            self.connectionName = connectionName
+            self.databaseName = databaseName
+            self.preProcessingQuery = preProcessingQuery
+            self.tableNamePattern = tableNamePattern
+        }
+    }
+}
+
+extension GlueClientTypes {
+
+    /// The data source that a data quality evaluation configuration applies to.
+    public struct DataQualityEvaluationConfigDataSource: Swift.Sendable {
+        /// The Glue Data Catalog tables that the configuration applies to.
+        public var glueTables: GlueClientTypes.DataQualityEvaluationConfigGlueTables?
+
+        public init(
+            glueTables: GlueClientTypes.DataQualityEvaluationConfigGlueTables? = nil
+        ) {
+            self.glueTables = glueTables
+        }
+    }
+}
+
+extension GlueClientTypes {
+
+    public enum DataQualityEvaluationConfigLevel: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case catalog
+        case database
+        case table
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DataQualityEvaluationConfigLevel] {
+            return [
+                .catalog,
+                .database,
+                .table
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .catalog: return "CATALOG"
+            case .database: return "DATABASE"
+            case .table: return "TABLE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GlueClientTypes {
+
+    public enum DataQualityEvaluationConfigManagedRuleset: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case advanced
+        case simple
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DataQualityEvaluationConfigManagedRuleset] {
+            return [
+                .advanced,
+                .simple
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .advanced: return "ADVANCED"
+            case .simple: return "SIMPLE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GlueClientTypes {
+
+    public enum DataQualityEvaluationConfigTrigger: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case metadataChange
+        case once
+        case schedule
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DataQualityEvaluationConfigTrigger] {
+            return [
+                .metadataChange,
+                .once,
+                .schedule
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .metadataChange: return "METADATA_CHANGE"
+            case .once: return "ONCE"
+            case .schedule: return "SCHEDULE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct CreateDataQualityEvaluationConfigInput: Swift.Sendable {
+    /// A map of reference strings to additional data sources you can specify for an evaluation run.
+    public var additionalDataSources: [Swift.String: GlueClientTypes.DataSource]?
+    /// Additional run options you can specify for an evaluation run.
+    public var additionalRunOptions: GlueClientTypes.DataQualityEvaluationConfigAdditionalRunOptions?
+    /// A unique, case-sensitive identifier that you provide to ensure the operation completes no more than one time. If this token matches a previous request, the service ignores the request, but does not return an error.
+    public var clientToken: Swift.String?
+    /// The catalog, database, or table that the configuration applies to, as specified by Level.
+    /// This member is required.
+    public var dataSource: GlueClientTypes.DataQualityEvaluationConfigDataSource?
+    /// The time at which the schedule stops running, exclusive.
+    public var endAt: Foundation.Date?
+    /// The Glue Data Catalog hierarchical level that the configuration applies to. Valid values are CATALOG, DATABASE, and TABLE.
+    /// This member is required.
+    public var level: GlueClientTypes.DataQualityEvaluationConfigLevel?
+    /// A built-in ruleset that profiles each table, used when RulesetName is not set. The default is SIMPLE. Choose from the following built-in rulesets: SIMPLE Row count and column count, completeness, minimum, and maximum for every column, mean, sum, and standard deviation for numeric columns, and column length for string columns. ADVANCED Every statistic in SIMPLE, plus distribution, uniqueness, and distinct values count.
+    public var managedRulesetName: GlueClientTypes.DataQualityEvaluationConfigManagedRuleset?
+    /// A name for the data quality evaluation configuration. The name must be unique within your account.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The number of G.1X workers to be used in the run. The default is 5.
+    public var numberOfWorkers: Swift.Int?
+    /// The IAM role that evaluations assume. You can specify the role name or the role Amazon Resource Name (ARN). The role must allow the glue.amazonaws.com service principal to assume it, and needs permissions to read the catalog (glue:GetCatalog, glue:GetDatabase, glue:GetTable, glue:SearchTables, and glue:GetPartitions), read and create rulesets (glue:GetDataQualityRuleset and glue:CreateDataQualityRuleset), start evaluations (glue:StartDataQualityRulesetEvaluationRun, glue:PublishDataQuality, and iam:PassRole on the role itself), read the tables' data in Amazon S3, and write logs to Amazon CloudWatch Logs. If a catalog-level or database-level configuration applies to an Amazon S3 Tables catalog, the role also needs s3tables:ListTableBuckets and s3tables:ListTables. If you use Lake Formation, the role needs the DESCRIBE permission on the tables.
+    /// This member is required.
+    public var role: Swift.String?
+    /// The name of a Data Quality Definition Language (DQDL) ruleset, containing analyzers, rules, or both, to evaluate tables with. You create the ruleset using the CreateDataQualityRuleset API. Specify either RulesetName or ManagedRulesetName, not both.
+    public var rulesetName: Swift.String?
+    /// A cron or rate expression, in UTC, for the SCHEDULE trigger, for example cron(0 6 * * ? *). The schedule can run at most once an hour.
+    public var scheduleExpression: Swift.String?
+    /// The time from which the schedule runs, inclusive.
+    public var startAt: Foundation.Date?
+    /// A list of tags applied to the data quality evaluation configuration.
+    public var tags: [Swift.String: Swift.String]?
+    /// The timeout for a run in minutes. This is the maximum time that a run can consume resources before it is terminated and enters TIMEOUT status. The default is 2,880 minutes (48 hours).
+    public var timeout: Swift.Int?
+    /// When the configuration evaluates tables. You can choose one or more triggers, and each table is evaluated at most once an hour. The default is ONCE. Choose from the following triggers: ONCE Evaluates each table one time, including when tables are added to a database or catalog. SCHEDULE Evaluates each table on the cron or rate expression in ScheduleExpression, between the optional StartAt and EndAt times. METADATA_CHANGE Evaluates a table whenever its Glue Data Catalog metadata changes, such as a schema change or an Apache Iceberg commit.
+    public var triggers: [GlueClientTypes.DataQualityEvaluationConfigTrigger]?
+
+    public init(
+        additionalDataSources: [Swift.String: GlueClientTypes.DataSource]? = nil,
+        additionalRunOptions: GlueClientTypes.DataQualityEvaluationConfigAdditionalRunOptions? = nil,
+        clientToken: Swift.String? = nil,
+        dataSource: GlueClientTypes.DataQualityEvaluationConfigDataSource? = nil,
+        endAt: Foundation.Date? = nil,
+        level: GlueClientTypes.DataQualityEvaluationConfigLevel? = nil,
+        managedRulesetName: GlueClientTypes.DataQualityEvaluationConfigManagedRuleset? = nil,
+        name: Swift.String? = nil,
+        numberOfWorkers: Swift.Int? = nil,
+        role: Swift.String? = nil,
+        rulesetName: Swift.String? = nil,
+        scheduleExpression: Swift.String? = nil,
+        startAt: Foundation.Date? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        timeout: Swift.Int? = nil,
+        triggers: [GlueClientTypes.DataQualityEvaluationConfigTrigger]? = nil
+    ) {
+        self.additionalDataSources = additionalDataSources
+        self.additionalRunOptions = additionalRunOptions
+        self.clientToken = clientToken
+        self.dataSource = dataSource
+        self.endAt = endAt
+        self.level = level
+        self.managedRulesetName = managedRulesetName
+        self.name = name
+        self.numberOfWorkers = numberOfWorkers
+        self.role = role
+        self.rulesetName = rulesetName
+        self.scheduleExpression = scheduleExpression
+        self.startAt = startAt
+        self.tags = tags
+        self.timeout = timeout
+        self.triggers = triggers
+    }
+}
+
+public struct CreateDataQualityEvaluationConfigOutput: Swift.Sendable {
+    /// The evaluation run mode of the configuration's results, which is EVALUATION_CONFIG.
+    public var evaluationRunMode: GlueClientTypes.DataQualityEvaluationRunMode?
+    /// The name of the data quality evaluation configuration.
+    public var name: Swift.String?
+
+    public init(
+        evaluationRunMode: GlueClientTypes.DataQualityEvaluationRunMode? = nil,
+        name: Swift.String? = nil
+    ) {
+        self.evaluationRunMode = evaluationRunMode
+        self.name = name
+    }
 }
 
 extension GlueClientTypes {
@@ -16464,6 +17275,35 @@ extension GlueClientTypes {
 
 extension GlueClientTypes {
 
+    public enum GovernanceMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case iamOnly
+        case lakeFormation
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [GovernanceMode] {
+            return [
+                .iamOnly,
+                .lakeFormation
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .iamOnly: return "IAM_ONLY"
+            case .lakeFormation: return "LAKE_FORMATION"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GlueClientTypes {
+
     public enum PrincipalType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case group
         case role
@@ -16530,15 +17370,19 @@ extension GlueClientTypes {
 
     /// The URIs for function resources.
     public struct ResourceUri: Swift.Sendable {
+        /// The time at which the resource was last modified in Amazon S3. Glue records this value when you create or update a function whose GovernanceMode is LAKE_FORMATION. Analytics engines use it to verify that the resource hasn't changed. This is an output-only field.
+        public var lastModified: Foundation.Date?
         /// The type of the resource.
         public var resourceType: GlueClientTypes.ResourceType?
         /// The URI for accessing the resource.
         public var uri: Swift.String?
 
         public init(
+            lastModified: Foundation.Date? = nil,
             resourceType: GlueClientTypes.ResourceType? = nil,
             uri: Swift.String? = nil
         ) {
+            self.lastModified = lastModified
             self.resourceType = resourceType
             self.uri = uri
         }
@@ -16549,12 +17393,24 @@ extension GlueClientTypes {
 
     /// A structure used to create or update a user-defined function.
     public struct UserDefinedFunctionInput: Swift.Sendable {
+        /// The Amazon S3 location that contains the function's artifacts. Required when GovernanceMode is LAKE_FORMATION. You must register the location with Lake Formation, and every resource URI must be under this location.
+        public var artifactLocation: Swift.String?
         /// The Java class that contains the function code.
         public var className: Swift.String?
         /// The name of the function.
         public var functionName: Swift.String?
         /// The type of the function.
         public var functionType: GlueClientTypes.FunctionType?
+        /// How access to the function is governed. Specify LAKE_FORMATION to manage access to the function with Lake Formation permissions. If you don't specify a value, the default is IAM_ONLY. You can't change the governance mode after the function is created. When GovernanceMode is LAKE_FORMATION:
+        ///
+        /// * You must be a data lake administrator or have all permissions on the Data Catalog with the grant option.
+        ///
+        /// * You must have the DATA_LOCATION_ACCESS permission on the ArtifactLocation, unless you're a data lake administrator.
+        ///
+        /// * You must specify from 1 to 10 resource URIs, each under the ArtifactLocation.
+        ///
+        /// * You can't rename the function.
+        public var governanceMode: GlueClientTypes.GovernanceMode?
         /// The owner of the function.
         public var ownerName: Swift.String?
         /// The owner type.
@@ -16563,16 +17419,20 @@ extension GlueClientTypes {
         public var resourceUris: [GlueClientTypes.ResourceUri]?
 
         public init(
+            artifactLocation: Swift.String? = nil,
             className: Swift.String? = nil,
             functionName: Swift.String? = nil,
             functionType: GlueClientTypes.FunctionType? = nil,
+            governanceMode: GlueClientTypes.GovernanceMode? = nil,
             ownerName: Swift.String? = nil,
             ownerType: GlueClientTypes.PrincipalType? = nil,
             resourceUris: [GlueClientTypes.ResourceUri]? = nil
         ) {
+            self.artifactLocation = artifactLocation
             self.className = className
             self.functionName = functionName
             self.functionType = functionType
+            self.governanceMode = governanceMode
             self.ownerName = ownerName
             self.ownerType = ownerType
             self.resourceUris = resourceUris
@@ -16662,23 +17522,6 @@ public struct DeleteAssetOutput: Swift.Sendable {
     public init() { }
 }
 
-public struct DeleteAssetTypeInput: Swift.Sendable {
-    /// The identifier of the asset type to delete.
-    /// This member is required.
-    public var identifier: Swift.String?
-
-    public init(
-        identifier: Swift.String? = nil
-    ) {
-        self.identifier = identifier
-    }
-}
-
-public struct DeleteAssetTypeOutput: Swift.Sendable {
-
-    public init() { }
-}
-
 public struct DeleteAttachmentInput: Swift.Sendable {
     /// The unique identifier of the asset from which to delete the attachment.
     /// This member is required.
@@ -16706,19 +17549,23 @@ public struct DeleteAttachmentInput: Swift.Sendable {
 
 public struct DeleteAttachmentOutput: Swift.Sendable {
     /// The unique identifier of the asset.
-    public var assetIdentifier: Swift.String?
+    public var assetId: Swift.String?
+    /// The name of the attachment that was deleted.
+    public var attachmentName: Swift.String?
     /// The identifier of the item within the iterable form, if applicable.
-    public var itemIdentifier: Swift.String?
+    public var itemId: Swift.String?
     /// The name of the iterable form, if the deletion targets an item.
     public var iterableFormName: Swift.String?
 
     public init(
-        assetIdentifier: Swift.String? = nil,
-        itemIdentifier: Swift.String? = nil,
+        assetId: Swift.String? = nil,
+        attachmentName: Swift.String? = nil,
+        itemId: Swift.String? = nil,
         iterableFormName: Swift.String? = nil
     ) {
-        self.assetIdentifier = assetIdentifier
-        self.itemIdentifier = itemIdentifier
+        self.assetId = assetId
+        self.attachmentName = attachmentName
+        self.itemId = itemId
         self.iterableFormName = iterableFormName
     }
 }
@@ -17016,6 +17863,23 @@ public struct DeleteDatabaseInput: Swift.Sendable {
 }
 
 public struct DeleteDatabaseOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteDataQualityEvaluationConfigInput: Swift.Sendable {
+    /// The name of the data quality evaluation configuration to delete.
+    /// This member is required.
+    public var name: Swift.String?
+
+    public init(
+        name: Swift.String? = nil
+    ) {
+        self.name = name
+    }
+}
+
+public struct DeleteDataQualityEvaluationConfigOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -18986,23 +19850,23 @@ public struct DisassociateGlossaryTermsInput: Swift.Sendable {
 
 public struct DisassociateGlossaryTermsOutput: Swift.Sendable {
     /// The unique identifier of the asset.
-    public var assetIdentifier: Swift.String?
+    public var assetId: Swift.String?
     /// The remaining glossary terms associated with the asset.
     public var glossaryTerms: [Swift.String]?
     /// The identifier of the item within the iterable form, if applicable.
-    public var itemIdentifier: Swift.String?
+    public var itemId: Swift.String?
     /// The name of the iterable form, if the disassociation targets an item.
     public var iterableFormName: Swift.String?
 
     public init(
-        assetIdentifier: Swift.String? = nil,
+        assetId: Swift.String? = nil,
         glossaryTerms: [Swift.String]? = nil,
-        itemIdentifier: Swift.String? = nil,
+        itemId: Swift.String? = nil,
         iterableFormName: Swift.String? = nil
     ) {
-        self.assetIdentifier = assetIdentifier
+        self.assetId = assetId
         self.glossaryTerms = glossaryTerms
-        self.itemIdentifier = itemIdentifier
+        self.itemId = itemId
         self.iterableFormName = iterableFormName
     }
 }
@@ -19098,14 +19962,14 @@ public struct GetAssetTypeInput: Swift.Sendable {
 
 public struct GetAssetTypeOutput: Swift.Sendable {
     /// The forms that make up the asset type, keyed by form name.
-    public var forms: [Swift.String: GlueClientTypes.AssetTypeFormReference]?
+    public var forms: [Swift.String: GlueClientTypes.AssetTypeFormOutput]?
     /// The identifier of the asset type.
     public var id: Swift.String?
     /// The name of the asset type.
     public var name: Swift.String?
 
     public init(
-        forms: [Swift.String: GlueClientTypes.AssetTypeFormReference]? = nil,
+        forms: [Swift.String: GlueClientTypes.AssetTypeFormOutput]? = nil,
         id: Swift.String? = nil,
         name: Swift.String? = nil
     ) {
@@ -19484,6 +20348,76 @@ public struct GetCatalogOutput: Swift.Sendable {
         catalog: GlueClientTypes.Catalog? = nil
     ) {
         self.catalog = catalog
+    }
+}
+
+public struct GetCatalogDiscoveryInput: Swift.Sendable {
+
+    public init() { }
+}
+
+extension GlueClientTypes {
+
+    /// A problem with a change to the catalog discovery mode.
+    public struct CatalogDiscoveryError: Swift.Sendable {
+        /// The code that identifies the problem.
+        public var errorCode: Swift.String?
+        /// A description of the problem.
+        public var errorMessage: Swift.String?
+
+        public init(
+            errorCode: Swift.String? = nil,
+            errorMessage: Swift.String? = nil
+        ) {
+            self.errorCode = errorCode
+            self.errorMessage = errorMessage
+        }
+    }
+}
+
+extension GlueClientTypes {
+
+    /// Whether business context and search is turned on for a Data Catalog.
+    public enum CatalogDiscoveryMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case optedIn
+        case optedOut
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CatalogDiscoveryMode] {
+            return [
+                .optedIn,
+                .optedOut
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .optedIn: return "OPTED_IN"
+            case .optedOut: return "OPTED_OUT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+/// The catalog discovery mode returned by the GetCatalogDiscovery operation.
+public struct GetCatalogDiscoveryOutput: Swift.Sendable {
+    /// The problems with the last change to the catalog discovery mode. This includes the work that Glue runs in the background after the change. The list is empty when nothing failed.
+    public var errors: [GlueClientTypes.CatalogDiscoveryError]?
+    /// Whether business context and search is turned on for the Data Catalog. Valid values are OPTED_IN and OPTED_OUT.
+    public var mode: GlueClientTypes.CatalogDiscoveryMode?
+
+    public init(
+        errors: [GlueClientTypes.CatalogDiscoveryError]? = nil,
+        mode: GlueClientTypes.CatalogDiscoveryMode? = nil
+    ) {
+        self.errors = errors
+        self.mode = mode
     }
 }
 
@@ -21025,6 +21959,12 @@ extension GlueClientTypes {
 
     /// Metrics for a specified crawler.
     public struct CrawlerMetrics: Swift.Sendable {
+        /// The number of assets created by this crawler.
+        public var assetsCreated: Swift.Int
+        /// The number of assets deleted by this crawler.
+        public var assetsDeleted: Swift.Int
+        /// The number of assets updated by this crawler.
+        public var assetsUpdated: Swift.Int
         /// The name of the crawler.
         public var crawlerName: Swift.String?
         /// The duration of the crawler's most recent run, in seconds.
@@ -21043,6 +21983,9 @@ extension GlueClientTypes {
         public var timeLeftSeconds: Swift.Double
 
         public init(
+            assetsCreated: Swift.Int = 0,
+            assetsDeleted: Swift.Int = 0,
+            assetsUpdated: Swift.Int = 0,
             crawlerName: Swift.String? = nil,
             lastRuntimeSeconds: Swift.Double = 0.0,
             medianRuntimeSeconds: Swift.Double = 0.0,
@@ -21052,6 +21995,9 @@ extension GlueClientTypes {
             tablesUpdated: Swift.Int = 0,
             timeLeftSeconds: Swift.Double = 0.0
         ) {
+            self.assetsCreated = assetsCreated
+            self.assetsDeleted = assetsDeleted
+            self.assetsUpdated = assetsUpdated
             self.crawlerName = crawlerName
             self.lastRuntimeSeconds = lastRuntimeSeconds
             self.medianRuntimeSeconds = medianRuntimeSeconds
@@ -21511,6 +22457,44 @@ public struct GetDataCatalogExportConfigurationInput: Swift.Sendable {
 
 extension GlueClientTypes {
 
+    /// The export setting and current export state for data quality results.
+    public struct DataQualityExportResult: Swift.Sendable {
+        /// Whether data quality results are exported to S3 Tables. Valid values are ENABLED and DISABLED.
+        public var s3TablesExport: GlueClientTypes.ExportSetting?
+        /// The current state of the data quality results export to S3 Tables. Data quality results are exported as they are produced, so this export has no ENABLING state.
+        public var s3TablesExportState: GlueClientTypes.S3TablesExportState?
+
+        public init(
+            s3TablesExport: GlueClientTypes.ExportSetting? = nil,
+            s3TablesExportState: GlueClientTypes.S3TablesExportState? = nil
+        ) {
+            self.s3TablesExport = s3TablesExport
+            self.s3TablesExportState = s3TablesExportState
+        }
+    }
+}
+
+extension GlueClientTypes {
+
+    /// The export setting and current export state for lineage events.
+    public struct LineageExportResult: Swift.Sendable {
+        /// Whether lineage events are exported to S3 Tables. Valid values are ENABLED and DISABLED.
+        public var s3TablesExport: GlueClientTypes.ExportSetting?
+        /// The current state of the lineage events export to S3 Tables.
+        public var s3TablesExportState: GlueClientTypes.S3TablesExportState?
+
+        public init(
+            s3TablesExport: GlueClientTypes.ExportSetting? = nil,
+            s3TablesExportState: GlueClientTypes.S3TablesExportState? = nil
+        ) {
+            self.s3TablesExport = s3TablesExport
+            self.s3TablesExportState = s3TablesExportState
+        }
+    }
+}
+
+extension GlueClientTypes {
+
     /// The encryption configuration for exported data catalog metadata.
     public struct ExportEncryptionConfiguration: Swift.Sendable {
         /// The ARN of the KMS key used to encrypt the exported data.
@@ -21530,101 +22514,51 @@ extension GlueClientTypes {
 
 extension GlueClientTypes {
 
-    /// The export setting for the data catalog.
-    public enum ExportSetting: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case disabled
-        case enabled
-        case sdkUnknown(Swift.String)
+    /// The S3 Tables configuration for a data catalog export, including the table bucket that holds the exported catalog metadata.
+    public struct S3TablesConfigurationResult: Swift.Sendable {
+        /// The encryption configuration for the table bucket that holds the exported catalog metadata.
+        public var encryptionConfiguration: GlueClientTypes.ExportEncryptionConfiguration?
+        /// The ARN of the S3 table bucket that holds the exported catalog metadata.
+        public var tableBucketArn: Swift.String?
 
-        public static var allCases: [ExportSetting] {
-            return [
-                .disabled,
-                .enabled
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .disabled: return "DISABLED"
-            case .enabled: return "ENABLED"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-extension GlueClientTypes {
-
-    /// The current status of the data catalog export.
-    public enum ExportStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case disabled
-        case disabling
-        case enabled
-        case enabling
-        case failed
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [ExportStatus] {
-            return [
-                .disabled,
-                .disabling,
-                .enabled,
-                .enabling,
-                .failed
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .disabled: return "DISABLED"
-            case .disabling: return "DISABLING"
-            case .enabled: return "ENABLED"
-            case .enabling: return "ENABLING"
-            case .failed: return "FAILED"
-            case let .sdkUnknown(s): return s
-            }
+        public init(
+            encryptionConfiguration: GlueClientTypes.ExportEncryptionConfiguration? = nil,
+            tableBucketArn: Swift.String? = nil
+        ) {
+            self.encryptionConfiguration = encryptionConfiguration
+            self.tableBucketArn = tableBucketArn
         }
     }
 }
 
 /// The export configuration returned by the GetDataCatalogExportConfiguration operation.
 public struct GetDataCatalogExportConfigurationOutput: Swift.Sendable {
+    /// The export setting and current export state for asset metadata.
+    public var assets: GlueClientTypes.AssetsExportResult?
     /// The timestamp at which the export configuration was created.
     public var createdAt: Foundation.Date?
-    /// The encryption configuration for the exported data.
-    public var encryptionConfiguration: GlueClientTypes.ExportEncryptionConfiguration?
-    /// The export setting for the data catalog. Valid values are ENABLED and DISABLED.
-    public var exportSetting: GlueClientTypes.ExportSetting?
-    /// The ARN of the S3 Tables bucket where catalog metadata is exported.
-    public var s3TableBucketArn: Swift.String?
-    /// The current status of the export. Valid values are ENABLING, ENABLED, DISABLING, DISABLED, and FAILED.
-    public var status: GlueClientTypes.ExportStatus?
+    /// The export setting and current export state for data quality results.
+    public var dataQuality: GlueClientTypes.DataQualityExportResult?
+    /// The export setting and current export state for lineage events.
+    public var lineage: GlueClientTypes.LineageExportResult?
+    /// The S3 Tables configuration for the export, including the table bucket that holds the exported catalog metadata and its encryption configuration.
+    public var s3TablesConfiguration: GlueClientTypes.S3TablesConfigurationResult?
     /// The timestamp at which the export configuration was last updated.
     public var updatedAt: Foundation.Date?
 
     public init(
+        assets: GlueClientTypes.AssetsExportResult? = nil,
         createdAt: Foundation.Date? = nil,
-        encryptionConfiguration: GlueClientTypes.ExportEncryptionConfiguration? = nil,
-        exportSetting: GlueClientTypes.ExportSetting? = nil,
-        s3TableBucketArn: Swift.String? = nil,
-        status: GlueClientTypes.ExportStatus? = nil,
+        dataQuality: GlueClientTypes.DataQualityExportResult? = nil,
+        lineage: GlueClientTypes.LineageExportResult? = nil,
+        s3TablesConfiguration: GlueClientTypes.S3TablesConfigurationResult? = nil,
         updatedAt: Foundation.Date? = nil
     ) {
+        self.assets = assets
         self.createdAt = createdAt
-        self.encryptionConfiguration = encryptionConfiguration
-        self.exportSetting = exportSetting
-        self.s3TableBucketArn = s3TableBucketArn
-        self.status = status
+        self.dataQuality = dataQuality
+        self.lineage = lineage
+        self.s3TablesConfiguration = s3TablesConfiguration
         self.updatedAt = updatedAt
     }
 }
@@ -21652,6 +22586,97 @@ public struct GetDataflowGraphOutput: Swift.Sendable {
     ) {
         self.dagEdges = dagEdges
         self.dagNodes = dagNodes
+    }
+}
+
+public struct GetDataQualityEvaluationConfigInput: Swift.Sendable {
+    /// The name of the data quality evaluation configuration.
+    /// This member is required.
+    public var name: Swift.String?
+
+    public init(
+        name: Swift.String? = nil
+    ) {
+        self.name = name
+    }
+}
+
+public struct GetDataQualityEvaluationConfigOutput: Swift.Sendable {
+    /// A map of reference strings to additional data sources you can specify for an evaluation run.
+    public var additionalDataSources: [Swift.String: GlueClientTypes.DataSource]?
+    /// Additional run options you can specify for an evaluation run.
+    public var additionalRunOptions: GlueClientTypes.DataQualityEvaluationConfigAdditionalRunOptions?
+    /// The time when the configuration was created.
+    public var createdOn: Foundation.Date?
+    /// The catalog, database, or table that the configuration applies to.
+    public var dataSource: GlueClientTypes.DataQualityEvaluationConfigDataSource?
+    /// The time at which the schedule stops running, exclusive.
+    public var endAt: Foundation.Date?
+    /// The evaluation run mode of the configuration's results, which is EVALUATION_CONFIG.
+    public var evaluationRunMode: GlueClientTypes.DataQualityEvaluationRunMode?
+    /// The time when the configuration was last modified.
+    public var lastModifiedOn: Foundation.Date?
+    /// The Glue Data Catalog hierarchical level that the configuration applies to.
+    public var level: GlueClientTypes.DataQualityEvaluationConfigLevel?
+    /// The built-in ruleset that tables are evaluated with.
+    public var managedRulesetName: GlueClientTypes.DataQualityEvaluationConfigManagedRuleset?
+    /// The name of the data quality evaluation configuration.
+    public var name: Swift.String?
+    /// The number of G.1X workers to be used in the run. The default is 5.
+    public var numberOfWorkers: Swift.Int?
+    /// Specifies whether evaluations are paused.
+    public var pauseRuns: Swift.Bool?
+    /// The Amazon Resource Name (ARN) of the IAM role that evaluation runs assume.
+    public var role: Swift.String?
+    /// The name of the data quality ruleset that tables are evaluated with.
+    public var rulesetName: Swift.String?
+    /// The cron or rate expression, in UTC, for the SCHEDULE trigger.
+    public var scheduleExpression: Swift.String?
+    /// The time from which the schedule runs, inclusive.
+    public var startAt: Foundation.Date?
+    /// The timeout for a run in minutes. This is the maximum time that a run can consume resources before it is terminated and enters TIMEOUT status. The default is 2,880 minutes (48 hours).
+    public var timeout: Swift.Int?
+    /// When the configuration evaluates tables: ONCE Each table is evaluated one time, including when tables are added to a database or catalog. SCHEDULE Each table is evaluated on the cron or rate expression in ScheduleExpression. METADATA_CHANGE A table is evaluated whenever its Glue Data Catalog metadata changes.
+    public var triggers: [GlueClientTypes.DataQualityEvaluationConfigTrigger]?
+
+    public init(
+        additionalDataSources: [Swift.String: GlueClientTypes.DataSource]? = nil,
+        additionalRunOptions: GlueClientTypes.DataQualityEvaluationConfigAdditionalRunOptions? = nil,
+        createdOn: Foundation.Date? = nil,
+        dataSource: GlueClientTypes.DataQualityEvaluationConfigDataSource? = nil,
+        endAt: Foundation.Date? = nil,
+        evaluationRunMode: GlueClientTypes.DataQualityEvaluationRunMode? = nil,
+        lastModifiedOn: Foundation.Date? = nil,
+        level: GlueClientTypes.DataQualityEvaluationConfigLevel? = nil,
+        managedRulesetName: GlueClientTypes.DataQualityEvaluationConfigManagedRuleset? = nil,
+        name: Swift.String? = nil,
+        numberOfWorkers: Swift.Int? = nil,
+        pauseRuns: Swift.Bool? = nil,
+        role: Swift.String? = nil,
+        rulesetName: Swift.String? = nil,
+        scheduleExpression: Swift.String? = nil,
+        startAt: Foundation.Date? = nil,
+        timeout: Swift.Int? = nil,
+        triggers: [GlueClientTypes.DataQualityEvaluationConfigTrigger]? = nil
+    ) {
+        self.additionalDataSources = additionalDataSources
+        self.additionalRunOptions = additionalRunOptions
+        self.createdOn = createdOn
+        self.dataSource = dataSource
+        self.endAt = endAt
+        self.evaluationRunMode = evaluationRunMode
+        self.lastModifiedOn = lastModifiedOn
+        self.level = level
+        self.managedRulesetName = managedRulesetName
+        self.name = name
+        self.numberOfWorkers = numberOfWorkers
+        self.pauseRuns = pauseRuns
+        self.role = role
+        self.rulesetName = rulesetName
+        self.scheduleExpression = scheduleExpression
+        self.startAt = startAt
+        self.timeout = timeout
+        self.triggers = triggers
     }
 }
 
@@ -21813,10 +22838,14 @@ public struct GetDataQualityResultOutput: Swift.Sendable {
     public var analyzerResults: [GlueClientTypes.DataQualityAnalyzerResult]?
     /// The date and time when the run for this data quality result was completed.
     public var completedOn: Foundation.Date?
+    /// The name of the data quality evaluation configuration that started the evaluation run, returned when EvaluationRunMode is EVALUATION_CONFIG.
+    public var dataQualityEvaluationConfig: Swift.String?
     /// The table associated with the data quality result, if any.
     public var dataSource: GlueClientTypes.DataSource?
     /// In the context of a job in Glue Studio, each node in the canvas is typically assigned some sort of name and data quality nodes will have names. In the case of multiple nodes, the evaluationContext can differentiate the nodes.
     public var evaluationContext: Swift.String?
+    /// How the evaluation run that produced the result started: ON_DEMAND for a run started by StartDataQualityRulesetEvaluationRun, or EVALUATION_CONFIG for a run started by a data quality evaluation configuration. Not returned for results that no evaluation run produced, such as results from any ETL job.
+    public var evaluationRunMode: GlueClientTypes.DataQualityEvaluationRunMode?
     /// The job name associated with the data quality result, if any.
     public var jobName: Swift.String?
     /// The job run ID associated with the data quality result, if any.
@@ -21842,8 +22871,10 @@ public struct GetDataQualityResultOutput: Swift.Sendable {
         aggregatedMetrics: GlueClientTypes.DataQualityAggregatedMetrics? = nil,
         analyzerResults: [GlueClientTypes.DataQualityAnalyzerResult]? = nil,
         completedOn: Foundation.Date? = nil,
+        dataQualityEvaluationConfig: Swift.String? = nil,
         dataSource: GlueClientTypes.DataSource? = nil,
         evaluationContext: Swift.String? = nil,
+        evaluationRunMode: GlueClientTypes.DataQualityEvaluationRunMode? = nil,
         jobName: Swift.String? = nil,
         jobRunId: Swift.String? = nil,
         observations: [GlueClientTypes.DataQualityObservation]? = nil,
@@ -21858,8 +22889,10 @@ public struct GetDataQualityResultOutput: Swift.Sendable {
         self.aggregatedMetrics = aggregatedMetrics
         self.analyzerResults = analyzerResults
         self.completedOn = completedOn
+        self.dataQualityEvaluationConfig = dataQualityEvaluationConfig
         self.dataSource = dataSource
         self.evaluationContext = evaluationContext
+        self.evaluationRunMode = evaluationRunMode
         self.jobName = jobName
         self.jobRunId = jobRunId
         self.observations = observations
@@ -21890,6 +22923,8 @@ public struct GetDataQualityResultV2Output: Swift.Sendable {
     public var aggregatedMetrics: GlueClientTypes.DataQualityAggregatedMetrics?
     /// A list of DataQualityAnalyzerResult objects representing the results for each analyzer.
     public var analyzerResults: [GlueClientTypes.DataQualityAnalyzerResult]?
+    /// The name of the data quality evaluation configuration that started the evaluation run, returned when EvaluationRunMode is EVALUATION_CONFIG.
+    public var dataQualityEvaluationConfig: Swift.String?
     /// The table associated with the data quality result, if any.
     public var dataSource: GlueClientTypes.DataSource?
     /// A map of user-provided descriptors that add contextual metadata and configuration to the data quality result, such as database name, table name, team, or environment.
@@ -21898,6 +22933,8 @@ public struct GetDataQualityResultV2Output: Swift.Sendable {
     public var dimensions: [Swift.String: Swift.String]?
     /// The evaluation context for the data quality result. This value identifies a specific data quality result, or a series of related results, within a run.
     public var evaluationContext: Swift.String?
+    /// How the evaluation run that produced the result started: ON_DEMAND for a run started by StartDataQualityRulesetEvaluationRun, or EVALUATION_CONFIG for a run started by a data quality evaluation configuration. Not returned for results that no evaluation run produced, such as results from any ETL job.
+    public var evaluationRunMode: GlueClientTypes.DataQualityEvaluationRunMode?
     /// The date and time when this data quality run completed.
     public var executionCompletedOn: Foundation.Date?
     /// The date and time when this data quality run started.
@@ -21922,10 +22959,12 @@ public struct GetDataQualityResultV2Output: Swift.Sendable {
     public init(
         aggregatedMetrics: GlueClientTypes.DataQualityAggregatedMetrics? = nil,
         analyzerResults: [GlueClientTypes.DataQualityAnalyzerResult]? = nil,
+        dataQualityEvaluationConfig: Swift.String? = nil,
         dataSource: GlueClientTypes.DataSource? = nil,
         descriptors: [Swift.String: Swift.String]? = nil,
         dimensions: [Swift.String: Swift.String]? = nil,
         evaluationContext: Swift.String? = nil,
+        evaluationRunMode: GlueClientTypes.DataQualityEvaluationRunMode? = nil,
         executionCompletedOn: Foundation.Date? = nil,
         executionStartedOn: Foundation.Date? = nil,
         observations: [GlueClientTypes.DataQualityObservation]? = nil,
@@ -21939,10 +22978,12 @@ public struct GetDataQualityResultV2Output: Swift.Sendable {
     ) {
         self.aggregatedMetrics = aggregatedMetrics
         self.analyzerResults = analyzerResults
+        self.dataQualityEvaluationConfig = dataQualityEvaluationConfig
         self.dataSource = dataSource
         self.descriptors = descriptors
         self.dimensions = dimensions
         self.evaluationContext = evaluationContext
+        self.evaluationRunMode = evaluationRunMode
         self.executionCompletedOn = executionCompletedOn
         self.executionStartedOn = executionStartedOn
         self.observations = observations
@@ -22356,15 +23397,19 @@ public struct GetFormTypeOutput: Swift.Sendable {
     public var name: Swift.String?
     /// The Smithy IDL schema of the form type.
     public var schema: Swift.String?
+    /// The timestamp at which the form type was last updated. This value is not returned for built-in form types.
+    public var updatedAt: Foundation.Date?
 
     public init(
         id: Swift.String? = nil,
         name: Swift.String? = nil,
-        schema: Swift.String? = nil
+        schema: Swift.String? = nil,
+        updatedAt: Foundation.Date? = nil
     ) {
         self.id = id
         self.name = name
         self.schema = schema
+        self.updatedAt = updatedAt
     }
 }
 
@@ -22381,21 +23426,29 @@ public struct GetGlossaryInput: Swift.Sendable {
 }
 
 public struct GetGlossaryOutput: Swift.Sendable {
+    /// The timestamp at which the glossary was created.
+    public var createdAt: Foundation.Date?
     /// The description of the glossary.
     public var description: Swift.String?
     /// The unique identifier of the glossary.
     public var id: Swift.String?
     /// The name of the glossary.
     public var name: Swift.String?
+    /// The timestamp at which the glossary was last updated.
+    public var updatedAt: Foundation.Date?
 
     public init(
+        createdAt: Foundation.Date? = nil,
         description: Swift.String? = nil,
         id: Swift.String? = nil,
-        name: Swift.String? = nil
+        name: Swift.String? = nil,
+        updatedAt: Foundation.Date? = nil
     ) {
+        self.createdAt = createdAt
         self.description = description
         self.id = id
         self.name = name
+        self.updatedAt = updatedAt
     }
 }
 
@@ -22412,6 +23465,8 @@ public struct GetGlossaryTermInput: Swift.Sendable {
 }
 
 public struct GetGlossaryTermOutput: Swift.Sendable {
+    /// The timestamp at which the glossary term was created.
+    public var createdAt: Foundation.Date?
     /// The unique identifier of the glossary containing this term.
     public var glossaryId: Swift.String?
     /// The unique identifier of the glossary term.
@@ -22422,19 +23477,25 @@ public struct GetGlossaryTermOutput: Swift.Sendable {
     public var name: Swift.String?
     /// The short description of the glossary term.
     public var shortDescription: Swift.String?
+    /// The timestamp at which the glossary term was last updated.
+    public var updatedAt: Foundation.Date?
 
     public init(
+        createdAt: Foundation.Date? = nil,
         glossaryId: Swift.String? = nil,
         id: Swift.String? = nil,
         longDescription: Swift.String? = nil,
         name: Swift.String? = nil,
-        shortDescription: Swift.String? = nil
+        shortDescription: Swift.String? = nil,
+        updatedAt: Foundation.Date? = nil
     ) {
+        self.createdAt = createdAt
         self.glossaryId = glossaryId
         self.id = id
         self.longDescription = longDescription
         self.name = name
         self.shortDescription = shortDescription
+        self.updatedAt = updatedAt
     }
 }
 
@@ -22700,6 +23761,207 @@ public struct GetJobsInput: Swift.Sendable {
     ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
+    }
+}
+
+public struct GetJobUpgradeAnalysisInput: Swift.Sendable {
+    /// The unique identifier of the upgrade analysis to retrieve.
+    /// This member is required.
+    public var analysisId: Swift.String?
+    /// The name of the job associated with the analysis.
+    /// This member is required.
+    public var jobName: Swift.String?
+
+    public init(
+        analysisId: Swift.String? = nil,
+        jobName: Swift.String? = nil
+    ) {
+        self.analysisId = analysisId
+        self.jobName = jobName
+    }
+}
+
+extension GlueClientTypes {
+
+    /// The current status of an upgrade analysis. Possible values are OBSERVING, WAITING_FOR_CONSENT, UPGRADING, SUCCEEDED, FAILED, TIMEOUT, and STOPPED.
+    public enum Status: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case failed
+        case observing
+        case stopped
+        case succeeded
+        case timeout
+        case upgrading
+        case waitingForConsent
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [Status] {
+            return [
+                .failed,
+                .observing,
+                .stopped,
+                .succeeded,
+                .timeout,
+                .upgrading,
+                .waitingForConsent
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .failed: return "FAILED"
+            case .observing: return "OBSERVING"
+            case .stopped: return "STOPPED"
+            case .succeeded: return "SUCCEEDED"
+            case .timeout: return "TIMEOUT"
+            case .upgrading: return "UPGRADING"
+            case .waitingForConsent: return "WAITING_FOR_CONSENT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct GetJobUpgradeAnalysisOutput: Swift.Sendable {
+    /// The unique identifier of the upgrade analysis.
+    /// This member is required.
+    public var analysisId: Swift.String?
+    /// The type of upgrade analysis. For auto-upgrade jobs, this value is AUTO_UPGRADE.
+    public var analysisType: GlueClientTypes.AnalysisType?
+    /// A presigned URL for downloading the auto upgrade eligibility summary, which lists the compatibility results for the job. Available once the analysis reaches WAITING_FOR_CONSENT and in all subsequent states. The URL expires after 1 hour. Calling GetJobUpgradeAnalysis again returns a new URL.
+    public var autoUpgradeEligibilitySummary: Swift.String?
+    /// A presigned URL for downloading the auto upgrade evaluation summary for the analysis. Available once the analysis reaches a terminal status (SUCCEEDED or FAILED). The URL expires after 1 hour. Calling GetJobUpgradeAnalysis again returns a new URL.
+    public var autoUpgradeEvaluationSummary: Swift.String?
+    /// The reason the analysis did not complete.
+    public var errorMessage: Swift.String?
+    /// The name of the job associated with this analysis.
+    /// This member is required.
+    public var jobName: Swift.String?
+    /// The Glue version the job was running before the upgrade, for example 4.0.
+    public var sourceVersion: Swift.String?
+    /// The current status of the analysis.
+    /// This member is required.
+    public var status: GlueClientTypes.Status?
+    /// The Glue version the job will be upgraded to, for example 6.0.
+    /// This member is required.
+    public var targetVersion: Swift.String?
+
+    public init(
+        analysisId: Swift.String? = nil,
+        analysisType: GlueClientTypes.AnalysisType? = nil,
+        autoUpgradeEligibilitySummary: Swift.String? = nil,
+        autoUpgradeEvaluationSummary: Swift.String? = nil,
+        errorMessage: Swift.String? = nil,
+        jobName: Swift.String? = nil,
+        sourceVersion: Swift.String? = nil,
+        status: GlueClientTypes.Status? = nil,
+        targetVersion: Swift.String? = nil
+    ) {
+        self.analysisId = analysisId
+        self.analysisType = analysisType
+        self.autoUpgradeEligibilitySummary = autoUpgradeEligibilitySummary
+        self.autoUpgradeEvaluationSummary = autoUpgradeEvaluationSummary
+        self.errorMessage = errorMessage
+        self.jobName = jobName
+        self.sourceVersion = sourceVersion
+        self.status = status
+        self.targetVersion = targetVersion
+    }
+}
+
+public struct GetLineageNodeInput: Swift.Sendable {
+    /// The identifier of the lineage node that you want to get. Both a lineage node identifier and the SourceIdentifier of the lineage node are supported.
+    /// This member is required.
+    public var identifier: Swift.String?
+
+    public init(
+        identifier: Swift.String? = nil
+    ) {
+        self.identifier = identifier
+    }
+}
+
+extension GlueClientTypes {
+
+    /// A reference to a lineage node, returned in the upstream and downstream node lists. Use its ID with GetLineageNode to retrieve the full node.
+    public struct LineageNodeReference: Swift.Sendable {
+        /// The ID of the referenced lineage node.
+        public var id: Swift.String?
+
+        public init(
+            id: Swift.String? = nil
+        ) {
+            self.id = id
+        }
+    }
+}
+
+extension GlueClientTypes {
+
+    /// The details of a metadata form on a lineage node.
+    public struct LineageForm: Swift.Sendable {
+        /// The content of the metadata form, as a JSON string.
+        public var content: Swift.String?
+        /// The name of the metadata form type.
+        public var typeName: Swift.String?
+
+        public init(
+            content: Swift.String? = nil,
+            typeName: Swift.String? = nil
+        ) {
+            self.content = content
+            self.typeName = typeName
+        }
+    }
+}
+
+/// The lineage node returned by the GetLineageNode operation.
+public struct GetLineageNodeOutput: Swift.Sendable {
+    /// The description of the lineage node.
+    public var description: Swift.String?
+    /// The downstream nodes of the specified lineage node.
+    public var downstreamNodes: [GlueClientTypes.LineageNodeReference]?
+    /// The timestamp of the event described in the lineage node.
+    public var eventTimestamp: Foundation.Date?
+    /// The metadata of the specified lineage node, as a list of forms.
+    public var formsOutput: [GlueClientTypes.LineageForm]?
+    /// The ID of the lineage node.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The name of the lineage node.
+    public var name: Swift.String?
+    /// The source identifier of the lineage node, such as the ARN of a Data Catalog table.
+    public var sourceIdentifier: Swift.String?
+    /// The name of the type of the specified lineage node.
+    /// This member is required.
+    public var typeName: Swift.String?
+    /// The upstream nodes of the specified lineage node.
+    public var upstreamNodes: [GlueClientTypes.LineageNodeReference]?
+
+    public init(
+        description: Swift.String? = nil,
+        downstreamNodes: [GlueClientTypes.LineageNodeReference]? = nil,
+        eventTimestamp: Foundation.Date? = nil,
+        formsOutput: [GlueClientTypes.LineageForm]? = nil,
+        id: Swift.String? = nil,
+        name: Swift.String? = nil,
+        sourceIdentifier: Swift.String? = nil,
+        typeName: Swift.String? = nil,
+        upstreamNodes: [GlueClientTypes.LineageNodeReference]? = nil
+    ) {
+        self.description = description
+        self.downstreamNodes = downstreamNodes
+        self.eventTimestamp = eventTimestamp
+        self.formsOutput = formsOutput
+        self.id = id
+        self.name = name
+        self.sourceIdentifier = sourceIdentifier
+        self.typeName = typeName
+        self.upstreamNodes = upstreamNodes
     }
 }
 
@@ -25075,6 +26337,79 @@ public struct GetSystemLogsForSessionOutput: Swift.Sendable {
     }
 }
 
+public struct GetSystemTableInput: Swift.Sendable {
+    /// The type of the system table to retrieve. Valid values are GLUE_JOB_RUNS and GLUE_SESSIONS.
+    /// This member is required.
+    public var systemTableType: Swift.String?
+
+    public init(
+        systemTableType: Swift.String? = nil
+    ) {
+        self.systemTableType = systemTableType
+    }
+}
+
+extension GlueClientTypes {
+
+    /// Specifies the encryption configuration for an Glue system table.
+    public struct SystemTableEncryptionConfiguration: Swift.Sendable {
+        /// The type of encryption to use for the system table. Valid values are SSE_S3 and SSE_KMS.
+        /// This member is required.
+        public var encryptionType: Swift.String?
+        /// The Amazon Resource Name (ARN) of the KMS key used to encrypt the system table. This field is required when EncryptionType is SSE_KMS, and must not be specified when EncryptionType is SSE_S3.
+        public var kmsKeyArn: Swift.String?
+
+        public init(
+            encryptionType: Swift.String? = nil,
+            kmsKeyArn: Swift.String? = nil
+        ) {
+            self.encryptionType = encryptionType
+            self.kmsKeyArn = kmsKeyArn
+        }
+    }
+}
+
+public struct GetSystemTableOutput: Swift.Sendable {
+    /// A map of additional configuration properties for the system table.
+    public var additionalConfiguration: [Swift.String: Swift.String]?
+    /// The encryption configuration of the system table.
+    public var encryptionConfiguration: GlueClientTypes.SystemTableEncryptionConfiguration?
+    /// The current status of the system table. Valid values are:
+    ///
+    /// * ENABLED – The table has been enabled, but provisioning has not yet started.
+    ///
+    /// * IN_PROGRESS – The table is being provisioned.
+    ///
+    /// * ACTIVE – The table is provisioned and data is being published to it.
+    ///
+    /// * FAILED – Provisioning failed. See StatusDetails for the reason.
+    ///
+    /// * INACTIVE – The table is no longer receiving data.
+    public var status: Swift.String?
+    /// Additional details about the status of the system table, such as the reason for a FAILED status.
+    public var statusDetails: Swift.String?
+    /// The type of the system table.
+    public var systemTableType: Swift.String?
+    /// The Amazon Resource Name (ARN) of the system table. This field is not returned until the table has been provisioned.
+    public var tableArn: Swift.String?
+
+    public init(
+        additionalConfiguration: [Swift.String: Swift.String]? = nil,
+        encryptionConfiguration: GlueClientTypes.SystemTableEncryptionConfiguration? = nil,
+        status: Swift.String? = nil,
+        statusDetails: Swift.String? = nil,
+        systemTableType: Swift.String? = nil,
+        tableArn: Swift.String? = nil
+    ) {
+        self.additionalConfiguration = additionalConfiguration
+        self.encryptionConfiguration = encryptionConfiguration
+        self.status = status
+        self.statusDetails = statusDetails
+        self.systemTableType = systemTableType
+        self.tableArn = tableArn
+    }
+}
+
 extension GlueClientTypes {
 
     public enum TableAttributes: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
@@ -26114,6 +27449,8 @@ extension GlueClientTypes {
 
     /// Represents the equivalent of a Hive user-defined function (UDF) definition.
     public struct UserDefinedFunction: Swift.Sendable {
+        /// The Amazon S3 location that contains the function's artifacts. This location must be registered with Lake Formation. Glue returns this field only for functions whose GovernanceMode is LAKE_FORMATION.
+        public var artifactLocation: Swift.String?
         /// The ID of the Data Catalog in which the function resides.
         public var catalogId: Swift.String?
         /// The Java class that contains the function code.
@@ -26126,6 +27463,8 @@ extension GlueClientTypes {
         public var functionName: Swift.String?
         /// The type of the function.
         public var functionType: GlueClientTypes.FunctionType?
+        /// How access to the function is governed. IAM_ONLY means access is controlled by IAM permissions only. LAKE_FORMATION means Lake Formation permissions (EXECUTE, DESCRIBE, ALTER, and DROP) also control who can run, describe, update, and delete the function.
+        public var governanceMode: GlueClientTypes.GovernanceMode?
         /// The owner of the function.
         public var ownerName: Swift.String?
         /// The owner type.
@@ -26134,22 +27473,26 @@ extension GlueClientTypes {
         public var resourceUris: [GlueClientTypes.ResourceUri]?
 
         public init(
+            artifactLocation: Swift.String? = nil,
             catalogId: Swift.String? = nil,
             className: Swift.String? = nil,
             createTime: Foundation.Date? = nil,
             databaseName: Swift.String? = nil,
             functionName: Swift.String? = nil,
             functionType: GlueClientTypes.FunctionType? = nil,
+            governanceMode: GlueClientTypes.GovernanceMode? = nil,
             ownerName: Swift.String? = nil,
             ownerType: GlueClientTypes.PrincipalType? = nil,
             resourceUris: [GlueClientTypes.ResourceUri]? = nil
         ) {
+            self.artifactLocation = artifactLocation
             self.catalogId = catalogId
             self.className = className
             self.createTime = createTime
             self.databaseName = databaseName
             self.functionName = functionName
             self.functionType = functionType
+            self.governanceMode = governanceMode
             self.ownerName = ownerName
             self.ownerType = ownerType
             self.resourceUris = resourceUris
@@ -26866,12 +28209,136 @@ public struct ListCustomEntityTypesOutput: Swift.Sendable {
     }
 }
 
+public struct ListDataQualityEvaluationConfigsInput: Swift.Sendable {
+    /// Lists only the configurations that apply to this level.
+    public var level: GlueClientTypes.DataQualityEvaluationConfigLevel?
+    /// The maximum number of results to return.
+    public var maxResults: Swift.Int?
+    /// A paginated token to offset the results. If you don't specify a token, the operation returns results starting from the beginning of the list.
+    public var nextToken: Swift.String?
+
+    public init(
+        level: GlueClientTypes.DataQualityEvaluationConfigLevel? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.level = level
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension GlueClientTypes {
+
+    /// Identifies the Glue Data Catalog tables that a data quality evaluation configuration applies to.
+    public struct DataQualityEvaluationConfigListGlueTables: Swift.Sendable {
+        /// A unique identifier for the Glue Data Catalog.
+        /// This member is required.
+        public var catalogId: Swift.String?
+        /// A database name in the Glue Data Catalog.
+        public var databaseName: Swift.String?
+        /// For the CATALOG and DATABASE levels, a glob pattern, such as orders_*, that selects tables. If you don't specify a pattern, every table at the level is in scope. For the TABLE level, the name of the table.
+        public var tableNamePattern: Swift.String?
+
+        public init(
+            catalogId: Swift.String? = nil,
+            databaseName: Swift.String? = nil,
+            tableNamePattern: Swift.String? = nil
+        ) {
+            self.catalogId = catalogId
+            self.databaseName = databaseName
+            self.tableNamePattern = tableNamePattern
+        }
+    }
+}
+
+extension GlueClientTypes {
+
+    /// The data source that a data quality evaluation configuration applies to.
+    public struct DataQualityEvaluationConfigListDataSource: Swift.Sendable {
+        /// The Glue Data Catalog tables that the configuration applies to.
+        public var glueTables: GlueClientTypes.DataQualityEvaluationConfigListGlueTables?
+
+        public init(
+            glueTables: GlueClientTypes.DataQualityEvaluationConfigListGlueTables? = nil
+        ) {
+            self.glueTables = glueTables
+        }
+    }
+}
+
+extension GlueClientTypes {
+
+    /// Describes a data quality evaluation configuration.
+    public struct DataQualityEvaluationConfigListDetails: Swift.Sendable {
+        /// The time when the configuration was created.
+        public var createdOn: Foundation.Date?
+        /// The catalog, database, or table that the configuration applies to.
+        public var dataSource: GlueClientTypes.DataQualityEvaluationConfigListDataSource?
+        /// The evaluation run mode of the configuration's results, which is EVALUATION_CONFIG.
+        public var evaluationRunMode: GlueClientTypes.DataQualityEvaluationRunMode?
+        /// The time when the configuration was last modified.
+        public var lastModifiedOn: Foundation.Date?
+        /// The Glue Data Catalog hierarchical level that the configuration applies to.
+        public var level: GlueClientTypes.DataQualityEvaluationConfigLevel?
+        /// The built-in ruleset that tables are evaluated with.
+        public var managedRulesetName: GlueClientTypes.DataQualityEvaluationConfigManagedRuleset?
+        /// The name of the data quality evaluation configuration.
+        public var name: Swift.String?
+        /// Specifies whether evaluations are paused.
+        public var pauseRuns: Swift.Bool?
+        /// The name of the data quality ruleset that tables are evaluated with.
+        public var rulesetName: Swift.String?
+
+        public init(
+            createdOn: Foundation.Date? = nil,
+            dataSource: GlueClientTypes.DataQualityEvaluationConfigListDataSource? = nil,
+            evaluationRunMode: GlueClientTypes.DataQualityEvaluationRunMode? = nil,
+            lastModifiedOn: Foundation.Date? = nil,
+            level: GlueClientTypes.DataQualityEvaluationConfigLevel? = nil,
+            managedRulesetName: GlueClientTypes.DataQualityEvaluationConfigManagedRuleset? = nil,
+            name: Swift.String? = nil,
+            pauseRuns: Swift.Bool? = nil,
+            rulesetName: Swift.String? = nil
+        ) {
+            self.createdOn = createdOn
+            self.dataSource = dataSource
+            self.evaluationRunMode = evaluationRunMode
+            self.lastModifiedOn = lastModifiedOn
+            self.level = level
+            self.managedRulesetName = managedRulesetName
+            self.name = name
+            self.pauseRuns = pauseRuns
+            self.rulesetName = rulesetName
+        }
+    }
+}
+
+public struct ListDataQualityEvaluationConfigsOutput: Swift.Sendable {
+    /// A list of DataQualityEvaluationConfigListDetails objects.
+    public var dataQualityEvaluationConfigs: [GlueClientTypes.DataQualityEvaluationConfigListDetails]?
+    /// A pagination token, if more results are available.
+    public var nextToken: Swift.String?
+
+    public init(
+        dataQualityEvaluationConfigs: [GlueClientTypes.DataQualityEvaluationConfigListDetails]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.dataQualityEvaluationConfigs = dataQualityEvaluationConfigs
+        self.nextToken = nextToken
+    }
+}
+
 extension GlueClientTypes {
 
     /// Criteria used to return data quality results.
     public struct DataQualityResultFilterCriteria: Swift.Sendable {
+        /// Filter results by the evaluation configuration name which started the evaluation run.
+        public var dataQualityEvaluationConfig: Swift.String?
         /// Filter results by the specified data source. For example, retrieving all results for an Glue table.
         public var dataSource: GlueClientTypes.DataSource?
+        /// Filter results by how their evaluation run started: ON_DEMAND or EVALUATION_CONFIG. Results that no evaluation run produced match neither value.
+        public var evaluationRunMode: GlueClientTypes.DataQualityEvaluationRunMode?
         /// Filter results by the specified job name.
         public var jobName: Swift.String?
         /// Filter results by the specified job run ID.
@@ -26882,13 +28349,17 @@ extension GlueClientTypes {
         public var startedBefore: Foundation.Date?
 
         public init(
+            dataQualityEvaluationConfig: Swift.String? = nil,
             dataSource: GlueClientTypes.DataSource? = nil,
+            evaluationRunMode: GlueClientTypes.DataQualityEvaluationRunMode? = nil,
             jobName: Swift.String? = nil,
             jobRunId: Swift.String? = nil,
             startedAfter: Foundation.Date? = nil,
             startedBefore: Foundation.Date? = nil
         ) {
+            self.dataQualityEvaluationConfig = dataQualityEvaluationConfig
             self.dataSource = dataSource
+            self.evaluationRunMode = evaluationRunMode
             self.jobName = jobName
             self.jobRunId = jobRunId
             self.startedAfter = startedAfter
@@ -26920,8 +28391,12 @@ extension GlueClientTypes {
 
     /// Describes a data quality result.
     public struct DataQualityResultDescription: Swift.Sendable {
+        /// The name of the data quality evaluation configuration that started the evaluation run, returned when EvaluationRunMode is EVALUATION_CONFIG.
+        public var dataQualityEvaluationConfig: Swift.String?
         /// The table name associated with the data quality result.
         public var dataSource: GlueClientTypes.DataSource?
+        /// How the evaluation run that produced the result started: ON_DEMAND for a run started by StartDataQualityRulesetEvaluationRun, or EVALUATION_CONFIG for a run started by a data quality evaluation configuration. Not returned for results that no evaluation run produced, such as results from any ETL job.
+        public var evaluationRunMode: GlueClientTypes.DataQualityEvaluationRunMode?
         /// The job name associated with the data quality result.
         public var jobName: Swift.String?
         /// The job run ID associated with the data quality result.
@@ -26932,13 +28407,17 @@ extension GlueClientTypes {
         public var startedOn: Foundation.Date?
 
         public init(
+            dataQualityEvaluationConfig: Swift.String? = nil,
             dataSource: GlueClientTypes.DataSource? = nil,
+            evaluationRunMode: GlueClientTypes.DataQualityEvaluationRunMode? = nil,
             jobName: Swift.String? = nil,
             jobRunId: Swift.String? = nil,
             resultId: Swift.String? = nil,
             startedOn: Foundation.Date? = nil
         ) {
+            self.dataQualityEvaluationConfig = dataQualityEvaluationConfig
             self.dataSource = dataSource
+            self.evaluationRunMode = evaluationRunMode
             self.jobName = jobName
             self.jobRunId = jobRunId
             self.resultId = resultId
@@ -26967,27 +28446,35 @@ extension GlueClientTypes {
 
     /// Describes the criteria used to filter the data quality results returned by ListDataQualityResultsV2.
     public struct DataQualityResultsV2FilterCriteria: Swift.Sendable {
+        /// Filter results by the evaluation configuration name which started the evaluation run.
+        public var dataQualityEvaluationConfig: Swift.String?
         /// The data source used to filter the results. For example, you can retrieve all results for an Glue table. DatabaseName and TableName are required. If you omit CatalogId, the catalog of the calling account is used. When you filter by data source, a page of results can be empty but still include a NextToken. Keep requesting pages until NextToken is absent.
         public var dataSource: GlueClientTypes.DataSource?
         /// The platform dimensions to filter results by.
         public var dimensions: [Swift.String: Swift.String]?
         /// The evaluation context to filter results by.
         public var evaluationContext: Swift.String?
+        /// Filter results by how their evaluation run started: ON_DEMAND or EVALUATION_CONFIG. Results that no evaluation run produced match neither value.
+        public var evaluationRunMode: GlueClientTypes.DataQualityEvaluationRunMode?
         /// The time after which to include published results.
         public var publishedAfter: Foundation.Date?
         /// The time before which to include published results.
         public var publishedBefore: Foundation.Date?
 
         public init(
+            dataQualityEvaluationConfig: Swift.String? = nil,
             dataSource: GlueClientTypes.DataSource? = nil,
             dimensions: [Swift.String: Swift.String]? = nil,
             evaluationContext: Swift.String? = nil,
+            evaluationRunMode: GlueClientTypes.DataQualityEvaluationRunMode? = nil,
             publishedAfter: Foundation.Date? = nil,
             publishedBefore: Foundation.Date? = nil
         ) {
+            self.dataQualityEvaluationConfig = dataQualityEvaluationConfig
             self.dataSource = dataSource
             self.dimensions = dimensions
             self.evaluationContext = evaluationContext
+            self.evaluationRunMode = evaluationRunMode
             self.publishedAfter = publishedAfter
             self.publishedBefore = publishedBefore
         }
@@ -27017,6 +28504,8 @@ extension GlueClientTypes {
 
     /// Describes a data quality result returned by ListDataQualityResultsV2.
     public struct DataQualityResultsV2Description: Swift.Sendable {
+        /// The name of the data quality evaluation configuration that started the evaluation run, returned when EvaluationRunMode is EVALUATION_CONFIG.
+        public var dataQualityEvaluationConfig: Swift.String?
         /// The table associated with the data quality result, if any.
         public var dataSource: GlueClientTypes.DataSource?
         /// A map of user-provided descriptors that add contextual metadata and configuration to the data quality result, such as database name, table name, team, or environment.
@@ -27025,23 +28514,29 @@ extension GlueClientTypes {
         public var dimensions: [Swift.String: Swift.String]?
         /// The evaluation context for the data quality result. This value identifies a specific data quality result, or a series of related results, within a run.
         public var evaluationContext: Swift.String?
+        /// How the evaluation run that produced the result started: ON_DEMAND for a run started by StartDataQualityRulesetEvaluationRun, or EVALUATION_CONFIG for a run started by a data quality evaluation configuration. Not returned for results that no evaluation run produced, such as results from any ETL job.
+        public var evaluationRunMode: GlueClientTypes.DataQualityEvaluationRunMode?
         /// The unique result ID for this data quality result.
         public var resultId: Swift.String?
         /// The date and time when this data quality result was published.
         public var resultPublishedOn: Foundation.Date?
 
         public init(
+            dataQualityEvaluationConfig: Swift.String? = nil,
             dataSource: GlueClientTypes.DataSource? = nil,
             descriptors: [Swift.String: Swift.String]? = nil,
             dimensions: [Swift.String: Swift.String]? = nil,
             evaluationContext: Swift.String? = nil,
+            evaluationRunMode: GlueClientTypes.DataQualityEvaluationRunMode? = nil,
             resultId: Swift.String? = nil,
             resultPublishedOn: Foundation.Date? = nil
         ) {
+            self.dataQualityEvaluationConfig = dataQualityEvaluationConfig
             self.dataSource = dataSource
             self.descriptors = descriptors
             self.dimensions = dimensions
             self.evaluationContext = evaluationContext
+            self.evaluationRunMode = evaluationRunMode
             self.resultId = resultId
             self.resultPublishedOn = resultPublishedOn
         }
@@ -27713,13 +29208,17 @@ extension GlueClientTypes {
         public var id: Swift.String?
         /// The name of the form type.
         public var name: Swift.String?
+        /// The timestamp at which the form type was last updated. This value is not returned for built-in form types.
+        public var updatedAt: Foundation.Date?
 
         public init(
             id: Swift.String? = nil,
-            name: Swift.String? = nil
+            name: Swift.String? = nil,
+            updatedAt: Foundation.Date? = nil
         ) {
             self.id = id
             self.name = name
+            self.updatedAt = updatedAt
         }
     }
 }
@@ -27759,21 +29258,29 @@ extension GlueClientTypes {
 
     /// A summary of a business glossary.
     public struct GlossaryItem: Swift.Sendable {
+        /// The timestamp at which the glossary was created.
+        public var createdAt: Foundation.Date?
         /// The description of the glossary.
         public var description: Swift.String?
         /// The unique identifier of the glossary.
         public var id: Swift.String?
         /// The name of the glossary.
         public var name: Swift.String?
+        /// The timestamp at which the glossary was last updated.
+        public var updatedAt: Foundation.Date?
 
         public init(
+            createdAt: Foundation.Date? = nil,
             description: Swift.String? = nil,
             id: Swift.String? = nil,
-            name: Swift.String? = nil
+            name: Swift.String? = nil,
+            updatedAt: Foundation.Date? = nil
         ) {
+            self.createdAt = createdAt
             self.description = description
             self.id = id
             self.name = name
+            self.updatedAt = updatedAt
         }
     }
 }
@@ -27817,21 +29324,29 @@ extension GlueClientTypes {
 
     /// A summary of a glossary term.
     public struct GlossaryTermItem: Swift.Sendable {
+        /// The timestamp at which the glossary term was created.
+        public var createdAt: Foundation.Date?
         /// The unique identifier of the glossary term.
         public var id: Swift.String?
         /// The name of the glossary term.
         public var name: Swift.String?
         /// The short description of the glossary term.
         public var shortDescription: Swift.String?
+        /// The timestamp at which the glossary term was last updated.
+        public var updatedAt: Foundation.Date?
 
         public init(
+            createdAt: Foundation.Date? = nil,
             id: Swift.String? = nil,
             name: Swift.String? = nil,
-            shortDescription: Swift.String? = nil
+            shortDescription: Swift.String? = nil,
+            updatedAt: Foundation.Date? = nil
         ) {
+            self.createdAt = createdAt
             self.id = id
             self.name = name
             self.shortDescription = shortDescription
+            self.updatedAt = updatedAt
         }
     }
 }
@@ -28780,6 +30295,24 @@ public struct ModifyIntegrationOutput: Swift.Sendable {
     }
 }
 
+public struct PostLineageEventInput: Swift.Sendable {
+    /// The lineage event that you want to post, in OpenLineage format. Supported event types are run events and dataset events.
+    /// This member is required.
+    public var event: Swift.String?
+
+    public init(
+        event: Swift.String? = nil
+    ) {
+        self.event = event
+    }
+}
+
+/// The response of the PostLineageEvent operation. The operation returns no data.
+public struct PostLineageEventOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 extension GlueClientTypes {
 
     /// The run configuration for a data quality result.
@@ -28838,12 +30371,19 @@ extension GlueClientTypes {
 
 extension GlueClientTypes {
 
+    ///
     public struct DataQualityTelemetry: Swift.Sendable {
+        ///
         public var engine: GlueClientTypes.DataQualityEngine?
+        ///
         public var flagsEnabled: [Swift.String: Swift.String]?
+        ///
         public var hostRuntimeVersion: Swift.String?
+        ///
         public var libraryVersion: Swift.String?
+        ///
         public var sparkVersion: Swift.String?
+        ///
         public var vcpuHours: Swift.Double?
 
         public init(
@@ -28901,6 +30441,7 @@ public struct PublishDataQualityResultV2Input: Swift.Sendable {
     public var statistics: [GlueClientTypes.StatisticSummary]?
     /// The tags for the result.
     public var tags: [Swift.String: Swift.String]?
+    ///
     public var telemetry: GlueClientTypes.DataQualityTelemetry?
 
     public init(
@@ -28955,16 +30496,15 @@ public struct PublishDataQualityResultV2Output: Swift.Sendable {
 }
 
 public struct PutAssetInput: Swift.Sendable {
-    /// The identifier of the asset type for the asset.
-    /// This member is required.
-    public var assetTypeId: Swift.String?
+    /// The identifier of the asset type for the asset. This field is required.
+    public var assetTypeIdentifier: Swift.String?
     /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
     public var clientToken: Swift.String?
     /// The description of the asset.
     public var description: Swift.String?
     /// The forms to set on the asset, keyed by form name. Each entry specifies the form type and its JSON content.
     /// This member is required.
-    public var forms: [Swift.String: GlueClientTypes.AssetFormEntry]?
+    public var forms: [Swift.String: GlueClientTypes.AssetFormInput]?
     /// The unique identifier of the asset. If an asset with this identifier already exists, it is updated.
     /// This member is required.
     public var identifier: Swift.String?
@@ -28973,14 +30513,14 @@ public struct PutAssetInput: Swift.Sendable {
     public var name: Swift.String?
 
     public init(
-        assetTypeId: Swift.String? = nil,
+        assetTypeIdentifier: Swift.String? = nil,
         clientToken: Swift.String? = nil,
         description: Swift.String? = nil,
-        forms: [Swift.String: GlueClientTypes.AssetFormEntry]? = nil,
+        forms: [Swift.String: GlueClientTypes.AssetFormInput]? = nil,
         identifier: Swift.String? = nil,
         name: Swift.String? = nil
     ) {
-        self.assetTypeId = assetTypeId
+        self.assetTypeIdentifier = assetTypeIdentifier
         self.clientToken = clientToken
         self.description = description
         self.forms = forms
@@ -28990,6 +30530,9 @@ public struct PutAssetInput: Swift.Sendable {
 }
 
 public struct PutAssetOutput: Swift.Sendable {
+    /// The identifier of the asset type for this asset.
+    /// This member is required.
+    public var assetTypeId: Swift.String?
     /// The timestamp at which the asset was created.
     public var createdAt: Foundation.Date?
     /// The description of the asset.
@@ -29004,54 +30547,16 @@ public struct PutAssetOutput: Swift.Sendable {
     public var name: Swift.String?
 
     public init(
+        assetTypeId: Swift.String? = nil,
         createdAt: Foundation.Date? = nil,
         description: Swift.String? = nil,
         forms: [Swift.String: GlueClientTypes.AssetFormEntry]? = nil,
         id: Swift.String? = nil,
         name: Swift.String? = nil
     ) {
+        self.assetTypeId = assetTypeId
         self.createdAt = createdAt
         self.description = description
-        self.forms = forms
-        self.id = id
-        self.name = name
-    }
-}
-
-public struct PutAssetTypeInput: Swift.Sendable {
-    /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
-    public var clientToken: Swift.String?
-    /// The forms that make up the asset type, keyed by form name. Each entry references the form type that defines the form's schema.
-    /// This member is required.
-    public var forms: [Swift.String: GlueClientTypes.AssetTypeFormReference]?
-    /// The name of the asset type.
-    /// This member is required.
-    public var name: Swift.String?
-
-    public init(
-        clientToken: Swift.String? = nil,
-        forms: [Swift.String: GlueClientTypes.AssetTypeFormReference]? = nil,
-        name: Swift.String? = nil
-    ) {
-        self.clientToken = clientToken
-        self.forms = forms
-        self.name = name
-    }
-}
-
-public struct PutAssetTypeOutput: Swift.Sendable {
-    /// The forms that make up the asset type, keyed by form name.
-    public var forms: [Swift.String: GlueClientTypes.AssetTypeFormReference]?
-    /// The identifier of the asset type.
-    public var id: Swift.String?
-    /// The name of the asset type.
-    public var name: Swift.String?
-
-    public init(
-        forms: [Swift.String: GlueClientTypes.AssetTypeFormReference]? = nil,
-        id: Swift.String? = nil,
-        name: Swift.String? = nil
-    ) {
         self.forms = forms
         self.id = id
         self.name = name
@@ -29070,9 +30575,8 @@ public struct PutAttachmentInput: Swift.Sendable {
     /// The JSON content of the form, conforming to the schema of the specified form type.
     /// This member is required.
     public var content: Swift.String?
-    /// The identifier of the form type for this attachment.
-    /// This member is required.
-    public var formTypeId: Swift.String?
+    /// The identifier of the form type for this attachment. This field is required.
+    public var formTypeIdentifier: Swift.String?
     /// The identifier of the item within the iterable form. Required when iterableFormName is specified.
     public var itemIdentifier: Swift.String?
     /// The name of the iterable form. When specified along with itemIdentifier, the attachment targets an item within the iterable form rather than the asset itself.
@@ -29083,7 +30587,7 @@ public struct PutAttachmentInput: Swift.Sendable {
         attachmentName: Swift.String? = nil,
         clientToken: Swift.String? = nil,
         content: Swift.String? = nil,
-        formTypeId: Swift.String? = nil,
+        formTypeIdentifier: Swift.String? = nil,
         itemIdentifier: Swift.String? = nil,
         iterableFormName: Swift.String? = nil
     ) {
@@ -29091,7 +30595,7 @@ public struct PutAttachmentInput: Swift.Sendable {
         self.attachmentName = attachmentName
         self.clientToken = clientToken
         self.content = content
-        self.formTypeId = formTypeId
+        self.formTypeIdentifier = formTypeIdentifier
         self.itemIdentifier = itemIdentifier
         self.iterableFormName = iterableFormName
     }
@@ -29099,28 +30603,59 @@ public struct PutAttachmentInput: Swift.Sendable {
 
 public struct PutAttachmentOutput: Swift.Sendable {
     /// The unique identifier of the asset.
-    public var assetIdentifier: Swift.String?
+    public var assetId: Swift.String?
     /// The name of the attachment.
     public var attachmentName: Swift.String?
+    /// The JSON content of the form that was attached.
+    public var content: Swift.String?
     /// The identifier of the form type for this attachment.
     public var formTypeId: Swift.String?
     /// The identifier of the item within the iterable form, if applicable.
-    public var itemIdentifier: Swift.String?
+    public var itemId: Swift.String?
     /// The name of the iterable form, if the attachment targets an item.
     public var iterableFormName: Swift.String?
 
     public init(
-        assetIdentifier: Swift.String? = nil,
+        assetId: Swift.String? = nil,
         attachmentName: Swift.String? = nil,
+        content: Swift.String? = nil,
         formTypeId: Swift.String? = nil,
-        itemIdentifier: Swift.String? = nil,
+        itemId: Swift.String? = nil,
         iterableFormName: Swift.String? = nil
     ) {
-        self.assetIdentifier = assetIdentifier
+        self.assetId = assetId
         self.attachmentName = attachmentName
+        self.content = content
         self.formTypeId = formTypeId
-        self.itemIdentifier = itemIdentifier
+        self.itemId = itemId
         self.iterableFormName = iterableFormName
+    }
+}
+
+public struct PutCatalogDiscoveryInput: Swift.Sendable {
+    /// The catalog discovery mode to set. Valid values are OPTED_IN and OPTED_OUT. This field is required.
+    public var mode: GlueClientTypes.CatalogDiscoveryMode?
+
+    public init(
+        mode: GlueClientTypes.CatalogDiscoveryMode? = nil
+    ) {
+        self.mode = mode
+    }
+}
+
+/// The catalog discovery mode returned by the PutCatalogDiscovery operation.
+public struct PutCatalogDiscoveryOutput: Swift.Sendable {
+    /// The problems that occurred while Glue set up the change and that you can fix, such as a missing permission. The mode is still set. After you fix a problem, call PutCatalogDiscovery again with the same mode to run the setup again. The list is empty when nothing failed.
+    public var errors: [GlueClientTypes.CatalogDiscoveryError]?
+    /// The catalog discovery mode that is set.
+    public var mode: GlueClientTypes.CatalogDiscoveryMode?
+
+    public init(
+        errors: [GlueClientTypes.CatalogDiscoveryError]? = nil,
+        mode: GlueClientTypes.CatalogDiscoveryMode? = nil
+    ) {
+        self.errors = errors
+        self.mode = mode
     }
 }
 
@@ -29145,39 +30680,99 @@ public struct PutDataCatalogEncryptionSettingsOutput: Swift.Sendable {
     public init() { }
 }
 
+extension GlueClientTypes {
+
+    /// The export setting for data quality results.
+    public struct DataQualityExport: Swift.Sendable {
+        /// Whether data quality results are exported to S3 Tables. Valid values are ENABLED and DISABLED.
+        public var s3TablesExport: GlueClientTypes.ExportSetting?
+
+        public init(
+            s3TablesExport: GlueClientTypes.ExportSetting? = nil
+        ) {
+            self.s3TablesExport = s3TablesExport
+        }
+    }
+}
+
+extension GlueClientTypes {
+
+    /// The export setting for lineage events.
+    public struct LineageExport: Swift.Sendable {
+        /// Whether lineage events are exported to S3 Tables. Valid values are ENABLED and DISABLED.
+        public var s3TablesExport: GlueClientTypes.ExportSetting?
+
+        public init(
+            s3TablesExport: GlueClientTypes.ExportSetting? = nil
+        ) {
+            self.s3TablesExport = s3TablesExport
+        }
+    }
+}
+
+extension GlueClientTypes {
+
+    /// The S3 Tables configuration for a data catalog export.
+    public struct S3TablesConfiguration: Swift.Sendable {
+        /// The encryption configuration for the table bucket that holds the exported catalog metadata. It applies only when Glue creates the table bucket.
+        public var encryptionConfiguration: GlueClientTypes.ExportEncryptionConfiguration?
+
+        public init(
+            encryptionConfiguration: GlueClientTypes.ExportEncryptionConfiguration? = nil
+        ) {
+            self.encryptionConfiguration = encryptionConfiguration
+        }
+    }
+}
+
 public struct PutDataCatalogExportConfigurationInput: Swift.Sendable {
+    /// The export setting for asset metadata. Set S3TablesExport to ENABLED to start exporting asset metadata to S3 Tables, or to DISABLED to stop exporting.
+    public var assets: GlueClientTypes.AssetsExport?
     /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
     public var clientToken: Swift.String?
-    /// The encryption configuration for the exported data. If not specified, the default encryption settings are used.
-    public var encryptionConfiguration: GlueClientTypes.ExportEncryptionConfiguration?
-    /// The export setting for the data catalog. Specify ENABLED to start exporting catalog metadata to S3 Tables, or DISABLED to stop exporting. This field is required.
-    /// This member is required.
-    public var exportSetting: GlueClientTypes.ExportSetting?
+    /// The export setting for data quality results. Set S3TablesExport to ENABLED to start exporting Glue Data Quality results to tables in the same aws-catalog table bucket and with the same encryption configuration as the catalog metadata export, or to DISABLED to stop exporting. Results produced before the export is enabled are not exported.
+    public var dataQuality: GlueClientTypes.DataQualityExport?
+    /// The export setting for lineage events. Set S3TablesExport to ENABLED to start exporting lineage events to the lineage.events table in the same aws-catalog table bucket and with the same encryption configuration as the catalog metadata export, or to DISABLED to stop exporting.
+    public var lineage: GlueClientTypes.LineageExport?
+    /// The S3 Tables configuration for the export. The encryption configuration applies only when Glue creates the table bucket that holds the exported catalog metadata. If not specified, the default encryption settings are used.
+    public var s3TablesConfiguration: GlueClientTypes.S3TablesConfiguration?
 
     public init(
+        assets: GlueClientTypes.AssetsExport? = nil,
         clientToken: Swift.String? = nil,
-        encryptionConfiguration: GlueClientTypes.ExportEncryptionConfiguration? = nil,
-        exportSetting: GlueClientTypes.ExportSetting? = nil
+        dataQuality: GlueClientTypes.DataQualityExport? = nil,
+        lineage: GlueClientTypes.LineageExport? = nil,
+        s3TablesConfiguration: GlueClientTypes.S3TablesConfiguration? = nil
     ) {
+        self.assets = assets
         self.clientToken = clientToken
-        self.encryptionConfiguration = encryptionConfiguration
-        self.exportSetting = exportSetting
+        self.dataQuality = dataQuality
+        self.lineage = lineage
+        self.s3TablesConfiguration = s3TablesConfiguration
     }
 }
 
 /// The export configuration returned by the PutDataCatalogExportConfiguration operation.
 public struct PutDataCatalogExportConfigurationOutput: Swift.Sendable {
-    /// The encryption configuration for the exported data.
-    public var encryptionConfiguration: GlueClientTypes.ExportEncryptionConfiguration?
-    /// The export setting for the data catalog.
-    public var exportSetting: GlueClientTypes.ExportSetting?
+    /// The export setting for asset metadata.
+    public var assets: GlueClientTypes.AssetsExport?
+    /// The export setting for data quality results.
+    public var dataQuality: GlueClientTypes.DataQualityExport?
+    /// The export setting for lineage events.
+    public var lineage: GlueClientTypes.LineageExport?
+    /// The S3 Tables configuration for the export.
+    public var s3TablesConfiguration: GlueClientTypes.S3TablesConfiguration?
 
     public init(
-        encryptionConfiguration: GlueClientTypes.ExportEncryptionConfiguration? = nil,
-        exportSetting: GlueClientTypes.ExportSetting? = nil
+        assets: GlueClientTypes.AssetsExport? = nil,
+        dataQuality: GlueClientTypes.DataQualityExport? = nil,
+        lineage: GlueClientTypes.LineageExport? = nil,
+        s3TablesConfiguration: GlueClientTypes.S3TablesConfiguration? = nil
     ) {
-        self.encryptionConfiguration = encryptionConfiguration
-        self.exportSetting = exportSetting
+        self.assets = assets
+        self.dataQuality = dataQuality
+        self.lineage = lineage
+        self.s3TablesConfiguration = s3TablesConfiguration
     }
 }
 
@@ -30199,23 +31794,23 @@ public struct RunStatementOutput: Swift.Sendable {
 
 extension GlueClientTypes {
 
-    public enum SearchFilterOperator: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+    public enum SearchFilterComparator: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case equals
-        case greaterthan
-        case greaterthanorequals
-        case lessthan
-        case lessthanorequals
-        case notexists
+        case greaterThan
+        case greaterThanOrEquals
+        case lessThan
+        case lessThanOrEquals
+        case notExists
         case sdkUnknown(Swift.String)
 
-        public static var allCases: [SearchFilterOperator] {
+        public static var allCases: [SearchFilterComparator] {
             return [
                 .equals,
-                .greaterthan,
-                .greaterthanorequals,
-                .lessthan,
-                .lessthanorequals,
-                .notexists
+                .greaterThan,
+                .greaterThanOrEquals,
+                .lessThan,
+                .lessThanOrEquals,
+                .notExists
             ]
         }
 
@@ -30226,12 +31821,12 @@ extension GlueClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
-            case .equals: return "equals"
-            case .greaterthan: return "greaterThan"
-            case .greaterthanorequals: return "greaterThanOrEquals"
-            case .lessthan: return "lessThan"
-            case .lessthanorequals: return "lessThanOrEquals"
-            case .notexists: return "notExists"
+            case .equals: return "EQUALS"
+            case .greaterThan: return "GREATER_THAN"
+            case .greaterThanOrEquals: return "GREATER_THAN_OR_EQUALS"
+            case .lessThan: return "LESS_THAN"
+            case .lessThanOrEquals: return "LESS_THAN_OR_EQUALS"
+            case .notExists: return "NOT_EXISTS"
             case let .sdkUnknown(s): return s
             }
         }
@@ -30257,19 +31852,18 @@ extension GlueClientTypes {
         /// The attribute name to filter on.
         /// This member is required.
         public var attribute: Swift.String?
-        /// The comparison operator. Valid values are equals, greaterThan, greaterThanOrEquals, lessThan, lessThanOrEquals, and notExists.
-        /// This member is required.
-        public var `operator`: GlueClientTypes.SearchFilterOperator?
+        /// The comparison operator. Valid values are EQUALS, GREATER_THAN, GREATER_THAN_OR_EQUALS, LESS_THAN, LESS_THAN_OR_EQUALS, and NOT_EXISTS. This field is required.
+        public var comparator: GlueClientTypes.SearchFilterComparator?
         /// The value to compare against.
         public var value: GlueClientTypes.SearchFilterValue?
 
         public init(
             attribute: Swift.String? = nil,
-            `operator`: GlueClientTypes.SearchFilterOperator? = nil,
+            comparator: GlueClientTypes.SearchFilterComparator? = nil,
             value: GlueClientTypes.SearchFilterValue? = nil
         ) {
             self.attribute = attribute
-            self.`operator` = `operator`
+            self.comparator = comparator
             self.value = value
         }
     }
@@ -30364,28 +31958,32 @@ extension GlueClientTypes {
 
     /// A single search result item representing a matched asset.
     public struct SearchResultItem: Swift.Sendable {
-        /// The description of the matched asset.
-        public var assetDescription: Swift.String?
-        /// The name of the matched asset.
-        public var assetName: Swift.String?
         /// The identifier of the asset type for the matched asset.
         public var assetTypeId: Swift.String?
+        /// The timestamp at which the matched asset was created.
+        public var createdAt: Foundation.Date?
+        /// The description of the matched asset.
+        public var description: Swift.String?
         /// The unique identifier of the matched asset.
         public var id: Swift.String?
+        /// The name of the matched asset.
+        public var name: Swift.String?
         /// The timestamp at which the matched asset was last updated.
         public var updatedAt: Foundation.Date?
 
         public init(
-            assetDescription: Swift.String? = nil,
-            assetName: Swift.String? = nil,
             assetTypeId: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            description: Swift.String? = nil,
             id: Swift.String? = nil,
+            name: Swift.String? = nil,
             updatedAt: Foundation.Date? = nil
         ) {
-            self.assetDescription = assetDescription
-            self.assetName = assetName
             self.assetTypeId = assetTypeId
+            self.createdAt = createdAt
+            self.description = description
             self.id = id
+            self.name = name
             self.updatedAt = updatedAt
         }
     }
@@ -31042,6 +32640,70 @@ public struct StartJobRunOutput: Swift.Sendable {
     }
 }
 
+extension GlueClientTypes {
+
+    public enum UpgradeConsent: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case approve
+        case decline
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [UpgradeConsent] {
+            return [
+                .approve,
+                .decline
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .approve: return "APPROVE"
+            case .decline: return "DECLINE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct StartJobUpgradeAnalysisInput: Swift.Sendable {
+    /// The unique identifier of the upgrade analysis. The analysis must be in WAITING_FOR_CONSENT status.
+    public var analysisId: Swift.String?
+    /// The name of the job associated with the analysis to resume.
+    /// This member is required.
+    public var jobName: Swift.String?
+    /// The customer's decision on whether to proceed with the upgrade.
+    public var upgradeConsent: GlueClientTypes.UpgradeConsent?
+
+    public init(
+        analysisId: Swift.String? = nil,
+        jobName: Swift.String? = nil,
+        upgradeConsent: GlueClientTypes.UpgradeConsent? = nil
+    ) {
+        self.analysisId = analysisId
+        self.jobName = jobName
+        self.upgradeConsent = upgradeConsent
+    }
+}
+
+public struct StartJobUpgradeAnalysisOutput: Swift.Sendable {
+    /// The unique identifier of the upgrade analysis.
+    public var analysisId: Swift.String?
+    /// The name of the job associated with this analysis.
+    public var jobName: Swift.String?
+
+    public init(
+        analysisId: Swift.String? = nil,
+        jobName: Swift.String? = nil
+    ) {
+        self.analysisId = analysisId
+        self.jobName = jobName
+    }
+}
+
 /// Exception thrown when a task is already in running state.
 public struct MaterializedViewRefreshTaskRunningException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
@@ -31430,6 +33092,28 @@ public struct StopCrawlerScheduleInput: Swift.Sendable {
 }
 
 public struct StopCrawlerScheduleOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct StopJobUpgradeAnalysisInput: Swift.Sendable {
+    /// The unique identifier of the analysis to stop.
+    /// This member is required.
+    public var analysisId: Swift.String?
+    /// The name of the job associated with the analysis.
+    /// This member is required.
+    public var jobName: Swift.String?
+
+    public init(
+        analysisId: Swift.String? = nil,
+        jobName: Swift.String? = nil
+    ) {
+        self.analysisId = analysisId
+        self.jobName = jobName
+    }
+}
+
+public struct StopJobUpgradeAnalysisOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -32251,6 +33935,149 @@ public struct UpdateDatabaseOutput: Swift.Sendable {
     public init() { }
 }
 
+public struct UpdateDataQualityEvaluationConfigInput: Swift.Sendable {
+    /// A map of reference strings to additional data sources you can specify for an evaluation run.
+    public var additionalDataSources: [Swift.String: GlueClientTypes.DataSource]?
+    /// Additional run options you can specify for an evaluation run.
+    public var additionalRunOptions: GlueClientTypes.DataQualityEvaluationConfigAdditionalRunOptions?
+    /// The database or table that the configuration applies to. Replaces the current data source.
+    public var dataSource: GlueClientTypes.DataQualityEvaluationConfigDataSource?
+    /// The time at which the schedule stops running, exclusive.
+    public var endAt: Foundation.Date?
+    /// A built-in ruleset, SIMPLE or ADVANCED, that profiles each table.
+    public var managedRulesetName: GlueClientTypes.DataQualityEvaluationConfigManagedRuleset?
+    /// The name of the data quality evaluation configuration to update.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The number of G.1X workers to be used in the run. The default is 5.
+    public var numberOfWorkers: Swift.Int?
+    /// Specifies whether to pause the configuration. While paused, the configuration evaluates nothing, including tables added to the catalog or database.
+    public var pauseRuns: Swift.Bool?
+    /// The IAM role that evaluations assume. You can specify the role name or the role Amazon Resource Name (ARN). The role needs the trust policy and permissions described for CreateDataQualityEvaluationConfig.
+    public var role: Swift.String?
+    /// The name of a Data Quality Definition Language (DQDL) ruleset, containing analyzers, rules, or both, to evaluate tables with. You create the ruleset using the CreateDataQualityRuleset API. Specify either RulesetName or ManagedRulesetName, not both.
+    public var rulesetName: Swift.String?
+    /// A cron or rate expression, in UTC, for the SCHEDULE trigger, for example cron(0 6 * * ? *). The schedule can run at most once an hour.
+    public var scheduleExpression: Swift.String?
+    /// The time from which the schedule runs, inclusive.
+    public var startAt: Foundation.Date?
+    /// The timeout for a run in minutes. This is the maximum time that a run can consume resources before it is terminated and enters TIMEOUT status. The default is 2,880 minutes (48 hours).
+    public var timeout: Swift.Int?
+    /// When the configuration evaluates tables. Replaces the current triggers. Choose from the following triggers: ONCE Evaluates each table one time, including when tables are added to a database or catalog. SCHEDULE Evaluates each table on the cron or rate expression in ScheduleExpression, between the optional StartAt and EndAt times. METADATA_CHANGE Evaluates a table whenever its Glue Data Catalog metadata changes, such as a schema change or an Apache Iceberg commit.
+    public var triggers: [GlueClientTypes.DataQualityEvaluationConfigTrigger]?
+
+    public init(
+        additionalDataSources: [Swift.String: GlueClientTypes.DataSource]? = nil,
+        additionalRunOptions: GlueClientTypes.DataQualityEvaluationConfigAdditionalRunOptions? = nil,
+        dataSource: GlueClientTypes.DataQualityEvaluationConfigDataSource? = nil,
+        endAt: Foundation.Date? = nil,
+        managedRulesetName: GlueClientTypes.DataQualityEvaluationConfigManagedRuleset? = nil,
+        name: Swift.String? = nil,
+        numberOfWorkers: Swift.Int? = nil,
+        pauseRuns: Swift.Bool? = nil,
+        role: Swift.String? = nil,
+        rulesetName: Swift.String? = nil,
+        scheduleExpression: Swift.String? = nil,
+        startAt: Foundation.Date? = nil,
+        timeout: Swift.Int? = nil,
+        triggers: [GlueClientTypes.DataQualityEvaluationConfigTrigger]? = nil
+    ) {
+        self.additionalDataSources = additionalDataSources
+        self.additionalRunOptions = additionalRunOptions
+        self.dataSource = dataSource
+        self.endAt = endAt
+        self.managedRulesetName = managedRulesetName
+        self.name = name
+        self.numberOfWorkers = numberOfWorkers
+        self.pauseRuns = pauseRuns
+        self.role = role
+        self.rulesetName = rulesetName
+        self.scheduleExpression = scheduleExpression
+        self.startAt = startAt
+        self.timeout = timeout
+        self.triggers = triggers
+    }
+}
+
+public struct UpdateDataQualityEvaluationConfigOutput: Swift.Sendable {
+    /// A map of reference strings to additional data sources you can specify for an evaluation run.
+    public var additionalDataSources: [Swift.String: GlueClientTypes.DataSource]?
+    /// Additional run options you can specify for an evaluation run.
+    public var additionalRunOptions: GlueClientTypes.DataQualityEvaluationConfigAdditionalRunOptions?
+    /// The time when the configuration was created.
+    public var createdOn: Foundation.Date?
+    /// The catalog, database, or table that the configuration applies to.
+    public var dataSource: GlueClientTypes.DataQualityEvaluationConfigDataSource?
+    /// The time at which the schedule stops running, exclusive.
+    public var endAt: Foundation.Date?
+    /// The evaluation run mode of the configuration's results, which is EVALUATION_CONFIG.
+    public var evaluationRunMode: GlueClientTypes.DataQualityEvaluationRunMode?
+    /// The time when the configuration was last modified.
+    public var lastModifiedOn: Foundation.Date?
+    /// The Glue Data Catalog hierarchical level that the configuration applies to.
+    public var level: GlueClientTypes.DataQualityEvaluationConfigLevel?
+    /// The built-in ruleset that tables are evaluated with.
+    public var managedRulesetName: GlueClientTypes.DataQualityEvaluationConfigManagedRuleset?
+    /// The name of the data quality evaluation configuration.
+    public var name: Swift.String?
+    /// The number of G.1X workers to be used in the run. The default is 5.
+    public var numberOfWorkers: Swift.Int?
+    /// Specifies whether evaluations are paused.
+    public var pauseRuns: Swift.Bool?
+    /// The Amazon Resource Name (ARN) of the IAM role that evaluation runs assume.
+    public var role: Swift.String?
+    /// The name of the data quality ruleset that tables are evaluated with.
+    public var rulesetName: Swift.String?
+    /// The cron or rate expression, in UTC, for the SCHEDULE trigger.
+    public var scheduleExpression: Swift.String?
+    /// The time from which the schedule runs, inclusive.
+    public var startAt: Foundation.Date?
+    /// The timeout for a run in minutes. This is the maximum time that a run can consume resources before it is terminated and enters TIMEOUT status. The default is 2,880 minutes (48 hours).
+    public var timeout: Swift.Int?
+    /// When the configuration evaluates tables: ONCE Each table is evaluated one time, including when tables are added to a database or catalog. SCHEDULE Each table is evaluated on the cron or rate expression in ScheduleExpression. METADATA_CHANGE A table is evaluated whenever its Glue Data Catalog metadata changes.
+    public var triggers: [GlueClientTypes.DataQualityEvaluationConfigTrigger]?
+
+    public init(
+        additionalDataSources: [Swift.String: GlueClientTypes.DataSource]? = nil,
+        additionalRunOptions: GlueClientTypes.DataQualityEvaluationConfigAdditionalRunOptions? = nil,
+        createdOn: Foundation.Date? = nil,
+        dataSource: GlueClientTypes.DataQualityEvaluationConfigDataSource? = nil,
+        endAt: Foundation.Date? = nil,
+        evaluationRunMode: GlueClientTypes.DataQualityEvaluationRunMode? = nil,
+        lastModifiedOn: Foundation.Date? = nil,
+        level: GlueClientTypes.DataQualityEvaluationConfigLevel? = nil,
+        managedRulesetName: GlueClientTypes.DataQualityEvaluationConfigManagedRuleset? = nil,
+        name: Swift.String? = nil,
+        numberOfWorkers: Swift.Int? = nil,
+        pauseRuns: Swift.Bool? = nil,
+        role: Swift.String? = nil,
+        rulesetName: Swift.String? = nil,
+        scheduleExpression: Swift.String? = nil,
+        startAt: Foundation.Date? = nil,
+        timeout: Swift.Int? = nil,
+        triggers: [GlueClientTypes.DataQualityEvaluationConfigTrigger]? = nil
+    ) {
+        self.additionalDataSources = additionalDataSources
+        self.additionalRunOptions = additionalRunOptions
+        self.createdOn = createdOn
+        self.dataSource = dataSource
+        self.endAt = endAt
+        self.evaluationRunMode = evaluationRunMode
+        self.lastModifiedOn = lastModifiedOn
+        self.level = level
+        self.managedRulesetName = managedRulesetName
+        self.name = name
+        self.numberOfWorkers = numberOfWorkers
+        self.pauseRuns = pauseRuns
+        self.role = role
+        self.rulesetName = rulesetName
+        self.scheduleExpression = scheduleExpression
+        self.startAt = startAt
+        self.timeout = timeout
+        self.triggers = triggers
+    }
+}
+
 public struct UpdateDataQualityRulesetInput: Swift.Sendable {
     /// A description of the ruleset.
     public var description: Swift.String?
@@ -32362,7 +34189,7 @@ public struct UpdateDevEndpointOutput: Swift.Sendable {
 public struct UpdateGlossaryInput: Swift.Sendable {
     /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
     public var clientToken: Swift.String?
-    /// The updated description of the glossary.
+    /// The new description. Omit it to keep the current description; set it to an empty string to clear it.
     public var description: Swift.String?
     /// The unique identifier of the glossary to update.
     /// This member is required.
@@ -32408,11 +34235,11 @@ public struct UpdateGlossaryTermInput: Swift.Sendable {
     /// The unique identifier of the glossary term to update.
     /// This member is required.
     public var identifier: Swift.String?
-    /// The updated long description of the glossary term.
+    /// The new long description. Omit it to keep the current one; set it to an empty string to clear it.
     public var longDescription: Swift.String?
     /// The updated name of the glossary term.
     public var name: Swift.String?
-    /// The updated short description of the glossary term.
+    /// The new short description. Omit it to keep the current one; set it to an empty string to clear it.
     public var shortDescription: Swift.String?
 
     public init(
@@ -32853,6 +34680,36 @@ public struct UpdateSourceControlFromJobOutput: Swift.Sendable {
     ) {
         self.jobName = jobName
     }
+}
+
+public struct UpdateSystemTableInput: Swift.Sendable {
+    /// The action to perform on the system table. Valid values are ENABLE and DISABLE.
+    /// This member is required.
+    public var action: Swift.String?
+    /// A map of additional configuration properties to apply to the system table.
+    public var additionalConfiguration: [Swift.String: Swift.String]?
+    /// The encryption configuration to apply to the system table. This field is valid only when Action is ENABLE. If you don't specify it, the table is encrypted using SSE_S3.
+    public var encryptionConfiguration: GlueClientTypes.SystemTableEncryptionConfiguration?
+    /// The type of the system table to update. Valid values are GLUE_JOB_RUNS and GLUE_SESSIONS.
+    /// This member is required.
+    public var systemTableType: Swift.String?
+
+    public init(
+        action: Swift.String? = nil,
+        additionalConfiguration: [Swift.String: Swift.String]? = nil,
+        encryptionConfiguration: GlueClientTypes.SystemTableEncryptionConfiguration? = nil,
+        systemTableType: Swift.String? = nil
+    ) {
+        self.action = action
+        self.additionalConfiguration = additionalConfiguration
+        self.encryptionConfiguration = encryptionConfiguration
+        self.systemTableType = systemTableType
+    }
+}
+
+public struct UpdateSystemTableOutput: Swift.Sendable {
+
+    public init() { }
 }
 
 extension GlueClientTypes {
@@ -34033,6 +35890,8 @@ extension GlueClientTypes {
         /// This field is deprecated. Use MaxCapacity instead. The number of Glue data processing units (DPUs) allocated to runs of this job. You can allocate a minimum of 2 DPUs; the default is 10. A DPU is a relative measure of processing power that consists of 4 vCPUs of compute capacity and 16 GB of memory. For more information, see the [Glue pricing page](https://aws.amazon.com/glue/pricing/).
         @available(*, deprecated, message: "This property is deprecated, use MaxCapacity instead.")
         public var allocatedCapacity: Swift.Int
+        /// The auto-upgrade assessment information for a job configured with glueVersion=auto. This field is null when the job is not configured to auto.
+        public var autoUpgradeMetadata: GlueClientTypes.AutoUpgradeMetadata?
         /// The representation of a directed acyclic graph on which both the Glue Studio visual component and Glue Studio code generation is based.
         public var codeGenConfigurationNodes: [Swift.String: GlueClientTypes.CodeGenConfigurationNode]?
         /// The JobCommand that runs this job.
@@ -34049,7 +35908,7 @@ extension GlueClientTypes {
         public var executionClass: GlueClientTypes.ExecutionClass?
         /// An ExecutionProperty specifying the maximum number of concurrent runs allowed for this job.
         public var executionProperty: GlueClientTypes.ExecutionProperty?
-        /// In Spark jobs, GlueVersion determines the versions of Apache Spark and Python that Glue available in a job. The Python version indicates the version supported for jobs of type Spark. Ray jobs should set GlueVersion to 4.0 or greater. However, the versions of Ray, Python and additional libraries available in your Ray job are determined by the Runtime parameter of the Job command. For more information about the available Glue versions and corresponding Spark and Python versions, see [Glue version](https://docs.aws.amazon.com/glue/latest/dg/add-job.html) in the developer guide. Jobs that are created without specifying a Glue version default to Glue 5.1.
+        /// In Spark jobs, GlueVersion determines the versions of Apache Spark and Python that Glue available in a job. The Python version indicates the version supported for jobs of type Spark. Ray jobs should set GlueVersion to 4.0 or greater. However, the versions of Ray, Python and additional libraries available in your Ray job are determined by the Runtime parameter of the Job command. For more information about the available Glue versions and corresponding Spark and Python versions, see [Glue version](https://docs.aws.amazon.com/glue/latest/dg/add-job.html) in the developer guide. Jobs that are created without specifying a Glue version default to Glue 6.0. Set GlueVersion to auto to turn on automatic version upgrades for the job. For more information, see [Automatic version upgrades for Glue jobs](https://docs.aws.amazon.com/glue/latest/dg/auto-version-upgrades.html) in the developer guide. For the job requirements, see [Before you start](https://docs.aws.amazon.com/glue/latest/dg/auto-version-upgrades.html#auto-version-upgrades-before-you-start).
         public var glueVersion: Swift.String?
         /// A mode that describes how a job was created. Valid values are:
         ///
@@ -34127,6 +35986,7 @@ extension GlueClientTypes {
 
         public init(
             allocatedCapacity: Swift.Int = 0,
+            autoUpgradeMetadata: GlueClientTypes.AutoUpgradeMetadata? = nil,
             codeGenConfigurationNodes: [Swift.String: GlueClientTypes.CodeGenConfigurationNode]? = nil,
             command: GlueClientTypes.JobCommand? = nil,
             connections: GlueClientTypes.ConnectionsList? = nil,
@@ -34155,6 +36015,7 @@ extension GlueClientTypes {
             workerType: GlueClientTypes.WorkerType? = nil
         ) {
             self.allocatedCapacity = allocatedCapacity
+            self.autoUpgradeMetadata = autoUpgradeMetadata
             self.codeGenConfigurationNodes = codeGenConfigurationNodes
             self.command = command
             self.connections = connections
@@ -34206,7 +36067,7 @@ extension GlueClientTypes {
         public var executionClass: GlueClientTypes.ExecutionClass?
         /// An ExecutionProperty specifying the maximum number of concurrent runs allowed for this job.
         public var executionProperty: GlueClientTypes.ExecutionProperty?
-        /// In Spark jobs, GlueVersion determines the versions of Apache Spark and Python that Glue available in a job. The Python version indicates the version supported for jobs of type Spark. Ray jobs should set GlueVersion to 4.0 or greater. However, the versions of Ray, Python and additional libraries available in your Ray job are determined by the Runtime parameter of the Job command. For more information about the available Glue versions and corresponding Spark and Python versions, see [Glue version](https://docs.aws.amazon.com/glue/latest/dg/add-job.html) in the developer guide. If not provided in the update request, the Glue version retains the value from the existing job definition.
+        /// In Spark jobs, GlueVersion determines the versions of Apache Spark and Python that Glue available in a job. The Python version indicates the version supported for jobs of type Spark. Ray jobs should set GlueVersion to 4.0 or greater. However, the versions of Ray, Python and additional libraries available in your Ray job are determined by the Runtime parameter of the Job command. For more information about the available Glue versions and corresponding Spark and Python versions, see [Glue version](https://docs.aws.amazon.com/glue/latest/dg/add-job.html) in the developer guide. If not provided in the update request, the Glue version retains the value from the existing job definition. Set GlueVersion to auto to turn on automatic version upgrades for the job. For more information, see [Automatic version upgrades for Glue jobs](https://docs.aws.amazon.com/glue/latest/dg/auto-version-upgrades.html) in the developer guide. For the job requirements, see [Before you start](https://docs.aws.amazon.com/glue/latest/dg/auto-version-upgrades.html#auto-version-upgrades-before-you-start).
         public var glueVersion: Swift.String?
         /// A mode that describes how a job was created. Valid values are:
         ///
@@ -34321,7 +36182,7 @@ public struct CreateJobInput: Swift.Sendable {
     public var executionClass: GlueClientTypes.ExecutionClass?
     /// An ExecutionProperty specifying the maximum number of concurrent runs allowed for this job.
     public var executionProperty: GlueClientTypes.ExecutionProperty?
-    /// In Spark jobs, GlueVersion determines the versions of Apache Spark and Python that Glue available in a job. The Python version indicates the version supported for jobs of type Spark. Ray jobs should set GlueVersion to 4.0 or greater. However, the versions of Ray, Python and additional libraries available in your Ray job are determined by the Runtime parameter of the Job command. For more information about the available Glue versions and corresponding Spark and Python versions, see [Glue version](https://docs.aws.amazon.com/glue/latest/dg/add-job.html) in the developer guide. Jobs that are created without specifying a Glue version default to Glue 5.1.
+    /// In Spark jobs, GlueVersion determines the versions of Apache Spark and Python that Glue available in a job. The Python version indicates the version supported for jobs of type Spark. Ray jobs should set GlueVersion to 4.0 or greater. However, the versions of Ray, Python and additional libraries available in your Ray job are determined by the Runtime parameter of the Job command. For more information about the available Glue versions and corresponding Spark and Python versions, see [Glue version](https://docs.aws.amazon.com/glue/latest/dg/add-job.html) in the developer guide. Jobs that are created without specifying a Glue version default to Glue 6.0. Set GlueVersion to auto to turn on automatic version upgrades for the job. For more information, see [Automatic version upgrades for Glue jobs](https://docs.aws.amazon.com/glue/latest/dg/auto-version-upgrades.html) in the developer guide. For the job requirements, see [Before you start](https://docs.aws.amazon.com/glue/latest/dg/auto-version-upgrades.html#auto-version-upgrades-before-you-start).
     public var glueVersion: Swift.String?
     /// A mode that describes how a job was created. Valid values are:
     ///

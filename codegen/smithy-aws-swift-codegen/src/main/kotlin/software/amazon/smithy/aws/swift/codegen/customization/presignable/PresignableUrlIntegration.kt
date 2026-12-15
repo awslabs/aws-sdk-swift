@@ -22,6 +22,7 @@ import software.amazon.smithy.swift.codegen.core.SwiftCodegenContext
 import software.amazon.smithy.swift.codegen.core.toProtocolGenerationContext
 import software.amazon.smithy.swift.codegen.integration.ProtocolGenerator
 import software.amazon.smithy.swift.codegen.integration.SwiftIntegration
+import software.amazon.smithy.swift.codegen.integration.middlewares.ClockSkewMiddleware
 import software.amazon.smithy.swift.codegen.integration.middlewares.OperationInputQueryItemMiddleware
 import software.amazon.smithy.swift.codegen.integration.middlewares.handlers.MiddlewareShapeUtils
 import software.amazon.smithy.swift.codegen.middleware.MiddlewareExecutionGenerator
@@ -29,6 +30,7 @@ import software.amazon.smithy.swift.codegen.middleware.MiddlewareExecutionGenera
 import software.amazon.smithy.swift.codegen.middleware.OperationMiddleware
 import software.amazon.smithy.swift.codegen.model.expectShape
 import software.amazon.smithy.swift.codegen.model.toUpperCamelCase
+import software.amazon.smithy.swift.codegen.swiftmodules.ClientRuntimeTypes
 import software.amazon.smithy.swift.codegen.swiftmodules.FoundationTypes
 import software.amazon.smithy.swift.codegen.swiftmodules.SmithyHTTPAPITypes
 import software.amazon.smithy.swift.codegen.swiftmodules.SmithyTypes
@@ -45,6 +47,7 @@ internal val PRESIGNABLE_URL_OPERATIONS: Map<String, Set<String>> =
                 "com.amazonaws.s3#GetObject",
                 "com.amazonaws.s3#PutObject",
                 "com.amazonaws.s3#UploadPart",
+                "com.amazonaws.s3#GetPart",
             ),
     )
 
@@ -135,6 +138,18 @@ class PresignableUrlIntegration(
                 FoundationTypes.TimeInterval,
                 FoundationTypes.URL,
             ) {
+                writer.write("return try await self.presignURL(config: config, expiration: expiration, clientSkew: nil)")
+            }
+
+            writer.write("")
+            writer.openBlock(
+                "internal func presignURL(config: \$L, expiration: \$N, clientSkew: \$N?) async throws -> \$T {",
+                "}",
+                serviceConfig.sendableTypeName,
+                FoundationTypes.TimeInterval,
+                ClientRuntimeTypes.Core.ClientSkew,
+                FoundationTypes.URL,
+            ) {
                 writer.write("let serviceName = \$S", ctx.settings.sdkIdStrippingService)
                 writer.write("let input = self")
                 writer.openBlock(
@@ -195,7 +210,7 @@ class PresignableUrlIntegration(
                     "}",
                     FoundationTypes.URL,
                 ) {
-                    write("let presignedURL = try await input.presignURL(config: config, expiration: expiration)")
+                    write("let presignedURL = try await input.presignURL(config: config, expiration: expiration, clientSkew: clientSkew)")
                     openBlock("guard let presignedURL else {", "}") {
                         write(
                             "throw \$N.unknownError(\"Could not generate presigned URL for the operation ${op.toUpperCamelCase()}.\")",
@@ -244,7 +259,18 @@ class PresignableUrlIntegration(
         // Presigned URLs do not execute the request, so no retry strategy is needed; removing
         // also avoids the codegen template's `self.retryStrategy` reference, which is unavailable
         // in the Input extension where the presigner code is rendered.
+        // The same goes for `self.clientSkew`, so the client's skew is passed in as a parameter instead.
         operationMiddlewareCopy.removeMiddleware(op, "RetryMiddleware")
+        operationMiddlewareCopy.removeMiddleware(op, "ClockSkewMiddleware")
+        operationMiddlewareCopy.appendMiddleware(
+            op,
+            ClockSkewMiddleware(
+                context.model,
+                context.symbolProvider,
+                protocolGenerator.clockSkewErrorClassifierSymbol,
+                "clientSkew",
+            ),
+        )
 
         when (op.id.toString()) {
             "com.amazonaws.s3#GetObject", "com.amazonaws.polly#SynthesizeSpeech" -> {
@@ -255,7 +281,7 @@ class PresignableUrlIntegration(
                 operationMiddlewareCopy.removeMiddleware(op, "OperationInputBodyMiddleware")
                 operationMiddlewareCopy.appendMiddleware(op, PutObjectPresignedURLMiddlewareRenderable())
             }
-            "com.amazonaws.s3#UploadPart" -> {
+            "com.amazonaws.s3#UploadPart", "com.amazonaws.s3#GetPart" -> {
                 operationMiddlewareCopy.removeMiddleware(op, "OperationInputBodyMiddleware")
                 operationMiddlewareCopy.appendMiddleware(op, OperationInputQueryItemMiddleware(context.model, context.symbolProvider))
             }

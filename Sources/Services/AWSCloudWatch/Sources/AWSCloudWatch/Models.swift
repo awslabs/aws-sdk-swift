@@ -1745,6 +1745,23 @@ public struct DeleteInsightRulesOutput: Swift.Sendable {
     }
 }
 
+public struct DeleteMetricDataQueryDefinitionInput: Swift.Sendable {
+    /// The ID of the metric data query definition to delete.
+    /// This member is required.
+    public var id: Swift.String?
+
+    public init(
+        id: Swift.String? = nil
+    ) {
+        self.id = id
+    }
+}
+
+public struct DeleteMetricDataQueryDefinitionOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 public struct DeleteMetricStreamInput: Swift.Sendable {
     /// The name of the metric stream to delete.
     /// This member is required.
@@ -3452,6 +3469,98 @@ public struct GetMetricDataOutput: Swift.Sendable {
     }
 }
 
+public struct GetMetricDataQueryDefinitionInput: Swift.Sendable {
+    /// The ID of the metric data query definition to retrieve.
+    /// This member is required.
+    public var id: Swift.String?
+
+    public init(
+        id: Swift.String? = nil
+    ) {
+        self.id = id
+    }
+}
+
+extension CloudWatchClientTypes {
+
+    public enum QueryType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case metricMath
+        case promql
+        case sql
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [QueryType] {
+            return [
+                .metricMath,
+                .promql,
+                .sql
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .metricMath: return "METRIC_MATH"
+            case .promql: return "PROMQL"
+            case .sql: return "SQL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct GetMetricDataQueryDefinitionOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the metric data query definition.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The date and time when you created the metric data query definition.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The query expression.
+    /// This member is required.
+    public var expression: Swift.String?
+    /// The ID of the metric data query definition.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The path of the metric data query definition.
+    /// This member is required.
+    public var path: Swift.String?
+    /// The language of the expression. Valid values are the following:
+    ///
+    /// * PROMQL – A PromQL query.
+    ///
+    /// * SQL – A CloudWatch Metrics Insights query.
+    ///
+    /// * METRIC_MATH – A metric math expression.
+    /// This member is required.
+    public var type: CloudWatchClientTypes.QueryType?
+    /// The date and time when you last updated the metric data query definition.
+    /// This member is required.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        arn: Swift.String? = nil,
+        createdAt: Foundation.Date? = nil,
+        expression: Swift.String? = nil,
+        id: Swift.String? = nil,
+        path: Swift.String? = nil,
+        type: CloudWatchClientTypes.QueryType? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.arn = arn
+        self.createdAt = createdAt
+        self.expression = expression
+        self.id = id
+        self.path = path
+        self.type = type
+        self.updatedAt = updatedAt
+    }
+}
+
 public struct GetMetricStatisticsInput: Swift.Sendable {
     /// The dimensions. If the metric contains multiple dimensions, you must include a value for each dimension. CloudWatch treats each unique combination of dimensions as a separate metric. If a specific combination of dimensions was not published, you can't retrieve statistics for it. You must specify the same dimensions that were used when the metrics were created. For an example, see [Dimension Combinations](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_concepts.html#dimension-combinations) in the Amazon CloudWatch User Guide. For more information about specifying dimensions, see [Publishing Metrics](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/publishingMetrics.html) in the Amazon CloudWatch User Guide.
     public var dimensions: [CloudWatchClientTypes.Dimension]?
@@ -3799,6 +3908,8 @@ extension CloudWatchClientTypes {
 public struct GetOTelEnrichmentOutput: Swift.Sendable {
     /// The date and time that enrichment started for the account. This parameter is omitted when enrichment is stopped.
     public var createdAt: Foundation.Date?
+    /// Specifies whether enriched metrics include resource tag labels for the account. This parameter is omitted when enrichment is stopped.
+    public var enableTagEnrichment: Swift.Bool?
     /// The metric namespaces, and the metric names, that are left unenriched. This parameter is omitted when enrichment is stopped, and when enrichment is running with no exclude filters, which means that nothing is excluded.
     public var excludeFilters: [CloudWatchClientTypes.OTelEnrichmentMetricSelector]?
     /// The metric namespaces, and the metric names, that are enriched. This parameter is omitted when enrichment is stopped, and when enrichment is running with no include filters, which means that every supported namespace is in scope.
@@ -3811,12 +3922,14 @@ public struct GetOTelEnrichmentOutput: Swift.Sendable {
 
     public init(
         createdAt: Foundation.Date? = nil,
+        enableTagEnrichment: Swift.Bool? = nil,
         excludeFilters: [CloudWatchClientTypes.OTelEnrichmentMetricSelector]? = nil,
         includeFilters: [CloudWatchClientTypes.OTelEnrichmentMetricSelector]? = nil,
         status: CloudWatchClientTypes.OTelEnrichmentStatus? = nil,
         updatedAt: Foundation.Date? = nil
     ) {
         self.createdAt = createdAt
+        self.enableTagEnrichment = enableTagEnrichment
         self.excludeFilters = excludeFilters
         self.includeFilters = includeFilters
         self.status = status
@@ -3997,6 +4110,73 @@ public struct ListManagedInsightRulesOutput: Swift.Sendable {
     }
 }
 
+public struct ListMetricDataQueryDefinitionsInput: Swift.Sendable {
+    /// The maximum number of metric data query definitions to return in one call. The default is 100.
+    public var maxResults: Swift.Int?
+    /// The token returned by a previous call to indicate where to continue retrieving results.
+    public var nextToken: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension CloudWatchClientTypes {
+
+    /// Summary information about a metric data query definition. To get the expression, call GetMetricDataQueryDefinition.
+    public struct MetricDataQueryDefinitionSummary: Swift.Sendable {
+        /// The ID of the metric data query definition.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The path of the metric data query definition.
+        /// This member is required.
+        public var path: Swift.String?
+        /// The language of the expression. Valid values are the following:
+        ///
+        /// * PROMQL – A PromQL query.
+        ///
+        /// * SQL – A CloudWatch Metrics Insights query.
+        ///
+        /// * METRIC_MATH – A metric math expression.
+        /// This member is required.
+        public var type: CloudWatchClientTypes.QueryType?
+        /// The date and time when you last updated the metric data query definition.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            id: Swift.String? = nil,
+            path: Swift.String? = nil,
+            type: CloudWatchClientTypes.QueryType? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.id = id
+            self.path = path
+            self.type = type
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+public struct ListMetricDataQueryDefinitionsOutput: Swift.Sendable {
+    /// A list of metric data query definition summaries.
+    /// This member is required.
+    public var items: [CloudWatchClientTypes.MetricDataQueryDefinitionSummary]?
+    /// The token to use when requesting the next set of results. If this field is absent, there are no more results to retrieve.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [CloudWatchClientTypes.MetricDataQueryDefinitionSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.items = items
+        self.nextToken = nextToken
+    }
+}
+
 extension CloudWatchClientTypes {
 
     public enum RecentlyActive: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
@@ -4036,7 +4216,7 @@ public struct ListMetricsInput: Swift.Sendable {
     public var nextToken: Swift.String?
     /// When you use this operation in a monitoring account, use this field to return metrics only from one source account. To do so, specify that source account ID in this field, and also specify true for IncludeLinkedAccounts.
     public var owningAccount: Swift.String?
-    /// To filter the results to show only metrics that have had data points published in the past three hours, specify this parameter with a value of PT3H. This is the only valid value for this parameter. The results that are returned are an approximation of the value you specify. There is a low probability that the returned results include metrics with last published data as much as 50 minutes more than the specified time interval.
+    /// To filter the results to show only metrics that have had data points published in the past three hours, specify this parameter with a value of PT3H. This is the only valid value for this parameter. The results that are returned are an approximation of the value you specify. There is a low probability that the returned results include metrics with last published data as much as 50 minutes more than the specified time interval. A namespace can contain many metrics that published data in the past two weeks but not in the past three hours. In this case, a page of results can contain few or no metrics and still include a NextToken. You need to continue making calls with the returned NextToken until no token is returned. If you need a continuous feed of active metrics across namespaces, use metric streams. For more information, see [Use metric streams](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Metric-Streams.html).
     public var recentlyActive: CloudWatchClientTypes.RecentlyActive?
 
     public init(
@@ -4942,6 +5122,92 @@ public struct PutMetricDataInput: Swift.Sendable {
     }
 }
 
+public struct PutMetricDataQueryDefinitionInput: Swift.Sendable {
+    /// The query expression, in the language that Type specifies. CloudWatch doesn't validate or run the expression when you save it.
+    /// This member is required.
+    public var expression: Swift.String?
+    /// The ID of the metric data query definition to update. Omit this parameter to create a definition. CloudWatch then generates the ID and returns it in the response.
+    public var id: Swift.String?
+    /// The name of the metric data query definition. Use slashes (/) to organize definitions into folders, for example team/web/latency. The path must meet the following requirements:
+    ///
+    /// * It must be unique in your account and Region.
+    ///
+    /// * It can't start or end with a slash.
+    ///
+    /// * It can't contain an empty folder name (//).
+    ///
+    /// * It can be at most 1,015 bytes when encoded as UTF-8.
+    /// This member is required.
+    public var path: Swift.String?
+    /// A list of key-value pairs to associate with the metric data query definition. You can use tags to categorize definitions and to control access to them. Tags are applied only when the request creates a definition, that is, when you omit Id. To change the tags of an existing definition, use TagResource and UntagResource.
+    public var tags: [CloudWatchClientTypes.Tag]?
+    /// The language of the expression. Valid values are the following:
+    ///
+    /// * PROMQL – A PromQL query.
+    ///
+    /// * SQL – A CloudWatch Metrics Insights query.
+    ///
+    /// * METRIC_MATH – A metric math expression.
+    /// This member is required.
+    public var type: CloudWatchClientTypes.QueryType?
+
+    public init(
+        expression: Swift.String? = nil,
+        id: Swift.String? = nil,
+        path: Swift.String? = nil,
+        tags: [CloudWatchClientTypes.Tag]? = nil,
+        type: CloudWatchClientTypes.QueryType? = nil
+    ) {
+        self.expression = expression
+        self.id = id
+        self.path = path
+        self.tags = tags
+        self.type = type
+    }
+}
+
+public struct PutMetricDataQueryDefinitionOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the metric data query definition.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The date and time when you created the metric data query definition.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The query expression.
+    /// This member is required.
+    public var expression: Swift.String?
+    /// The ID of the metric data query definition.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The path of the metric data query definition.
+    /// This member is required.
+    public var path: Swift.String?
+    /// The language of the expression.
+    /// This member is required.
+    public var type: CloudWatchClientTypes.QueryType?
+    /// The date and time when you last updated the metric data query definition.
+    /// This member is required.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        arn: Swift.String? = nil,
+        createdAt: Foundation.Date? = nil,
+        expression: Swift.String? = nil,
+        id: Swift.String? = nil,
+        path: Swift.String? = nil,
+        type: CloudWatchClientTypes.QueryType? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.arn = arn
+        self.createdAt = createdAt
+        self.expression = expression
+        self.id = id
+        self.path = path
+        self.type = type
+        self.updatedAt = updatedAt
+    }
+}
+
 public struct PutMetricStreamInput: Swift.Sendable {
     /// If you specify this parameter, the stream sends metrics from all metric namespaces except for the namespaces that you specify here. You cannot include ExcludeFilters and IncludeFilters in the same operation.
     public var excludeFilters: [CloudWatchClientTypes.MetricStreamFilter]?
@@ -5095,15 +5361,19 @@ public struct ValidationException: ClientRuntime.ModeledError, ClientRuntime.Ser
 }
 
 public struct StartOTelEnrichmentInput: Swift.Sendable {
+    /// Specifies whether enriched metrics include resource tag labels. If true, enriched metrics include resource tag labels. If false, they include resource ARN labels but no resource tag labels. If you omit this parameter, the default is true. When EnableTagEnrichment is true, enriched metrics that carry resource tag labels are charged at the OTel enrichment rate. For more information, see [Amazon CloudWatch Pricing](https://aws.amazon.com/cloudwatch/pricing/).
+    public var enableTagEnrichment: Swift.Bool?
     /// The metric namespaces, and the metric names, to leave unenriched. If this parameter is omitted, nothing is excluded. Amazon CloudWatch applies ExcludeFilters after IncludeFilters, so a metric that both parameters match is not enriched. A maximum of 100 filters is allowed across IncludeFilters and ExcludeFilters combined.
     public var excludeFilters: [CloudWatchClientTypes.OTelEnrichmentMetricSelector]?
     /// The metric namespaces, and the metric names, to enrich. If this parameter is omitted, every namespace that Amazon CloudWatch supports for enrichment is in scope. A maximum of 100 filters is allowed across IncludeFilters and ExcludeFilters combined.
     public var includeFilters: [CloudWatchClientTypes.OTelEnrichmentMetricSelector]?
 
     public init(
+        enableTagEnrichment: Swift.Bool? = nil,
         excludeFilters: [CloudWatchClientTypes.OTelEnrichmentMetricSelector]? = nil,
         includeFilters: [CloudWatchClientTypes.OTelEnrichmentMetricSelector]? = nil
     ) {
+        self.enableTagEnrichment = enableTagEnrichment
         self.excludeFilters = excludeFilters
         self.includeFilters = includeFilters
     }
@@ -5112,6 +5382,8 @@ public struct StartOTelEnrichmentInput: Swift.Sendable {
 public struct StartOTelEnrichmentOutput: Swift.Sendable {
     /// The date and time that enrichment started for the account.
     public var createdAt: Foundation.Date?
+    /// Specifies whether enriched metrics include resource tag labels for the account.
+    public var enableTagEnrichment: Swift.Bool?
     /// The exclude filters that are stored for the account.
     public var excludeFilters: [CloudWatchClientTypes.OTelEnrichmentMetricSelector]?
     /// The include filters that are stored for the account.
@@ -5121,11 +5393,13 @@ public struct StartOTelEnrichmentOutput: Swift.Sendable {
 
     public init(
         createdAt: Foundation.Date? = nil,
+        enableTagEnrichment: Swift.Bool? = nil,
         excludeFilters: [CloudWatchClientTypes.OTelEnrichmentMetricSelector]? = nil,
         includeFilters: [CloudWatchClientTypes.OTelEnrichmentMetricSelector]? = nil,
         updatedAt: Foundation.Date? = nil
     ) {
         self.createdAt = createdAt
+        self.enableTagEnrichment = enableTagEnrichment
         self.excludeFilters = excludeFilters
         self.includeFilters = includeFilters
         self.updatedAt = updatedAt
@@ -5204,15 +5478,19 @@ public struct UntagResourceOutput: Swift.Sendable {
 }
 
 public struct UpdateOTelEnrichmentInput: Swift.Sendable {
+    /// Specifies whether enriched metrics include resource tag labels. If true, enriched metrics include resource tag labels. If false, they include resource ARN labels but no resource tag labels. If you omit this parameter, the stored value is not changed. The operation also replaces the stored filters, so to change only this setting, specify the current IncludeFilters and ExcludeFilters in the same request. When EnableTagEnrichment is true, enriched metrics that carry resource tag labels are charged at the OTel enrichment rate. For more information, see [Amazon CloudWatch Pricing](https://aws.amazon.com/cloudwatch/pricing/).
+    public var enableTagEnrichment: Swift.Bool?
     /// The metric namespaces, and the metric names, to leave unenriched. If this parameter is omitted, nothing is excluded. Amazon CloudWatch applies ExcludeFilters after IncludeFilters, so a metric that both parameters match is not enriched. A maximum of 100 filters is allowed across IncludeFilters and ExcludeFilters combined.
     public var excludeFilters: [CloudWatchClientTypes.OTelEnrichmentMetricSelector]?
     /// The metric namespaces, and the metric names, to enrich. If this parameter is omitted, every namespace that Amazon CloudWatch supports for enrichment is in scope. A maximum of 100 filters is allowed across IncludeFilters and ExcludeFilters combined.
     public var includeFilters: [CloudWatchClientTypes.OTelEnrichmentMetricSelector]?
 
     public init(
+        enableTagEnrichment: Swift.Bool? = nil,
         excludeFilters: [CloudWatchClientTypes.OTelEnrichmentMetricSelector]? = nil,
         includeFilters: [CloudWatchClientTypes.OTelEnrichmentMetricSelector]? = nil
     ) {
+        self.enableTagEnrichment = enableTagEnrichment
         self.excludeFilters = excludeFilters
         self.includeFilters = includeFilters
     }
@@ -5221,6 +5499,8 @@ public struct UpdateOTelEnrichmentInput: Swift.Sendable {
 public struct UpdateOTelEnrichmentOutput: Swift.Sendable {
     /// The date and time that enrichment started for the account.
     public var createdAt: Foundation.Date?
+    /// Specifies whether enriched metrics include resource tag labels for the account after the update. If the request omits EnableTagEnrichment, this is the value that was already stored.
+    public var enableTagEnrichment: Swift.Bool?
     /// The exclude filters that are stored for the account after the replacement. This parameter is omitted when the request cleared the exclude filters, which means that nothing is excluded.
     public var excludeFilters: [CloudWatchClientTypes.OTelEnrichmentMetricSelector]?
     /// The include filters that are stored for the account after the replacement. This parameter is omitted when the request cleared the include filters, which means that every supported namespace is in scope.
@@ -5230,11 +5510,13 @@ public struct UpdateOTelEnrichmentOutput: Swift.Sendable {
 
     public init(
         createdAt: Foundation.Date? = nil,
+        enableTagEnrichment: Swift.Bool? = nil,
         excludeFilters: [CloudWatchClientTypes.OTelEnrichmentMetricSelector]? = nil,
         includeFilters: [CloudWatchClientTypes.OTelEnrichmentMetricSelector]? = nil,
         updatedAt: Foundation.Date? = nil
     ) {
         self.createdAt = createdAt
+        self.enableTagEnrichment = enableTagEnrichment
         self.excludeFilters = excludeFilters
         self.includeFilters = includeFilters
         self.updatedAt = updatedAt

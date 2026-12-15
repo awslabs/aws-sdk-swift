@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.dataexchange#DataExchange",
+    "modelPath": "codegen/sdk-codegen/aws-models/dataexchange.json"
+}

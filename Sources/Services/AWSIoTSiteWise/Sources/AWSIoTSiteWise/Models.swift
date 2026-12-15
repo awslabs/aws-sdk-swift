@@ -657,6 +657,55 @@ extension IoTSiteWiseClientTypes {
 
 extension IoTSiteWiseClientTypes {
 
+    /// Configures how long artifacts from failed pipeline executions are retained.
+    public struct ArtifactsPersistenceConfiguration: Swift.Sendable {
+        /// The number of hours to retain artifacts from a failed pipeline execution. Specify 0 to delete artifacts when the execution fails.
+        /// This member is required.
+        public var failedExecutionRetentionInHours: Swift.Int?
+
+        public init(
+            failedExecutionRetentionInHours: Swift.Int? = nil
+        ) {
+            self.failedExecutionRetentionInHours = failedExecutionRetentionInHours
+        }
+    }
+}
+
+extension IoTSiteWiseClientTypes {
+
+    /// The status of a pipeline execution's retained artifacts.
+    public enum ArtifactsPersistenceStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case available
+        case deleted
+        case deleting
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ArtifactsPersistenceStatus] {
+            return [
+                .available,
+                .deleted,
+                .deleting
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .available: return "AVAILABLE"
+            case .deleted: return "DELETED"
+            case .deleting: return "DELETING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension IoTSiteWiseClientTypes {
+
     /// A filter used to match data bindings based on a specific asset. This filter identifies all computation models referencing a particular asset in their data bindings.
     public struct AssetBindingValueFilter: Swift.Sendable {
         /// The ID of the asset to filter data bindings by. Only data bindings referencing this specific asset are matched.
@@ -5736,6 +5785,8 @@ public struct CreateDatasetExportJobInput: Swift.Sendable {
     /// The processing input source.
     /// This member is required.
     public var input: IoTSiteWiseClientTypes.ProcessingInput?
+    /// An optional name for the export job. When omitted, one will be created based on type of job and start time.
+    public var jobName: Swift.String?
     /// The name of the workspace in which to create the dataset export job.
     /// This member is required.
     public var workspaceName: Swift.String?
@@ -5745,12 +5796,14 @@ public struct CreateDatasetExportJobInput: Swift.Sendable {
         destinationS3Uri: Swift.String? = nil,
         errorReportLocation: IoTSiteWiseClientTypes.ExportErrorReportLocation? = nil,
         input: IoTSiteWiseClientTypes.ProcessingInput? = nil,
+        jobName: Swift.String? = nil,
         workspaceName: Swift.String? = nil
     ) {
         self.clientToken = clientToken
         self.destinationS3Uri = destinationS3Uri
         self.errorReportLocation = errorReportLocation
         self.input = input
+        self.jobName = jobName
         self.workspaceName = workspaceName
     }
 }
@@ -6087,6 +6140,8 @@ extension IoTSiteWiseClientTypes.ComputeNode: Swift.CustomDebugStringConvertible
 
 /// Request structure for CreatePipeline operation.
 public struct CreatePipelineInput: Swift.Sendable {
+    /// Configures how long artifacts from failed executions of this pipeline are retained. If omitted, failed execution artifacts are not retained.
+    public var artifactsPersistenceConfiguration: IoTSiteWiseClientTypes.ArtifactsPersistenceConfiguration?
     /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. If you retry a request that completed successfully using the same client token, the server returns the cached result from the original successful request without performing the operation again.
     public var clientToken: Swift.String?
     /// The list of compute nodes that form the pipeline DAG. Each compute node references a task and can declare dependencies on other nodes.
@@ -6106,6 +6161,7 @@ public struct CreatePipelineInput: Swift.Sendable {
     public var workspaceName: Swift.String?
 
     public init(
+        artifactsPersistenceConfiguration: IoTSiteWiseClientTypes.ArtifactsPersistenceConfiguration? = nil,
         clientToken: Swift.String? = nil,
         computations: [IoTSiteWiseClientTypes.ComputeNode]? = nil,
         description: Swift.String? = nil,
@@ -6114,6 +6170,7 @@ public struct CreatePipelineInput: Swift.Sendable {
         tags: [Swift.String: Swift.String]? = nil,
         workspaceName: Swift.String? = nil
     ) {
+        self.artifactsPersistenceConfiguration = artifactsPersistenceConfiguration
         self.clientToken = clientToken
         self.computations = computations
         self.description = description
@@ -6126,7 +6183,7 @@ public struct CreatePipelineInput: Swift.Sendable {
 
 extension CreatePipelineInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CreatePipelineInput(clientToken: \(Swift.String(describing: clientToken)), computations: \(Swift.String(describing: computations)), description: \(Swift.String(describing: description)), pipelineName: \(Swift.String(describing: pipelineName)), tags: \(Swift.String(describing: tags)), workspaceName: \(Swift.String(describing: workspaceName)), environmentVariables: \"CONTENT_REDACTED\")"}
+        "CreatePipelineInput(artifactsPersistenceConfiguration: \(Swift.String(describing: artifactsPersistenceConfiguration)), clientToken: \(Swift.String(describing: clientToken)), computations: \(Swift.String(describing: computations)), description: \(Swift.String(describing: description)), pipelineName: \(Swift.String(describing: pipelineName)), tags: \(Swift.String(describing: tags)), workspaceName: \(Swift.String(describing: workspaceName)), environmentVariables: \"CONTENT_REDACTED\")"}
 }
 
 extension IoTSiteWiseClientTypes {
@@ -7502,6 +7559,42 @@ public struct DeletePipelineOutput: Swift.Sendable {
         status: IoTSiteWiseClientTypes.ResourceStatus? = nil
     ) {
         self.status = status
+    }
+}
+
+/// Request structure for DeletePipelineExecutionArtifacts operation.
+public struct DeletePipelineExecutionArtifactsInput: Swift.Sendable {
+    /// The unique identifier of the failed pipeline execution whose retained artifacts to delete.
+    /// This member is required.
+    public var pipelineExecutionId: Swift.String?
+    /// The name of the pipeline.
+    /// This member is required.
+    public var pipelineName: Swift.String?
+    /// The name of the workspace.
+    /// This member is required.
+    public var workspaceName: Swift.String?
+
+    public init(
+        pipelineExecutionId: Swift.String? = nil,
+        pipelineName: Swift.String? = nil,
+        workspaceName: Swift.String? = nil
+    ) {
+        self.pipelineExecutionId = pipelineExecutionId
+        self.pipelineName = pipelineName
+        self.workspaceName = workspaceName
+    }
+}
+
+/// Response structure for DeletePipelineExecutionArtifacts operation.
+public struct DeletePipelineExecutionArtifactsOutput: Swift.Sendable {
+    /// The deletion status of the pipeline execution's retained artifacts. Can only be DELETING or DELETED.
+    /// This member is required.
+    public var artifactsPersistenceStatus: IoTSiteWiseClientTypes.ArtifactsPersistenceStatus?
+
+    public init(
+        artifactsPersistenceStatus: IoTSiteWiseClientTypes.ArtifactsPersistenceStatus? = nil
+    ) {
+        self.artifactsPersistenceStatus = artifactsPersistenceStatus
     }
 }
 
@@ -8893,6 +8986,8 @@ public struct DescribeDatasetExportJobOutput: Swift.Sendable {
     /// The unique identifier for the dataset export job.
     /// This member is required.
     public var jobId: Swift.String?
+    /// The name of the dataset export job.
+    public var jobName: Swift.String?
     /// The timestamp when the job started processing.
     /// This member is required.
     public var startedAt: Foundation.Date?
@@ -8909,6 +9004,7 @@ public struct DescribeDatasetExportJobOutput: Swift.Sendable {
         errorReportLocation: IoTSiteWiseClientTypes.ExportErrorReportLocation? = nil,
         input: IoTSiteWiseClientTypes.ProcessingInput? = nil,
         jobId: Swift.String? = nil,
+        jobName: Swift.String? = nil,
         startedAt: Foundation.Date? = nil,
         status: IoTSiteWiseClientTypes.DatasetExportJobStatus? = nil,
         workspaceName: Swift.String? = nil
@@ -8918,6 +9014,7 @@ public struct DescribeDatasetExportJobOutput: Swift.Sendable {
         self.errorReportLocation = errorReportLocation
         self.input = input
         self.jobId = jobId
+        self.jobName = jobName
         self.startedAt = startedAt
         self.status = status
         self.workspaceName = workspaceName
@@ -9527,6 +9624,8 @@ public struct DescribePipelineInput: Swift.Sendable {
 
 /// Response structure for DescribePipeline operation.
 public struct DescribePipelineOutput: Swift.Sendable {
+    /// The configured retention period for artifacts from failed executions. This field is omitted if the configuration was not set on the pipeline.
+    public var artifactsPersistenceConfiguration: IoTSiteWiseClientTypes.ArtifactsPersistenceConfiguration?
     /// The list of compute nodes that form the pipeline DAG.
     /// This member is required.
     public var computations: [IoTSiteWiseClientTypes.ComputeNode]?
@@ -9557,6 +9656,7 @@ public struct DescribePipelineOutput: Swift.Sendable {
     public var workspaceName: Swift.String?
 
     public init(
+        artifactsPersistenceConfiguration: IoTSiteWiseClientTypes.ArtifactsPersistenceConfiguration? = nil,
         computations: [IoTSiteWiseClientTypes.ComputeNode]? = nil,
         createdAt: Foundation.Date? = nil,
         description: Swift.String? = nil,
@@ -9568,6 +9668,7 @@ public struct DescribePipelineOutput: Swift.Sendable {
         version: Swift.String? = nil,
         workspaceName: Swift.String? = nil
     ) {
+        self.artifactsPersistenceConfiguration = artifactsPersistenceConfiguration
         self.computations = computations
         self.createdAt = createdAt
         self.description = description
@@ -9583,7 +9684,7 @@ public struct DescribePipelineOutput: Swift.Sendable {
 
 extension DescribePipelineOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "DescribePipelineOutput(computations: \(Swift.String(describing: computations)), createdAt: \(Swift.String(describing: createdAt)), description: \(Swift.String(describing: description)), pipelineArn: \(Swift.String(describing: pipelineArn)), pipelineName: \(Swift.String(describing: pipelineName)), status: \(Swift.String(describing: status)), updatedAt: \(Swift.String(describing: updatedAt)), version: \(Swift.String(describing: version)), workspaceName: \(Swift.String(describing: workspaceName)), environmentVariables: \"CONTENT_REDACTED\")"}
+        "DescribePipelineOutput(artifactsPersistenceConfiguration: \(Swift.String(describing: artifactsPersistenceConfiguration)), computations: \(Swift.String(describing: computations)), createdAt: \(Swift.String(describing: createdAt)), description: \(Swift.String(describing: description)), pipelineArn: \(Swift.String(describing: pipelineArn)), pipelineName: \(Swift.String(describing: pipelineName)), status: \(Swift.String(describing: status)), updatedAt: \(Swift.String(describing: updatedAt)), version: \(Swift.String(describing: version)), workspaceName: \(Swift.String(describing: workspaceName)), environmentVariables: \"CONTENT_REDACTED\")"}
 }
 
 /// Request structure for DescribePipelineExecution operation.
@@ -9798,6 +9899,8 @@ extension IoTSiteWiseClientTypes {
 
     /// Contains detailed execution information for a compute node within a pipeline execution.
     public struct ComputeNodeExecutionDetails: Swift.Sendable {
+        /// The attempt number for this compute node execution. The first attempt is 1, and the value increases each time the compute node is re-driven.
+        public var attemptNumber: Swift.Int?
         /// The name of the compute node.
         /// This member is required.
         public var computeNodeName: Swift.String?
@@ -9826,6 +9929,7 @@ extension IoTSiteWiseClientTypes {
         public var taskVersion: Swift.String?
 
         public init(
+            attemptNumber: Swift.Int? = nil,
             computeNodeName: Swift.String? = nil,
             dependsOn: [Swift.String]? = nil,
             endTime: Foundation.Date? = nil,
@@ -9837,6 +9941,7 @@ extension IoTSiteWiseClientTypes {
             taskName: Swift.String? = nil,
             taskVersion: Swift.String? = nil
         ) {
+            self.attemptNumber = attemptNumber
             self.computeNodeName = computeNodeName
             self.dependsOn = dependsOn
             self.endTime = endTime
@@ -9853,7 +9958,7 @@ extension IoTSiteWiseClientTypes {
 
 extension IoTSiteWiseClientTypes.ComputeNodeExecutionDetails: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "ComputeNodeExecutionDetails(computeNodeName: \(Swift.String(describing: computeNodeName)), dependsOn: \(Swift.String(describing: dependsOn)), endTime: \(Swift.String(describing: endTime)), executionMounts: \(Swift.String(describing: executionMounts)), startTime: \(Swift.String(describing: startTime)), status: \(Swift.String(describing: status)), taskArn: \(Swift.String(describing: taskArn)), taskName: \(Swift.String(describing: taskName)), taskVersion: \(Swift.String(describing: taskVersion)), executionEnvironmentVariables: \"CONTENT_REDACTED\")"}
+        "ComputeNodeExecutionDetails(attemptNumber: \(Swift.String(describing: attemptNumber)), computeNodeName: \(Swift.String(describing: computeNodeName)), dependsOn: \(Swift.String(describing: dependsOn)), endTime: \(Swift.String(describing: endTime)), executionMounts: \(Swift.String(describing: executionMounts)), startTime: \(Swift.String(describing: startTime)), status: \(Swift.String(describing: status)), taskArn: \(Swift.String(describing: taskArn)), taskName: \(Swift.String(describing: taskName)), taskVersion: \(Swift.String(describing: taskVersion)), executionEnvironmentVariables: \"CONTENT_REDACTED\")"}
 }
 
 extension IoTSiteWiseClientTypes {
@@ -9979,6 +10084,12 @@ extension IoTSiteWiseClientTypes {
 
 /// Response structure for DescribePipelineExecution operation.
 public struct DescribePipelineExecutionOutput: Swift.Sendable {
+    /// The effective artifacts persistence configuration captured when this execution was started. This value is unaffected by subsequent updates to the pipeline.
+    public var artifactsPersistenceConfiguration: IoTSiteWiseClientTypes.ArtifactsPersistenceConfiguration?
+    /// The timestamp when the pipeline execution's retained artifacts expire. This field is present after an expiration time has been assigned to the execution.
+    public var artifactsPersistenceExpiresAt: Foundation.Date?
+    /// The current status of the pipeline execution's retained artifacts. Use this value to monitor deletion after calling DeletePipelineExecutionArtifacts. This field is absent for executions that do not participate in retained-artifact lifecycle management.
+    public var artifactsPersistenceStatus: IoTSiteWiseClientTypes.ArtifactsPersistenceStatus?
     /// A list of compute node execution details within this pipeline execution.
     /// This member is required.
     public var computeNodeExecutionDetails: [IoTSiteWiseClientTypes.ComputeNodeExecutionDetails]?
@@ -10012,6 +10123,9 @@ public struct DescribePipelineExecutionOutput: Swift.Sendable {
     public var workspaceName: Swift.String?
 
     public init(
+        artifactsPersistenceConfiguration: IoTSiteWiseClientTypes.ArtifactsPersistenceConfiguration? = nil,
+        artifactsPersistenceExpiresAt: Foundation.Date? = nil,
+        artifactsPersistenceStatus: IoTSiteWiseClientTypes.ArtifactsPersistenceStatus? = nil,
         computeNodeExecutionDetails: [IoTSiteWiseClientTypes.ComputeNodeExecutionDetails]? = nil,
         endTime: Foundation.Date? = nil,
         executionPriority: Swift.Int? = nil,
@@ -10025,6 +10139,9 @@ public struct DescribePipelineExecutionOutput: Swift.Sendable {
         status: IoTSiteWiseClientTypes.PipelineExecutionStatus? = nil,
         workspaceName: Swift.String? = nil
     ) {
+        self.artifactsPersistenceConfiguration = artifactsPersistenceConfiguration
+        self.artifactsPersistenceExpiresAt = artifactsPersistenceExpiresAt
+        self.artifactsPersistenceStatus = artifactsPersistenceStatus
         self.computeNodeExecutionDetails = computeNodeExecutionDetails
         self.endTime = endTime
         self.executionPriority = executionPriority
@@ -10042,7 +10159,7 @@ public struct DescribePipelineExecutionOutput: Swift.Sendable {
 
 extension DescribePipelineExecutionOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "DescribePipelineExecutionOutput(computeNodeExecutionDetails: \(Swift.String(describing: computeNodeExecutionDetails)), endTime: \(Swift.String(describing: endTime)), executionPriority: \(Swift.String(describing: executionPriority)), nextToken: \(Swift.String(describing: nextToken)), pipelineExecutionId: \(Swift.String(describing: pipelineExecutionId)), pipelineName: \(Swift.String(describing: pipelineName)), pipelineVersion: \(Swift.String(describing: pipelineVersion)), requestMountOverrides: \(Swift.String(describing: requestMountOverrides)), startTime: \(Swift.String(describing: startTime)), status: \(Swift.String(describing: status)), workspaceName: \(Swift.String(describing: workspaceName)), requestEnvironmentVariables: \"CONTENT_REDACTED\")"}
+        "DescribePipelineExecutionOutput(artifactsPersistenceConfiguration: \(Swift.String(describing: artifactsPersistenceConfiguration)), artifactsPersistenceExpiresAt: \(Swift.String(describing: artifactsPersistenceExpiresAt)), artifactsPersistenceStatus: \(Swift.String(describing: artifactsPersistenceStatus)), computeNodeExecutionDetails: \(Swift.String(describing: computeNodeExecutionDetails)), endTime: \(Swift.String(describing: endTime)), executionPriority: \(Swift.String(describing: executionPriority)), nextToken: \(Swift.String(describing: nextToken)), pipelineExecutionId: \(Swift.String(describing: pipelineExecutionId)), pipelineName: \(Swift.String(describing: pipelineName)), pipelineVersion: \(Swift.String(describing: pipelineVersion)), requestMountOverrides: \(Swift.String(describing: requestMountOverrides)), startTime: \(Swift.String(describing: startTime)), status: \(Swift.String(describing: status)), workspaceName: \(Swift.String(describing: workspaceName)), requestEnvironmentVariables: \"CONTENT_REDACTED\")"}
 }
 
 public struct DescribePortalInput: Swift.Sendable {
@@ -13371,6 +13488,8 @@ extension IoTSiteWiseClientTypes {
         /// The unique identifier for the dataset export job.
         /// This member is required.
         public var jobId: Swift.String?
+        /// The name of the dataset export job.
+        public var jobName: Swift.String?
         /// The timestamp when the job started processing.
         /// This member is required.
         public var startedAt: Foundation.Date?
@@ -13382,12 +13501,14 @@ extension IoTSiteWiseClientTypes {
             completedAt: Foundation.Date? = nil,
             destinationS3Uri: Swift.String? = nil,
             jobId: Swift.String? = nil,
+            jobName: Swift.String? = nil,
             startedAt: Foundation.Date? = nil,
             status: IoTSiteWiseClientTypes.DatasetExportJobStatus? = nil
         ) {
             self.completedAt = completedAt
             self.destinationS3Uri = destinationS3Uri
             self.jobId = jobId
+            self.jobName = jobName
             self.startedAt = startedAt
             self.status = status
         }
@@ -15007,10 +15128,61 @@ public struct PutStorageConfigurationOutput: Swift.Sendable {
     }
 }
 
+/// Request structure for RedrivePipelineExecution operation.
+public struct RedrivePipelineExecutionInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. If you retry a request that completed successfully using the same client token, the server returns the cached result from the original successful request without performing the operation again.
+    public var clientToken: Swift.String?
+    /// The names of the failed compute nodes to re-run. When omitted, every compute node that is FAILED at the time of the call is re-run.
+    public var computeNodeNames: [Swift.String]?
+    /// The unique identifier of the pipeline execution to re-drive.
+    /// This member is required.
+    public var pipelineExecutionId: Swift.String?
+    /// The name of the pipeline.
+    /// This member is required.
+    public var pipelineName: Swift.String?
+    /// The name of the workspace.
+    /// This member is required.
+    public var workspaceName: Swift.String?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        computeNodeNames: [Swift.String]? = nil,
+        pipelineExecutionId: Swift.String? = nil,
+        pipelineName: Swift.String? = nil,
+        workspaceName: Swift.String? = nil
+    ) {
+        self.clientToken = clientToken
+        self.computeNodeNames = computeNodeNames
+        self.pipelineExecutionId = pipelineExecutionId
+        self.pipelineName = pipelineName
+        self.workspaceName = workspaceName
+    }
+}
+
+/// Response structure for RedrivePipelineExecution operation.
+public struct RedrivePipelineExecutionOutput: Swift.Sendable {
+    /// The names of the compute nodes accepted for re-drive: the compute nodes that were FAILED at the time of the call.
+    /// This member is required.
+    public var computeNodeNames: [Swift.String]?
+    /// The unique identifier of the pipeline execution that was re-driven.
+    /// This member is required.
+    public var pipelineExecutionId: Swift.String?
+
+    public init(
+        computeNodeNames: [Swift.String]? = nil,
+        pipelineExecutionId: Swift.String? = nil
+    ) {
+        self.computeNodeNames = computeNodeNames
+        self.pipelineExecutionId = pipelineExecutionId
+    }
+}
+
 /// Request structure for StartPipelineExecution operation.
 public struct StartPipelineExecutionInput: Swift.Sendable {
     /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. If you retry a request that completed successfully using the same client token, the server returns the cached result from the original successful request without performing the operation again.
     public var clientToken: Swift.String?
+    /// Overrides the pipeline's artifacts persistence configuration for this execution. When omitted, the execution uses the configuration defined on the pipeline.
+    public var executionArtifactsPersistenceConfigurationOverrides: IoTSiteWiseClientTypes.ArtifactsPersistenceConfiguration?
     /// Runtime environment variable overrides for the execution. Includes global variables that apply to all compute nodes and computeNodes for per-node overrides. These take the highest priority in the environment variable hierarchy.
     public var executionEnvironmentVariableOverrides: IoTSiteWiseClientTypes.ExecutionEnvironmentVariables?
     /// Runtime mount overrides for the execution. Overrides are merged by mount name into each listed compute node's task-defined mounts: a matching name replaces the task-defined mount, a new name adds a mount, and task-defined mounts not referenced remain unchanged. Compute nodes not listed use their task-defined mounts as-is.
@@ -15026,6 +15198,7 @@ public struct StartPipelineExecutionInput: Swift.Sendable {
 
     public init(
         clientToken: Swift.String? = nil,
+        executionArtifactsPersistenceConfigurationOverrides: IoTSiteWiseClientTypes.ArtifactsPersistenceConfiguration? = nil,
         executionEnvironmentVariableOverrides: IoTSiteWiseClientTypes.ExecutionEnvironmentVariables? = nil,
         executionMountOverrides: IoTSiteWiseClientTypes.MountOverrides? = nil,
         executionPriority: Swift.Int? = nil,
@@ -15033,6 +15206,7 @@ public struct StartPipelineExecutionInput: Swift.Sendable {
         workspaceName: Swift.String? = nil
     ) {
         self.clientToken = clientToken
+        self.executionArtifactsPersistenceConfigurationOverrides = executionArtifactsPersistenceConfigurationOverrides
         self.executionEnvironmentVariableOverrides = executionEnvironmentVariableOverrides
         self.executionMountOverrides = executionMountOverrides
         self.executionPriority = executionPriority
@@ -15043,7 +15217,7 @@ public struct StartPipelineExecutionInput: Swift.Sendable {
 
 extension StartPipelineExecutionInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "StartPipelineExecutionInput(clientToken: \(Swift.String(describing: clientToken)), executionMountOverrides: \(Swift.String(describing: executionMountOverrides)), executionPriority: \(Swift.String(describing: executionPriority)), pipelineName: \(Swift.String(describing: pipelineName)), workspaceName: \(Swift.String(describing: workspaceName)), executionEnvironmentVariableOverrides: \"CONTENT_REDACTED\")"}
+        "StartPipelineExecutionInput(clientToken: \(Swift.String(describing: clientToken)), executionArtifactsPersistenceConfigurationOverrides: \(Swift.String(describing: executionArtifactsPersistenceConfigurationOverrides)), executionMountOverrides: \(Swift.String(describing: executionMountOverrides)), executionPriority: \(Swift.String(describing: executionPriority)), pipelineName: \(Swift.String(describing: pipelineName)), workspaceName: \(Swift.String(describing: workspaceName)), executionEnvironmentVariableOverrides: \"CONTENT_REDACTED\")"}
 }
 
 /// Response structure for StartPipelineExecution operation.
@@ -15724,6 +15898,8 @@ public struct UpdateGatewayCapabilityConfigurationOutput: Swift.Sendable {
 
 /// Request structure for UpdatePipeline operation.
 public struct UpdatePipelineInput: Swift.Sendable {
+    /// Updated configuration for retaining artifacts from failed executions. If omitted, the existing configuration is preserved.
+    public var artifactsPersistenceConfiguration: IoTSiteWiseClientTypes.ArtifactsPersistenceConfiguration?
     /// Updated list of compute nodes forming the pipeline DAG.
     public var computations: [IoTSiteWiseClientTypes.ComputeNode]?
     /// A new description for the pipeline.
@@ -15738,12 +15914,14 @@ public struct UpdatePipelineInput: Swift.Sendable {
     public var workspaceName: Swift.String?
 
     public init(
+        artifactsPersistenceConfiguration: IoTSiteWiseClientTypes.ArtifactsPersistenceConfiguration? = nil,
         computations: [IoTSiteWiseClientTypes.ComputeNode]? = nil,
         description: Swift.String? = nil,
         environmentVariables: [Swift.String: Swift.String]? = nil,
         pipelineName: Swift.String? = nil,
         workspaceName: Swift.String? = nil
     ) {
+        self.artifactsPersistenceConfiguration = artifactsPersistenceConfiguration
         self.computations = computations
         self.description = description
         self.environmentVariables = environmentVariables
@@ -15754,7 +15932,7 @@ public struct UpdatePipelineInput: Swift.Sendable {
 
 extension UpdatePipelineInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "UpdatePipelineInput(computations: \(Swift.String(describing: computations)), description: \(Swift.String(describing: description)), pipelineName: \(Swift.String(describing: pipelineName)), workspaceName: \(Swift.String(describing: workspaceName)), environmentVariables: \"CONTENT_REDACTED\")"}
+        "UpdatePipelineInput(artifactsPersistenceConfiguration: \(Swift.String(describing: artifactsPersistenceConfiguration)), computations: \(Swift.String(describing: computations)), description: \(Swift.String(describing: description)), pipelineName: \(Swift.String(describing: pipelineName)), workspaceName: \(Swift.String(describing: workspaceName)), environmentVariables: \"CONTENT_REDACTED\")"}
 }
 
 /// Response structure for UpdatePipeline operation.
@@ -16766,6 +16944,22 @@ extension DeletePipelineInput {
             return nil
         }
         return "/workspaces/\(workspaceName.urlPercentEncoding())/pipelines/\(pipelineName.urlPercentEncoding())"
+    }
+}
+
+extension DeletePipelineExecutionArtifactsInput {
+
+    static func urlPathProvider(_ value: DeletePipelineExecutionArtifactsInput) -> Swift.String? {
+        guard let workspaceName = value.workspaceName else {
+            return nil
+        }
+        guard let pipelineName = value.pipelineName else {
+            return nil
+        }
+        guard let pipelineExecutionId = value.pipelineExecutionId else {
+            return nil
+        }
+        return "/workspaces/\(workspaceName.urlPercentEncoding())/pipelines/\(pipelineName.urlPercentEncoding())/executions/\(pipelineExecutionId.urlPercentEncoding())/artifacts"
     }
 }
 
@@ -18851,6 +19045,22 @@ extension PutStorageConfigurationInput {
     }
 }
 
+extension RedrivePipelineExecutionInput {
+
+    static func urlPathProvider(_ value: RedrivePipelineExecutionInput) -> Swift.String? {
+        guard let workspaceName = value.workspaceName else {
+            return nil
+        }
+        guard let pipelineName = value.pipelineName else {
+            return nil
+        }
+        guard let pipelineExecutionId = value.pipelineExecutionId else {
+            return nil
+        }
+        return "/workspaces/\(workspaceName.urlPercentEncoding())/pipelines/\(pipelineName.urlPercentEncoding())/executions/\(pipelineExecutionId.urlPercentEncoding())/redrive"
+    }
+}
+
 extension StartPipelineExecutionInput {
 
     static func urlPathProvider(_ value: StartPipelineExecutionInput) -> Swift.String? {
@@ -19381,6 +19591,7 @@ extension CreateDatasetExportJobInput {
         try writer["destinationS3Uri"].write(value.destinationS3Uri)
         try writer["errorReportLocation"].write(value.errorReportLocation, with: IoTSiteWiseClientTypes.ExportErrorReportLocation.write(value:to:))
         try writer["input"].write(value.input, with: IoTSiteWiseClientTypes.ProcessingInput.write(value:to:))
+        try writer["jobName"].write(value.jobName)
     }
 }
 
@@ -19408,6 +19619,7 @@ extension CreatePipelineInput {
 
     static func write(value: CreatePipelineInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["artifactsPersistenceConfiguration"].write(value.artifactsPersistenceConfiguration, with: IoTSiteWiseClientTypes.ArtifactsPersistenceConfiguration.write(value:to:))
         try writer["clientToken"].write(value.clientToken)
         try writer["computations"].writeList(value.computations, memberWritingClosure: IoTSiteWiseClientTypes.ComputeNode.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["description"].write(value.description)
@@ -19605,11 +19817,21 @@ extension PutStorageConfigurationInput {
     }
 }
 
+extension RedrivePipelineExecutionInput {
+
+    static func write(value: RedrivePipelineExecutionInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["computeNodeNames"].writeList(value.computeNodeNames, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
 extension StartPipelineExecutionInput {
 
     static func write(value: StartPipelineExecutionInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["clientToken"].write(value.clientToken)
+        try writer["executionArtifactsPersistenceConfigurationOverrides"].write(value.executionArtifactsPersistenceConfigurationOverrides, with: IoTSiteWiseClientTypes.ArtifactsPersistenceConfiguration.write(value:to:))
         try writer["executionEnvironmentVariableOverrides"].write(value.executionEnvironmentVariableOverrides, with: IoTSiteWiseClientTypes.ExecutionEnvironmentVariables.write(value:to:))
         try writer["executionMountOverrides"].write(value.executionMountOverrides, with: IoTSiteWiseClientTypes.MountOverrides.write(value:to:))
         try writer["executionPriority"].write(value.executionPriority)
@@ -19762,6 +19984,7 @@ extension UpdatePipelineInput {
 
     static func write(value: UpdatePipelineInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["artifactsPersistenceConfiguration"].write(value.artifactsPersistenceConfiguration, with: IoTSiteWiseClientTypes.ArtifactsPersistenceConfiguration.write(value:to:))
         try writer["computations"].writeList(value.computations, memberWritingClosure: IoTSiteWiseClientTypes.ComputeNode.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["description"].write(value.description)
         try writer["environmentVariables"].writeMap(value.environmentVariables, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
@@ -20347,6 +20570,18 @@ extension DeletePipelineOutput {
     }
 }
 
+extension DeletePipelineExecutionArtifactsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeletePipelineExecutionArtifactsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DeletePipelineExecutionArtifactsOutput()
+        value.artifactsPersistenceStatus = try reader["artifactsPersistenceStatus"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
 extension DeletePortalOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeletePortalOutput {
@@ -20697,6 +20932,7 @@ extension DescribeDatasetExportJobOutput {
         value.errorReportLocation = try reader["errorReportLocation"].readIfPresent(with: IoTSiteWiseClientTypes.ExportErrorReportLocation.read(from:))
         value.input = try reader["input"].readIfPresent(with: IoTSiteWiseClientTypes.ProcessingInput.read(from:))
         value.jobId = try reader["jobId"].readIfPresent() ?? ""
+        value.jobName = try reader["jobName"].readIfPresent()
         value.startedAt = try reader["startedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
         value.workspaceName = try reader["workspaceName"].readIfPresent() ?? ""
@@ -20814,6 +21050,7 @@ extension DescribePipelineOutput {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let reader = responseReader
         var value = DescribePipelineOutput()
+        value.artifactsPersistenceConfiguration = try reader["artifactsPersistenceConfiguration"].readIfPresent(with: IoTSiteWiseClientTypes.ArtifactsPersistenceConfiguration.read(from:))
         value.computations = try reader["computations"].readListIfPresent(memberReadingClosure: IoTSiteWiseClientTypes.ComputeNode.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.description = try reader["description"].readIfPresent()
@@ -20835,6 +21072,9 @@ extension DescribePipelineExecutionOutput {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let reader = responseReader
         var value = DescribePipelineExecutionOutput()
+        value.artifactsPersistenceConfiguration = try reader["artifactsPersistenceConfiguration"].readIfPresent(with: IoTSiteWiseClientTypes.ArtifactsPersistenceConfiguration.read(from:))
+        value.artifactsPersistenceExpiresAt = try reader["artifactsPersistenceExpiresAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.artifactsPersistenceStatus = try reader["artifactsPersistenceStatus"].readIfPresent()
         value.computeNodeExecutionDetails = try reader["computeNodeExecutionDetails"].readListIfPresent(memberReadingClosure: IoTSiteWiseClientTypes.ComputeNodeExecutionDetails.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.executionPriority = try reader["executionPriority"].readIfPresent()
@@ -21669,6 +21909,19 @@ extension PutStorageConfigurationOutput {
         value.storageType = try reader["storageType"].readIfPresent() ?? .sdkUnknown("")
         value.warmTier = try reader["warmTier"].readIfPresent()
         value.warmTierRetentionPeriod = try reader["warmTierRetentionPeriod"].readIfPresent(with: IoTSiteWiseClientTypes.WarmTierRetentionPeriod.read(from:))
+        return value
+    }
+}
+
+extension RedrivePipelineExecutionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> RedrivePipelineExecutionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = RedrivePipelineExecutionOutput()
+        value.computeNodeNames = try reader["computeNodeNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.pipelineExecutionId = try reader["pipelineExecutionId"].readIfPresent() ?? ""
         return value
     }
 }
@@ -22670,6 +22923,26 @@ enum DeletePipelineOutputError {
             case "ConflictingOperationException": return try ConflictingOperationException.makeError(baseError: baseError)
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeletePipelineExecutionArtifactsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictingOperationException": return try ConflictingOperationException.makeError(baseError: baseError)
+            case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
+            case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "LimitExceededException": return try LimitExceededException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -24205,6 +24478,26 @@ enum PutStorageConfigurationOutputError {
     }
 }
 
+enum RedrivePipelineExecutionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictingOperationException": return try ConflictingOperationException.makeError(baseError: baseError)
+            case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
+            case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "LimitExceededException": return try LimitExceededException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum StartPipelineExecutionOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -24562,6 +24855,7 @@ enum UpdateTaskOutputError {
             case "ConflictingOperationException": return try ConflictingOperationException.makeError(baseError: baseError)
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "LimitExceededException": return try LimitExceededException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -24966,6 +25260,21 @@ extension IoTSiteWiseClientTypes.ApplicationSummary {
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
         value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.workspaceName = try reader["workspaceName"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension IoTSiteWiseClientTypes.ArtifactsPersistenceConfiguration {
+
+    static func write(value: IoTSiteWiseClientTypes.ArtifactsPersistenceConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["failedExecutionRetentionInHours"].write(value.failedExecutionRetentionInHours)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTSiteWiseClientTypes.ArtifactsPersistenceConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTSiteWiseClientTypes.ArtifactsPersistenceConfiguration()
+        value.failedExecutionRetentionInHours = try reader["failedExecutionRetentionInHours"].readIfPresent() ?? 0
         return value
     }
 }
@@ -25893,6 +26202,7 @@ extension IoTSiteWiseClientTypes.ComputeNodeExecutionDetails {
         value.taskName = try reader["taskName"].readIfPresent() ?? ""
         value.taskArn = try reader["taskArn"].readIfPresent() ?? ""
         value.taskVersion = try reader["taskVersion"].readIfPresent() ?? ""
+        value.attemptNumber = try reader["attemptNumber"].readIfPresent()
         value.dependsOn = try reader["dependsOn"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         value.status = try reader["status"].readIfPresent(with: IoTSiteWiseClientTypes.ComputeNodeExecutionStatus.read(from:))
         value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
@@ -26473,6 +26783,7 @@ extension IoTSiteWiseClientTypes.ExportJobSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = IoTSiteWiseClientTypes.ExportJobSummary()
         value.jobId = try reader["jobId"].readIfPresent() ?? ""
+        value.jobName = try reader["jobName"].readIfPresent()
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
         value.startedAt = try reader["startedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.completedAt = try reader["completedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)

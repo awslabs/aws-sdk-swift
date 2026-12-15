@@ -42,8 +42,8 @@ class FlexibleChecksumsMiddlewareTests: XCTestCase {
         metricsAttributes.set(key: OrchestratorMetricsAttributesKeys.method, value: "Method")
         builder = OrchestratorBuilder<MockInput, MockOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
             .attributes(builtContext)
-            .serialize(MockSerializeMiddleware(id: "TestMiddleware", headerName: "TestName", headerValue: "TestValue"))
-            .deserialize(MockDeserializeMiddleware<MockOutput>(id: "TestDeserializeMiddleware", responseClosure: MockOutput.responseClosure(_:)))
+            .serialize(MockSerializeMiddleware(headerName: "TestName", headerValue: "TestValue"))
+            .deserialize(MockDeserializeMiddleware<MockOutput>(responseClosure: MockOutput.responseClosure(_:)))
             .telemetry(OrchestratorTelemetry(telemetryProvider: DefaultTelemetry.provider, metricsAttributes: metricsAttributes))
             .selectAuthScheme(SelectNoAuthScheme())
     }

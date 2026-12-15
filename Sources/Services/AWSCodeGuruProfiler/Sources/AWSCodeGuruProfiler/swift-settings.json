@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.codeguruprofiler#CodeGuruProfiler",
+    "modelPath": "codegen/sdk-codegen/aws-models/codeguruprofiler.json"
+}

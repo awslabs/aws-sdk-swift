@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.paymentcryptographydata#PaymentCryptographyDataPlane",
+    "modelPath": "codegen/sdk-codegen/aws-models/payment-cryptography-data.json"
+}

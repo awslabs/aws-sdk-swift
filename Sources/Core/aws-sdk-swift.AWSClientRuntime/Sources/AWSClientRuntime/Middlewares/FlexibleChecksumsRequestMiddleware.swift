@@ -17,8 +17,6 @@ import SmithyHTTPAPI
 
 public struct FlexibleChecksumsRequestMiddleware<OperationStackInput, OperationStackOutput> {
 
-    public let id: String = "FlexibleChecksumsRequestMiddleware"
-
     let requestChecksumRequired: Bool
     let checksumAlgorithm: String?
     let checksumAlgoHeaderName: String?

@@ -993,6 +993,163 @@ extension PaginatorSequence where OperationStackInput == ListVirtualMFADevicesIn
     }
 }
 extension IAMClient {
+    /// Paginate over `[ListWorkloadIdentityProviderOutboundSignersOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListWorkloadIdentityProviderOutboundSignersInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListWorkloadIdentityProviderOutboundSignersOutput`
+    public func listWorkloadIdentityProviderOutboundSignersPaginated(input: ListWorkloadIdentityProviderOutboundSignersInput) -> ClientRuntime.PaginatorSequence<ListWorkloadIdentityProviderOutboundSignersInput, ListWorkloadIdentityProviderOutboundSignersOutput> {
+        return ClientRuntime.PaginatorSequence<ListWorkloadIdentityProviderOutboundSignersInput, ListWorkloadIdentityProviderOutboundSignersOutput>(input: input, inputKey: \.marker, outputKey: \.marker, paginationFunction: self.listWorkloadIdentityProviderOutboundSigners(input:))
+    }
+}
+
+extension ListWorkloadIdentityProviderOutboundSignersInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListWorkloadIdentityProviderOutboundSignersInput {
+        return ListWorkloadIdentityProviderOutboundSignersInput(
+            marker: token,
+            maxItems: self.maxItems,
+            workloadIdentityProviderArn: self.workloadIdentityProviderArn
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListWorkloadIdentityProviderOutboundSignersInput, OperationStackOutput == ListWorkloadIdentityProviderOutboundSignersOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listWorkloadIdentityProviderOutboundSignersPaginated`
+    /// to access the nested member `[IAMClientTypes.WorkloadIdentityOutboundSignerSummary]`
+    /// - Returns: `[IAMClientTypes.WorkloadIdentityOutboundSignerSummary]`
+    public func outboundSigners() async throws -> [IAMClientTypes.WorkloadIdentityOutboundSignerSummary] {
+        return try await self.asyncCompactMap { item in item.outboundSigners }
+    }
+}
+extension IAMClient {
+    /// Paginate over `[ListWorkloadIdentityProvidersOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListWorkloadIdentityProvidersInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListWorkloadIdentityProvidersOutput`
+    public func listWorkloadIdentityProvidersPaginated(input: ListWorkloadIdentityProvidersInput) -> ClientRuntime.PaginatorSequence<ListWorkloadIdentityProvidersInput, ListWorkloadIdentityProvidersOutput> {
+        return ClientRuntime.PaginatorSequence<ListWorkloadIdentityProvidersInput, ListWorkloadIdentityProvidersOutput>(input: input, inputKey: \.marker, outputKey: \.marker, paginationFunction: self.listWorkloadIdentityProviders(input:))
+    }
+}
+
+extension ListWorkloadIdentityProvidersInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListWorkloadIdentityProvidersInput {
+        return ListWorkloadIdentityProvidersInput(
+            marker: token,
+            maxItems: self.maxItems,
+            resourceScope: self.resourceScope
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListWorkloadIdentityProvidersInput, OperationStackOutput == ListWorkloadIdentityProvidersOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listWorkloadIdentityProvidersPaginated`
+    /// to access the nested member `[IAMClientTypes.WorkloadIdentityProviderListEntry]`
+    /// - Returns: `[IAMClientTypes.WorkloadIdentityProviderListEntry]`
+    public func workloadIdentityProviders() async throws -> [IAMClientTypes.WorkloadIdentityProviderListEntry] {
+        return try await self.asyncCompactMap { item in item.workloadIdentityProviders }
+    }
+}
+extension IAMClient {
+    /// Paginate over `[ListWorkloadIdentityProviderTagsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListWorkloadIdentityProviderTagsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListWorkloadIdentityProviderTagsOutput`
+    public func listWorkloadIdentityProviderTagsPaginated(input: ListWorkloadIdentityProviderTagsInput) -> ClientRuntime.PaginatorSequence<ListWorkloadIdentityProviderTagsInput, ListWorkloadIdentityProviderTagsOutput> {
+        return ClientRuntime.PaginatorSequence<ListWorkloadIdentityProviderTagsInput, ListWorkloadIdentityProviderTagsOutput>(input: input, inputKey: \.marker, outputKey: \.marker, paginationFunction: self.listWorkloadIdentityProviderTags(input:))
+    }
+}
+
+extension ListWorkloadIdentityProviderTagsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListWorkloadIdentityProviderTagsInput {
+        return ListWorkloadIdentityProviderTagsInput(
+            marker: token,
+            maxItems: self.maxItems,
+            workloadIdentityProviderArn: self.workloadIdentityProviderArn
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListWorkloadIdentityProviderTagsInput, OperationStackOutput == ListWorkloadIdentityProviderTagsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listWorkloadIdentityProviderTagsPaginated`
+    /// to access the nested member `[IAMClientTypes.Tag]`
+    /// - Returns: `[IAMClientTypes.Tag]`
+    public func tags() async throws -> [IAMClientTypes.Tag] {
+        return try await self.asyncCompactMap { item in item.tags }
+    }
+}
+extension IAMClient {
+    /// Paginate over `[ListWorkloadIdentityTemplatesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListWorkloadIdentityTemplatesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListWorkloadIdentityTemplatesOutput`
+    public func listWorkloadIdentityTemplatesPaginated(input: ListWorkloadIdentityTemplatesInput) -> ClientRuntime.PaginatorSequence<ListWorkloadIdentityTemplatesInput, ListWorkloadIdentityTemplatesOutput> {
+        return ClientRuntime.PaginatorSequence<ListWorkloadIdentityTemplatesInput, ListWorkloadIdentityTemplatesOutput>(input: input, inputKey: \.marker, outputKey: \.marker, paginationFunction: self.listWorkloadIdentityTemplates(input:))
+    }
+}
+
+extension ListWorkloadIdentityTemplatesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListWorkloadIdentityTemplatesInput {
+        return ListWorkloadIdentityTemplatesInput(
+            filter: self.filter,
+            marker: token,
+            maxItems: self.maxItems,
+            resourceScope: self.resourceScope,
+            workloadIdentityProviderArn: self.workloadIdentityProviderArn
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListWorkloadIdentityTemplatesInput, OperationStackOutput == ListWorkloadIdentityTemplatesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listWorkloadIdentityTemplatesPaginated`
+    /// to access the nested member `[IAMClientTypes.WorkloadIdentityTemplateSummary]`
+    /// - Returns: `[IAMClientTypes.WorkloadIdentityTemplateSummary]`
+    public func workloadIdentityTemplates() async throws -> [IAMClientTypes.WorkloadIdentityTemplateSummary] {
+        return try await self.asyncCompactMap { item in item.workloadIdentityTemplates }
+    }
+}
+extension IAMClient {
+    /// Paginate over `[ListWorkloadIdentityTemplateTagsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListWorkloadIdentityTemplateTagsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListWorkloadIdentityTemplateTagsOutput`
+    public func listWorkloadIdentityTemplateTagsPaginated(input: ListWorkloadIdentityTemplateTagsInput) -> ClientRuntime.PaginatorSequence<ListWorkloadIdentityTemplateTagsInput, ListWorkloadIdentityTemplateTagsOutput> {
+        return ClientRuntime.PaginatorSequence<ListWorkloadIdentityTemplateTagsInput, ListWorkloadIdentityTemplateTagsOutput>(input: input, inputKey: \.marker, outputKey: \.marker, paginationFunction: self.listWorkloadIdentityTemplateTags(input:))
+    }
+}
+
+extension ListWorkloadIdentityTemplateTagsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListWorkloadIdentityTemplateTagsInput {
+        return ListWorkloadIdentityTemplateTagsInput(
+            marker: token,
+            maxItems: self.maxItems,
+            workloadIdentityTemplateArn: self.workloadIdentityTemplateArn
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListWorkloadIdentityTemplateTagsInput, OperationStackOutput == ListWorkloadIdentityTemplateTagsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listWorkloadIdentityTemplateTagsPaginated`
+    /// to access the nested member `[IAMClientTypes.Tag]`
+    /// - Returns: `[IAMClientTypes.Tag]`
+    public func tags() async throws -> [IAMClientTypes.Tag] {
+        return try await self.asyncCompactMap { item in item.tags }
+    }
+}
+extension IAMClient {
     /// Paginate over `[SimulateCustomPolicyOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service

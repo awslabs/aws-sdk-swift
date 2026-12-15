@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.codegurureviewer#AWSGuruFrontendService",
+    "modelPath": "codegen/sdk-codegen/aws-models/codeguru-reviewer.json"
+}
