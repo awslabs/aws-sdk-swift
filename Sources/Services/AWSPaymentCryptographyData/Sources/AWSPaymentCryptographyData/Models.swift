@@ -2722,7 +2722,7 @@ public struct GeneratePinDataInput: Swift.Sendable {
     public var pinBlockFormat: PaymentCryptographyDataClientTypes.PinBlockFormatForPinData?
     /// The length of PIN under generation.
     public var pinDataLength: Swift.Int?
-    /// The Primary Account Number (PAN), a unique identifier for a payment credit or debit card that associates the card with a specific account holder.
+    /// The Primary Account Number (PAN), a unique identifier for a payment credit or debit card that associates the card with a specific account holder. For the PAN field of ISO_FORMAT_0 and ISO_FORMAT_3 PIN blocks, Amazon Web Services Payment Cryptography assumes that a PAN of exactly 12 digits does not include a check digit, and uses all 12 digits. ISO_FORMAT_4 PIN blocks use the full PAN.
     public var primaryAccountNumber: Swift.String?
 
     public init(
@@ -3493,6 +3493,27 @@ public struct VerifyMacOutput: Swift.Sendable {
 
 extension PaymentCryptographyDataClientTypes {
 
+    /// Parameters that are required for verifying a PIN by comparing two encrypted PIN blocks. Both the VerificationKeyIdentifier and EncryptionKeyIdentifier must be PIN Encryption Keys (PEKs). Each PEK must match the format of the PIN block it encrypts: a TDES PEK for an ISO_FORMAT_0 or ISO_FORMAT_3 PIN block, and an AES PEK for an ISO_FORMAT_4 PIN block. The incoming PIN block is in the request's PinBlockFormat, encrypted under the EncryptionKeyIdentifier key or, if you specify EncryptionWrappedKey, under the key that it provides. The stored PIN block is in the PinBlockFormat of this structure, encrypted under the VerificationKeyIdentifier key. You must also specify a PrimaryAccountNumber of 12 to 19 digits. You can't use DUKPT with this method.
+    public struct StoredPinBlockVerification: Swift.Sendable {
+        /// The encrypted PIN block to compare against, encrypted under the key identified by VerificationKeyIdentifier.
+        /// This member is required.
+        public var encryptedPinBlock: Swift.String?
+        /// The PIN block format of the stored encrypted PIN block. Must be ISO_FORMAT_0, ISO_FORMAT_3, or ISO_FORMAT_4. It can differ from the PinBlockFormat value specified in the VerifyPinData request. If the PAN is 12 digits and you compare an ISO_FORMAT_4 PIN block with an ISO_FORMAT_0 or ISO_FORMAT_3 PIN block, Amazon Web Services Payment Cryptography derives the ISO_FORMAT_0 or ISO_FORMAT_3 PAN digits from the full PAN as specified in ISO 9564-1. For this comparison, specify the 12-digit PAN, and build the ISO_FORMAT_0 or ISO_FORMAT_3 PIN block with a 0 followed by the first 11 digits of the PAN as its PAN field. To build it with GeneratePinData, specify that 12-digit value as the PrimaryAccountNumber. If the ISO_FORMAT_0 or ISO_FORMAT_3 PIN block was built from the 12-digit PAN as provided, the result is not reliable: the comparison usually fails with a PIN verification failure (VerificationFailedException), and for some PANs a PIN other than the one in the PIN block can verify. Do not compare such PIN blocks. This issue doesn't affect PANs of 13 to 19 digits.
+        /// This member is required.
+        public var pinBlockFormat: PaymentCryptographyDataClientTypes.PinBlockFormatForPinData?
+
+        public init(
+            encryptedPinBlock: Swift.String? = nil,
+            pinBlockFormat: PaymentCryptographyDataClientTypes.PinBlockFormatForPinData? = nil
+        ) {
+            self.encryptedPinBlock = encryptedPinBlock
+            self.pinBlockFormat = pinBlockFormat
+        }
+    }
+}
+
+extension PaymentCryptographyDataClientTypes {
+
     /// Parameters that are required to generate or verify Visa PIN.
     public struct VisaPinVerification: Swift.Sendable {
         /// The value for PIN verification index. It is used in the Visa PIN algorithm to calculate the PVV (PIN Verification Value).
@@ -3520,6 +3541,8 @@ extension PaymentCryptographyDataClientTypes {
         case visapin(PaymentCryptographyDataClientTypes.VisaPinVerification)
         /// Parameters that are required to generate or verify Ibm3624 PIN.
         case ibm3624pin(PaymentCryptographyDataClientTypes.Ibm3624PinVerification)
+        /// Parameters that are required to verify a PIN by comparing two encrypted PIN blocks. To use this method, you must also specify a PrimaryAccountNumber of 12 to 19 digits.
+        case storedpinblock(PaymentCryptographyDataClientTypes.StoredPinBlockVerification)
         case sdkUnknown(Swift.String)
     }
 }
@@ -3530,22 +3553,22 @@ public struct VerifyPinDataInput: Swift.Sendable {
     /// The encrypted PIN block data that Amazon Web Services Payment Cryptography verifies.
     /// This member is required.
     public var encryptedPinBlock: Swift.String?
-    /// The keyARN of the encryption key under which the PIN block data is encrypted. This key type can be PEK or BDK.
+    /// The keyARN of the encryption key under which the PIN block data is encrypted. This key type can be PEK or BDK. For the StoredPinBlock verification method, the key under which the PIN block is encrypted must be a PEK.
     /// This member is required.
     public var encryptionKeyIdentifier: Swift.String?
     /// Parameter information of a WrappedKeyBlock for encryption key exchange.
     public var encryptionWrappedKey: PaymentCryptographyDataClientTypes.WrappedKey?
-    /// The PIN encoding format for pin data generation as specified in ISO 9564. Amazon Web Services Payment Cryptography supports ISO_Format_0 and ISO_Format_3. The ISO_Format_0 PIN block format is equivalent to the ANSI X9.8, VISA-1, and ECI-1 PIN block formats. It is similar to a VISA-4 PIN block format. It supports a PIN from 4 to 12 digits in length. The ISO_Format_3 PIN block format is the same as ISO_Format_0 except that the fill digits are random values from 10 to 15.
+    /// The PIN encoding format for pin data generation as specified in ISO 9564. Amazon Web Services Payment Cryptography supports ISO_FORMAT_0, ISO_FORMAT_3, and ISO_FORMAT_4. The ISO_FORMAT_0 PIN block format is equivalent to the ANSI X9.8, VISA-1, and ECI-1 PIN block formats. It is similar to a VISA-4 PIN block format. It supports a PIN from 4 to 12 digits in length. The ISO_FORMAT_3 PIN block format is the same as ISO_FORMAT_0 except that the fill digits are random values from 10 to 15. The ISO_FORMAT_4 PIN block format is the AES PIN block format, so the key that encrypts it must be an AES key. For the StoredPinBlock verification method, this format can differ from the format of the stored PIN block.
     /// This member is required.
     public var pinBlockFormat: PaymentCryptographyDataClientTypes.PinBlockFormatForPinData?
-    /// The length of PIN being verified. This value can be from 4 to 12 digits. If you do not specify this parameter, the entire PIN length that is protected by the offset value is validated. If you want to validate only a part of the PIN, use the PinDataLength parameter. For example, if PinDataLength is set to 4 but the actual PIN is 6 digits, only the rightmost 4 digits are validated and 2 digits are not checked. You might do this intentionally if the cardholder PIN is 6 digits but the incoming PIN is only 4 digits, such as when the incoming network or merchant only supports a 4-digit PIN.
+    /// The length of PIN being verified. This value can be from 4 to 12 digits. If you do not specify this parameter, the entire PIN length that is protected by the offset value is validated. The StoredPinBlock verification method doesn't use this parameter and always compares the whole PIN. If you want to validate only a part of the PIN, use the PinDataLength parameter. For example, if PinDataLength is set to 4 but the actual PIN is 6 digits, only the rightmost 4 digits are validated and 2 digits are not checked. You might do this intentionally if the cardholder PIN is 6 digits but the incoming PIN is only 4 digits, such as when the incoming network or merchant only supports a 4-digit PIN.
     public var pinDataLength: Swift.Int?
-    /// The Primary Account Number (PAN), a unique identifier for a payment credit or debit card that associates the card with a specific account holder.
+    /// The Primary Account Number (PAN), a unique identifier for a payment credit or debit card that associates the card with a specific account holder. For the PAN field of ISO_FORMAT_0 and ISO_FORMAT_3 PIN blocks, Amazon Web Services Payment Cryptography assumes that a PAN of exactly 12 digits does not include a check digit, and uses all 12 digits. ISO_FORMAT_4 PIN blocks use the full PAN. To use the StoredPinBlock verification method, you must specify the PAN. Specify the card's full PAN, without truncating or padding it. If the PAN is 12 digits, see the PinBlockFormat member of StoredPinBlockVerification for how to build the PIN blocks.
     public var primaryAccountNumber: Swift.String?
     /// The attributes and values for PIN data verification.
     /// This member is required.
     public var verificationAttributes: PaymentCryptographyDataClientTypes.PinVerificationAttributes?
-    /// The keyARN of the PIN verification key.
+    /// The keyARN of the PIN verification key. For VISA PVV and IBM3624 methods, this is a PIN Verification Key (PVK). For the stored PIN block comparison method (StoredPinBlock), this is a PIN Encryption Key (PEK) that corresponds to the stored encrypted PIN block.
     /// This member is required.
     public var verificationKeyIdentifier: Swift.String?
 

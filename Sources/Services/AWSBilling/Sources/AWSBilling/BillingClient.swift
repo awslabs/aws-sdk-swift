@@ -2981,6 +2981,7 @@ extension BillingClient {
     /// - `AccessDeniedException` : You don't have sufficient access to perform this action.
     /// - `InternalServerException` : The request processing failed because of an unknown error, exception, or failure.
     /// - `ResourceNotFoundException` : The specified ARN in the request doesn't exist.
+    /// - `ServiceQuotaExceededException` : You've reached the limit of resources you can create, or exceeded the size of an individual resource.
     /// - `ThrottlingException` : The request was denied due to request throttling.
     /// - `ValidationException` : The input fails to satisfy the constraints specified by an Amazon Web Services service.
     public func tagResource(input: TagResourceInput) async throws -> TagResourceOutput {

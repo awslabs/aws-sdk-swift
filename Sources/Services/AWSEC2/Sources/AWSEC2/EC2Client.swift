@@ -49508,6 +49508,71 @@ extension EC2Client {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `ModifySecurityGroupAttribute` operation on the `EC2` service.
+    ///
+    /// Modifies an attribute of the specified security group. To modify the maximum number of inbound or outbound rules, specify MaxRules. If you don't specify an attribute, the request fails. Use MaxRules to set a limit for one security group that differs from your quota for inbound or outbound rules per security group. The value applies separately to IPv4 inbound, IPv4 outbound, IPv6 inbound, and IPv6 outbound rules. The update is asynchronous. The operation returns maxRulesUpdate with a status of modify-in-progress. To check the result, use [DescribeSecurityGroups]. The update fails if the security group has more rules than the new value, or if a network interface that uses the security group would exceed its quota for security group rules per network interface. If another update is in progress, the request fails with an IncorrectState error. To remove MaxRules, use [ResetSecurityGroupAttribute]. For more information about MaxRules and security group quotas, see [Amazon VPC quotas](https://docs.aws.amazon.com/vpc/latest/userguide/amazon-vpc-limits.html#vpc-limits-security-groups) in the Amazon VPC User Guide.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `ModifySecurityGroupAttributeInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `ModifySecurityGroupAttributeOutput`)
+    public func modifySecurityGroupAttribute(input: ModifySecurityGroupAttributeInput) async throws -> ModifySecurityGroupAttributeOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "modifySecurityGroupAttribute")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "ec2")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<ModifySecurityGroupAttributeInput, ModifySecurityGroupAttributeOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<ModifySecurityGroupAttributeInput, ModifySecurityGroupAttributeOutput>(ModifySecurityGroupAttributeInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<ModifySecurityGroupAttributeInput, ModifySecurityGroupAttributeOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ModifySecurityGroupAttributeInput, ModifySecurityGroupAttributeOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<ModifySecurityGroupAttributeOutput>(ModifySecurityGroupAttributeOutput.httpOutput(from:), ModifySecurityGroupAttributeOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<ModifySecurityGroupAttributeInput, ModifySecurityGroupAttributeOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<ModifySecurityGroupAttributeOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EC2", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ModifySecurityGroupAttributeOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<ModifySecurityGroupAttributeInput, ModifySecurityGroupAttributeOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: ModifySecurityGroupAttributeInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ModifySecurityGroupAttributeInput, ModifySecurityGroupAttributeOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ModifySecurityGroupAttributeOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ModifySecurityGroupAttributeInput, ModifySecurityGroupAttributeOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ModifySecurityGroupAttributeInput, ModifySecurityGroupAttributeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ModifySecurityGroupAttributeInput, ModifySecurityGroupAttributeOutput>(resolver: config.awsCredentialIdentityResolver))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EC2"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ModifySecurityGroupAttributeInput, ModifySecurityGroupAttributeOutput>(serviceID: serviceName, version: EC2Client.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "ModifySecurityGroupAttribute")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `ModifySecurityGroupRules` operation on the `EC2` service.
     ///
     /// Modifies the rules of a security group.
@@ -55283,6 +55348,71 @@ extension EC2Client {
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "ResetNetworkInterfaceAttribute")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `ResetSecurityGroupAttribute` operation on the `EC2` service.
+    ///
+    /// Resets an attribute of the specified security group to its default value. To reset MaxRules and use your account-level quota for inbound or outbound rules per security group, specify maxRules for Attribute. The reset is asynchronous. To check the result, use [DescribeSecurityGroups]. The reset fails if the security group has more rules than that quota, or if a network interface that uses the security group would exceed one of its security group quotas. If another update is in progress, the request fails with an IncorrectState error. For more information about MaxRules and security group quotas, see [Amazon VPC quotas](https://docs.aws.amazon.com/vpc/latest/userguide/amazon-vpc-limits.html#vpc-limits-security-groups) in the Amazon VPC User Guide.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `ResetSecurityGroupAttributeInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `ResetSecurityGroupAttributeOutput`)
+    public func resetSecurityGroupAttribute(input: ResetSecurityGroupAttributeInput) async throws -> ResetSecurityGroupAttributeOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "resetSecurityGroupAttribute")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "ec2")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<ResetSecurityGroupAttributeInput, ResetSecurityGroupAttributeOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<ResetSecurityGroupAttributeInput, ResetSecurityGroupAttributeOutput>(ResetSecurityGroupAttributeInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<ResetSecurityGroupAttributeInput, ResetSecurityGroupAttributeOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ResetSecurityGroupAttributeInput, ResetSecurityGroupAttributeOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<ResetSecurityGroupAttributeOutput>(ResetSecurityGroupAttributeOutput.httpOutput(from:), ResetSecurityGroupAttributeOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<ResetSecurityGroupAttributeInput, ResetSecurityGroupAttributeOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<ResetSecurityGroupAttributeOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EC2", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ResetSecurityGroupAttributeOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<ResetSecurityGroupAttributeInput, ResetSecurityGroupAttributeOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: ResetSecurityGroupAttributeInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ResetSecurityGroupAttributeInput, ResetSecurityGroupAttributeOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ResetSecurityGroupAttributeOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ResetSecurityGroupAttributeInput, ResetSecurityGroupAttributeOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ResetSecurityGroupAttributeInput, ResetSecurityGroupAttributeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ResetSecurityGroupAttributeInput, ResetSecurityGroupAttributeOutput>(resolver: config.awsCredentialIdentityResolver))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EC2"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ResetSecurityGroupAttributeInput, ResetSecurityGroupAttributeOutput>(serviceID: serviceName, version: EC2Client.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "ResetSecurityGroupAttribute")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,

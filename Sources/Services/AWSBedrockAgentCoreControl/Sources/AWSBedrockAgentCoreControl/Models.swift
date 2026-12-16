@@ -18001,6 +18001,22 @@ extension BedrockAgentCoreControlClientTypes.PrivateKeyJwtConfig: Swift.CustomDe
 
 extension BedrockAgentCoreControlClientTypes {
 
+    /// Configuration for access token refresh.
+    public struct TokenRefreshConfigType: Swift.Sendable {
+        /// The number of seconds before the access token expires at which AgentCore Identity attempts to obtain a new access token. When the remaining lifetime of a stored access token is at or below this value, AgentCore Identity no longer returns the stored access token from the token vault. Instead, AgentCore Identity will attempt to obtain a new access token. Valid values are 0 to 3600.
+        /// This member is required.
+        public var refreshBeforeExpirySeconds: Swift.Int?
+
+        public init(
+            refreshBeforeExpirySeconds: Swift.Int? = nil
+        ) {
+            self.refreshBeforeExpirySeconds = refreshBeforeExpirySeconds
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
     /// Input configuration for a custom OAuth2 provider.
     public struct CustomOauth2ProviderConfigInput: Swift.Sendable {
         /// The private certificate authority (CA) configurations for the identity provider. Use this to have AgentCore Identity trust a private CA when establishing TLS connections to identity provider endpoints. You can specify only one certificate authority configuration in this list. Provide the certificate by reference to an Amazon S3 object or an Amazon Web Services Secrets Manager secret. You can use this only together with privateEndpoint.
@@ -18026,6 +18042,8 @@ extension BedrockAgentCoreControlClientTypes {
         public var privateEndpointOverrides: [BedrockAgentCoreControlClientTypes.PrivateEndpointOverride]?
         /// The private_key_jwt client authentication configuration for this credential provider. When specified, the credential provider uses JWT client assertions to authenticate with the token endpoint.
         public var privateKeyJwtConfig: BedrockAgentCoreControlClientTypes.PrivateKeyJwtConfig?
+        /// The configuration for access token refresh. This controls how long before an access token expires AgentCore Identity will attempt to obtain a new access token.
+        public var tokenRefreshConfig: BedrockAgentCoreControlClientTypes.TokenRefreshConfigType?
 
         public init(
             certificateConfigurations: [BedrockAgentCoreControlClientTypes.CertificateConfiguration]? = nil,
@@ -18038,7 +18056,8 @@ extension BedrockAgentCoreControlClientTypes {
             onBehalfOfTokenExchangeConfig: BedrockAgentCoreControlClientTypes.OnBehalfOfTokenExchangeConfigType? = nil,
             privateEndpoint: BedrockAgentCoreControlClientTypes.PrivateEndpoint? = nil,
             privateEndpointOverrides: [BedrockAgentCoreControlClientTypes.PrivateEndpointOverride]? = nil,
-            privateKeyJwtConfig: BedrockAgentCoreControlClientTypes.PrivateKeyJwtConfig? = nil
+            privateKeyJwtConfig: BedrockAgentCoreControlClientTypes.PrivateKeyJwtConfig? = nil,
+            tokenRefreshConfig: BedrockAgentCoreControlClientTypes.TokenRefreshConfigType? = nil
         ) {
             self.certificateConfigurations = certificateConfigurations
             self.clientAuthenticationMethod = clientAuthenticationMethod
@@ -18051,13 +18070,14 @@ extension BedrockAgentCoreControlClientTypes {
             self.privateEndpoint = privateEndpoint
             self.privateEndpointOverrides = privateEndpointOverrides
             self.privateKeyJwtConfig = privateKeyJwtConfig
+            self.tokenRefreshConfig = tokenRefreshConfig
         }
     }
 }
 
 extension BedrockAgentCoreControlClientTypes.CustomOauth2ProviderConfigInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CustomOauth2ProviderConfigInput(certificateConfigurations: \(Swift.String(describing: certificateConfigurations)), clientAuthenticationMethod: \(Swift.String(describing: clientAuthenticationMethod)), clientId: \(Swift.String(describing: clientId)), clientSecretConfig: \(Swift.String(describing: clientSecretConfig)), clientSecretSource: \(Swift.String(describing: clientSecretSource)), oauthDiscovery: \(Swift.String(describing: oauthDiscovery)), onBehalfOfTokenExchangeConfig: \(Swift.String(describing: onBehalfOfTokenExchangeConfig)), privateEndpoint: \(Swift.String(describing: privateEndpoint)), privateEndpointOverrides: \(Swift.String(describing: privateEndpointOverrides)), privateKeyJwtConfig: \(Swift.String(describing: privateKeyJwtConfig)), clientSecret: \"CONTENT_REDACTED\")"}
+        "CustomOauth2ProviderConfigInput(certificateConfigurations: \(Swift.String(describing: certificateConfigurations)), clientAuthenticationMethod: \(Swift.String(describing: clientAuthenticationMethod)), clientId: \(Swift.String(describing: clientId)), clientSecretConfig: \(Swift.String(describing: clientSecretConfig)), clientSecretSource: \(Swift.String(describing: clientSecretSource)), oauthDiscovery: \(Swift.String(describing: oauthDiscovery)), onBehalfOfTokenExchangeConfig: \(Swift.String(describing: onBehalfOfTokenExchangeConfig)), privateEndpoint: \(Swift.String(describing: privateEndpoint)), privateEndpointOverrides: \(Swift.String(describing: privateEndpointOverrides)), privateKeyJwtConfig: \(Swift.String(describing: privateKeyJwtConfig)), tokenRefreshConfig: \(Swift.String(describing: tokenRefreshConfig)), clientSecret: \"CONTENT_REDACTED\")"}
 }
 
 extension BedrockAgentCoreControlClientTypes {
@@ -18400,6 +18420,8 @@ extension BedrockAgentCoreControlClientTypes {
         public var privateEndpointOverrides: [BedrockAgentCoreControlClientTypes.PrivateEndpointOverride]?
         /// The configuration for private_key_jwt client authentication used by this OAuth2 credential provider.
         public var privateKeyJwtConfig: BedrockAgentCoreControlClientTypes.PrivateKeyJwtConfig?
+        /// The configuration for access token refresh. This controls how long before an access token expires AgentCore Identity will attempt to obtain a new access token.
+        public var tokenRefreshConfig: BedrockAgentCoreControlClientTypes.TokenRefreshConfigType?
 
         public init(
             certificateConfigurations: [BedrockAgentCoreControlClientTypes.CertificateConfiguration]? = nil,
@@ -18409,7 +18431,8 @@ extension BedrockAgentCoreControlClientTypes {
             onBehalfOfTokenExchangeConfig: BedrockAgentCoreControlClientTypes.OnBehalfOfTokenExchangeConfigType? = nil,
             privateEndpoint: BedrockAgentCoreControlClientTypes.PrivateEndpoint? = nil,
             privateEndpointOverrides: [BedrockAgentCoreControlClientTypes.PrivateEndpointOverride]? = nil,
-            privateKeyJwtConfig: BedrockAgentCoreControlClientTypes.PrivateKeyJwtConfig? = nil
+            privateKeyJwtConfig: BedrockAgentCoreControlClientTypes.PrivateKeyJwtConfig? = nil,
+            tokenRefreshConfig: BedrockAgentCoreControlClientTypes.TokenRefreshConfigType? = nil
         ) {
             self.certificateConfigurations = certificateConfigurations
             self.clientAuthenticationMethod = clientAuthenticationMethod
@@ -18419,6 +18442,7 @@ extension BedrockAgentCoreControlClientTypes {
             self.privateEndpoint = privateEndpoint
             self.privateEndpointOverrides = privateEndpointOverrides
             self.privateKeyJwtConfig = privateKeyJwtConfig
+            self.tokenRefreshConfig = tokenRefreshConfig
         }
     }
 }
@@ -38235,6 +38259,7 @@ extension BedrockAgentCoreControlClientTypes.CustomOauth2ProviderConfigInput {
         try writer["privateEndpoint"].write(value.privateEndpoint, with: BedrockAgentCoreControlClientTypes.PrivateEndpoint.write(value:to:))
         try writer["privateEndpointOverrides"].writeList(value.privateEndpointOverrides, memberWritingClosure: BedrockAgentCoreControlClientTypes.PrivateEndpointOverride.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["privateKeyJwtConfig"].write(value.privateKeyJwtConfig, with: BedrockAgentCoreControlClientTypes.PrivateKeyJwtConfig.write(value:to:))
+        try writer["tokenRefreshConfig"].write(value.tokenRefreshConfig, with: BedrockAgentCoreControlClientTypes.TokenRefreshConfigType.write(value:to:))
     }
 }
 
@@ -38246,6 +38271,7 @@ extension BedrockAgentCoreControlClientTypes.CustomOauth2ProviderConfigOutput {
         value.oauthDiscovery = try reader["oauthDiscovery"].readIfPresent(with: BedrockAgentCoreControlClientTypes.Oauth2Discovery.read(from:))
         value.clientId = try reader["clientId"].readIfPresent()
         value.onBehalfOfTokenExchangeConfig = try reader["onBehalfOfTokenExchangeConfig"].readIfPresent(with: BedrockAgentCoreControlClientTypes.OnBehalfOfTokenExchangeConfigType.read(from:))
+        value.tokenRefreshConfig = try reader["tokenRefreshConfig"].readIfPresent(with: BedrockAgentCoreControlClientTypes.TokenRefreshConfigType.read(from:))
         value.clientAuthenticationMethod = try reader["clientAuthenticationMethod"].readIfPresent()
         value.privateEndpoint = try reader["privateEndpoint"].readIfPresent(with: BedrockAgentCoreControlClientTypes.PrivateEndpoint.read(from:))
         value.privateEndpointOverrides = try reader["privateEndpointOverrides"].readListIfPresent(memberReadingClosure: BedrockAgentCoreControlClientTypes.PrivateEndpointOverride.read(from:), memberNodeInfo: "member", isFlattened: false)
@@ -43980,6 +44006,21 @@ extension BedrockAgentCoreControlClientTypes.TokenExchangeGrantTypeConfigType {
         var value = BedrockAgentCoreControlClientTypes.TokenExchangeGrantTypeConfigType()
         value.actorTokenContent = try reader["actorTokenContent"].readIfPresent() ?? .sdkUnknown("")
         value.actorTokenScopes = try reader["actorTokenScopes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.TokenRefreshConfigType {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.TokenRefreshConfigType?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["refreshBeforeExpirySeconds"].write(value.refreshBeforeExpirySeconds)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.TokenRefreshConfigType {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreControlClientTypes.TokenRefreshConfigType()
+        value.refreshBeforeExpirySeconds = try reader["refreshBeforeExpirySeconds"].readIfPresent() ?? 0
         return value
     }
 }

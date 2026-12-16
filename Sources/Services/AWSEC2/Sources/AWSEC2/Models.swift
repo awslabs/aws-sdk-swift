@@ -35199,6 +35199,8 @@ public struct CreateSecurityGroupInput: Swift.Sendable {
     /// The name of the security group. Names are case-insensitive and must be unique within the VPC. Constraints: Up to 255 characters in length. Can't start with sg-. Valid characters: a-z, A-Z, 0-9, spaces, and ._-:/()#,@[]+=&;{}!$*
     /// This member is required.
     public var groupName: Swift.String?
+    /// The maximum number of inbound or outbound rules for the security group. Use this parameter to set a limit that differs from your quota for inbound or outbound rules per security group. The value applies separately to IPv4 inbound, IPv4 outbound, IPv6 inbound, and IPv6 outbound rules. The value must be at least 1 and can't exceed your quota for security group rules per network interface.
+    public var maxRules: Swift.Int?
     /// The tags to assign to the security group.
     public var tagSpecifications: [EC2ClientTypes.TagSpecification]?
     /// The ID of the VPC. Required for a nondefault VPC.
@@ -35208,12 +35210,14 @@ public struct CreateSecurityGroupInput: Swift.Sendable {
         description: Swift.String? = nil,
         dryRun: Swift.Bool? = nil,
         groupName: Swift.String? = nil,
+        maxRules: Swift.Int? = nil,
         tagSpecifications: [EC2ClientTypes.TagSpecification]? = nil,
         vpcId: Swift.String? = nil
     ) {
         self.description = description
         self.dryRun = dryRun
         self.groupName = groupName
+        self.maxRules = maxRules
         self.tagSpecifications = tagSpecifications
         self.vpcId = vpcId
     }
@@ -35222,6 +35226,8 @@ public struct CreateSecurityGroupInput: Swift.Sendable {
 public struct CreateSecurityGroupOutput: Swift.Sendable {
     /// The ID of the security group.
     public var groupId: Swift.String?
+    /// The maximum number of inbound or outbound rules for the security group.
+    public var maxRules: Swift.Int?
     /// The security group ARN.
     public var securityGroupArn: Swift.String?
     /// The tags assigned to the security group.
@@ -35229,10 +35235,12 @@ public struct CreateSecurityGroupOutput: Swift.Sendable {
 
     public init(
         groupId: Swift.String? = nil,
+        maxRules: Swift.Int? = nil,
         securityGroupArn: Swift.String? = nil,
         tags: [EC2ClientTypes.Tag]? = nil
     ) {
         self.groupId = groupId
+        self.maxRules = maxRules
         self.securityGroupArn = securityGroupArn
         self.tags = tags
     }
@@ -67384,6 +67392,67 @@ public struct DescribeSecurityGroupsInput: Swift.Sendable {
 
 extension EC2ClientTypes {
 
+    public enum MaxRulesUpdateStatusCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case modifyComplete
+        case modifyFailed
+        case modifyInProgress
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [MaxRulesUpdateStatusCode] {
+            return [
+                .modifyComplete,
+                .modifyFailed,
+                .modifyInProgress
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .modifyComplete: return "modify-complete"
+            case .modifyFailed: return "modify-failed"
+            case .modifyInProgress: return "modify-in-progress"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes the status and requested value of an update to the maximum number of inbound or outbound rules (MaxRules) for a security group.
+    public struct MaxRulesUpdate: Swift.Sendable {
+        /// The reason that the update failed. This value is present only if the status is modify-failed.
+        public var message: Swift.String?
+        /// The status of the update can be one of the following:
+        ///
+        /// * modify-in-progress: The update is in progress.
+        ///
+        /// * modify-complete: The update succeeded.
+        ///
+        /// * modify-failed: The update failed. For the reason, see message.
+        public var status: EC2ClientTypes.MaxRulesUpdateStatusCode?
+        /// The requested MaxRules value. This value isn't present if the update removes MaxRules from the security group, or if you set MaxRules when you created the security group.
+        public var value: Swift.Int?
+
+        public init(
+            message: Swift.String? = nil,
+            status: EC2ClientTypes.MaxRulesUpdateStatusCode? = nil,
+            value: Swift.Int? = nil
+        ) {
+            self.message = message
+            self.status = status
+            self.value = value
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
     /// Describes a security group.
     public struct SecurityGroup: Swift.Sendable {
         /// A description of the security group.
@@ -67396,6 +67465,10 @@ extension EC2ClientTypes {
         public var ipPermissions: [EC2ClientTypes.IpPermission]?
         /// The outbound rules associated with the security group.
         public var ipPermissionsEgress: [EC2ClientTypes.IpPermission]?
+        /// The maximum number of inbound or outbound rules for the security group.
+        public var maxRules: Swift.Int?
+        /// The status of the most recent update to MaxRules for the security group. This information is present while an update is in progress and for a limited time after it completes or fails. Setting MaxRules when you create a security group also counts as an update. To find the current value, check maxRules.
+        public var maxRulesUpdate: EC2ClientTypes.MaxRulesUpdate?
         /// The Amazon Web Services account ID of the owner of the security group.
         public var ownerId: Swift.String?
         /// The ARN of the security group.
@@ -67411,6 +67484,8 @@ extension EC2ClientTypes {
             groupName: Swift.String? = nil,
             ipPermissions: [EC2ClientTypes.IpPermission]? = nil,
             ipPermissionsEgress: [EC2ClientTypes.IpPermission]? = nil,
+            maxRules: Swift.Int? = nil,
+            maxRulesUpdate: EC2ClientTypes.MaxRulesUpdate? = nil,
             ownerId: Swift.String? = nil,
             securityGroupArn: Swift.String? = nil,
             tags: [EC2ClientTypes.Tag]? = nil,
@@ -67421,6 +67496,8 @@ extension EC2ClientTypes {
             self.groupName = groupName
             self.ipPermissions = ipPermissions
             self.ipPermissionsEgress = ipPermissionsEgress
+            self.maxRules = maxRules
+            self.maxRulesUpdate = maxRulesUpdate
             self.ownerId = ownerId
             self.securityGroupArn = securityGroupArn
             self.tags = tags
@@ -84295,6 +84372,8 @@ extension EC2ClientTypes {
         public var groupId: Swift.String?
         /// The security group name.
         public var groupName: Swift.String?
+        /// The maximum number of inbound or outbound rules for the security group.
+        public var maxRules: Swift.Int?
         /// The security group owner ID.
         public var ownerId: Swift.String?
         /// The VPC ID in which the security group was created.
@@ -84306,6 +84385,7 @@ extension EC2ClientTypes {
             description: Swift.String? = nil,
             groupId: Swift.String? = nil,
             groupName: Swift.String? = nil,
+            maxRules: Swift.Int? = nil,
             ownerId: Swift.String? = nil,
             primaryVpcId: Swift.String? = nil,
             tags: [EC2ClientTypes.Tag]? = nil
@@ -84313,6 +84393,7 @@ extension EC2ClientTypes {
             self.description = description
             self.groupId = groupId
             self.groupName = groupName
+            self.maxRules = maxRules
             self.ownerId = ownerId
             self.primaryVpcId = primaryVpcId
             self.tags = tags
@@ -89577,6 +89658,41 @@ public struct ModifyRouteServerOutput: Swift.Sendable {
     }
 }
 
+public struct ModifySecurityGroupAttributeInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The ID of the security group.
+    /// This member is required.
+    public var groupId: Swift.String?
+    /// The maximum number of inbound or outbound rules for the security group. The value must be at least 1 and can't exceed your quota for security group rules per network interface. If the security group has a MaxRules value, the new value must differ from it.
+    public var maxRules: Swift.Int?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        groupId: Swift.String? = nil,
+        maxRules: Swift.Int? = nil
+    ) {
+        self.dryRun = dryRun
+        self.groupId = groupId
+        self.maxRules = maxRules
+    }
+}
+
+public struct ModifySecurityGroupAttributeOutput: Swift.Sendable {
+    /// The ID of the security group.
+    public var groupId: Swift.String?
+    /// The status and requested value of the update.
+    public var maxRulesUpdate: EC2ClientTypes.MaxRulesUpdate?
+
+    public init(
+        groupId: Swift.String? = nil,
+        maxRulesUpdate: EC2ClientTypes.MaxRulesUpdate? = nil
+    ) {
+        self.groupId = groupId
+        self.maxRulesUpdate = maxRulesUpdate
+    }
+}
+
 extension EC2ClientTypes {
 
     /// Describes a security group rule. You must specify exactly one of the following parameters, based on the rule type:
@@ -94760,6 +94876,68 @@ public struct ResetNetworkInterfaceAttributeInput: Swift.Sendable {
         self.dryRun = dryRun
         self.networkInterfaceId = networkInterfaceId
         self.sourceDestCheck = sourceDestCheck
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum SecurityGroupAttributeName: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case maxrules
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SecurityGroupAttributeName] {
+            return [
+                .maxrules
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .maxrules: return "maxRules"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct ResetSecurityGroupAttributeInput: Swift.Sendable {
+    /// The name of the attribute to reset. Specify maxRules.
+    /// This member is required.
+    public var attribute: EC2ClientTypes.SecurityGroupAttributeName?
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The ID of the security group.
+    /// This member is required.
+    public var groupId: Swift.String?
+
+    public init(
+        attribute: EC2ClientTypes.SecurityGroupAttributeName? = nil,
+        dryRun: Swift.Bool? = nil,
+        groupId: Swift.String? = nil
+    ) {
+        self.attribute = attribute
+        self.dryRun = dryRun
+        self.groupId = groupId
+    }
+}
+
+public struct ResetSecurityGroupAttributeOutput: Swift.Sendable {
+    /// The ID of the security group.
+    public var groupId: Swift.String?
+    /// The status of the update.
+    public var maxRulesUpdate: EC2ClientTypes.MaxRulesUpdate?
+
+    public init(
+        groupId: Swift.String? = nil,
+        maxRulesUpdate: EC2ClientTypes.MaxRulesUpdate? = nil
+    ) {
+        self.groupId = groupId
+        self.maxRulesUpdate = maxRulesUpdate
     }
 }
 
@@ -102396,6 +102574,13 @@ extension ModifyRouteServerInput {
     }
 }
 
+extension ModifySecurityGroupAttributeInput {
+
+    static func urlPathProvider(_ value: ModifySecurityGroupAttributeInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension ModifySecurityGroupRulesInput {
 
     static func urlPathProvider(_ value: ModifySecurityGroupRulesInput) -> Swift.String? {
@@ -103008,6 +103193,13 @@ extension ResetInstanceAttributeInput {
 extension ResetNetworkInterfaceAttributeInput {
 
     static func urlPathProvider(_ value: ResetNetworkInterfaceAttributeInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension ResetSecurityGroupAttributeInput {
+
+    static func urlPathProvider(_ value: ResetSecurityGroupAttributeInput) -> Swift.String? {
         return "/"
     }
 }
@@ -105642,6 +105834,7 @@ extension CreateSecurityGroupInput {
         try writer["GroupDescription"].write(value.description)
         try writer["DryRun"].write(value.dryRun)
         try writer["GroupName"].write(value.groupName)
+        try writer["MaxRules"].write(value.maxRules)
         if !(value.tagSpecifications?.isEmpty ?? true) {
             try writer["TagSpecification"].writeList(value.tagSpecifications, memberWritingClosure: EC2ClientTypes.TagSpecification.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
         }
@@ -114724,6 +114917,18 @@ extension ModifyRouteServerInput {
     }
 }
 
+extension ModifySecurityGroupAttributeInput {
+
+    static func write(value: ModifySecurityGroupAttributeInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        try writer["GroupId"].write(value.groupId)
+        try writer["MaxRules"].write(value.maxRules)
+        try writer["Action"].write("ModifySecurityGroupAttribute")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
 extension ModifySecurityGroupRulesInput {
 
     static func write(value: ModifySecurityGroupRulesInput?, to writer: SmithyFormURL.Writer) throws {
@@ -116073,6 +116278,18 @@ extension ResetNetworkInterfaceAttributeInput {
         try writer["NetworkInterfaceId"].write(value.networkInterfaceId)
         try writer["SourceDestCheck"].write(value.sourceDestCheck)
         try writer["Action"].write("ResetNetworkInterfaceAttribute")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension ResetSecurityGroupAttributeInput {
+
+    static func write(value: ResetSecurityGroupAttributeInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Attribute"].write(value.attribute)
+        try writer["DryRun"].write(value.dryRun)
+        try writer["GroupId"].write(value.groupId)
+        try writer["Action"].write("ResetSecurityGroupAttribute")
         try writer["Version"].write("2016-11-15")
     }
 }
@@ -118421,6 +118638,7 @@ extension CreateSecurityGroupOutput {
         let reader = responseReader
         var value = CreateSecurityGroupOutput()
         value.groupId = try reader["groupId"].readIfPresent()
+        value.maxRules = try reader["maxRules"].readIfPresent()
         value.securityGroupArn = try reader["securityGroupArn"].readIfPresent()
         value.tags = try reader["tagSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.Tag.read(from:), memberNodeInfo: "item", isFlattened: false)
         return value
@@ -126003,6 +126221,19 @@ extension ModifyRouteServerOutput {
     }
 }
 
+extension ModifySecurityGroupAttributeOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ModifySecurityGroupAttributeOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = ModifySecurityGroupAttributeOutput()
+        value.groupId = try reader["groupId"].readIfPresent()
+        value.maxRulesUpdate = try reader["maxRulesUpdate"].readIfPresent(with: EC2ClientTypes.MaxRulesUpdate.read(from:))
+        return value
+    }
+}
+
 extension ModifySecurityGroupRulesOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ModifySecurityGroupRulesOutput {
@@ -127019,6 +127250,19 @@ extension ResetNetworkInterfaceAttributeOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ResetNetworkInterfaceAttributeOutput {
         return ResetNetworkInterfaceAttributeOutput()
+    }
+}
+
+extension ResetSecurityGroupAttributeOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ResetSecurityGroupAttributeOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = ResetSecurityGroupAttributeOutput()
+        value.groupId = try reader["groupId"].readIfPresent()
+        value.maxRulesUpdate = try reader["maxRulesUpdate"].readIfPresent(with: EC2ClientTypes.MaxRulesUpdate.read(from:))
+        return value
     }
 }
 
@@ -137135,6 +137379,19 @@ enum ModifyRouteServerOutputError {
     }
 }
 
+enum ModifySecurityGroupAttributeOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum ModifySecurityGroupRulesOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -138267,6 +138524,19 @@ enum ResetInstanceAttributeOutputError {
 }
 
 enum ResetNetworkInterfaceAttributeOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ResetSecurityGroupAttributeOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
@@ -146939,6 +147209,18 @@ extension EC2ClientTypes.ManagedResourceVisibilitySettings {
     }
 }
 
+extension EC2ClientTypes.MaxRulesUpdate {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.MaxRulesUpdate {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.MaxRulesUpdate()
+        value.value = try reader["value"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.message = try reader["message"].readIfPresent()
+        return value
+    }
+}
+
 extension EC2ClientTypes.MediaAcceleratorInfo {
 
     static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.MediaAcceleratorInfo {
@@ -150259,6 +150541,8 @@ extension EC2ClientTypes.SecurityGroup {
         value.tags = try reader["tagSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.Tag.read(from:), memberNodeInfo: "item", isFlattened: false)
         value.vpcId = try reader["vpcId"].readIfPresent()
         value.securityGroupArn = try reader["securityGroupArn"].readIfPresent()
+        value.maxRules = try reader["maxRules"].readIfPresent()
+        value.maxRulesUpdate = try reader["maxRulesUpdate"].readIfPresent(with: EC2ClientTypes.MaxRulesUpdate.read(from:))
         value.ownerId = try reader["ownerId"].readIfPresent()
         value.groupName = try reader["groupName"].readIfPresent()
         value.description = try reader["groupDescription"].readIfPresent()
@@ -150278,6 +150562,7 @@ extension EC2ClientTypes.SecurityGroupForVpc {
         value.groupId = try reader["groupId"].readIfPresent()
         value.tags = try reader["tagSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.Tag.read(from:), memberNodeInfo: "item", isFlattened: false)
         value.primaryVpcId = try reader["primaryVpcId"].readIfPresent()
+        value.maxRules = try reader["maxRules"].readIfPresent()
         return value
     }
 }

@@ -147,9 +147,9 @@ public enum AcceleratorMemoryGB: Swift.Sendable, Swift.Equatable, Swift.RawRepre
 
 extension LambdaClientTypes {
 
-    /// The accelerator resource settings for a Lambda execution environment, including the amount of accelerator memory to allocate.
+    /// The accelerator resource settings for a Lambda execution environment, including the amount of accelerator memory to allocate. To use an accelerator, the function must also have a capacity provider configuration (CapacityProviderConfig) for Lambda Managed Instances.
     public struct AcceleratorConfig: Swift.Sendable {
-        /// The minimum amount of memory (in GB) of each accelerator device exposed to the execution environment. Lambda might allocate more, depending on the accelerator instance types available.
+        /// The minimum amount of memory (in GB) of each accelerator device exposed to the execution environment. Lambda might allocate more, depending on the accelerator instance types available. Valid values: 3, 6, 12, 16, 24, 48.
         /// This member is required.
         public var acceleratorMemorySize: AcceleratorMemoryGB?
 
@@ -382,6 +382,7 @@ extension LambdaClientTypes {
     public enum ThrottleReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case callerratelimitexceeded
         case concurrentinvocationlimitexceeded
+        case concurrentjoblimitexceeded
         case concurrentsnapshotcreatelimitexceeded
         case functioninvocationratelimitexceeded
         case reservedfunctionconcurrentinvocationlimitexceeded
@@ -392,6 +393,7 @@ extension LambdaClientTypes {
             return [
                 .callerratelimitexceeded,
                 .concurrentinvocationlimitexceeded,
+                .concurrentjoblimitexceeded,
                 .concurrentsnapshotcreatelimitexceeded,
                 .functioninvocationratelimitexceeded,
                 .reservedfunctionconcurrentinvocationlimitexceeded,
@@ -408,6 +410,7 @@ extension LambdaClientTypes {
             switch self {
             case .callerratelimitexceeded: return "CallerRateLimitExceeded"
             case .concurrentinvocationlimitexceeded: return "ConcurrentInvocationLimitExceeded"
+            case .concurrentjoblimitexceeded: return "ConcurrentJobLimitExceeded"
             case .concurrentsnapshotcreatelimitexceeded: return "ConcurrentSnapshotCreateLimitExceeded"
             case .functioninvocationratelimitexceeded: return "FunctionInvocationRateLimitExceeded"
             case .reservedfunctionconcurrentinvocationlimitexceeded: return "ReservedFunctionConcurrentInvocationLimitExceeded"
@@ -1084,7 +1087,7 @@ extension LambdaClientTypes {
 
     /// A scaling policy for the capacity provider that automatically adjusts capacity to maintain a target value for a specific metric.
     public struct TargetTrackingScalingPolicy: Swift.Sendable {
-        /// The predefined metric type to track for scaling decisions.
+        /// The predefined metric type to track for scaling decisions. Use LambdaCapacityProviderAverageCPUUtilization to scale on the average CPU utilization of compute instances, or LambdaCapacityProviderAverageGPUUtilization to scale on the average GPU utilization of GPU instances.
         /// This member is required.
         public var predefinedMetricType: LambdaClientTypes.CapacityProviderPredefinedMetricType?
         /// The target value for the metric that the scaling policy attempts to maintain through scaling actions.
@@ -1128,11 +1131,11 @@ extension LambdaClientTypes {
 
     /// Specifications that define the characteristics and constraints for compute instances used by the capacity provider.
     public struct InstanceRequirements: Swift.Sendable {
-        /// A list of EC2 instance types that the capacity provider is allowed to use. If not specified, all compatible instance types are allowed.
+        /// A list of EC2 instance types that the capacity provider is allowed to use. You can use wildcards to specify an instance family, for example g6.*. If not specified, all compatible instance types are allowed.
         public var allowedInstanceTypes: [Swift.String]?
         /// A list of supported CPU architectures for compute instances. Valid values include x86_64 and arm64.
         public var architectures: [LambdaClientTypes.Architecture]?
-        /// A list of EC2 instance types that the capacity provider should not use, even if they meet other requirements.
+        /// A list of EC2 instance types that the capacity provider should not use, even if they meet other requirements. You can use wildcards to specify an instance family, for example g6.*.
         public var excludedInstanceTypes: [Swift.String]?
 
         public init(
@@ -2180,6 +2183,8 @@ extension LambdaClientTypes {
 
     /// Configuration options for chained function invocations in durable executions, including retry settings and timeout configuration.
     public struct ChainedInvokeOptions: Swift.Sendable {
+        /// Up to 3,583 bytes of base64-encoded data about the invoking durable function to pass to the invoked function in the context object.
+        public var clientContext: Swift.String?
         /// The name or ARN of the Lambda function to invoke.
         /// This member is required.
         public var functionName: Swift.String?
@@ -2189,10 +2194,12 @@ extension LambdaClientTypes {
         public var xAmznTraceId: Swift.String?
 
         public init(
+            clientContext: Swift.String? = nil,
             functionName: Swift.String? = nil,
             tenantId: Swift.String? = nil,
             xAmznTraceId: Swift.String? = nil
         ) {
+            self.clientContext = clientContext
             self.functionName = functionName
             self.tenantId = tenantId
             self.xAmznTraceId = xAmznTraceId
@@ -3899,6 +3906,34 @@ public struct GetDurableExecutionStateOutput: Swift.Sendable {
     }
 }
 
+/// The request would exceed a service quota. For more information about Lambda service quotas, see [Lambda quotas](https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html). To request a quota increase, see [Requesting a quota increase](https://docs.aws.amazon.com/servicequotas/latest/userguide/request-quota-increase.html) in the Service Quotas User Guide.
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The exception message.
+        public internal(set) var message: Swift.String? = nil
+        /// The exception type.
+        public internal(set) var type: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ServiceQuotaExceededException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        type: Swift.String? = nil
+    ) {
+        self.properties.message = message
+        self.properties.type = type
+    }
+}
+
 public struct PauseDurableExecutionInput: Swift.Sendable {
     /// A unique, case-sensitive identifier that you provide so that the request completes no more than one time. If you repeat a request with the same client token and parameters within 15 minutes, Lambda doesn't pause the execution again and returns a successful response instead of an error.
     public var clientToken: Swift.String?
@@ -4549,7 +4584,7 @@ public struct CreateEventSourceMappingInput: Swift.Sendable {
     ///
     /// * Amazon DynamoDB Streams – Default 100. Max 10,000.
     ///
-    /// * Amazon Simple Queue Service – Default 10. For standard queues the max is 10,000. For FIFO queues the max is 10.
+    /// * Amazon Simple Queue Service – Default 10. For standard queues the max is 10,000. For FIFO queues, the max is 10,000 if the event source mapping uses provisioned mode. Otherwise, the max is 10.
     ///
     /// * Amazon Managed Streaming for Apache Kafka – Default 100. Max 10,000.
     ///
@@ -4603,7 +4638,7 @@ public struct CreateEventSourceMappingInput: Swift.Sendable {
     public var kmsKeyArn: Swift.String?
     /// (Amazon MSK, and self-managed Apache Kafka only) The logging configuration for your event source. For more information, see [Event source mapping logging](https://docs.aws.amazon.com/lambda/latest/dg/esm-logging.html).
     public var loggingConfig: LambdaClientTypes.EventSourceMappingLoggingConfig?
-    /// The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For Kinesis, DynamoDB, and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For Kinesis, DynamoDB, and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1. Not supported for Kafka event source mappings when ConsumptionMode is Queue.
+    /// The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For Kinesis, DynamoDB, and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For Kinesis, DynamoDB, and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1. For Amazon SQS FIFO queues, you can set a batching window greater than 0 seconds only if the event source mapping uses provisioned mode. Not supported for Kafka event source mappings when ConsumptionMode is Queue.
     public var maximumBatchingWindowInSeconds: Swift.Int?
     /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) Discard records older than the specified age. The default value is infinite (-1).
     public var maximumRecordAgeInSeconds: Swift.Int?
@@ -4748,7 +4783,7 @@ public struct CreateEventSourceMappingOutput: Swift.Sendable {
     public var lastProcessingResult: Swift.String?
     /// (Amazon MSK, and self-managed Apache Kafka only) The logging configuration for your event source. For more information, see [Event source mapping logging](https://docs.aws.amazon.com/lambda/latest/dg/esm-logging.html).
     public var loggingConfig: LambdaClientTypes.EventSourceMappingLoggingConfig?
-    /// The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For streams and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For streams and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1.
+    /// The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For streams and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For streams and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1. For Amazon SQS FIFO queues, you can set a batching window greater than 0 seconds only if the event source mapping uses provisioned mode.
     public var maximumBatchingWindowInSeconds: Swift.Int?
     /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) Discard records older than the specified age. The default value is -1, which sets the maximum age to infinite. When the value is set to infinite, Lambda never discards old records. The minimum valid value for maximum record age is 60s. Although values less than 60 and greater than -1 fall within the parameter's absolute range, they are not allowed
     public var maximumRecordAgeInSeconds: Swift.Int?
@@ -4926,7 +4961,7 @@ public struct DeleteEventSourceMappingOutput: Swift.Sendable {
     public var lastProcessingResult: Swift.String?
     /// (Amazon MSK, and self-managed Apache Kafka only) The logging configuration for your event source. For more information, see [Event source mapping logging](https://docs.aws.amazon.com/lambda/latest/dg/esm-logging.html).
     public var loggingConfig: LambdaClientTypes.EventSourceMappingLoggingConfig?
-    /// The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For streams and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For streams and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1.
+    /// The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For streams and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For streams and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1. For Amazon SQS FIFO queues, you can set a batching window greater than 0 seconds only if the event source mapping uses provisioned mode.
     public var maximumBatchingWindowInSeconds: Swift.Int?
     /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) Discard records older than the specified age. The default value is -1, which sets the maximum age to infinite. When the value is set to infinite, Lambda never discards old records. The minimum valid value for maximum record age is 60s. Although values less than 60 and greater than -1 fall within the parameter's absolute range, they are not allowed
     public var maximumRecordAgeInSeconds: Swift.Int?
@@ -5078,7 +5113,7 @@ public struct GetEventSourceMappingOutput: Swift.Sendable {
     public var lastProcessingResult: Swift.String?
     /// (Amazon MSK, and self-managed Apache Kafka only) The logging configuration for your event source. For more information, see [Event source mapping logging](https://docs.aws.amazon.com/lambda/latest/dg/esm-logging.html).
     public var loggingConfig: LambdaClientTypes.EventSourceMappingLoggingConfig?
-    /// The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For streams and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For streams and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1.
+    /// The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For streams and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For streams and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1. For Amazon SQS FIFO queues, you can set a batching window greater than 0 seconds only if the event source mapping uses provisioned mode.
     public var maximumBatchingWindowInSeconds: Swift.Int?
     /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) Discard records older than the specified age. The default value is -1, which sets the maximum age to infinite. When the value is set to infinite, Lambda never discards old records. The minimum valid value for maximum record age is 60s. Although values less than 60 and greater than -1 fall within the parameter's absolute range, they are not allowed
     public var maximumRecordAgeInSeconds: Swift.Int?
@@ -5266,7 +5301,7 @@ extension LambdaClientTypes {
         public var lastProcessingResult: Swift.String?
         /// (Amazon MSK, and self-managed Apache Kafka only) The logging configuration for your event source. For more information, see [Event source mapping logging](https://docs.aws.amazon.com/lambda/latest/dg/esm-logging.html).
         public var loggingConfig: LambdaClientTypes.EventSourceMappingLoggingConfig?
-        /// The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For streams and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For streams and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1.
+        /// The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For streams and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For streams and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1. For Amazon SQS FIFO queues, you can set a batching window greater than 0 seconds only if the event source mapping uses provisioned mode.
         public var maximumBatchingWindowInSeconds: Swift.Int?
         /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) Discard records older than the specified age. The default value is -1, which sets the maximum age to infinite. When the value is set to infinite, Lambda never discards old records. The minimum valid value for maximum record age is 60s. Although values less than 60 and greater than -1 fall within the parameter's absolute range, they are not allowed
         public var maximumRecordAgeInSeconds: Swift.Int?
@@ -5399,7 +5434,7 @@ public struct UpdateEventSourceMappingInput: Swift.Sendable {
     ///
     /// * Amazon DynamoDB Streams – Default 100. Max 10,000.
     ///
-    /// * Amazon Simple Queue Service – Default 10. For standard queues the max is 10,000. For FIFO queues the max is 10.
+    /// * Amazon Simple Queue Service – Default 10. For standard queues the max is 10,000. For FIFO queues, the max is 10,000 if the event source mapping uses provisioned mode. Otherwise, the max is 10.
     ///
     /// * Amazon Managed Streaming for Apache Kafka – Default 100. Max 10,000.
     ///
@@ -5438,7 +5473,7 @@ public struct UpdateEventSourceMappingInput: Swift.Sendable {
     public var kmsKeyArn: Swift.String?
     /// (Amazon MSK, and self-managed Apache Kafka only) The logging configuration for your event source. Use this configuration object to define the level of logs for your event source mapping.
     public var loggingConfig: LambdaClientTypes.EventSourceMappingLoggingConfig?
-    /// The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For Kinesis, DynamoDB, and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For Kinesis, DynamoDB, and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1. Not supported for Kafka event source mappings when ConsumptionMode is Queue.
+    /// The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For Kinesis, DynamoDB, and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For Kinesis, DynamoDB, and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1. For Amazon SQS FIFO queues, you can set a batching window greater than 0 seconds only if the event source mapping uses provisioned mode. Not supported for Kafka event source mappings when ConsumptionMode is Queue.
     public var maximumBatchingWindowInSeconds: Swift.Int?
     /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) Discard records older than the specified age. The default value is infinite (-1).
     public var maximumRecordAgeInSeconds: Swift.Int?
@@ -5543,7 +5578,7 @@ public struct UpdateEventSourceMappingOutput: Swift.Sendable {
     public var lastProcessingResult: Swift.String?
     /// (Amazon MSK, and self-managed Apache Kafka only) The logging configuration for your event source. For more information, see [Event source mapping logging](https://docs.aws.amazon.com/lambda/latest/dg/esm-logging.html).
     public var loggingConfig: LambdaClientTypes.EventSourceMappingLoggingConfig?
-    /// The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For streams and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For streams and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1.
+    /// The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For streams and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For streams and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1. For Amazon SQS FIFO queues, you can set a batching window greater than 0 seconds only if the event source mapping uses provisioned mode.
     public var maximumBatchingWindowInSeconds: Swift.Int?
     /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) Discard records older than the specified age. The default value is -1, which sets the maximum age to infinite. When the value is set to infinite, Lambda never discards old records. The minimum valid value for maximum record age is 60s. Although values less than 60 and greater than -1 fall within the parameter's absolute range, they are not allowed
     public var maximumRecordAgeInSeconds: Swift.Int?
@@ -5648,6 +5683,122 @@ public struct UpdateEventSourceMappingOutput: Swift.Sendable {
         self.topics = topics
         self.tumblingWindowInSeconds = tumblingWindowInSeconds
         self.uuid = uuid
+    }
+}
+
+public struct CancelDurableExecutionJobInput: Swift.Sendable {
+    /// The name or ARN of the Lambda durable function. You can specify the function in one of the following formats:
+    ///
+    /// * Function name, such as my-function or my-function:1 with a version.
+    ///
+    /// * Function ARN, such as arn:aws:lambda:us-west-2:123456789012:function:my-function.
+    ///
+    /// * Partial ARN, such as 123456789012:function:my-function.
+    ///
+    ///
+    /// You can append a version number or $LATEST to any of the formats. For a function that uses Lambda Managed Instances, you can also append $LATEST.PUBLISHED. You can't specify an alias. The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length. You don't need to specify a version. If you do, and the job wasn't started for that version or covers all versions, this operation returns a ResourceNotFoundException.
+    /// This member is required.
+    public var functionName: Swift.String?
+    /// The ID of the job. StopDurableExecutionsByFunction returns this ID when it starts the job.
+    /// This member is required.
+    public var jobId: Swift.String?
+
+    public init(
+        functionName: Swift.String? = nil,
+        jobId: Swift.String? = nil
+    ) {
+        self.functionName = functionName
+        self.jobId = jobId
+    }
+}
+
+extension LambdaClientTypes {
+
+    public enum DurableExecutionJobStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case cancelled
+        case cancelling
+        case completed
+        case failed
+        case inProgress
+        case timedOut
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DurableExecutionJobStatus] {
+            return [
+                .cancelled,
+                .cancelling,
+                .completed,
+                .failed,
+                .inProgress,
+                .timedOut
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .cancelled: return "CANCELLED"
+            case .cancelling: return "CANCELLING"
+            case .completed: return "COMPLETED"
+            case .failed: return "FAILED"
+            case .inProgress: return "IN_PROGRESS"
+            case .timedOut: return "TIMED_OUT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// The type of job.
+    public enum DurableExecutionJobType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case stopDurableExecutionsByFunction
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DurableExecutionJobType] {
+            return [
+                .stopDurableExecutionsByFunction
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .stopDurableExecutionsByFunction: return "StopDurableExecutionsByFunction"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct CancelDurableExecutionJobOutput: Swift.Sendable {
+    /// The ID of the job.
+    /// This member is required.
+    public var jobId: Swift.String?
+    /// The status of the job: CANCELLING or CANCELLED.
+    /// This member is required.
+    public var jobStatus: LambdaClientTypes.DurableExecutionJobStatus?
+    /// The type of job.
+    /// This member is required.
+    public var jobType: LambdaClientTypes.DurableExecutionJobType?
+
+    public init(
+        jobId: Swift.String? = nil,
+        jobStatus: LambdaClientTypes.DurableExecutionJobStatus? = nil,
+        jobType: LambdaClientTypes.DurableExecutionJobType? = nil
+    ) {
+        self.jobId = jobId
+        self.jobStatus = jobStatus
+        self.jobType = jobType
     }
 }
 
@@ -6523,7 +6674,7 @@ extension LambdaClientTypes {
 }
 
 public struct CreateFunctionInput: Swift.Sendable {
-    /// The accelerator resource settings for a Lambda execution environment.
+    /// The accelerator resource settings for a Lambda execution environment, including the amount of accelerator memory to allocate. To use an accelerator, the function must also have a capacity provider configuration (CapacityProviderConfig) for Lambda Managed Instances.
     public var acceleratorConfig: LambdaClientTypes.AcceleratorConfig?
     /// The instruction set architecture that the function supports. Enter a string array with one of the valid values (arm64 or x86_64). The default value is x86_64.
     public var architectures: [LambdaClientTypes.Architecture]?
@@ -7237,7 +7388,7 @@ extension LambdaClientTypes {
 
 /// Details about a function's configuration.
 public struct CreateFunctionOutput: Swift.Sendable {
-    /// The accelerator resource settings for a Lambda execution environment.
+    /// The accelerator resource settings for a Lambda execution environment, including the amount of accelerator memory to allocate. To use an accelerator, the function must also have a capacity provider configuration (CapacityProviderConfig) for Lambda Managed Instances.
     public var acceleratorConfig: LambdaClientTypes.AcceleratorConfig?
     /// The instruction set architecture that the function supports. Architecture is a string array with one of the valid values. The default architecture value is x86_64.
     public var architectures: [LambdaClientTypes.Architecture]?
@@ -7634,6 +7785,152 @@ public struct DeleteFunctionUrlConfigInput: Swift.Sendable {
     }
 }
 
+public struct GetDurableExecutionJobInput: Swift.Sendable {
+    /// The name or ARN of the Lambda durable function. You can specify the function in one of the following formats:
+    ///
+    /// * Function name, such as my-function or my-function:1 with a version.
+    ///
+    /// * Function ARN, such as arn:aws:lambda:us-west-2:123456789012:function:my-function.
+    ///
+    /// * Partial ARN, such as 123456789012:function:my-function.
+    ///
+    ///
+    /// You can append a version number or $LATEST to any of the formats. For a function that uses Lambda Managed Instances, you can also append $LATEST.PUBLISHED. You can't specify an alias. The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length. You don't need to specify a version. If you do, and the job wasn't started for that version or covers all versions, this operation returns a ResourceNotFoundException.
+    /// This member is required.
+    public var functionName: Swift.String?
+    /// The ID of the job. StopDurableExecutionsByFunction returns this ID when it starts the job.
+    /// This member is required.
+    public var jobId: Swift.String?
+
+    public init(
+        functionName: Swift.String? = nil,
+        jobId: Swift.String? = nil
+    ) {
+        self.functionName = functionName
+        self.jobId = jobId
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// An execution status that StopDurableExecutionsByFunction can stop.
+    public enum StopDurableExecutionsByFunctionStatusFilter: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case paused
+        case running
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [StopDurableExecutionsByFunctionStatusFilter] {
+            return [
+                .paused,
+                .running
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .paused: return "PAUSED"
+            case .running: return "RUNNING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// The filters and progress of a job that StopDurableExecutionsByFunction started. For more information, see [Stop job progress](https://docs.aws.amazon.com/lambda/latest/dg/durable-execution-jobs-stop.html#durable-execution-jobs-stop-progress).
+    public struct StopDurableExecutionsByFunctionDetails: Swift.Sendable {
+        /// The approximate number of executions that matched the filters when the job counted them, before it started stopping executions. While the job is counting, this value increases. Because executions can start, finish, or change status while the job runs, the number of executions that the job stops can differ from this count.
+        public var approximateExecutionsToStopCount: Swift.Int
+        /// Specifies whether the job is a dry run, which counts the matching executions without stopping them.
+        public var dryRun: Swift.Bool
+        /// The statuses of the executions that the job stops.
+        public var executionStatuses: [LambdaClientTypes.StopDurableExecutionsByFunctionStatusFilter]?
+        /// The function version whose executions the job stops. This field isn't present for a job that covers all versions.
+        public var qualifier: Swift.String?
+        /// The job stops only executions that started before this time. If you didn't specify StartedBefore in the request, this is the time when Lambda received the request.
+        public var startedBefore: Foundation.Date?
+        /// The reason that you specified when you started the job.
+        public var stopReason: Swift.String?
+        /// The number of executions that the job has stopped. This count also includes executions that had already finished when the job reached them, so it can be higher than the number of executions that the job changed to STOPPED. For a dry run, this value is 0.
+        public var stoppedExecutionCount: Swift.Int
+
+        public init(
+            approximateExecutionsToStopCount: Swift.Int = 0,
+            dryRun: Swift.Bool = false,
+            executionStatuses: [LambdaClientTypes.StopDurableExecutionsByFunctionStatusFilter]? = nil,
+            qualifier: Swift.String? = nil,
+            startedBefore: Foundation.Date? = nil,
+            stopReason: Swift.String? = nil,
+            stoppedExecutionCount: Swift.Int = 0
+        ) {
+            self.approximateExecutionsToStopCount = approximateExecutionsToStopCount
+            self.dryRun = dryRun
+            self.executionStatuses = executionStatuses
+            self.qualifier = qualifier
+            self.startedBefore = startedBefore
+            self.stopReason = stopReason
+            self.stoppedExecutionCount = stoppedExecutionCount
+        }
+    }
+}
+
+public struct GetDurableExecutionJobOutput: Swift.Sendable {
+    /// The date and time when the job finished, in Unix timestamp format. This field isn't present until the job reaches a final status.
+    public var endTimestamp: Foundation.Date?
+    /// The reason that the job failed or timed out. This field is only present when the job status is FAILED or TIMED_OUT. For more information, see [Find out why a job failed](https://docs.aws.amazon.com/lambda/latest/dg/durable-execution-jobs-stop.html#durable-execution-jobs-stop-why-failed).
+    public var failureReason: Swift.String?
+    /// The ID of the job.
+    /// This member is required.
+    public var jobId: Swift.String?
+    /// The job has one of the following statuses:
+    ///
+    /// * IN_PROGRESS – The job is running. A job is active while its status is IN_PROGRESS or CANCELLING.
+    ///
+    /// * CANCELLING – A CancelDurableExecutionJob request is cancelling the job. The job then changes to CANCELLED, or to COMPLETED, FAILED, or TIMED_OUT if it finishes before Lambda processes the cancellation.
+    ///
+    /// * CANCELLED – A CancelDurableExecutionJob request cancelled the job.
+    ///
+    /// * COMPLETED – The job processed every matching execution that it found.
+    ///
+    /// * FAILED – The job failed. For details, see FailureReason in the GetDurableExecutionJob response.
+    ///
+    /// * TIMED_OUT – The job didn't finish within 12 hours.
+    /// This member is required.
+    public var jobStatus: LambdaClientTypes.DurableExecutionJobStatus?
+    /// The type of job.
+    /// This member is required.
+    public var jobType: LambdaClientTypes.DurableExecutionJobType?
+    /// The date and time when the job started, in Unix timestamp format.
+    /// This member is required.
+    public var startTimestamp: Foundation.Date?
+    /// The filters and progress of a StopDurableExecutionsByFunction job.
+    public var stopDurableExecutionsByFunctionDetails: LambdaClientTypes.StopDurableExecutionsByFunctionDetails?
+
+    public init(
+        endTimestamp: Foundation.Date? = nil,
+        failureReason: Swift.String? = nil,
+        jobId: Swift.String? = nil,
+        jobStatus: LambdaClientTypes.DurableExecutionJobStatus? = nil,
+        jobType: LambdaClientTypes.DurableExecutionJobType? = nil,
+        startTimestamp: Foundation.Date? = nil,
+        stopDurableExecutionsByFunctionDetails: LambdaClientTypes.StopDurableExecutionsByFunctionDetails? = nil
+    ) {
+        self.endTimestamp = endTimestamp
+        self.failureReason = failureReason
+        self.jobId = jobId
+        self.jobStatus = jobStatus
+        self.jobType = jobType
+        self.startTimestamp = startTimestamp
+        self.stopDurableExecutionsByFunctionDetails = stopDurableExecutionsByFunctionDetails
+    }
+}
+
 public struct GetFunctionInput: Swift.Sendable {
     /// The name or ARN of the Lambda function, version, or alias. Name formats
     ///
@@ -7763,7 +8060,7 @@ extension LambdaClientTypes {
 
     /// Details about a function's configuration.
     public struct FunctionConfiguration: Swift.Sendable {
-        /// The accelerator resource settings for a Lambda execution environment.
+        /// The accelerator resource settings for a Lambda execution environment, including the amount of accelerator memory to allocate. To use an accelerator, the function must also have a capacity provider configuration (CapacityProviderConfig) for Lambda Managed Instances.
         public var acceleratorConfig: LambdaClientTypes.AcceleratorConfig?
         /// The instruction set architecture that the function supports. Architecture is a string array with one of the valid values. The default architecture value is x86_64.
         public var architectures: [LambdaClientTypes.Architecture]?
@@ -8103,7 +8400,7 @@ public struct GetFunctionConfigurationInput: Swift.Sendable {
 
 /// Details about a function's configuration.
 public struct GetFunctionConfigurationOutput: Swift.Sendable {
-    /// The accelerator resource settings for a Lambda execution environment.
+    /// The accelerator resource settings for a Lambda execution environment, including the amount of accelerator memory to allocate. To use an accelerator, the function must also have a capacity provider configuration (CapacityProviderConfig) for Lambda Managed Instances.
     public var acceleratorConfig: LambdaClientTypes.AcceleratorConfig?
     /// The instruction set architecture that the function supports. Architecture is a string array with one of the valid values. The default architecture value is x86_64.
     public var architectures: [LambdaClientTypes.Architecture]?
@@ -9364,34 +9661,6 @@ public struct SerializedRequestEntityTooLargeException: ClientRuntime.ModeledErr
     }
 }
 
-/// The request would exceed a service quota. For more information about Lambda service quotas, see [Lambda quotas](https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html). To request a quota increase, see [Requesting a quota increase](https://docs.aws.amazon.com/servicequotas/latest/userguide/request-quota-increase.html) in the Service Quotas User Guide.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
-
-    public struct Properties: Swift.Sendable {
-        /// The exception message.
-        public internal(set) var message: Swift.String? = nil
-        /// The exception type.
-        public internal(set) var type: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ServiceQuotaExceededException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public var message: Swift.String?
-    public var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil,
-        type: Swift.String? = nil
-    ) {
-        self.properties.message = message
-        self.properties.type = type
-    }
-}
-
 /// The afterRestore()[runtime hook](https://docs.aws.amazon.com/lambda/latest/dg/snapstart-runtime-hooks.html) encountered an error. For more information, check the Amazon CloudWatch logs.
 public struct SnapStartException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
@@ -9905,6 +10174,134 @@ public struct InvokeWithResponseStreamOutput: Swift.Sendable {
         self.executedVersion = executedVersion
         self.responseStreamContentType = responseStreamContentType
         self.statusCode = statusCode
+    }
+}
+
+public struct ListDurableExecutionJobsInput: Swift.Sendable {
+    /// Specifies whether to return only dry-run jobs (true) or only jobs that stop executions (false). If you don't specify this parameter, the response includes both.
+    public var dryRun: Swift.Bool?
+    /// The name or ARN of the Lambda durable function. You can specify the function in one of the following formats:
+    ///
+    /// * Function name, such as my-function or my-function:1 with a version.
+    ///
+    /// * Function ARN, such as arn:aws:lambda:us-west-2:123456789012:function:my-function.
+    ///
+    /// * Partial ARN, such as 123456789012:function:my-function.
+    ///
+    ///
+    /// You can append a version number or $LATEST to any of the formats. For a function that uses Lambda Managed Instances, you can also append $LATEST.PUBLISHED. You can't specify an alias. The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
+    /// This member is required.
+    public var functionName: Swift.String?
+    /// Return only the jobs that have one of these statuses. Each status can appear only once. Specify any of the following values:
+    ///
+    /// * IN_PROGRESS – The job is running. A job is active while its status is IN_PROGRESS or CANCELLING.
+    ///
+    /// * CANCELLING – A CancelDurableExecutionJob request is cancelling the job. The job then changes to CANCELLED, or to COMPLETED, FAILED, or TIMED_OUT if it finishes before Lambda processes the cancellation.
+    ///
+    /// * CANCELLED – A CancelDurableExecutionJob request cancelled the job.
+    ///
+    /// * COMPLETED – The job processed every matching execution that it found.
+    ///
+    /// * FAILED – The job failed. For details, see FailureReason in the GetDurableExecutionJob response.
+    ///
+    /// * TIMED_OUT – The job didn't finish within 12 hours.
+    public var jobStatuses: [LambdaClientTypes.DurableExecutionJobStatus]?
+    /// Return only the jobs of this type.
+    public var jobType: LambdaClientTypes.DurableExecutionJobType?
+    /// Specify the pagination token that's returned by a previous request to retrieve the next page of results. Use the same FunctionName, Qualifier, and filters as the previous request. A pagination token expires after 24 hours.
+    public var marker: Swift.String?
+    /// The maximum number of jobs to return (1-1000). The default is 100.
+    public var maxItems: Swift.Int?
+    /// Return only the jobs that you started for this function version. Specify a version number or $LATEST. For a function that uses Lambda Managed Instances, you can also specify $LATEST.PUBLISHED. You can't specify an alias. If you also specify a version in FunctionName, the two values must match.
+    public var qualifier: Swift.String?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        functionName: Swift.String? = nil,
+        jobStatuses: [LambdaClientTypes.DurableExecutionJobStatus]? = nil,
+        jobType: LambdaClientTypes.DurableExecutionJobType? = nil,
+        marker: Swift.String? = nil,
+        maxItems: Swift.Int? = 100,
+        qualifier: Swift.String? = nil
+    ) {
+        self.dryRun = dryRun
+        self.functionName = functionName
+        self.jobStatuses = jobStatuses
+        self.jobType = jobType
+        self.marker = marker
+        self.maxItems = maxItems
+        self.qualifier = qualifier
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// A summary of a job, including its ID, status, type, start and end times, function version, and whether it's a dry run. To get the job's details, call GetDurableExecutionJob.
+    public struct DurableExecutionJob: Swift.Sendable {
+        /// Specifies whether the job is a dry run, which counts the matching executions without stopping them.
+        public var dryRun: Swift.Bool
+        /// The date and time when the job finished, in Unix timestamp format. This field isn't present until the job reaches a final status.
+        public var endTimestamp: Foundation.Date?
+        /// The ID of the job.
+        /// This member is required.
+        public var jobId: Swift.String?
+        /// The job has one of the following statuses:
+        ///
+        /// * IN_PROGRESS – The job is running. A job is active while its status is IN_PROGRESS or CANCELLING.
+        ///
+        /// * CANCELLING – A CancelDurableExecutionJob request is cancelling the job. The job then changes to CANCELLED, or to COMPLETED, FAILED, or TIMED_OUT if it finishes before Lambda processes the cancellation.
+        ///
+        /// * CANCELLED – A CancelDurableExecutionJob request cancelled the job.
+        ///
+        /// * COMPLETED – The job processed every matching execution that it found.
+        ///
+        /// * FAILED – The job failed. For details, see FailureReason in the GetDurableExecutionJob response.
+        ///
+        /// * TIMED_OUT – The job didn't finish within 12 hours.
+        /// This member is required.
+        public var jobStatus: LambdaClientTypes.DurableExecutionJobStatus?
+        /// The type of job.
+        /// This member is required.
+        public var jobType: LambdaClientTypes.DurableExecutionJobType?
+        /// The function version that you started the job for. This field isn't present for a job that covers all versions.
+        public var qualifier: Swift.String?
+        /// The date and time when the job started, in Unix timestamp format.
+        /// This member is required.
+        public var startTimestamp: Foundation.Date?
+
+        public init(
+            dryRun: Swift.Bool = false,
+            endTimestamp: Foundation.Date? = nil,
+            jobId: Swift.String? = nil,
+            jobStatus: LambdaClientTypes.DurableExecutionJobStatus? = nil,
+            jobType: LambdaClientTypes.DurableExecutionJobType? = nil,
+            qualifier: Swift.String? = nil,
+            startTimestamp: Foundation.Date? = nil
+        ) {
+            self.dryRun = dryRun
+            self.endTimestamp = endTimestamp
+            self.jobId = jobId
+            self.jobStatus = jobStatus
+            self.jobType = jobType
+            self.qualifier = qualifier
+            self.startTimestamp = startTimestamp
+        }
+    }
+}
+
+public struct ListDurableExecutionJobsOutput: Swift.Sendable {
+    /// A list of jobs.
+    /// This member is required.
+    public var jobs: [LambdaClientTypes.DurableExecutionJob]?
+    /// The pagination token that's included if more results are available.
+    public var nextMarker: Swift.String?
+
+    public init(
+        jobs: [LambdaClientTypes.DurableExecutionJob]? = nil,
+        nextMarker: Swift.String? = nil
+    ) {
+        self.jobs = jobs
+        self.nextMarker = nextMarker
     }
 }
 
@@ -10520,6 +10917,75 @@ public struct PutRuntimeManagementConfigOutput: Swift.Sendable {
     }
 }
 
+public struct StopDurableExecutionsByFunctionInput: Swift.Sendable {
+    /// Specifies whether to count the executions that match the filters without stopping them. GetDurableExecutionJob returns the count in ApproximateExecutionsToStopCount. A dry-run job counts toward the same job limits as a job that stops executions. The default value is false. For more information, see [Preview a stop job with a dry run](https://docs.aws.amazon.com/lambda/latest/dg/durable-execution-jobs-stop.html#durable-execution-jobs-stop-dry-run).
+    public var dryRun: Swift.Bool?
+    /// The statuses of the executions to stop. Specify RUNNING, PAUSED, or both. Each status can appear only once. The job doesn't stop executions in other statuses, including PAUSING.
+    /// This member is required.
+    public var executionStatuses: [LambdaClientTypes.StopDurableExecutionsByFunctionStatusFilter]?
+    /// The name or ARN of the Lambda durable function. You can specify the function in one of the following formats:
+    ///
+    /// * Function name, such as my-function or my-function:1 with a version.
+    ///
+    /// * Function ARN, such as arn:aws:lambda:us-west-2:123456789012:function:my-function.
+    ///
+    /// * Partial ARN, such as 123456789012:function:my-function.
+    ///
+    ///
+    /// You can append a version number or $LATEST to any of the formats. For a function that uses Lambda Managed Instances, you can also append $LATEST.PUBLISHED. You can't specify an alias. The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
+    /// This member is required.
+    public var functionName: Swift.String?
+    /// The function version whose executions to stop. Specify a version number or $LATEST. For a function that uses Lambda Managed Instances, you can also specify $LATEST.PUBLISHED. You can't specify an alias. If you also specify a version in FunctionName, the two values must match. If you don't specify a version, the job stops the executions of all versions.
+    public var qualifier: Swift.String?
+    /// Stop only executions that started before this time. The default is the time when Lambda receives the request, so the job doesn't stop executions that start after you call this operation. Specify the time in Unix timestamp format. To allow for clock differences, the value can be up to 15 minutes later than the current time.
+    public var startedBefore: Foundation.Date?
+    /// A description of why you're stopping the executions. GetDurableExecutionJob returns this value. Lambda doesn't add it to the stopped executions. Don't include sensitive information.
+    public var stopReason: Swift.String?
+
+    public init(
+        dryRun: Swift.Bool? = false,
+        executionStatuses: [LambdaClientTypes.StopDurableExecutionsByFunctionStatusFilter]? = nil,
+        functionName: Swift.String? = nil,
+        qualifier: Swift.String? = nil,
+        startedBefore: Foundation.Date? = nil,
+        stopReason: Swift.String? = nil
+    ) {
+        self.dryRun = dryRun
+        self.executionStatuses = executionStatuses
+        self.functionName = functionName
+        self.qualifier = qualifier
+        self.startedBefore = startedBefore
+        self.stopReason = stopReason
+    }
+}
+
+public struct StopDurableExecutionsByFunctionOutput: Swift.Sendable {
+    /// The ID of the job. Use this ID to get or cancel the job.
+    /// This member is required.
+    public var jobId: Swift.String?
+    /// The status of the job. A new job has the status IN_PROGRESS.
+    /// This member is required.
+    public var jobStatus: LambdaClientTypes.DurableExecutionJobStatus?
+    /// The type of job.
+    /// This member is required.
+    public var jobType: LambdaClientTypes.DurableExecutionJobType?
+    /// The date and time when the job started, in Unix timestamp format.
+    /// This member is required.
+    public var startTimestamp: Foundation.Date?
+
+    public init(
+        jobId: Swift.String? = nil,
+        jobStatus: LambdaClientTypes.DurableExecutionJobStatus? = nil,
+        jobType: LambdaClientTypes.DurableExecutionJobType? = nil,
+        startTimestamp: Foundation.Date? = nil
+    ) {
+        self.jobId = jobId
+        self.jobStatus = jobStatus
+        self.jobType = jobType
+        self.startTimestamp = startTimestamp
+    }
+}
+
 public struct UpdateFunctionCodeInput: Swift.Sendable {
     /// The instruction set architecture that the function supports. Enter a string array with one of the valid values (arm64 or x86_64). The default value is x86_64.
     public var architectures: [LambdaClientTypes.Architecture]?
@@ -10600,7 +11066,7 @@ extension UpdateFunctionCodeInput: Swift.CustomDebugStringConvertible {
 
 /// Details about a function's configuration.
 public struct UpdateFunctionCodeOutput: Swift.Sendable {
-    /// The accelerator resource settings for a Lambda execution environment.
+    /// The accelerator resource settings for a Lambda execution environment, including the amount of accelerator memory to allocate. To use an accelerator, the function must also have a capacity provider configuration (CapacityProviderConfig) for Lambda Managed Instances.
     public var acceleratorConfig: LambdaClientTypes.AcceleratorConfig?
     /// The instruction set architecture that the function supports. Architecture is a string array with one of the valid values. The default architecture value is x86_64.
     public var architectures: [LambdaClientTypes.Architecture]?
@@ -10786,7 +11252,7 @@ public struct UpdateFunctionCodeOutput: Swift.Sendable {
 }
 
 public struct UpdateFunctionConfigurationInput: Swift.Sendable {
-    /// The accelerator resource settings for a Lambda execution environment.
+    /// The accelerator resource settings for a Lambda execution environment, including the amount of accelerator memory to allocate. To use an accelerator, the function must also have a capacity provider configuration (CapacityProviderConfig) for Lambda Managed Instances.
     public var acceleratorConfig: LambdaClientTypes.AcceleratorConfig?
     /// Configuration for the capacity provider that manages compute resources for Lambda functions.
     public var capacityProviderConfig: LambdaClientTypes.CapacityProviderConfig?
@@ -10907,7 +11373,7 @@ public struct UpdateFunctionConfigurationInput: Swift.Sendable {
 
 /// Details about a function's configuration.
 public struct UpdateFunctionConfigurationOutput: Swift.Sendable {
-    /// The accelerator resource settings for a Lambda execution environment.
+    /// The accelerator resource settings for a Lambda execution environment, including the amount of accelerator memory to allocate. To use an accelerator, the function must also have a capacity provider configuration (CapacityProviderConfig) for Lambda Managed Instances.
     public var acceleratorConfig: LambdaClientTypes.AcceleratorConfig?
     /// The instruction set architecture that the function supports. Architecture is a string array with one of the valid values. The default architecture value is x86_64.
     public var architectures: [LambdaClientTypes.Architecture]?
@@ -11537,7 +12003,7 @@ public struct PublishVersionInput: Swift.Sendable {
 
 /// Details about a function's configuration.
 public struct PublishVersionOutput: Swift.Sendable {
-    /// The accelerator resource settings for a Lambda execution environment.
+    /// The accelerator resource settings for a Lambda execution environment, including the amount of accelerator memory to allocate. To use an accelerator, the function must also have a capacity provider configuration (CapacityProviderConfig) for Lambda Managed Instances.
     public var acceleratorConfig: LambdaClientTypes.AcceleratorConfig?
     /// The instruction set architecture that the function supports. Architecture is a string array with one of the valid values. The default architecture value is x86_64.
     public var architectures: [LambdaClientTypes.Architecture]?
@@ -13392,6 +13858,30 @@ extension AddPermissionInput {
     }
 }
 
+extension CancelDurableExecutionJobInput {
+
+    static func urlPathProvider(_ value: CancelDurableExecutionJobInput) -> Swift.String? {
+        guard let functionName = value.functionName else {
+            return nil
+        }
+        return "/2025-12-01/functions/\(functionName.urlPercentEncoding())/durable-execution-jobs/cancel"
+    }
+}
+
+extension CancelDurableExecutionJobInput {
+
+    static func queryItemProvider(_ value: CancelDurableExecutionJobInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        guard let jobId = value.jobId else {
+            let message = "Creating a URL Query Item failed. jobId is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let jobIdQueryItem = Smithy.URIQueryItem(name: "JobId".urlPercentEncoding(), value: Swift.String(jobId).urlPercentEncoding())
+        items.append(jobIdQueryItem)
+        return items
+    }
+}
+
 extension CheckpointDurableExecutionInput {
 
     static func urlPathProvider(_ value: CheckpointDurableExecutionInput) -> Swift.String? {
@@ -13769,6 +14259,30 @@ extension GetDurableExecutionHistoryInput {
             let markerQueryItem = Smithy.URIQueryItem(name: "Marker".urlPercentEncoding(), value: Swift.String(marker).urlPercentEncoding())
             items.append(markerQueryItem)
         }
+        return items
+    }
+}
+
+extension GetDurableExecutionJobInput {
+
+    static func urlPathProvider(_ value: GetDurableExecutionJobInput) -> Swift.String? {
+        guard let functionName = value.functionName else {
+            return nil
+        }
+        return "/2025-12-01/functions/\(functionName.urlPercentEncoding())/durable-execution-jobs/job"
+    }
+}
+
+extension GetDurableExecutionJobInput {
+
+    static func queryItemProvider(_ value: GetDurableExecutionJobInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        guard let jobId = value.jobId else {
+            let message = "Creating a URL Query Item failed. jobId is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let jobIdQueryItem = Smithy.URIQueryItem(name: "JobId".urlPercentEncoding(), value: Swift.String(jobId).urlPercentEncoding())
+        items.append(jobIdQueryItem)
         return items
     }
 }
@@ -14258,6 +14772,50 @@ extension ListCodeSigningConfigsInput {
 
     static func queryItemProvider(_ value: ListCodeSigningConfigsInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
+        if let marker = value.marker {
+            let markerQueryItem = Smithy.URIQueryItem(name: "Marker".urlPercentEncoding(), value: Swift.String(marker).urlPercentEncoding())
+            items.append(markerQueryItem)
+        }
+        if let maxItems = value.maxItems {
+            let maxItemsQueryItem = Smithy.URIQueryItem(name: "MaxItems".urlPercentEncoding(), value: Swift.String(maxItems).urlPercentEncoding())
+            items.append(maxItemsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListDurableExecutionJobsInput {
+
+    static func urlPathProvider(_ value: ListDurableExecutionJobsInput) -> Swift.String? {
+        guard let functionName = value.functionName else {
+            return nil
+        }
+        return "/2025-12-01/functions/\(functionName.urlPercentEncoding())/durable-execution-jobs"
+    }
+}
+
+extension ListDurableExecutionJobsInput {
+
+    static func queryItemProvider(_ value: ListDurableExecutionJobsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let jobType = value.jobType {
+            let jobTypeQueryItem = Smithy.URIQueryItem(name: "JobType".urlPercentEncoding(), value: Swift.String(jobType.rawValue).urlPercentEncoding())
+            items.append(jobTypeQueryItem)
+        }
+        if let jobStatuses = value.jobStatuses {
+            jobStatuses.forEach { queryItemValue in
+                let queryItem = Smithy.URIQueryItem(name: "JobStatuses".urlPercentEncoding(), value: Swift.String(queryItemValue.rawValue).urlPercentEncoding())
+                items.append(queryItem)
+            }
+        }
+        if let dryRun = value.dryRun {
+            let dryRunQueryItem = Smithy.URIQueryItem(name: "DryRun".urlPercentEncoding(), value: Swift.String(dryRun).urlPercentEncoding())
+            items.append(dryRunQueryItem)
+        }
+        if let qualifier = value.qualifier {
+            let qualifierQueryItem = Smithy.URIQueryItem(name: "Qualifier".urlPercentEncoding(), value: Swift.String(qualifier).urlPercentEncoding())
+            items.append(qualifierQueryItem)
+        }
         if let marker = value.marker {
             let markerQueryItem = Smithy.URIQueryItem(name: "Marker".urlPercentEncoding(), value: Swift.String(marker).urlPercentEncoding())
             items.append(markerQueryItem)
@@ -14891,6 +15449,28 @@ extension StopDurableExecutionInput {
     }
 }
 
+extension StopDurableExecutionsByFunctionInput {
+
+    static func urlPathProvider(_ value: StopDurableExecutionsByFunctionInput) -> Swift.String? {
+        guard let functionName = value.functionName else {
+            return nil
+        }
+        return "/2025-12-01/functions/\(functionName.urlPercentEncoding())/durable-executions/stop"
+    }
+}
+
+extension StopDurableExecutionsByFunctionInput {
+
+    static func queryItemProvider(_ value: StopDurableExecutionsByFunctionInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let qualifier = value.qualifier {
+            let qualifierQueryItem = Smithy.URIQueryItem(name: "Qualifier".urlPercentEncoding(), value: Swift.String(qualifier).urlPercentEncoding())
+            items.append(qualifierQueryItem)
+        }
+        return items
+    }
+}
+
 extension TagResourceInput {
 
     static func urlPathProvider(_ value: TagResourceInput) -> Swift.String? {
@@ -15370,6 +15950,17 @@ extension StopDurableExecutionInput {
     }
 }
 
+extension StopDurableExecutionsByFunctionInput {
+
+    static func write(value: StopDurableExecutionsByFunctionInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        try writer["ExecutionStatuses"].writeList(value.executionStatuses, memberWritingClosure: SmithyReadWrite.WritingClosureBox<LambdaClientTypes.StopDurableExecutionsByFunctionStatusFilter>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["StartedBefore"].writeTimestamp(value.startedBefore, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["StopReason"].write(value.stopReason)
+    }
+}
+
 extension TagResourceInput {
 
     static func write(value: TagResourceInput?, to writer: SmithyJSON.Writer) throws {
@@ -15534,6 +16125,20 @@ extension AddPermissionOutput {
         let reader = responseReader
         var value = AddPermissionOutput()
         value.statement = try reader["Statement"].readIfPresent()
+        return value
+    }
+}
+
+extension CancelDurableExecutionJobOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CancelDurableExecutionJobOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CancelDurableExecutionJobOutput()
+        value.jobId = try reader["JobId"].readIfPresent() ?? ""
+        value.jobStatus = try reader["JobStatus"].readIfPresent() ?? .sdkUnknown("")
+        value.jobType = try reader["JobType"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
@@ -15972,6 +16577,24 @@ extension GetDurableExecutionHistoryOutput {
         var value = GetDurableExecutionHistoryOutput()
         value.events = try reader["Events"].readListIfPresent(memberReadingClosure: LambdaClientTypes.Event.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         value.nextMarker = try reader["NextMarker"].readIfPresent()
+        return value
+    }
+}
+
+extension GetDurableExecutionJobOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetDurableExecutionJobOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetDurableExecutionJobOutput()
+        value.endTimestamp = try reader["EndTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.failureReason = try reader["FailureReason"].readIfPresent()
+        value.jobId = try reader["JobId"].readIfPresent() ?? ""
+        value.jobStatus = try reader["JobStatus"].readIfPresent() ?? .sdkUnknown("")
+        value.jobType = try reader["JobType"].readIfPresent() ?? .sdkUnknown("")
+        value.startTimestamp = try reader["StartTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.stopDurableExecutionsByFunctionDetails = try reader["StopDurableExecutionsByFunctionDetails"].readIfPresent(with: LambdaClientTypes.StopDurableExecutionsByFunctionDetails.read(from:))
         return value
     }
 }
@@ -16415,6 +17038,19 @@ extension ListCodeSigningConfigsOutput {
     }
 }
 
+extension ListDurableExecutionJobsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListDurableExecutionJobsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListDurableExecutionJobsOutput()
+        value.jobs = try reader["Jobs"].readListIfPresent(memberReadingClosure: LambdaClientTypes.DurableExecutionJob.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextMarker = try reader["NextMarker"].readIfPresent()
+        return value
+    }
+}
+
 extension ListDurableExecutionsByFunctionOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListDurableExecutionsByFunctionOutput {
@@ -16814,6 +17450,21 @@ extension StopDurableExecutionOutput {
     }
 }
 
+extension StopDurableExecutionsByFunctionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StopDurableExecutionsByFunctionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = StopDurableExecutionsByFunctionOutput()
+        value.jobId = try reader["JobId"].readIfPresent() ?? ""
+        value.jobStatus = try reader["JobStatus"].readIfPresent() ?? .sdkUnknown("")
+        value.jobType = try reader["JobType"].readIfPresent() ?? .sdkUnknown("")
+        value.startTimestamp = try reader["StartTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
 extension TagResourceOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> TagResourceOutput {
@@ -17106,6 +17757,24 @@ enum AddPermissionOutputError {
             case "PolicyLengthExceededException": return try PolicyLengthExceededException.makeError(baseError: baseError)
             case "PreconditionFailedException": return try PreconditionFailedException.makeError(baseError: baseError)
             case "PublicPolicyException": return try PublicPolicyException.makeError(baseError: baseError)
+            case "ResourceConflictException": return try ResourceConflictException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceException": return try ServiceException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CancelDurableExecutionJobOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "ResourceConflictException": return try ResourceConflictException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceException": return try ServiceException.makeError(baseError: baseError)
@@ -17616,6 +18285,23 @@ enum GetDurableExecutionHistoryOutputError {
             case "KMSDisabledException": return try KMSDisabledException.makeError(baseError: baseError)
             case "KMSInvalidStateException": return try KMSInvalidStateException.makeError(baseError: baseError)
             case "KMSNotFoundException": return try KMSNotFoundException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceException": return try ServiceException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetDurableExecutionJobOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceException": return try ServiceException.makeError(baseError: baseError)
             case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
@@ -18138,6 +18824,23 @@ enum ListCodeSigningConfigsOutputError {
     }
 }
 
+enum ListDurableExecutionJobsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceException": return try ServiceException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum ListDurableExecutionsByFunctionOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -18355,6 +19058,7 @@ enum PauseDurableExecutionOutputError {
             case "ResourceConflictException": return try ResourceConflictException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceException": return try ServiceException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
             case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -18684,6 +19388,24 @@ enum StopDurableExecutionOutputError {
             case "KMSDisabledException": return try KMSDisabledException.makeError(baseError: baseError)
             case "KMSInvalidStateException": return try KMSInvalidStateException.makeError(baseError: baseError)
             case "KMSNotFoundException": return try KMSNotFoundException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceException": return try ServiceException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum StopDurableExecutionsByFunctionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "ResourceConflictException": return try ResourceConflictException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceException": return try ServiceException.makeError(baseError: baseError)
             case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
@@ -20060,6 +20782,7 @@ extension LambdaClientTypes.ChainedInvokeOptions {
 
     static func write(value: LambdaClientTypes.ChainedInvokeOptions?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["ClientContext"].write(value.clientContext)
         try writer["FunctionName"].write(value.functionName)
         try writer["TenantId"].write(value.tenantId)
         try writer["XAmznTraceId"].write(value.xAmznTraceId)
@@ -20300,6 +21023,22 @@ extension LambdaClientTypes.DurableConfig {
         value.kmsKeyArn = try reader["KMSKeyArn"].readIfPresent()
         value.retentionPeriodInDays = try reader["RetentionPeriodInDays"].readIfPresent()
         value.executionTimeout = try reader["ExecutionTimeout"].readIfPresent()
+        return value
+    }
+}
+
+extension LambdaClientTypes.DurableExecutionJob {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.DurableExecutionJob {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.DurableExecutionJob()
+        value.jobId = try reader["JobId"].readIfPresent() ?? ""
+        value.jobStatus = try reader["JobStatus"].readIfPresent() ?? .sdkUnknown("")
+        value.jobType = try reader["JobType"].readIfPresent() ?? .sdkUnknown("")
+        value.startTimestamp = try reader["StartTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.endTimestamp = try reader["EndTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.qualifier = try reader["Qualifier"].readIfPresent()
+        value.dryRun = try reader["DryRun"].readIfPresent() ?? false
         return value
     }
 }
@@ -21453,6 +22192,22 @@ extension LambdaClientTypes.StepSucceededDetails {
         var value = LambdaClientTypes.StepSucceededDetails()
         value.result = try reader["Result"].readIfPresent(with: LambdaClientTypes.EventResult.read(from:))
         value.retryDetails = try reader["RetryDetails"].readIfPresent(with: LambdaClientTypes.RetryDetails.read(from:))
+        return value
+    }
+}
+
+extension LambdaClientTypes.StopDurableExecutionsByFunctionDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.StopDurableExecutionsByFunctionDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.StopDurableExecutionsByFunctionDetails()
+        value.qualifier = try reader["Qualifier"].readIfPresent()
+        value.executionStatuses = try reader["ExecutionStatuses"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<LambdaClientTypes.StopDurableExecutionsByFunctionStatusFilter>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.startedBefore = try reader["StartedBefore"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.dryRun = try reader["DryRun"].readIfPresent() ?? false
+        value.approximateExecutionsToStopCount = try reader["ApproximateExecutionsToStopCount"].readIfPresent() ?? 0
+        value.stoppedExecutionCount = try reader["StoppedExecutionCount"].readIfPresent() ?? 0
+        value.stopReason = try reader["StopReason"].readIfPresent()
         return value
     }
 }

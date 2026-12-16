@@ -782,6 +782,11 @@ extension CodeBuildClientTypes {
         case buildLambda2gb
         case buildLambda4gb
         case buildLambda8gb
+        case buildMicrovmBase1gb
+        case buildMicrovmBase2gb
+        case buildMicrovmBase4gb
+        case buildMicrovmBase512mb
+        case buildMicrovmBase8gb
         case customInstanceType
         case sdkUnknown(Swift.String)
 
@@ -798,6 +803,11 @@ extension CodeBuildClientTypes {
                 .buildLambda2gb,
                 .buildLambda4gb,
                 .buildLambda8gb,
+                .buildMicrovmBase1gb,
+                .buildMicrovmBase2gb,
+                .buildMicrovmBase4gb,
+                .buildMicrovmBase512mb,
+                .buildMicrovmBase8gb,
                 .customInstanceType
             ]
         }
@@ -820,6 +830,11 @@ extension CodeBuildClientTypes {
             case .buildLambda2gb: return "BUILD_LAMBDA_2GB"
             case .buildLambda4gb: return "BUILD_LAMBDA_4GB"
             case .buildLambda8gb: return "BUILD_LAMBDA_8GB"
+            case .buildMicrovmBase1gb: return "BUILD_MICROVM_BASE_1GB"
+            case .buildMicrovmBase2gb: return "BUILD_MICROVM_BASE_2GB"
+            case .buildMicrovmBase4gb: return "BUILD_MICROVM_BASE_4GB"
+            case .buildMicrovmBase512mb: return "BUILD_MICROVM_BASE_512MB"
+            case .buildMicrovmBase8gb: return "BUILD_MICROVM_BASE_8GB"
             case .customInstanceType: return "CUSTOM_INSTANCE_TYPE"
             case let .sdkUnknown(s): return s
             }
@@ -1079,6 +1094,7 @@ extension CodeBuildClientTypes {
         case armContainer
         case armEc2
         case armLambdaContainer
+        case armLambdaMicrovm
         case linuxContainer
         case linuxEc2
         case linuxGpuContainer
@@ -1095,6 +1111,7 @@ extension CodeBuildClientTypes {
                 .armContainer,
                 .armEc2,
                 .armLambdaContainer,
+                .armLambdaMicrovm,
                 .linuxContainer,
                 .linuxEc2,
                 .linuxGpuContainer,
@@ -1117,6 +1134,7 @@ extension CodeBuildClientTypes {
             case .armContainer: return "ARM_CONTAINER"
             case .armEc2: return "ARM_EC2"
             case .armLambdaContainer: return "ARM_LAMBDA_CONTAINER"
+            case .armLambdaMicrovm: return "ARM_LAMBDA_MICROVM"
             case .linuxContainer: return "LINUX_CONTAINER"
             case .linuxEc2: return "LINUX_EC2"
             case .linuxGpuContainer: return "LINUX_GPU_CONTAINER"
@@ -1163,6 +1181,16 @@ extension CodeBuildClientTypes {
         /// * BUILD_LAMBDA_8GB: Use up to 8 GiB memory for builds. Only available for environment type LINUX_LAMBDA_CONTAINER and ARM_LAMBDA_CONTAINER.
         ///
         /// * BUILD_LAMBDA_10GB: Use up to 10 GiB memory for builds. Only available for environment type LINUX_LAMBDA_CONTAINER and ARM_LAMBDA_CONTAINER.
+        ///
+        /// * BUILD_MICROVM_BASE_512MB: Use a baseline of 512 MiB memory for builds. Only available for environment type ARM_LAMBDA_MICROVM.
+        ///
+        /// * BUILD_MICROVM_BASE_1GB: Use a baseline of 1 GiB memory for builds. Only available for environment type ARM_LAMBDA_MICROVM.
+        ///
+        /// * BUILD_MICROVM_BASE_2GB: Use a baseline of 2 GiB memory for builds. Only available for environment type ARM_LAMBDA_MICROVM.
+        ///
+        /// * BUILD_MICROVM_BASE_4GB: Use a baseline of 4 GiB memory for builds. Only available for environment type ARM_LAMBDA_MICROVM.
+        ///
+        /// * BUILD_MICROVM_BASE_8GB: Use a baseline of 8 GiB memory for builds. Only available for environment type ARM_LAMBDA_MICROVM.
         ///
         ///
         /// If you use BUILD_GENERAL1_SMALL:
@@ -3361,7 +3389,7 @@ extension CodeBuildClientTypes {
     public struct WebhookFilter: Swift.Sendable {
         /// Used to indicate that the pattern determines which webhook events do not trigger a build. If true, then a webhook event that does not match the pattern triggers a build. If false, then a webhook event that matches the pattern triggers a build.
         public var excludeMatchedPattern: Swift.Bool?
-        /// For a WebHookFilter that uses EVENT type, a comma-separated string that specifies one or more events. For example, the webhook filter PUSH, PULL_REQUEST_CREATED, PULL_REQUEST_UPDATED allows all push, pull request created, and pull request updated events to trigger a build. For a WebHookFilter that uses any of the other filter types, a regular expression pattern. For example, a WebHookFilter that uses HEAD_REF for its type and the pattern ^refs/heads/ triggers a build when the head reference is a branch with a reference name refs/heads/branch-name.
+        /// For a WebHookFilter that uses EVENT type, a comma-separated string that specifies one or more events. For example, the webhook filter PUSH, PULL_REQUEST_CREATED, PULL_REQUEST_UPDATED allows all push, pull request created, and pull request updated events to trigger a build. For a WebHookFilter that uses any of the other filter types, a regular expression pattern. For example, a WebHookFilter that uses HEAD_REF for its type and the pattern ^refs/heads/ triggers a build when the head reference is a branch with a reference name refs/heads/branch-name. CodeBuild evaluates filter patterns using [RE2 regular expression syntax](https://github.com/google/re2/wiki/Syntax). RE2 does not support lookahead assertions ((?=, (?!), lookbehind assertions ((?<=, (?), or backreferences (\1). CreateWebhook and UpdateWebhook requests that include an unsupported pattern fail with an InvalidInputException. To trigger builds only on events that do not match a pattern, use a matching pattern with excludeMatchedPattern set to true instead of negative lookahead.
         /// This member is required.
         public var pattern: Swift.String?
         /// The type of webhook filter. There are 11 webhook filter types: EVENT, ACTOR_ACCOUNT_ID, HEAD_REF, BASE_REF, FILE_PATH, COMMIT_MESSAGE, TAG_NAME, RELEASE_NAME, REPOSITORY_NAME, ORGANIZATION_NAME, and WORKFLOW_NAME.
@@ -5970,6 +5998,7 @@ extension CodeBuildClientTypes {
 
     public enum PlatformType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case amazonLinux
+        case armLambdaMicrovm
         case debian
         case ubuntu
         case windowsServer
@@ -5978,6 +6007,7 @@ extension CodeBuildClientTypes {
         public static var allCases: [PlatformType] {
             return [
                 .amazonLinux,
+                .armLambdaMicrovm,
                 .debian,
                 .ubuntu,
                 .windowsServer
@@ -5992,6 +6022,7 @@ extension CodeBuildClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .amazonLinux: return "AMAZON_LINUX"
+            case .armLambdaMicrovm: return "ARM_LAMBDA_MICROVM"
             case .debian: return "DEBIAN"
             case .ubuntu: return "UBUNTU"
             case .windowsServer: return "WINDOWS_SERVER"
