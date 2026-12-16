@@ -5,6 +5,7 @@ import software.amazon.smithy.aws.traits.HttpChecksumTrait
 import software.amazon.smithy.model.Model
 import software.amazon.smithy.model.shapes.OperationShape
 import software.amazon.smithy.model.shapes.StructureShape
+import software.amazon.smithy.model.traits.HttpHeaderTrait
 import software.amazon.smithy.swift.codegen.SwiftSettings
 import software.amazon.smithy.swift.codegen.SwiftWriter
 import software.amazon.smithy.swift.codegen.integration.ProtocolGenerator
@@ -13,7 +14,9 @@ import software.amazon.smithy.swift.codegen.integration.middlewares.handlers.Mid
 import software.amazon.smithy.swift.codegen.middleware.MiddlewareRenderable
 import software.amazon.smithy.swift.codegen.middleware.OperationMiddleware
 import software.amazon.smithy.swift.codegen.model.expectShape
+import software.amazon.smithy.swift.codegen.model.getTrait
 import software.amazon.smithy.swift.codegen.model.shapes
+import kotlin.jvm.optionals.getOrNull
 
 class FlexibleChecksumsResponseIntegration : SwiftIntegration {
     override fun enabledForService(
@@ -55,6 +58,18 @@ private object FlexibleChecksumResponseMiddleware : MiddlewareRenderable {
         val outputShapeName = MiddlewareShapeUtils.outputSymbol(ctx.symbolProvider, ctx.model, op).name
         val httpChecksumTrait = op.getTrait(HttpChecksumTrait::class.java).orElse(null)
         val validationModeMemberName = httpChecksumTrait?.requestValidationModeMember?.get()?.lowercaseFirstLetter()
+        val validationModeHeaderName =
+            httpChecksumTrait
+                ?.requestValidationModeMember
+                ?.getOrNull()
+                ?.let {
+                    ctx.model
+                        .expectShape(op.inputShape)
+                        .getMember(it)
+                        .getOrNull()
+                }?.getTrait<HttpHeaderTrait>()
+                ?.value
+                ?.let { ", validationModeHeaderName: \"$it\"" } ?: ""
         val checksumAlgosSupportedByResponse =
             httpChecksumTrait?.responseAlgorithms?.let {
                 if (it.isEmpty()) {
@@ -70,11 +85,12 @@ private object FlexibleChecksumResponseMiddleware : MiddlewareRenderable {
             } ?: ""
 
         writer.write(
-            "\$N<\$L, \$L>(validationMode: input.\$L?.rawValue ?? \"unset\"\$L)",
+            "\$N<\$L, \$L>(validationMode: input.\$L?.rawValue ?? \"unset\"\$L\$L)",
             AWSClientRuntimeTypes.Core.FlexibleChecksumsResponseMiddleware,
             inputShapeName,
             outputShapeName,
             validationModeMemberName,
+            validationModeHeaderName,
             checksumAlgosSupportedByResponse,
         )
     }
