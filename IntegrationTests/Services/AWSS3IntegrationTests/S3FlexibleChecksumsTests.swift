@@ -137,6 +137,40 @@ final class S3FlexibleChecksumsTests: S3XCTestCase {
     }
 
 
+    func test_getObject_validatesChecksumWithoutChecksumMode() async throws {
+        let objectName = "flexible-checksums-s3-test-default-validation"
+        let putOutput = try await client.putObject(input: PutObjectInput(body: .data(originalData), bucket: bucketName, key: objectName))
+        let uploadedChecksum = try XCTUnwrap(putOutput.checksumCRC32)
+
+        let getOutput = try await client.getObject(input: GetObjectInput(bucket: bucketName, key: objectName))
+        XCTAssertEqual(getOutput.checksumCRC32, uploadedChecksum)
+
+        let body = try XCTUnwrap(getOutput.body)
+        guard case .stream(let stream) = body else {
+            XCTFail("Expected a streaming body for GetObject")
+            return
+        }
+        XCTAssert(stream is ValidatingBufferedStream, "Expected ValidatingBufferedStream without checksumMode set")
+        let data = try await body.readData()
+        XCTAssertEqual(data, originalData)
+    }
+
+    func test_getObject_gzipContentEncodingDoesNotFailValidation() async throws {
+        let objectName = "flexible-checksums-s3-test-gzip-content-encoding"
+        let plainData = Data("Hello world".utf8)
+        let gzippedData = Data([
+            0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x13, 0xf3, 0x48, 0xcd, 0xc9, 0xc9, 0x57,
+            0x28, 0xcf, 0x2f, 0xca, 0x49, 0x01, 0x00, 0x52, 0x9e, 0xd6, 0x8b, 0x0b, 0x00, 0x00, 0x00,
+        ])
+        let putObjectInput = PutObjectInput(body: .data(gzippedData), bucket: bucketName, contentEncoding: "gzip", key: objectName)
+        _ = try await client.putObject(input: putObjectInput)
+
+        let getOutput = try await client.getObject(input: GetObjectInput(bucket: bucketName, key: objectName))
+        let body = try XCTUnwrap(getOutput.body)
+        let data = try await body.readData()
+        XCTAssert(data == plainData || data == gzippedData)
+    }
+
     // MARK: - Private methods
 
     private func _testPutGetObject(

@@ -21,10 +21,16 @@ public struct FlexibleChecksumsResponseMiddleware<OperationStackInput, Operation
     ].sorted().map { $0.toString() }
 
     let validationMode: String
+    let validationModeHeaderName: String?
     let priorityList: [String]
 
-    public init(validationMode: String, algosSupportedByOperation: [String] = []) {
+    public init(
+        validationMode: String,
+        validationModeHeaderName: String? = nil,
+        algosSupportedByOperation: [String] = []
+    ) {
         self.validationMode = validationMode
+        self.validationModeHeaderName = validationModeHeaderName
         self.priorityList = algosSupportedByOperation.isEmpty
             ? CHECKSUM_HEADER_VALIDATION_PRIORITY_LIST
             : withPriority(checksums: algosSupportedByOperation)
@@ -34,6 +40,19 @@ public struct FlexibleChecksumsResponseMiddleware<OperationStackInput, Operation
         // Exit if validation should not be performed
         if validationMode != "ENABLED" && attributes.responseChecksumValidation == .whenRequired {
             logger.debug("Checksum validation should not be performed! Skipping workflow...")
+            return
+        }
+
+        guard response.statusCode.isSuccess else {
+            logger.debug("Response status is not 2xx. Skipping response checksum validation...")
+            return
+        }
+
+        if let contentEncoding = response.headers.value(for: "Content-Encoding"),
+           contentEncoding.split(separator: ",").contains(where: {
+               !["identity", "aws-chunked"].contains($0.filter { !$0.isWhitespace }.lowercased())
+           }) {
+            logger.debug("Response is encoded with \(contentEncoding). Skipping response checksum validation...")
             return
         }
 
@@ -116,7 +135,17 @@ extension FlexibleChecksumsResponseMiddleware: Interceptor {
     public typealias ResponseType = HTTPResponse
 
     public func modifyBeforeRetryLoop(context: some MutableRequest<InputType, RequestType>) async throws {
-        context.getAttributes().set(key: AttributeKey<String>(name: "ChecksumHeaderValidated"), value: nil)
+        let attributes = context.getAttributes()
+        attributes.set(key: AttributeKey<String>(name: "ChecksumHeaderValidated"), value: nil)
+
+        let request = context.getRequest()
+        if let validationModeHeaderName,
+           attributes.responseChecksumValidation == .whenSupported,
+           attributes.getFlowType() == .NORMAL,
+           !request.headers.exists(name: validationModeHeaderName) {
+            request.withHeader(name: validationModeHeaderName, value: "ENABLED")
+            context.updateRequest(updated: request)
+        }
     }
 
     public func modifyBeforeDeserialization(
