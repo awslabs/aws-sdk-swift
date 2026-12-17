@@ -2658,6 +2658,8 @@ extension SSOAdminClientTypes {
 public struct DescribeInstanceOutput: Swift.Sendable {
     /// The date the instance was created.
     public var createdDate: Foundation.Date?
+    /// The Amazon Web Services account ID of the member account that is registered as the delegated administrator for the IAM Identity Center instance. Identity Center supports one delegated administrator at a time. This field is returned only for an organization instance that has a registered delegated administrator, and only when the caller is the management account or the delegated administrator account.
+    public var delegatedAdministrators: [Swift.String]?
     /// Contains the encryption configuration for your IAM Identity Center instance, including the encryption status, KMS key type, and KMS key ARN.
     public var encryptionConfigurationDetails: SSOAdminClientTypes.EncryptionConfigurationDetails?
     /// The ARN of the identity store that is connected to the instance of IAM Identity Center.
@@ -2685,6 +2687,7 @@ public struct DescribeInstanceOutput: Swift.Sendable {
 
     public init(
         createdDate: Foundation.Date? = nil,
+        delegatedAdministrators: [Swift.String]? = nil,
         encryptionConfigurationDetails: SSOAdminClientTypes.EncryptionConfigurationDetails? = nil,
         identityStoreArn: Swift.String? = nil,
         identityStoreId: Swift.String? = nil,
@@ -2699,6 +2702,7 @@ public struct DescribeInstanceOutput: Swift.Sendable {
         statusReason: Swift.String? = nil
     ) {
         self.createdDate = createdDate
+        self.delegatedAdministrators = delegatedAdministrators
         self.encryptionConfigurationDetails = encryptionConfigurationDetails
         self.identityStoreArn = identityStoreArn
         self.identityStoreId = identityStoreId

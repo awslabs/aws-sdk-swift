@@ -4276,9 +4276,9 @@ extension CloudFrontClientTypes {
         public var httpsPort: Swift.Int?
         /// Specifies which IP protocol CloudFront uses when connecting to your origin. If your origin uses both IPv4 and IPv6 protocols, you can choose dualstack to help optimize reliability.
         public var ipAddressType: CloudFrontClientTypes.IpAddressType?
-        /// The HTTP version that CloudFront uses for requests to your custom origin. Valid values are http1.1 and http2. If you don't specify a value, CloudFront uses HTTP/1.1. When you specify http2, CloudFront offers HTTP/2 to the origin by using ALPN. If the origin doesn't negotiate HTTP/2, CloudFront uses HTTP/1.1. CloudFront uses HTTP/2 only over Transport Layer Security (TLS) 1.2 or later. Otherwise, it uses HTTP/1.1. If you use a version of an AWS SDK or the AWS CLI that doesn't support this field, an update that sends back a configuration you got from CloudFront removes the value, and CloudFront then uses HTTP/1.1. For more information, see [Origin HTTP version](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/DownloadDistValuesOrigin.html#DownloadDistValuesOriginHttpVersion) in the Amazon CloudFront Developer Guide.
+        /// The HTTP version that CloudFront uses for connections to your custom origin. Valid values are http1.1 and http2. With http2, CloudFront negotiates HTTP/2 with the origin and falls back to HTTP/1.1 if the origin doesn't support HTTP/2. CloudFront uses HTTP/2 only over TLS 1.2 or later. If you don't specify a value, CloudFront uses HTTP/1.1.
         public var originHttpVersion: CloudFrontClientTypes.OriginHttpVersion?
-        /// Specifies how long, in seconds, CloudFront persists its connection to the origin. The minimum timeout is 1 second, the maximum is 120 seconds, and the default (if you don't specify otherwise) is 5 seconds. For more information, see [Keep-alive timeout (custom origins only)](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/DownloadDistValuesOrigin.html#DownloadDistValuesOriginKeepaliveTimeout) in the Amazon CloudFront Developer Guide.
+        /// Specifies how long, in seconds, CloudFront persists its connection to the origin. The minimum timeout is 1 second, the maximum is 300 seconds, and the default (if you don't specify otherwise) is 5 seconds. For more information, see [Keep-alive timeout (custom origins only)](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/DownloadDistValuesOrigin.html#DownloadDistValuesOriginKeepaliveTimeout) in the Amazon CloudFront Developer Guide.
         public var originKeepaliveTimeout: Swift.Int?
         /// Configures mutual TLS authentication between CloudFront and your origin server.
         public var originMtlsConfig: CloudFrontClientTypes.OriginMtlsConfig?
@@ -4364,9 +4364,9 @@ extension CloudFrontClientTypes {
 
     /// An Amazon CloudFront VPC origin configuration.
     public struct VpcOriginConfig: Swift.Sendable, Swift.Equatable {
-        /// The HTTP version that CloudFront uses for requests to the VPC origin for this distribution. Valid values are http1.1 and http2. If you don't specify a value, CloudFront uses HTTP/1.1. When you specify http2, CloudFront offers HTTP/2 to the origin by using ALPN. If the origin doesn't negotiate HTTP/2, CloudFront uses HTTP/1.1. CloudFront uses HTTP/2 only over Transport Layer Security (TLS) 1.2 or later. Otherwise, it uses HTTP/1.1. If you use a version of an AWS SDK or the AWS CLI that doesn't support this field, an update that sends back a configuration you got from CloudFront removes the value, and CloudFront then uses HTTP/1.1. For more information, see [Origin HTTP version](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/DownloadDistValuesOrigin.html#DownloadDistValuesOriginHttpVersion) in the Amazon CloudFront Developer Guide.
+        /// The HTTP version that CloudFront uses for connections to your VPC origin. Valid values are http1.1 and http2. With http2, CloudFront negotiates HTTP/2 with the origin and falls back to HTTP/1.1 if the origin doesn't support HTTP/2. CloudFront uses HTTP/2 only over TLS 1.2 or later. If you don't specify a value, CloudFront uses HTTP/1.1.
         public var originHttpVersion: CloudFrontClientTypes.OriginHttpVersion?
-        /// Specifies how long, in seconds, CloudFront persists its connection to the origin. The minimum timeout is 1 second, the maximum is 120 seconds, and the default (if you don't specify otherwise) is 5 seconds. For more information, see [Keep-alive timeout (custom origins only)](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/DownloadDistValuesOrigin.html#DownloadDistValuesOriginKeepaliveTimeout) in the Amazon CloudFront Developer Guide.
+        /// Specifies how long, in seconds, CloudFront persists its connection to the origin. The minimum timeout is 1 second, the maximum is 300 seconds, and the default (if you don't specify otherwise) is 5 seconds. For more information, see [Keep-alive timeout (custom origins only)](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/DownloadDistValuesOrigin.html#DownloadDistValuesOriginKeepaliveTimeout) in the Amazon CloudFront Developer Guide.
         public var originKeepaliveTimeout: Swift.Int?
         /// Specifies how long, in seconds, CloudFront waits for a response from the origin. This is also known as the origin response timeout. The minimum timeout is 1 second, the maximum is 120 seconds, and the default (if you don't specify otherwise) is 30 seconds. For more information, see [Response timeout](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/DownloadDistValuesOrigin.html#DownloadDistValuesOriginResponseTimeout) in the Amazon CloudFront Developer Guide.
         public var originReadTimeout: Swift.Int?
@@ -4844,7 +4844,7 @@ extension CloudFrontClientTypes {
         ///
         /// * vip – The distribution accepts HTTPS connections from all viewers including those that don't support SNI. This is not recommended, and results in additional monthly charges from CloudFront.
         ///
-        /// * static-ip - Do not specify this value unless your distribution has been enabled for this feature by the CloudFront team. If you have a use case that requires static IP addresses for a distribution, contact CloudFront through the [Amazon Web ServicesSupport Center](https://console.aws.amazon.com/support/home).
+        /// * static-ip - Do not specify this value unless your distribution has been enabled for this feature by the CloudFront team. If you have a use case that requires static IP addresses for a distribution, contact CloudFront through the [Amazon Web Services Support Center](https://console.aws.amazon.com/support/home).
         ///
         ///
         /// If the distribution uses the CloudFront domain name such as d111111abcdef8.cloudfront.net, don't set a value for this field.
@@ -5651,7 +5651,7 @@ extension CloudFrontClientTypes {
 
     /// Contains configuration information about a CloudFront function.
     public struct FunctionConfig: Swift.Sendable {
-        /// A comment to describe the function.
+        /// A comment to describe the function. The comment cannot be longer than 128 characters.
         /// This member is required.
         public var comment: Swift.String?
         /// The configuration for the key value store associations.
@@ -6704,6 +6704,50 @@ extension CloudFrontClientTypes {
 
 extension CloudFrontClientTypes {
 
+    public enum StatusReasonCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case domaincontrolnotestablished
+        case httponlyexpireddistributioncertificate
+        case httponlyexpiredtenantcertificate
+        case httponlynocoveringcertificate
+        case httpsdistributioncertificate
+        case httpstenantcertificate
+        case notevaluated
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [StatusReasonCode] {
+            return [
+                .domaincontrolnotestablished,
+                .httponlyexpireddistributioncertificate,
+                .httponlyexpiredtenantcertificate,
+                .httponlynocoveringcertificate,
+                .httpsdistributioncertificate,
+                .httpstenantcertificate,
+                .notevaluated
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .domaincontrolnotestablished: return "domain-control-not-established"
+            case .httponlyexpireddistributioncertificate: return "http-only-expired-distribution-certificate"
+            case .httponlyexpiredtenantcertificate: return "http-only-expired-tenant-certificate"
+            case .httponlynocoveringcertificate: return "http-only-no-covering-certificate"
+            case .httpsdistributioncertificate: return "https-distribution-certificate"
+            case .httpstenantcertificate: return "https-tenant-certificate"
+            case .notevaluated: return "not-evaluated"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudFrontClientTypes {
+
     /// The details about the domain result.
     public struct DomainResult: Swift.Sendable {
         /// The specified domain.
@@ -6717,15 +6761,37 @@ extension CloudFrontClientTypes {
         public var serveOn: CloudFrontClientTypes.ServeOn?
         /// Whether the domain is active or inactive.
         public var status: CloudFrontClientTypes.DomainStatus?
+        /// Explains the reason for the domain's status.
+        public var statusReason: Swift.String?
+        /// The reason for the domain's status. CloudFront evaluates the reason when the distribution tenant is created or updated. Valid values are:
+        ///
+        /// * https-tenant-certificate – The domain is active, and a valid certificate on the distribution tenant covers it. CloudFront uses that certificate for HTTPS requests for the domain.
+        ///
+        /// * https-distribution-certificate – The domain is active, and a valid certificate on the multi-tenant distribution covers it. The distribution tenant doesn't have a valid certificate that covers the domain. CloudFront uses the multi-tenant distribution's certificate for HTTPS requests for the domain.
+        ///
+        /// * http-only-expired-tenant-certificate – The domain is active, but the certificate on the distribution tenant that covers it has expired, and no valid certificate on the multi-tenant distribution covers it. CloudFront serves the domain only over HTTP, and only if the cache behaviors of the multi-tenant distribution allow HTTP.
+        ///
+        /// * http-only-expired-distribution-certificate – The domain is active, but the certificate on the multi-tenant distribution that covers it has expired, and no certificate on the distribution tenant covers it. CloudFront serves the domain only over HTTP, and only if the cache behaviors of the multi-tenant distribution allow HTTP.
+        ///
+        /// * http-only-no-covering-certificate – The domain is active, but no certificate on the distribution tenant or the multi-tenant distribution covers it. CloudFront serves the domain only over HTTP, and only if the cache behaviors of the multi-tenant distribution allow HTTP.
+        ///
+        /// * domain-control-not-established – The domain is inactive because CloudFront couldn't validate that you control it. CloudFront doesn't respond to viewer requests for the domain.
+        ///
+        /// * not-evaluated – CloudFront hasn't evaluated a reason for the domain's status. For example, the distribution tenant hasn't been updated since CloudFront started to report status reasons.
+        public var statusReasonCode: CloudFrontClientTypes.StatusReasonCode?
 
         public init(
             domain: Swift.String? = nil,
             serveOn: CloudFrontClientTypes.ServeOn? = nil,
-            status: CloudFrontClientTypes.DomainStatus? = nil
+            status: CloudFrontClientTypes.DomainStatus? = nil,
+            statusReason: Swift.String? = nil,
+            statusReasonCode: CloudFrontClientTypes.StatusReasonCode? = nil
         ) {
             self.domain = domain
             self.serveOn = serveOn
             self.status = status
+            self.statusReason = statusReason
+            self.statusReasonCode = statusReasonCode
         }
     }
 }
@@ -7731,9 +7797,9 @@ public struct TooManyInvalidationsInProgress: ClientRuntime.ModeledError, AWSCli
 
 extension CloudFrontClientTypes {
 
-    /// A complex type that contains information about the objects that you want to invalidate. For more information, see [Specifying the Objects to Invalidate](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Invalidation.html#invalidation-specifying-objects) in the Amazon CloudFront Developer Guide.
+    /// A complex type that contains information about the objects that you want to invalidate using paths and tags. For more information, see [Specifying the Objects to Invalidate](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Invalidation.html#invalidation-specifying-objects) in the Amazon CloudFront Developer Guide.
     public struct Paths: Swift.Sendable {
-        /// A complex type that contains a list of the paths that you want to invalidate.
+        /// A complex type that contains a list of the paths and tags that you want to invalidate.
         public var items: [Swift.String]?
         /// The number of invalidation paths specified for the objects that you want to invalidate.
         /// This member is required.
@@ -7756,7 +7822,7 @@ extension CloudFrontClientTypes {
         /// A value that you specify to uniquely identify an invalidation request. CloudFront uses the value to prevent you from accidentally resubmitting an identical request. Whenever you create a new invalidation request, you must specify a new value for CallerReference and change other values in the request as applicable. One way to ensure that the value of CallerReference is unique is to use a timestamp, for example, 20120301090000. If you make a second invalidation request with the same value for CallerReference, and if the rest of the request is the same, CloudFront doesn't create a new invalidation request. Instead, CloudFront returns information about the invalidation request that you previously created with the same CallerReference. If CallerReference is a value you already sent in a previous invalidation batch request but the content of any Path is different from the original request, CloudFront returns an InvalidationBatchAlreadyExists error.
         /// This member is required.
         public var callerReference: Swift.String?
-        /// A complex type that contains information about the objects that you want to invalidate. For more information, see [Specifying the Objects to Invalidate](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Invalidation.html#invalidation-specifying-objects) in the Amazon CloudFront Developer Guide.
+        /// A complex type that contains information about the objects that you want to invalidate using paths and tags. For more information, see [Specifying the Objects to Invalidate](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Invalidation.html#invalidation-specifying-objects) in the Amazon CloudFront Developer Guide.
         /// This member is required.
         public var paths: CloudFrontClientTypes.Paths?
 
@@ -10243,7 +10309,7 @@ public struct CreateTrustStoreInput: Swift.Sendable {
     public var name: Swift.String?
     /// A complex type that contains zero or more Tag elements.
     public var tags: CloudFrontClientTypes.Tags?
-    /// A Boolean that determines whether to use the CA certificate's OCSP endpoint to check certificate revocation status.
+    /// A boolean. When true, performs real-time certificate revocation checks by querying the OCSP endpoint specified within the client certificate.
     public var useClientCertificateOCSPEndpoint: Swift.Bool?
 
     public init(
@@ -10309,7 +10375,7 @@ extension CloudFrontClientTypes {
         public var reason: Swift.String?
         /// The trust store's status.
         public var status: CloudFrontClientTypes.TrustStoreStatus?
-        /// A Boolean that determines whether the trust store uses the CA certificate's OCSP endpoint to check certificate revocation status.
+        /// A boolean. When true, performs real-time certificate revocation checks by querying the OCSP endpoint specified within the client certificate.
         public var useClientCertificateOCSPEndpoint: Swift.Bool?
 
         public init(
@@ -28795,6 +28861,8 @@ extension CloudFrontClientTypes.DomainResult {
         var value = CloudFrontClientTypes.DomainResult()
         value.domain = try reader["Domain"].readIfPresent() ?? ""
         value.status = try reader["Status"].readIfPresent()
+        value.statusReasonCode = try reader["StatusReasonCode"].readIfPresent()
+        value.statusReason = try reader["StatusReason"].readIfPresent()
         value.serveOn = try reader["ServeOn"].readIfPresent()
         return value
     }

@@ -4082,7 +4082,7 @@ extension DevOpsAgentClient {
 
     /// Performs the `ListTagsForResource` operation on the `DevOpsAgent` service.
     ///
-    /// Lists tags for the specified AWS DevOps Agent resource.
+    /// Lists tags for the specified AWS Ops Agent resource.
     ///
     /// - Parameter input: [no documentation found] (Type: `ListTagsForResourceInput`)
     ///
@@ -4464,7 +4464,7 @@ extension DevOpsAgentClient {
 
     /// Performs the `TagResource` operation on the `DevOpsAgent` service.
     ///
-    /// Adds or overwrites tags for the specified AWS DevOps Agent resource.
+    /// Adds or overwrites tags for the specified AWS Ops Agent resource.
     ///
     /// - Parameter input: [no documentation found] (Type: `TagResourceInput`)
     ///
@@ -4542,7 +4542,7 @@ extension DevOpsAgentClient {
 
     /// Performs the `UntagResource` operation on the `DevOpsAgent` service.
     ///
-    /// Removes tags from the specified AWS DevOps Agent resource.
+    /// Removes tags from the specified AWS Ops Agent resource.
     ///
     /// - Parameter input: [no documentation found] (Type: `UntagResourceInput`)
     ///

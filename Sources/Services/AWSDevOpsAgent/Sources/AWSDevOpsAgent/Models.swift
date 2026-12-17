@@ -74,7 +74,7 @@ extension DevOpsAgentClientTypes {
 
     /// Contains the configuration details for a service of type AgentSpace that has been registered.
     public struct RegisteredAgentSpaceServiceDetails: Swift.Sendable {
-        /// The Amazon Resource Name (ARN) of the IAM role that AWS DevOps Agent assumes as this AgentSpace's identity when it calls linked AgentSpaces.
+        /// The Amazon Resource Name (ARN) of the IAM role that AWS Ops Agent assumes as this AgentSpace's identity when it calls linked AgentSpaces.
         /// This member is required.
         public var assumableRoleArn: Swift.String?
 
@@ -112,7 +112,7 @@ extension DevOpsAgentClientTypes {
         /// The Azure Active Directory tenant ID for the identity.
         /// This member is required.
         public var tenantId: Swift.String?
-        /// The role ARN to be assumed by DevOps Agent for requesting Web Identity Token.
+        /// The role ARN to be assumed by AWS Ops Agent for requesting Web Identity Token.
         /// This member is required.
         public var webIdentityRoleArn: Swift.String?
         /// The audiences for the Web Identity Token.
@@ -1097,7 +1097,7 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
 
 extension DevOpsAgentClientTypes {
 
-    /// AWS DevOps Agent capability types representing the set of automated capabilities that can be enabled per association.
+    /// AWS Ops Agent capability types representing the set of automated capabilities that can be enabled per association.
     public enum CapabilityType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case codeChangeRiskAnalysis
         case codeChangeRiskAnalysisAutomatedTesting
@@ -1202,7 +1202,7 @@ extension DevOpsAgentClientTypes {
 
 extension DevOpsAgentClientTypes {
 
-    /// Capability configuration for the AWS DevOps Agent.
+    /// Capability configuration for the AWS Ops Agent.
     public struct CapabilityConfiguration: Swift.Sendable {
         /// Whether the capability is enabled.
         public var enabled: Swift.Bool?
@@ -1757,7 +1757,7 @@ extension DevOpsAgentClientTypes {
         /// Name of the private connection that supplies the VPC configuration for this release management environment.
         /// This member is required.
         public var privateConnectionName: Swift.String?
-        /// Role ARN that AWS DevOps Agent assumes at runtime to connect to your VPC.
+        /// Role ARN that AWS Ops Agent assumes at runtime to connect to your VPC.
         /// This member is required.
         public var runtimeRoleArn: Swift.String?
 
@@ -1773,7 +1773,7 @@ extension DevOpsAgentClientTypes {
 
 extension DevOpsAgentClientTypes {
 
-    /// Specifies how AWS DevOps Agent reaches your application using a Release Management Environment
+    /// Specifies how AWS Ops Agent reaches your application using a Release Management Environment
     public enum NetworkAccessConfiguration: Swift.Sendable {
         /// Private network access to the resource inside a VPC, using a private connection.
         case privateaccess(DevOpsAgentClientTypes.PrivateNetworkAccess)
@@ -1788,7 +1788,7 @@ extension DevOpsAgentClientTypes {
         /// The name for this release management environment.
         /// This member is required.
         public var name: Swift.String?
-        /// Specifies how AWS DevOps Agent reaches your application using a Release Management Environment
+        /// Specifies how AWS Ops Agent reaches your application using a Release Management Environment
         /// This member is required.
         public var networkAccess: DevOpsAgentClientTypes.NetworkAccessConfiguration?
 
@@ -1845,7 +1845,7 @@ extension DevOpsAgentClientTypes {
     public struct SlackBidirectionalConfiguration: Swift.Sendable {
         /// Whether bidirectional communication is enabled for this association. When you set this value to true, you can mention the agent in a configured Slack channel and it responds in that channel. When you omit this value or set it to false, the agent ignores mentions and only sends notifications.
         public var enabled: Swift.Bool?
-        /// IAM role ARN that AWS DevOps Agent assumes to exchange messages with your Slack workspace on behalf of this association.
+        /// IAM role ARN that AWS Ops Agent assumes to exchange messages with your Slack workspace on behalf of this association.
         /// This member is required.
         public var roleArn: Swift.String?
 
@@ -2295,9 +2295,9 @@ extension DevOpsAgentClientTypes {
 
     /// Criteria that choose which investigations post to an integration, by priority, source integration and triage outcome. A field that you omit doesn't filter.
     public struct NotificationFilter: Swift.Sendable {
-        /// The triage outcomes whose notices AWS DevOps Agent leaves out. LINKED leaves out notices that triage linked an incident to another investigation, and SKIPPED leaves out notices that triage skipped one. A left-out outcome also leaves out the later notice when the incident is unlinked, unskipped or canceled.
+        /// The triage outcomes whose notices AWS Ops Agent leaves out. LINKED leaves out notices that triage linked an incident to another investigation, and SKIPPED leaves out notices that triage skipped one. A left-out outcome also leaves out the later notice when the incident is unlinked, unskipped or canceled.
         public var excludedTriageOutcomes: [DevOpsAgentClientTypes.NotificationFilterTriageOutcome]?
-        /// The investigation priorities that post to the integration. AWS DevOps Agent doesn't post updates about an investigation whose priority isn't in this list.
+        /// The investigation priorities that post to the integration. AWS Ops Agent doesn't post updates about an investigation whose priority isn't in this list.
         public var priorities: [DevOpsAgentClientTypes.NotificationFilterPriority]?
         /// The IDs of the associations, in the same agent space, whose investigations post to the integration. An investigation's source is the integration that started it. An investigation without a source always matches. Valid only on Slack and Microsoft Teams associations.
         public var sourceAssociationIds: [Swift.String]?
@@ -2316,9 +2316,9 @@ extension DevOpsAgentClientTypes {
 
 extension DevOpsAgentClientTypes {
 
-    /// Controls the notifications that AWS DevOps Agent posts to an integration: whether it posts, and which investigations it posts. An association without a notification policy receives every notification.
+    /// Controls the notifications that AWS Ops Agent posts to an integration: whether it posts, and which investigations it posts. An association without a notification policy receives every notification.
     public struct NotificationPolicy: Swift.Sendable {
-        /// Whether AWS DevOps Agent posts notifications to the integration. DISABLED stops investigation updates, mitigation updates, custom agent notifications and triage notices. If you omit this field, notifications are on.
+        /// Whether AWS Ops Agent posts notifications to the integration. DISABLED stops investigation updates, mitigation updates, custom agent notifications and triage notices. If you omit this field, notifications are on.
         public var delivery: DevOpsAgentClientTypes.NotificationDeliveryStatus?
         /// Chooses which investigations post to the integration. A post goes to the integration only when it matches every field that you set. If you omit this field, every investigation posts. The filter doesn't apply to custom agent notifications.
         public var filter: DevOpsAgentClientTypes.NotificationFilter?
@@ -3301,9 +3301,9 @@ public struct UpdateOperatorAppIdpConfigOutput: Swift.Sendable {
 
 extension DevOpsAgentClientTypes {
 
-    /// Contains the service details for an AgentSpace integration, including the role that AWS DevOps Agent assumes as this AgentSpace's identity when it calls linked AgentSpaces.
+    /// Contains the service details for an AgentSpace integration, including the role that AWS Ops Agent assumes as this AgentSpace's identity when it calls linked AgentSpaces.
     public struct AgentSpaceServiceDetails: Swift.Sendable {
-        /// The Amazon Resource Name (ARN) of the IAM role that AWS DevOps Agent assumes as this AgentSpace's identity when it calls linked AgentSpaces.
+        /// The Amazon Resource Name (ARN) of the IAM role that AWS Ops Agent assumes as this AgentSpace's identity when it calls linked AgentSpaces.
         /// This member is required.
         public var assumableRoleArn: Swift.String?
 

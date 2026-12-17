@@ -343,20 +343,23 @@ extension ConnectCasesClientTypes {
 
 extension ConnectCasesClientTypes {
 
-    /// Object for case field values.
+    /// Object for case field values. In a request, identify the field by id or name.
     public struct FieldValue: Swift.Sendable {
-        /// Unique identifier of a field.
-        /// This member is required.
+        /// Unique identifier of a field. In a request, provide id or name, not both.
         public var id: Swift.String?
+        /// The name of the field. In a request, you can provide name instead of id. In GetCase and SearchCases responses, this is the name of the field.
+        public var name: Swift.String?
         /// Union of potential field value types.
         /// This member is required.
         public var value: ConnectCasesClientTypes.FieldValueUnion?
 
         public init(
-            id: Swift.String? = nil,
+            id: Swift.String? = "NULL",
+            name: Swift.String? = nil,
             value: ConnectCasesClientTypes.FieldValueUnion? = nil
         ) {
             self.id = id
+            self.name = name
             self.value = value
         }
     }
@@ -426,10 +429,12 @@ extension ConnectCasesClientTypes {
     public struct SlaInputConfiguration: Swift.Sendable {
         /// Unique identifier of the case field that the SLA tracks. The field must be a single-select field, such as the system status field or a custom single-select field.
         public var fieldId: Swift.String?
+        /// The name of the field that the SLA tracks. You can provide fieldName instead of fieldId, but not both.
+        public var fieldName: Swift.String?
         /// Name of an SLA.
         /// This member is required.
         public var name: Swift.String?
-        /// Represents a list of target field values for the fieldId specified in SlaInputConfiguration. The SLA is considered met if any one of these target field values matches the actual field value.
+        /// Represents a list of target field values for the fieldId specified in SlaInputConfiguration. The SLA is considered met if any one of these target field values matches the actual field value. You can specify up to 50 values. Each value must be an option of the field.
         public var targetFieldValues: [ConnectCasesClientTypes.FieldValueUnion]?
         /// Target duration in minutes within which an SLA should be completed.
         /// This member is required.
@@ -440,12 +445,14 @@ extension ConnectCasesClientTypes {
 
         public init(
             fieldId: Swift.String? = nil,
+            fieldName: Swift.String? = nil,
             name: Swift.String? = nil,
             targetFieldValues: [ConnectCasesClientTypes.FieldValueUnion]? = nil,
             targetSlaMinutes: Swift.Int? = nil,
             type: ConnectCasesClientTypes.SlaType? = nil
         ) {
             self.fieldId = fieldId
+            self.fieldName = fieldName
             self.name = name
             self.targetFieldValues = targetFieldValues
             self.targetSlaMinutes = targetSlaMinutes
@@ -652,7 +659,7 @@ extension ConnectCasesClientTypes {
 
 extension ConnectCasesClientTypes {
 
-    /// Identifies a field by its ID or by its name. Specify only one member. Identifying a field by name is supported only in BatchUpdateCase.
+    /// Identifies a field by its ID or by its name. Specify only one member.
     public enum FieldIdentifierUnion: Swift.Sendable {
         /// The unique identifier of the field.
         case id(Swift.String)
@@ -694,7 +701,7 @@ public struct BatchUpdateCaseInput: Swift.Sendable {
     /// The unique identifier of the Cases domain.
     /// This member is required.
     public var domainId: Swift.String?
-    /// An array of objects, each with a fieldIdentifier and a value. You can identify each field by its ID or by its name; identifying a field by name is supported only in BatchUpdateCase. The same field values are applied to every case in the request. This field must be present, but can be an empty list when you provide the top-level title, status, or customerId parameters. Do not include title, status, or customerId in this list; set those values only through their top-level parameters. Duplicating them in fields results in a validation error.
+    /// An array of objects, each with a fieldIdentifier and a value. You can identify each field by its ID or by its name. The same field values are applied to every case in the request. This field must be present, but can be an empty list when you provide the top-level title, status, or customerId parameters. Do not include title, status, or customerId in this list; set those values only through their top-level parameters. Duplicating them in fields results in a validation error.
     /// This member is required.
     public var fields: [ConnectCasesClientTypes.FieldValueInput]?
     /// The entity that performed the action.
@@ -803,34 +810,48 @@ public struct BatchUpdateCaseOutput: Swift.Sendable {
 public struct CreateCaseInput: Swift.Sendable {
     /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. If not provided, the Amazon Web Services SDK populates this field. For more information about idempotency, see [Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/).
     public var clientToken: Swift.String?
+    /// The ARN of the customer profile to associate with the case. You can set it here or as the customer_id field in fields, but not both.
+    public var customerId: Swift.String?
     /// The unique identifier of the Cases domain.
     /// This member is required.
     public var domainId: Swift.String?
-    /// An array of objects with field ID (matching ListFields/DescribeField) and value union data.
-    /// This member is required.
+    /// An array of objects with field ID (matching ListFields/DescribeField) and value union data. You can identify a field by its name instead of its ID. You can omit this list when the top-level title, status, and customerId parameters provide all the values that you set.
     public var fields: [ConnectCasesClientTypes.FieldValue]?
     /// Represents the entity that performed the action.
     public var performedBy: ConnectCasesClientTypes.UserUnion?
+    /// The status of the case. You can set the status here or as the status field in fields, but not both.
+    public var status: Swift.String?
     /// A map of key-value pairs that represent tags on a resource. Tags are used to organize, track, or control access for this resource.
     public var tags: [Swift.String: Swift.String]?
-    /// A unique identifier of a template.
-    /// This member is required.
+    /// A unique identifier of a template. Provide templateId or templateName, not both.
     public var templateId: Swift.String?
+    /// The name of the template. You can provide templateName instead of templateId.
+    public var templateName: Swift.String?
+    /// The title of the case. You can set the title here or as the title field in fields, but not both.
+    public var title: Swift.String?
 
     public init(
         clientToken: Swift.String? = nil,
+        customerId: Swift.String? = nil,
         domainId: Swift.String? = nil,
-        fields: [ConnectCasesClientTypes.FieldValue]? = nil,
+        fields: [ConnectCasesClientTypes.FieldValue]? = [],
         performedBy: ConnectCasesClientTypes.UserUnion? = nil,
+        status: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
-        templateId: Swift.String? = nil
+        templateId: Swift.String? = "NULL",
+        templateName: Swift.String? = nil,
+        title: Swift.String? = nil
     ) {
         self.clientToken = clientToken
+        self.customerId = customerId
         self.domainId = domainId
         self.fields = fields
         self.performedBy = performedBy
+        self.status = status
         self.tags = tags
         self.templateId = templateId
+        self.templateName = templateName
+        self.title = title
     }
 }
 
@@ -851,6 +872,36 @@ public struct CreateCaseOutput: Swift.Sendable {
     }
 }
 
+extension ConnectCasesClientTypes {
+
+    /// Specifies how the service reads the resource identifiers in the request path. ID, the default, reads them as IDs. NAME reads them as names, or as the reference ID for a case. The domain ID and the related item ID are always read as IDs.
+    public enum IdentifierType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case id
+        case name
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [IdentifierType] {
+            return [
+                .id,
+                .name
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .id: return "ID"
+            case .name: return "NAME"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
 public struct DeleteCaseInput: Swift.Sendable {
     /// A unique identifier of the case.
     /// This member is required.
@@ -858,13 +909,17 @@ public struct DeleteCaseInput: Swift.Sendable {
     /// A unique identifier of the Cases domain.
     /// This member is required.
     public var domainId: Swift.String?
+    /// Specifies how to read caseId. To identify the case by its reference ID, set this to NAME. The default is ID.
+    public var identifierType: ConnectCasesClientTypes.IdentifierType?
 
     public init(
         caseId: Swift.String? = nil,
-        domainId: Swift.String? = nil
+        domainId: Swift.String? = nil,
+        identifierType: ConnectCasesClientTypes.IdentifierType? = nil
     ) {
         self.caseId = caseId
         self.domainId = domainId
+        self.identifierType = identifierType
     }
 }
 
@@ -875,16 +930,19 @@ public struct DeleteCaseOutput: Swift.Sendable {
 
 extension ConnectCasesClientTypes {
 
-    /// Object for unique identifier of a field.
+    /// Object for unique identifier of a field. Identify the field by id or name.
     public struct FieldIdentifier: Swift.Sendable {
-        /// Unique identifier of a field.
-        /// This member is required.
+        /// Unique identifier of a field. Provide id or name, not both.
         public var id: Swift.String?
+        /// The name of the field. You can provide name instead of id. PutCaseEventConfiguration and StartMergeCases don't support name.
+        public var name: Swift.String?
 
         public init(
-            id: Swift.String? = nil
+            id: Swift.String? = "NULL",
+            name: Swift.String? = nil
         ) {
             self.id = id
+            self.name = name
         }
     }
 }
@@ -896,21 +954,24 @@ public struct GetCaseInput: Swift.Sendable {
     /// The unique identifier of the Cases domain.
     /// This member is required.
     public var domainId: Swift.String?
-    /// A list of unique field identifiers.
-    /// This member is required.
+    /// A list of unique field identifiers. To return all fields on the case, omit this list or provide an empty list. To return all fields, you must have permission to access every field on the case.
     public var fields: [ConnectCasesClientTypes.FieldIdentifier]?
+    /// Specifies how to read caseId. To identify the case by its reference ID, set this to NAME. The default is ID.
+    public var identifierType: ConnectCasesClientTypes.IdentifierType?
     /// The token for the next set of results. Use the value returned in the previous response in the next request to retrieve the next set of results.
     public var nextToken: Swift.String?
 
     public init(
         caseId: Swift.String? = nil,
         domainId: Swift.String? = nil,
-        fields: [ConnectCasesClientTypes.FieldIdentifier]? = nil,
+        fields: [ConnectCasesClientTypes.FieldIdentifier]? = [],
+        identifierType: ConnectCasesClientTypes.IdentifierType? = nil,
         nextToken: Swift.String? = nil
     ) {
         self.caseId = caseId
         self.domainId = domainId
         self.fields = fields
+        self.identifierType = identifierType
         self.nextToken = nextToken
     }
 }
@@ -1340,6 +1401,8 @@ public struct CreateRelatedItemInput: Swift.Sendable {
     /// The unique identifier of the Cases domain.
     /// This member is required.
     public var domainId: Swift.String?
+    /// Specifies how to read caseId. To identify the case by its reference ID, set this to NAME. The default is ID.
+    public var identifierType: ConnectCasesClientTypes.IdentifierType?
     /// Represents the creator of the related item.
     public var performedBy: ConnectCasesClientTypes.UserUnion?
     /// The type of a related item.
@@ -1350,12 +1413,14 @@ public struct CreateRelatedItemInput: Swift.Sendable {
         caseId: Swift.String? = nil,
         content: ConnectCasesClientTypes.RelatedItemInputContent? = nil,
         domainId: Swift.String? = nil,
+        identifierType: ConnectCasesClientTypes.IdentifierType? = nil,
         performedBy: ConnectCasesClientTypes.UserUnion? = nil,
         type: ConnectCasesClientTypes.RelatedItemType? = nil
     ) {
         self.caseId = caseId
         self.content = content
         self.domainId = domainId
+        self.identifierType = identifierType
         self.performedBy = performedBy
         self.type = type
     }
@@ -1385,6 +1450,8 @@ public struct DeleteRelatedItemInput: Swift.Sendable {
     /// A unique identifier of the Cases domain.
     /// This member is required.
     public var domainId: Swift.String?
+    /// Specifies how to read caseId. To identify the case by its reference ID, set this to NAME. The default is ID.
+    public var identifierType: ConnectCasesClientTypes.IdentifierType?
     /// A unique identifier of a related item.
     /// This member is required.
     public var relatedItemId: Swift.String?
@@ -1392,10 +1459,12 @@ public struct DeleteRelatedItemInput: Swift.Sendable {
     public init(
         caseId: Swift.String? = nil,
         domainId: Swift.String? = nil,
+        identifierType: ConnectCasesClientTypes.IdentifierType? = nil,
         relatedItemId: Swift.String? = nil
     ) {
         self.caseId = caseId
         self.domainId = domainId
+        self.identifierType = identifierType
         self.relatedItemId = relatedItemId
     }
 }
@@ -1609,7 +1678,7 @@ extension ConnectCasesClientTypes {
         /// Status of an SLA.
         /// This member is required.
         public var status: ConnectCasesClientTypes.SlaStatus?
-        /// Represents a list of target field values for the fieldId specified in SlaConfiguration.
+        /// The target field values of the SLA, in the order they were provided. The SLA is met when the field reaches any one of these values.
         public var targetFieldValues: [ConnectCasesClientTypes.FieldValueUnion]?
         /// Target time by which an SLA should be completed.
         /// This member is required.
@@ -1784,7 +1853,7 @@ extension ConnectCasesClientTypes {
 
 extension ConnectCasesClientTypes {
 
-    /// Represents the updated content of an SLA related item.
+    /// Contains the updated configuration, such as the new target duration, for an SLA related item on a case.
     public enum SlaUpdateContent: Swift.Sendable {
         /// Represents the SLA configuration to update.
         case slaupdateconfiguration(ConnectCasesClientTypes.SlaUpdateConfiguration)
@@ -1816,6 +1885,8 @@ public struct UpdateRelatedItemInput: Swift.Sendable {
     /// The unique identifier of the Cases domain.
     /// This member is required.
     public var domainId: Swift.String?
+    /// Specifies how to read caseId. To identify the case by its reference ID, set this to NAME. The default is ID.
+    public var identifierType: ConnectCasesClientTypes.IdentifierType?
     /// Represents the user who performed the update of the related item.
     public var performedBy: ConnectCasesClientTypes.UserUnion?
     /// Unique identifier of a related item.
@@ -1826,12 +1897,14 @@ public struct UpdateRelatedItemInput: Swift.Sendable {
         caseId: Swift.String? = nil,
         content: ConnectCasesClientTypes.RelatedItemUpdateContent? = nil,
         domainId: Swift.String? = nil,
+        identifierType: ConnectCasesClientTypes.IdentifierType? = nil,
         performedBy: ConnectCasesClientTypes.UserUnion? = nil,
         relatedItemId: Swift.String? = nil
     ) {
         self.caseId = caseId
         self.content = content
         self.domainId = domainId
+        self.identifierType = identifierType
         self.performedBy = performedBy
         self.relatedItemId = relatedItemId
     }
@@ -2110,25 +2183,40 @@ public struct UpdateCaseInput: Swift.Sendable {
     /// A unique identifier of the case.
     /// This member is required.
     public var caseId: Swift.String?
+    /// The ARN of the customer profile to associate with the case. You can set it here or as the customer_id field in fields, but not both.
+    public var customerId: Swift.String?
     /// The unique identifier of the Cases domain.
     /// This member is required.
     public var domainId: Swift.String?
-    /// An array of objects with fieldId (matching ListFields/DescribeField) and value union data, structured identical to CreateCase.
-    /// This member is required.
+    /// An array of objects with fieldId (matching ListFields/DescribeField) and value union data, structured identical to CreateCase. You can omit this list when you update only the top-level title, status, or customerId parameters.
     public var fields: [ConnectCasesClientTypes.FieldValue]?
+    /// Specifies how to read caseId. To identify the case by its reference ID, set this to NAME. The default is ID.
+    public var identifierType: ConnectCasesClientTypes.IdentifierType?
     /// Represents the entity that performed the action.
     public var performedBy: ConnectCasesClientTypes.UserUnion?
+    /// The new status of the case. You can set the status here or as the status field in fields, but not both.
+    public var status: Swift.String?
+    /// The new title of the case. You can set the title here or as the title field in fields, but not both.
+    public var title: Swift.String?
 
     public init(
         caseId: Swift.String? = nil,
+        customerId: Swift.String? = nil,
         domainId: Swift.String? = nil,
-        fields: [ConnectCasesClientTypes.FieldValue]? = nil,
-        performedBy: ConnectCasesClientTypes.UserUnion? = nil
+        fields: [ConnectCasesClientTypes.FieldValue]? = [],
+        identifierType: ConnectCasesClientTypes.IdentifierType? = nil,
+        performedBy: ConnectCasesClientTypes.UserUnion? = nil,
+        status: Swift.String? = nil,
+        title: Swift.String? = nil
     ) {
         self.caseId = caseId
+        self.customerId = customerId
         self.domainId = domainId
         self.fields = fields
+        self.identifierType = identifierType
         self.performedBy = performedBy
+        self.status = status
+        self.title = title
     }
 }
 
@@ -2139,16 +2227,19 @@ public struct UpdateCaseOutput: Swift.Sendable {
 
 extension ConnectCasesClientTypes {
 
-    /// Object containing case rule identifier information.
+    /// Object containing case rule identifier information. Identify the case rule by id or name.
     public struct CaseRuleIdentifier: Swift.Sendable {
-        /// Unique identifier of a case rule.
-        /// This member is required.
+        /// Unique identifier of a case rule. Provide id or name, not both.
         public var id: Swift.String?
+        /// The name of the case rule. You can provide name instead of id.
+        public var name: Swift.String?
 
         public init(
-            id: Swift.String? = nil
+            id: Swift.String? = "NULL",
+            name: Swift.String? = nil
         ) {
             self.id = id
+            self.name = name
         }
     }
 }
@@ -2325,13 +2416,17 @@ public struct DeleteCaseRuleInput: Swift.Sendable {
     /// Unique identifier of a Cases domain.
     /// This member is required.
     public var domainId: Swift.String?
+    /// Specifies how to read caseRuleId. To identify the case rule by its name, set this to NAME. The default is ID.
+    public var identifierType: ConnectCasesClientTypes.IdentifierType?
 
     public init(
         caseRuleId: Swift.String? = nil,
-        domainId: Swift.String? = nil
+        domainId: Swift.String? = nil,
+        identifierType: ConnectCasesClientTypes.IdentifierType? = nil
     ) {
         self.caseRuleId = caseRuleId
         self.domainId = domainId
+        self.identifierType = identifierType
     }
 }
 
@@ -3259,13 +3354,17 @@ public struct DeleteFieldInput: Swift.Sendable {
     /// Unique identifier of the field.
     /// This member is required.
     public var fieldId: Swift.String?
+    /// Specifies how to read fieldId. To identify the field by its name, set this to NAME. The default is ID.
+    public var identifierType: ConnectCasesClientTypes.IdentifierType?
 
     public init(
         domainId: Swift.String? = nil,
-        fieldId: Swift.String? = nil
+        fieldId: Swift.String? = nil,
+        identifierType: ConnectCasesClientTypes.IdentifierType? = nil
     ) {
         self.domainId = domainId
         self.fieldId = fieldId
+        self.identifierType = identifierType
     }
 }
 
@@ -3406,6 +3505,8 @@ public struct UpdateFieldInput: Swift.Sendable {
     /// The unique identifier of a field.
     /// This member is required.
     public var fieldId: Swift.String?
+    /// Specifies how to read fieldId. To identify the field by its name, set this to NAME. The default is ID.
+    public var identifierType: ConnectCasesClientTypes.IdentifierType?
     /// The name of the field.
     public var name: Swift.String?
 
@@ -3414,12 +3515,14 @@ public struct UpdateFieldInput: Swift.Sendable {
         description: Swift.String? = nil,
         domainId: Swift.String? = nil,
         fieldId: Swift.String? = nil,
+        identifierType: ConnectCasesClientTypes.IdentifierType? = nil,
         name: Swift.String? = nil
     ) {
         self.attributes = attributes
         self.description = description
         self.domainId = domainId
         self.fieldId = fieldId
+        self.identifierType = identifierType
         self.name = name
     }
 }
@@ -3431,16 +3534,19 @@ public struct UpdateFieldOutput: Swift.Sendable {
 
 extension ConnectCasesClientTypes {
 
-    /// Object for field related information.
+    /// Object for field related information. In a request, identify the field by id or name.
     public struct FieldItem: Swift.Sendable {
-        /// Unique identifier of a field.
-        /// This member is required.
+        /// Unique identifier of a field. In a request, provide id or name, not both.
         public var id: Swift.String?
+        /// The name of the field. In a request, you can provide name instead of id.
+        public var name: Swift.String?
 
         public init(
-            id: Swift.String? = nil
+            id: Swift.String? = "NULL",
+            name: Swift.String? = nil
         ) {
             self.id = id
+            self.name = name
         }
     }
 }
@@ -3562,15 +3668,19 @@ public struct DeleteLayoutInput: Swift.Sendable {
     /// The unique identifier of the Cases domain.
     /// This member is required.
     public var domainId: Swift.String?
+    /// Specifies how to read layoutId. To identify the layout by its name, set this to NAME. The default is ID.
+    public var identifierType: ConnectCasesClientTypes.IdentifierType?
     /// The unique identifier of the layout.
     /// This member is required.
     public var layoutId: Swift.String?
 
     public init(
         domainId: Swift.String? = nil,
+        identifierType: ConnectCasesClientTypes.IdentifierType? = nil,
         layoutId: Swift.String? = nil
     ) {
         self.domainId = domainId
+        self.identifierType = identifierType
         self.layoutId = layoutId
     }
 }
@@ -3584,15 +3694,19 @@ public struct GetLayoutInput: Swift.Sendable {
     /// The unique identifier of the Cases domain.
     /// This member is required.
     public var domainId: Swift.String?
+    /// Specifies how to read layoutId. To identify the layout by its name, set this to NAME. The default is ID.
+    public var identifierType: ConnectCasesClientTypes.IdentifierType?
     /// The unique identifier of the layout.
     /// This member is required.
     public var layoutId: Swift.String?
 
     public init(
         domainId: Swift.String? = nil,
+        identifierType: ConnectCasesClientTypes.IdentifierType? = nil,
         layoutId: Swift.String? = nil
     ) {
         self.domainId = domainId
+        self.identifierType = identifierType
         self.layoutId = layoutId
     }
 }
@@ -3708,6 +3822,8 @@ public struct UpdateLayoutInput: Swift.Sendable {
     /// The unique identifier of the Cases domain.
     /// This member is required.
     public var domainId: Swift.String?
+    /// Specifies how to read layoutId. To identify the layout by its name, set this to NAME. The default is ID.
+    public var identifierType: ConnectCasesClientTypes.IdentifierType?
     /// The unique identifier of the layout.
     /// This member is required.
     public var layoutId: Swift.String?
@@ -3717,11 +3833,13 @@ public struct UpdateLayoutInput: Swift.Sendable {
     public init(
         content: ConnectCasesClientTypes.LayoutContent? = nil,
         domainId: Swift.String? = nil,
+        identifierType: ConnectCasesClientTypes.IdentifierType? = nil,
         layoutId: Swift.String? = nil,
         name: Swift.String? = nil
     ) {
         self.content = content
         self.domainId = domainId
+        self.identifierType = identifierType
         self.layoutId = layoutId
         self.name = name
     }
@@ -3776,29 +3894,36 @@ extension ConnectCasesClientTypes {
 
     /// Object to store configuration of layouts associated to the template.
     public struct LayoutConfiguration: Swift.Sendable {
-        /// Unique identifier of a layout.
+        /// Unique identifier of a layout. In a request, provide defaultLayout or defaultLayoutName, not both.
         public var defaultLayout: Swift.String?
+        /// The name of the default layout. In a request, you can provide defaultLayoutName instead of defaultLayout.
+        public var defaultLayoutName: Swift.String?
 
         public init(
-            defaultLayout: Swift.String? = nil
+            defaultLayout: Swift.String? = nil,
+            defaultLayoutName: Swift.String? = nil
         ) {
             self.defaultLayout = defaultLayout
+            self.defaultLayoutName = defaultLayoutName
         }
     }
 }
 
 extension ConnectCasesClientTypes {
 
-    /// List of fields that must have a value provided to create a case.
+    /// List of fields that must have a value provided to create a case. In a request, identify the field by fieldId or name.
     public struct RequiredField: Swift.Sendable {
-        /// Unique identifier of a field.
-        /// This member is required.
+        /// Unique identifier of a field. In a request, provide fieldId or name, not both.
         public var fieldId: Swift.String?
+        /// The name of the field. In a request, you can provide name instead of fieldId.
+        public var name: Swift.String?
 
         public init(
-            fieldId: Swift.String? = nil
+            fieldId: Swift.String? = "NULL",
+            name: Swift.String? = nil
         ) {
             self.fieldId = fieldId
+            self.name = name
         }
     }
 }
@@ -3962,15 +4087,19 @@ public struct DeleteTemplateInput: Swift.Sendable {
     /// The unique identifier of the Cases domain.
     /// This member is required.
     public var domainId: Swift.String?
+    /// Specifies how to read templateId. To identify the template by its name, set this to NAME. The default is ID.
+    public var identifierType: ConnectCasesClientTypes.IdentifierType?
     /// A unique identifier of a template.
     /// This member is required.
     public var templateId: Swift.String?
 
     public init(
         domainId: Swift.String? = nil,
+        identifierType: ConnectCasesClientTypes.IdentifierType? = nil,
         templateId: Swift.String? = nil
     ) {
         self.domainId = domainId
+        self.identifierType = identifierType
         self.templateId = templateId
     }
 }
@@ -3984,15 +4113,19 @@ public struct GetTemplateInput: Swift.Sendable {
     /// The unique identifier of the Cases domain.
     /// This member is required.
     public var domainId: Swift.String?
+    /// Specifies how to read templateId. To identify the template by its name, set this to NAME. The default is ID.
+    public var identifierType: ConnectCasesClientTypes.IdentifierType?
     /// A unique identifier of a template.
     /// This member is required.
     public var templateId: Swift.String?
 
     public init(
         domainId: Swift.String? = nil,
+        identifierType: ConnectCasesClientTypes.IdentifierType? = nil,
         templateId: Swift.String? = nil
     ) {
         self.domainId = domainId
+        self.identifierType = identifierType
         self.templateId = templateId
     }
 }
@@ -4141,6 +4274,8 @@ public struct UpdateTemplateInput: Swift.Sendable {
     /// The unique identifier of the Cases domain.
     /// This member is required.
     public var domainId: Swift.String?
+    /// Specifies how to read templateId. To identify the template by its name, set this to NAME. The default is ID.
+    public var identifierType: ConnectCasesClientTypes.IdentifierType?
     /// Configuration of layouts associated to the template.
     public var layoutConfiguration: ConnectCasesClientTypes.LayoutConfiguration?
     /// The name of the template. It must be unique per domain.
@@ -4160,6 +4295,7 @@ public struct UpdateTemplateInput: Swift.Sendable {
     public init(
         description: Swift.String? = nil,
         domainId: Swift.String? = nil,
+        identifierType: ConnectCasesClientTypes.IdentifierType? = nil,
         layoutConfiguration: ConnectCasesClientTypes.LayoutConfiguration? = nil,
         name: Swift.String? = nil,
         requiredFields: [ConnectCasesClientTypes.RequiredField]? = nil,
@@ -4170,6 +4306,7 @@ public struct UpdateTemplateInput: Swift.Sendable {
     ) {
         self.description = description
         self.domainId = domainId
+        self.identifierType = identifierType
         self.layoutConfiguration = layoutConfiguration
         self.name = name
         self.requiredFields = requiredFields
@@ -4418,6 +4555,8 @@ public struct SearchRelatedItemsInput: Swift.Sendable {
     public var domainId: Swift.String?
     /// The list of types of related items and their parameters to use for filtering.
     public var filters: [ConnectCasesClientTypes.RelatedItemTypeFilter]?
+    /// Specifies how to read caseId. To identify the case by its reference ID, set this to NAME. The default is ID.
+    public var identifierType: ConnectCasesClientTypes.IdentifierType?
     /// The maximum number of results to return per page.
     public var maxResults: Swift.Int?
     /// The token for the next set of results. Use the value returned in the previous response in the next request to retrieve the next set of results.
@@ -4427,12 +4566,14 @@ public struct SearchRelatedItemsInput: Swift.Sendable {
         caseId: Swift.String? = nil,
         domainId: Swift.String? = nil,
         filters: [ConnectCasesClientTypes.RelatedItemTypeFilter]? = nil,
+        identifierType: ConnectCasesClientTypes.IdentifierType? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
     ) {
         self.caseId = caseId
         self.domainId = domainId
         self.filters = filters
+        self.identifierType = identifierType
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -4538,6 +4679,8 @@ public struct UpdateCaseRuleInput: Swift.Sendable {
     /// Unique identifier of a Cases domain.
     /// This member is required.
     public var domainId: Swift.String?
+    /// Specifies how to read caseRuleId. To identify the case rule by its name, set this to NAME. The default is ID.
+    public var identifierType: ConnectCasesClientTypes.IdentifierType?
     /// Name of the case rule.
     public var name: Swift.String?
     /// Represents what rule type should take place, under what conditions.
@@ -4547,12 +4690,14 @@ public struct UpdateCaseRuleInput: Swift.Sendable {
         caseRuleId: Swift.String? = nil,
         description: Swift.String? = nil,
         domainId: Swift.String? = nil,
+        identifierType: ConnectCasesClientTypes.IdentifierType? = nil,
         name: Swift.String? = nil,
         rule: ConnectCasesClientTypes.CaseRuleDetails? = nil
     ) {
         self.caseRuleId = caseRuleId
         self.description = description
         self.domainId = domainId
+        self.identifierType = identifierType
         self.name = name
         self.rule = rule
     }
