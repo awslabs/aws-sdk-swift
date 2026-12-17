@@ -57,6 +57,7 @@ extension ComplexError {
         value.properties.nested = try reader["Nested"].readIfPresent(with: EC2ProtocolClientTypes.ComplexNestedErrorData.read(from:))
         value.properties.topLevel = try reader["TopLevel"].readIfPresent()
         value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
         value.message = baseError.message
         return value
     }
@@ -71,7 +72,7 @@ extension ComplexError {
         val contents = TestUtils.getFileContents(context.manifest, "Example/Sources/Example/models/ComplexError.swift")
         contents.shouldSyntacticSanityCheck()
         val expectedContents = """
-public struct ComplexError: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+public struct ComplexError: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, ClientRuntime.RequestIDSettable, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
         public internal(set) var nested: EC2ProtocolClientTypes.ComplexNestedErrorData? = nil
@@ -85,6 +86,7 @@ public struct ComplexError: ClientRuntime.ModeledError, AWSClientRuntime.AWSServ
     public static var isThrottling: Swift.Bool { false }
     public var httpResponse = SmithyHTTPAPI.HTTPResponse()
     public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         nested: EC2ProtocolClientTypes.ComplexNestedErrorData? = nil,

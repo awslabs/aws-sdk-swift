@@ -53,7 +53,7 @@ private struct ErrorInterceptor<
             let awsUnknownError = UnknownAWSHTTPServiceError.makeError(
                 httpResponse: smithyUnknownError.httpResponse,
                 message: smithyUnknownError.message,
-                requestID: smithyUnknownError.httpResponse.requestID,
+                requestID: smithyUnknownError.requestID,
                 requestID2: smithyUnknownError.httpResponse.requestID2,
                 typeName: smithyUnknownError.typeName
             )

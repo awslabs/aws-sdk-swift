@@ -6,6 +6,7 @@
 //
 
 import XCTest
+import ClientRuntime
 import SmithyHTTPAPI
 @_spi(UnknownAWSHTTPServiceError) @testable import AWSClientRuntime
 
@@ -46,4 +47,32 @@ final class UnknownAWSHTTPServiceErrorTests: XCTestCase {
 
         XCTAssertNil(try XCTUnwrap(error as? UnknownAWSHTTPServiceError).typeName)
     }
+
+    func test_makeErrorFromBaseError_takesTheRequestIDFromTheBaseErrorAndRequestID2FromTheHeaders() throws {
+        let baseError = TestBaseError(
+            httpResponse: HTTPResponse(
+                headers: Headers(["x-amz-request-id": "header-id", "x-amz-id-2": "def"]),
+                body: .noStream,
+                statusCode: .forbidden
+            ),
+            code: "SomethingElse",
+            message: "nope",
+            requestID: "body-id"
+        )
+
+        let error = try UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+
+        let unknownError = try XCTUnwrap(error as? UnknownAWSHTTPServiceError)
+        XCTAssertEqual(unknownError.requestID, "body-id")
+        XCTAssertEqual(unknownError.requestID2, "def")
+        XCTAssertEqual((error as? any HTTPError)?.requestID, "body-id")
+        XCTAssertEqual((error as? any HTTPError)?.requestID2, "def")
+    }
+}
+
+private struct TestBaseError: BaseError {
+    let httpResponse: HTTPResponse
+    let code: String
+    let message: String?
+    let requestID: String?
 }

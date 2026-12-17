@@ -62,7 +62,7 @@ extension UnknownAWSHTTPServiceError {
             httpResponse: baseError.httpResponse,
             message: baseError.message,
             requestID: baseError.requestID,
-            requestID2: baseError.requestID2,
+            requestID2: baseError.httpResponse.requestID2,
             typeName: baseError.code
         )
     }
@@ -104,9 +104,4 @@ extension UnknownAWSHTTPServiceError {
             typeName: typeName
         )
     }
-}
-
-extension ClientRuntime.BaseError {
-
-    var requestID2: String? { nil }
 }
