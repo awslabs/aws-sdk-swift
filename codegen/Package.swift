@@ -42,6 +42,7 @@ extension Target.Dependency {
     static var smithyAWSQuery: Self { .product(name: "SmithyAWSQuery", package: "smithy-swift") }
     static var smithyEC2Query: Self { .product(name: "SmithyEC2Query", package: "smithy-swift") }
     static var smithyRPCv2CBOR: Self { .product(name: "SmithyRPCv2CBOR", package: "smithy-swift") }
+    static var smithyRPCv2JSON: Self { .product(name: "SmithyRPCv2JSON", package: "smithy-swift") }
     static var smithyRestJSON1: Self { .product(name: "SmithyRestJSON1", package: "smithy-swift") }
     static var smithyRestXML: Self { .product(name: "SmithyRestXML", package: "smithy-swift") }
 }
@@ -120,6 +121,8 @@ private var protocolTestTargets: [Target] {
         .init(name: "RPCV2CBORTestQueryCompatSDK", basePath: baseDir),
         .init(name: "RPCV2CBORTestNonQueryCompatSDK", basePath: baseDir),
         .init(name: "RPCV2CBORCorpusTestSDK", basePath: baseDir),
+        .init(name: "RPCV2JSONTestSDK", basePath: baseDir),
+        .init(name: "RPCV2JSONCorpusTestSDK", basePath: baseDir),
         .init(name: "AWSJson10TestQueryCompatSDK", basePath: baseDir),
     ]
     return protocolTests.flatMap { protocolTest in
@@ -132,6 +135,7 @@ private var protocolTestTargets: [Target] {
                 .smithyAWSQuery,
                 .smithyEC2Query,
                 .smithyRPCv2CBOR,
+                .smithyRPCv2JSON,
                 .smithyRestJSON1,
                 .smithyRestXML,
                 .smithyRetriesAPI,
