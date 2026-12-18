@@ -72,7 +72,7 @@ extension ComplexError {
         val contents = TestUtils.getFileContents(context.manifest, "Example/Sources/Example/models/ComplexError.swift")
         contents.shouldSyntacticSanityCheck()
         val expectedContents = """
-public struct ComplexError: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+public struct ComplexError: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, ClientRuntime.RequestIDSettable, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
         public internal(set) var nested: EC2ProtocolClientTypes.ComplexNestedErrorData? = nil

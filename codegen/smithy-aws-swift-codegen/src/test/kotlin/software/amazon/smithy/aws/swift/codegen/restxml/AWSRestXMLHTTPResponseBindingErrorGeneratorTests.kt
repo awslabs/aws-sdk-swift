@@ -74,7 +74,7 @@ extension ComplexXMLError {
         val contents = getFileContents(context.manifest, "Example/Sources/Example/models/ComplexXMLError.swift")
         contents.shouldSyntacticSanityCheck()
         val expectedContents = """
-public struct ComplexXMLError: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+public struct ComplexXMLError: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, ClientRuntime.RequestIDSettable, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
         public internal(set) var header: Swift.String? = nil
