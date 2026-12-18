@@ -4914,9 +4914,80 @@ extension SageMakerClientTypes {
 
 extension SageMakerClientTypes {
 
+    /// A limit on the number of cluster nodes of one instance type that a job can use.
+    public struct AIRecommendationNodeLimit: Swift.Sendable {
+        /// The maximum number of nodes that the job can use at one time.
+        /// This member is required.
+        public var maxNodes: Swift.Int?
+        /// The cluster nodes that the limit applies to.
+        /// This member is required.
+        public var selector: SageMakerClientTypes.AIRecommendationNodeSelector?
+
+        public init(
+            maxNodes: Swift.Int? = nil,
+            selector: SageMakerClientTypes.AIRecommendationNodeSelector? = nil
+        ) {
+            self.maxNodes = maxNodes
+            self.selector = selector
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The cluster capacity that an AI recommendation job can use while it runs.
+    public struct AIRecommendationComputeAllowance: Swift.Sendable {
+        /// The instance type of the nodes that the job adds to the cluster for its benchmarks, and the maximum number of them it can use at one time. Specify one entry. The limit is a maximum, not a reservation.
+        /// This member is required.
+        public var nodeLimits: [SageMakerClientTypes.AIRecommendationNodeLimit]?
+
+        public init(
+            nodeLimits: [SageMakerClientTypes.AIRecommendationNodeLimit]? = nil
+        ) {
+            self.nodeLimits = nodeLimits
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The SageMaker HyperPod cluster that an AI recommendation job benchmarks candidate deployments on.
+    public struct AIRecommendationClusterConfig: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the HyperPod cluster. The cluster must be in the same Amazon Web Services Region as the job.
+        /// This member is required.
+        public var clusterArn: Swift.String?
+        /// The cluster capacity that the job can use for its benchmarks while it runs. It limits the job within the team's HyperPod compute quota without changing the quota.
+        /// This member is required.
+        public var computeAllowance: SageMakerClientTypes.AIRecommendationComputeAllowance?
+        /// The Kubernetes namespace that candidate deployments are created in. If the cluster uses HyperPod task governance, specify the team's namespace. System namespaces, such as default and any namespace that starts with kube-, aren't allowed.
+        /// This member is required.
+        public var namespace: Swift.String?
+        /// The name of the Kueue workload priority class that candidate deployments are admitted at under HyperPod task governance. If the job runs without task governance, SageMaker AI refuses a job that specifies it. The class must exist on the cluster and have a value of 0 or less. Otherwise, SageMaker AI refuses the job. If you omit it, candidates are admitted at priority 0. Kueue can preempt other workloads to admit a candidate, as the team's queue allows.
+        public var priorityClassName: Swift.String?
+        /// The name of the Kueue local queue that candidate deployments are admitted through under HyperPod task governance. If you omit it and the namespace is a team's namespace, SageMaker AI uses that team's local queue. If you omit it and the namespace isn't a team's namespace, the job runs without task governance.
+        public var queueName: Swift.String?
+
+        public init(
+            clusterArn: Swift.String? = nil,
+            computeAllowance: SageMakerClientTypes.AIRecommendationComputeAllowance? = nil,
+            namespace: Swift.String? = nil,
+            priorityClassName: Swift.String? = nil,
+            queueName: Swift.String? = nil
+        ) {
+            self.clusterArn = clusterArn
+            self.computeAllowance = computeAllowance
+            self.namespace = namespace
+            self.priorityClassName = priorityClassName
+            self.queueName = queueName
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
     /// Limits on the resources a recommended deployment may use. Each is a ceiling, not a reservation.
     public struct AIRecommendationResourceLimits: Swift.Sendable {
-        /// The most accelerator devices a recommended deployment may use, per instance type. Each instance type may appear at most once and, when InstanceTypes is set, must be one of them. An instance type with no entry has no limit. Absent means no limit.
+        /// The most accelerator devices a recommended deployment may use, per instance type. Each instance type may appear at most once and, when InstanceTypes is set, must be one of them. On a cluster job it must be the instance type ClusterConfig.ComputeAllowance.NodeLimits selects. An instance type with no entry has no limit. Absent means no limit.
         public var acceleratorLimits: [SageMakerClientTypes.AIRecommendationAcceleratorLimit]?
 
         public init(
@@ -4933,17 +5004,21 @@ extension SageMakerClientTypes {
     public struct AIRecommendationComputeSpec: Swift.Sendable {
         /// The capacity reservation configuration.
         public var capacityReservationConfig: SageMakerClientTypes.AICapacityReservationConfig?
+        /// The SageMaker HyperPod cluster to benchmark candidate deployments on. While the job runs, SageMaker AI creates an instance group in the cluster, adds nodes of the instance type in ComputeAllowance to it, up to MaxNodes, and removes them when the job ends. These nodes are billed as part of your cluster. If OptimizeModel is true, model optimization runs as SageMaker AI optimization jobs in your account, not on the cluster. You can't specify ClusterConfig together with InstanceTypes or CapacityReservationConfig.
+        public var clusterConfig: SageMakerClientTypes.AIRecommendationClusterConfig?
         /// The list of instance types to consider for recommendations. You can specify up to 3 instance types, each at most once.
         public var instanceTypes: [SageMakerClientTypes.AIRecommendationInstanceType]?
-        /// Limits on the resources a recommended deployment may use. The service chooses each candidate's layout within them. Available where numeric performance targets are enabled. Absent means no limit. These limits cap the recommended deployment.
+        /// Limits on the resources a recommended deployment may use. The service chooses each candidate's layout within them. Available where numeric performance targets are enabled. Absent means no limit. These limits cap the recommended deployment; on a job with ComputeSpec.ClusterConfig, ClusterConfig.ComputeAllowance caps the job's own use of the cluster.
         public var resourceLimits: SageMakerClientTypes.AIRecommendationResourceLimits?
 
         public init(
             capacityReservationConfig: SageMakerClientTypes.AICapacityReservationConfig? = nil,
+            clusterConfig: SageMakerClientTypes.AIRecommendationClusterConfig? = nil,
             instanceTypes: [SageMakerClientTypes.AIRecommendationInstanceType]? = nil,
             resourceLimits: SageMakerClientTypes.AIRecommendationResourceLimits? = nil
         ) {
             self.capacityReservationConfig = capacityReservationConfig
+            self.clusterConfig = clusterConfig
             self.instanceTypes = instanceTypes
             self.resourceLimits = resourceLimits
         }
@@ -5001,9 +5076,9 @@ extension SageMakerClientTypes {
         /// The performance metric. Valid values are ttft-ms (time to first token in milliseconds), throughput, cost, request-latency-ms (end-to-end request latency in milliseconds), requests-per-second, and cost-per-million-tokens. You can use the last three where numeric performance targets are enabled, and you must set a Target on them. There, you can't set a Target on throughput or cost.
         /// This member is required.
         public var metric: SageMakerClientTypes.AIRecommendationMetric?
-        /// The statistic Target applies to. In a numeric performance target, it may be omitted for ttft-ms and request-latency-ms, where it defaults to p50, and is omitted for every other metric; the valid values are listed on AIRecommendationStat. Elsewhere, including on a job with AdapterSource, it is required whenever Target is set.
+        /// The statistic Target applies to. In a numeric performance target, it may be omitted for ttft-ms and request-latency-ms, where it defaults to p50, and is omitted for every other metric; the valid values are listed on AIRecommendationStat. Elsewhere, including on a job with ComputeSpec.ClusterConfig (a HyperPod cluster) and on a job with AdapterSource, it is required whenever Target is set.
         public var stat: SageMakerClientTypes.AIRecommendationStat?
-        /// A threshold for Metric at Stat, in the metric's unit. Where numeric performance targets are enabled, on compute that supports them, and there is no AdapterSource, Target must be positive and makes the constraint a numeric performance target: a ceiling or a floor, as each metric's documentation states. A Target on throughput or cost is rejected there; use requests-per-second or cost-per-million-tokens. One numeric target is supported for now. With a concurrency value in the workload config, each configuration is judged at that load, on a deployment sized to carry it: latency per copy at each measured level, rates and cost at the stated load, or at the deployment's full capacity when it carries less. The measured levels are the stated value and the highest levels a copy holds, which are normally above it, so on a deployment with several copies latency can be judged at a higher per-copy load than each copy carries. To have a lower per-copy load measured, also set concurrency_min to it: it is always one of the measured levels. An instance type the service can tell up front can't carry the load within its AcceleratorLimits cap or 1000 instances is left out. A configuration whose measured deployment can't carry the load is never listed as meeting the targets; the closest such configurations are returned as near misses. See AIRecommendation.TargetEvaluations. Without a concurrency value, the service sweeps the concurrency levels and judges each configuration at each level; a concurrency_min above 1 without a search_recipe is then the load each deployment is sized to carry, rates and cost are judged at the deployment's full capacity, and a configuration that can't carry it is a near miss in the same way. Numeric targets can't be combined with AdapterSource (LoRA adapters) yet: such a request with a constraint on another metric is rejected, and a single constraint on ttft-ms, throughput, or cost keeps its Target unapplied, as before. A job with a numeric target can use up to 3 instance types; one whose capacity reservations resolve to more instance types is rejected. Where numeric performance targets aren't enabled, Target is not applied, and only Metric is used, as the direction recommendations are ranked in. A rejection is a 400 at create, except where the service can only decide it when the job starts: when it couldn't confirm at create that numeric performance targets are enabled for the account, when it couldn't read the AIWorkloadConfig at create, when the capacity reservations resolve to more than 3 instance types, and when no instance type is left that can carry the workload's concurrency within its AcceleratorLimits cap or 1000 instances. Then the job fails when it starts, before it uses any capacity; in the last case its FailureReason says why: when 1000 instances fall short, the highest concurrency the candidates can carry, with the advice to lower concurrency and concurrency_min to it; and, for each instance type an AcceleratorLimits cap holds back, the accelerator devices it needs and its MaxAcceleratorDevices.
+        /// A threshold for Metric at Stat, in the metric's unit. Where numeric performance targets are enabled, on compute that supports them, and there is no AdapterSource, Target must be positive and makes the constraint a numeric performance target: a ceiling or a floor, as each metric's documentation states. A Target on throughput or cost is rejected there; use requests-per-second or cost-per-million-tokens. One numeric target is supported for now. A job with ComputeSpec.ClusterConfig (a HyperPod cluster) doesn't support numeric performance targets yet: there a single constraint on ttft-ms, throughput, or cost keeps its Target unapplied, as before, and any other numeric performance target is rejected. With a concurrency value in the workload config, each configuration is judged at that load, on a deployment sized to carry it: latency per copy at each measured level, rates and cost at the stated load, or at the deployment's full capacity when it carries less. The measured levels are the stated value and the highest levels a copy holds, which are normally above it, so on a deployment with several copies latency can be judged at a higher per-copy load than each copy carries. To have a lower per-copy load measured, also set concurrency_min to it: it is always one of the measured levels. An instance type the service can tell up front can't carry the load within its AcceleratorLimits cap or 1000 instances is left out. A configuration whose measured deployment can't carry the load is never listed as meeting the targets; the closest such configurations are returned as near misses. See AIRecommendation.TargetEvaluations. Without a concurrency value, the service sweeps the concurrency levels and judges each configuration at each level; a concurrency_min above 1 without a search_recipe is then the load each deployment is sized to carry, rates and cost are judged at the deployment's full capacity, and a configuration that can't carry it is a near miss in the same way. Numeric targets can't be combined with AdapterSource (LoRA adapters) yet: such a request with a constraint on another metric is rejected, and a single constraint on ttft-ms, throughput, or cost keeps its Target unapplied, as before. A job with a numeric target can use up to 3 instance types; one whose capacity reservations resolve to more instance types is rejected. Where numeric performance targets aren't enabled, Target is not applied, and only Metric is used, as the direction recommendations are ranked in. A rejection is a 400 at create, except where the service can only decide it when the job starts: when it couldn't confirm at create that numeric performance targets are enabled for the account, when it couldn't read the AIWorkloadConfig at create, when the capacity reservations resolve to more than 3 instance types, and when no instance type is left that can carry the workload's concurrency within its AcceleratorLimits cap or 1000 instances. Then the job fails when it starts, before it uses any capacity; in the last case its FailureReason says why: when 1000 instances fall short, the highest concurrency the candidates can carry, with the advice to lower concurrency and concurrency_min to it; and, for each instance type an AcceleratorLimits cap holds back, the accelerator devices it needs and its MaxAcceleratorDevices.
         public var target: Swift.Float?
 
         public init(
@@ -19794,7 +19869,7 @@ public struct CreateAIRecommendationJobInput: Swift.Sendable {
     /// The name or Amazon Resource Name (ARN) of the AI workload configuration to use for this recommendation job.
     /// This member is required.
     public var aiWorkloadConfigIdentifier: Swift.String?
-    /// The compute resource specification for the recommendation job. You can specify up to 3 instance types to consider, and optionally provide capacity reservation configuration. Use ResourceLimits to cap the accelerator devices that a recommended deployment can use on each instance type.
+    /// The compute resource specification for the recommendation job. You can specify up to 3 instance types to consider, and optionally provide capacity reservation configuration. Use ResourceLimits to cap the accelerator devices that a recommended deployment can use on each instance type. To run the job on a SageMaker HyperPod cluster, use ClusterConfig.
     public var computeSpec: SageMakerClientTypes.AIRecommendationComputeSpec?
     /// The inference framework configuration. Specify the framework (such as LMI or vLLM) for the recommendation job.
     public var inferenceSpecification: SageMakerClientTypes.AIRecommendationInferenceSpecification?
@@ -19809,7 +19884,7 @@ public struct CreateAIRecommendationJobInput: Swift.Sendable {
     /// The performance targets for the recommendation job. Specify a constraint on a metric such as time to first token (ttft-ms), throughput, or cost. Where numeric performance targets are enabled, you can also set a Target on the constraint, such as a p90 ttft-ms of at most 300 milliseconds, and the service lists the recommendations that meet it first.
     /// This member is required.
     public var performanceTarget: SageMakerClientTypes.AIRecommendationPerformanceTarget?
-    /// The Amazon Resource Name (ARN) of an IAM role that enables Amazon SageMaker AI to perform tasks on your behalf.
+    /// The Amazon Resource Name (ARN) of an IAM role that enables Amazon SageMaker AI to perform tasks on your behalf. You must use a role in your account.
     /// This member is required.
     public var roleArn: Swift.String?
     /// The metadata that you apply to Amazon Web Services resources to help you categorize and organize them.
