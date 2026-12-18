@@ -2592,6 +2592,8 @@ extension GameLiftClientTypes {
     /// * For managed EC2 fleets, a compute is an EC2 instance.
     ///
     /// * For Anywhere fleets, a compute is a computing resource that you provide and is registered to the fleet.
+    ///
+    /// * For managed container fleets, a compute is a container group in the fleet.
     public struct Compute: Swift.Sendable {
         /// The ARN that is assigned to a compute resource and uniquely identifies it. ARNs are unique across locations. Instances in managed EC2 fleets are not assigned a Compute ARN.
         public var computeArn: Swift.String?

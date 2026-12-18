@@ -1272,11 +1272,13 @@ extension ACMClientTypes {
 extension ACMClientTypes {
 
     public enum PrevalidationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case dns
         case dnsPrevalidation
         case sdkUnknown(Swift.String)
 
         public static var allCases: [PrevalidationType] {
             return [
+                .dns,
                 .dnsPrevalidation
             ]
         }
@@ -1288,6 +1290,7 @@ extension ACMClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .dns: return "DNS"
             case .dnsPrevalidation: return "DNS_PREVALIDATION"
             case let .sdkUnknown(s): return s
             }

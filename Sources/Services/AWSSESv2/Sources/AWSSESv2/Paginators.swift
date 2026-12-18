@@ -93,6 +93,7 @@ extension SESv2Client {
 extension ListContactsInput: ClientRuntime.PaginateToken {
     public func usingPaginationToken(_ token: Swift.String) -> ListContactsInput {
         return ListContactsInput(
+            attributesToGet: self.attributesToGet,
             contactListName: self.contactListName,
             filter: self.filter,
             nextToken: token,
@@ -333,6 +334,39 @@ extension PaginatorSequence where OperationStackInput == ListMultiRegionEndpoint
     /// - Returns: `[SESv2ClientTypes.MultiRegionEndpoint]`
     public func multiRegionEndpoints() async throws -> [SESv2ClientTypes.MultiRegionEndpoint] {
         return try await self.asyncCompactMap { item in item.multiRegionEndpoints }
+    }
+}
+extension SESv2Client {
+    /// Paginate over `[ListRecommendationEventsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListRecommendationEventsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListRecommendationEventsOutput`
+    public func listRecommendationEventsPaginated(input: ListRecommendationEventsInput) -> ClientRuntime.PaginatorSequence<ListRecommendationEventsInput, ListRecommendationEventsOutput> {
+        return ClientRuntime.PaginatorSequence<ListRecommendationEventsInput, ListRecommendationEventsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listRecommendationEvents(input:))
+    }
+}
+
+extension ListRecommendationEventsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListRecommendationEventsInput {
+        return ListRecommendationEventsInput(
+            nextToken: token,
+            pageSize: self.pageSize,
+            recommendationId: self.recommendationId,
+            sortOrder: self.sortOrder,
+            type: self.type
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListRecommendationEventsInput, OperationStackOutput == ListRecommendationEventsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listRecommendationEventsPaginated`
+    /// to access the nested member `[SESv2ClientTypes.RecommendationEvent]`
+    /// - Returns: `[SESv2ClientTypes.RecommendationEvent]`
+    public func events() async throws -> [SESv2ClientTypes.RecommendationEvent] {
+        return try await self.asyncCompactMap { item in item.events }
     }
 }
 extension SESv2Client {

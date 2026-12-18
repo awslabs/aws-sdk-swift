@@ -29,6 +29,7 @@ import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -50,6 +51,7 @@ import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
 import struct ClientRuntime.ContentTypeMiddleware
@@ -61,7 +63,6 @@ import struct ClientRuntime.SignerMiddleware
 import struct ClientRuntime.URLHostMiddleware
 import struct Smithy.Attributes
 @_spi(SchemaBasedSerde) import struct SmithyAWSJSON.HTTPClientProtocol
-@_spi(SchemaBasedSerde) import struct SmithyAWSJSON.Plugin
 import struct SmithyIdentity.BearerTokenIdentity
 @_spi(StaticBearerTokenIdentityResolver) import struct SmithyIdentity.StaticBearerTokenIdentityResolver
 import struct SmithyRetries.DefaultRetryStrategy
@@ -215,6 +216,7 @@ extension DeviceFarmClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: DeviceFarmClient.clientName)
         }
 
@@ -272,6 +274,7 @@ extension DeviceFarmClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: DeviceFarmClient.clientName)
         }
 
@@ -453,6 +456,7 @@ extension DeviceFarmClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: DeviceFarmClient.clientName)
         }
 
@@ -510,6 +514,7 @@ extension DeviceFarmClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: DeviceFarmClient.clientName)
         }
 
@@ -647,7 +652,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func createDevicePool(input: CreateDevicePoolInput) async throws -> CreateDevicePoolOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -690,6 +695,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateDevicePoolOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateDevicePoolInput, CreateDevicePoolOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateDevicePoolInput, CreateDevicePoolOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateDevicePoolInput, CreateDevicePoolOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateDevicePoolInput, CreateDevicePoolOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -725,7 +731,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func createInstanceProfile(input: CreateInstanceProfileInput) async throws -> CreateInstanceProfileOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -768,6 +774,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateInstanceProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateInstanceProfileInput, CreateInstanceProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateInstanceProfileInput, CreateInstanceProfileOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateInstanceProfileInput, CreateInstanceProfileOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateInstanceProfileInput, CreateInstanceProfileOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -803,7 +810,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func createNetworkProfile(input: CreateNetworkProfileInput) async throws -> CreateNetworkProfileOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -846,6 +853,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateNetworkProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateNetworkProfileInput, CreateNetworkProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateNetworkProfileInput, CreateNetworkProfileOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateNetworkProfileInput, CreateNetworkProfileOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateNetworkProfileInput, CreateNetworkProfileOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -882,7 +890,7 @@ extension DeviceFarmClient {
     /// - `TagOperationException` : The operation was not successful. Try again.
     public func createProject(input: CreateProjectInput) async throws -> CreateProjectOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -925,6 +933,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateProjectOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateProjectInput, CreateProjectOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateProjectInput, CreateProjectOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateProjectInput, CreateProjectOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateProjectInput, CreateProjectOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -960,7 +969,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func createRemoteAccessSession(input: CreateRemoteAccessSessionInput) async throws -> CreateRemoteAccessSessionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1003,6 +1012,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateRemoteAccessSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateRemoteAccessSessionInput, CreateRemoteAccessSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateRemoteAccessSessionInput, CreateRemoteAccessSessionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateRemoteAccessSessionInput, CreateRemoteAccessSessionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateRemoteAccessSessionInput, CreateRemoteAccessSessionOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -1037,7 +1047,7 @@ extension DeviceFarmClient {
     /// - `LimitExceededException` : A limit was exceeded.
     public func createTestGridProject(input: CreateTestGridProjectInput) async throws -> CreateTestGridProjectOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1080,6 +1090,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateTestGridProjectOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateTestGridProjectInput, CreateTestGridProjectOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateTestGridProjectInput, CreateTestGridProjectOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateTestGridProjectInput, CreateTestGridProjectOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateTestGridProjectInput, CreateTestGridProjectOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -1114,7 +1125,7 @@ extension DeviceFarmClient {
     /// - `NotFoundException` : The specified entity was not found.
     public func createTestGridUrl(input: CreateTestGridUrlInput) async throws -> CreateTestGridUrlOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1157,6 +1168,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateTestGridUrlOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateTestGridUrlInput, CreateTestGridUrlOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateTestGridUrlInput, CreateTestGridUrlOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateTestGridUrlInput, CreateTestGridUrlOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateTestGridUrlInput, CreateTestGridUrlOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -1192,7 +1204,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func createUpload(input: CreateUploadInput) async throws -> CreateUploadOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1235,6 +1247,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateUploadOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateUploadInput, CreateUploadOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateUploadInput, CreateUploadOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateUploadInput, CreateUploadOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateUploadInput, CreateUploadOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -1269,7 +1282,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func createVPCEConfiguration(input: CreateVPCEConfigurationInput) async throws -> CreateVPCEConfigurationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1312,6 +1325,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateVPCEConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateVPCEConfigurationInput, CreateVPCEConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateVPCEConfigurationInput, CreateVPCEConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateVPCEConfigurationInput, CreateVPCEConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateVPCEConfigurationInput, CreateVPCEConfigurationOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -1347,7 +1361,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func deleteDevicePool(input: DeleteDevicePoolInput) async throws -> DeleteDevicePoolOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1390,6 +1404,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteDevicePoolOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteDevicePoolInput, DeleteDevicePoolOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteDevicePoolInput, DeleteDevicePoolOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteDevicePoolInput, DeleteDevicePoolOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteDevicePoolInput, DeleteDevicePoolOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -1425,7 +1440,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func deleteInstanceProfile(input: DeleteInstanceProfileInput) async throws -> DeleteInstanceProfileOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1468,6 +1483,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteInstanceProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteInstanceProfileInput, DeleteInstanceProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteInstanceProfileInput, DeleteInstanceProfileOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteInstanceProfileInput, DeleteInstanceProfileOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteInstanceProfileInput, DeleteInstanceProfileOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -1503,7 +1519,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func deleteNetworkProfile(input: DeleteNetworkProfileInput) async throws -> DeleteNetworkProfileOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1546,6 +1562,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteNetworkProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteNetworkProfileInput, DeleteNetworkProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteNetworkProfileInput, DeleteNetworkProfileOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteNetworkProfileInput, DeleteNetworkProfileOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteNetworkProfileInput, DeleteNetworkProfileOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -1581,7 +1598,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func deleteProject(input: DeleteProjectInput) async throws -> DeleteProjectOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1624,6 +1641,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteProjectOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteProjectInput, DeleteProjectOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteProjectInput, DeleteProjectOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteProjectInput, DeleteProjectOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteProjectInput, DeleteProjectOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -1659,7 +1677,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func deleteRemoteAccessSession(input: DeleteRemoteAccessSessionInput) async throws -> DeleteRemoteAccessSessionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1702,6 +1720,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteRemoteAccessSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteRemoteAccessSessionInput, DeleteRemoteAccessSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteRemoteAccessSessionInput, DeleteRemoteAccessSessionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteRemoteAccessSessionInput, DeleteRemoteAccessSessionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteRemoteAccessSessionInput, DeleteRemoteAccessSessionOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -1737,7 +1756,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func deleteRun(input: DeleteRunInput) async throws -> DeleteRunOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1780,6 +1799,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteRunOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteRunInput, DeleteRunOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteRunInput, DeleteRunOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteRunInput, DeleteRunOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteRunInput, DeleteRunOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -1815,7 +1835,7 @@ extension DeviceFarmClient {
     /// - `NotFoundException` : The specified entity was not found.
     public func deleteTestGridProject(input: DeleteTestGridProjectInput) async throws -> DeleteTestGridProjectOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1858,6 +1878,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteTestGridProjectOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteTestGridProjectInput, DeleteTestGridProjectOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteTestGridProjectInput, DeleteTestGridProjectOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteTestGridProjectInput, DeleteTestGridProjectOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteTestGridProjectInput, DeleteTestGridProjectOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -1893,7 +1914,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func deleteUpload(input: DeleteUploadInput) async throws -> DeleteUploadOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1936,6 +1957,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteUploadOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteUploadInput, DeleteUploadOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteUploadInput, DeleteUploadOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteUploadInput, DeleteUploadOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteUploadInput, DeleteUploadOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -1971,7 +1993,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func deleteVPCEConfiguration(input: DeleteVPCEConfigurationInput) async throws -> DeleteVPCEConfigurationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2014,6 +2036,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteVPCEConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteVPCEConfigurationInput, DeleteVPCEConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteVPCEConfigurationInput, DeleteVPCEConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteVPCEConfigurationInput, DeleteVPCEConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteVPCEConfigurationInput, DeleteVPCEConfigurationOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -2049,7 +2072,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func getAccountSettings(input: GetAccountSettingsInput) async throws -> GetAccountSettingsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2092,6 +2115,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAccountSettingsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAccountSettingsInput, GetAccountSettingsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAccountSettingsInput, GetAccountSettingsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetAccountSettingsInput, GetAccountSettingsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAccountSettingsInput, GetAccountSettingsOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -2127,7 +2151,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func getDevice(input: GetDeviceInput) async throws -> GetDeviceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2170,6 +2194,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetDeviceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetDeviceInput, GetDeviceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetDeviceInput, GetDeviceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetDeviceInput, GetDeviceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetDeviceInput, GetDeviceOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -2205,7 +2230,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func getDeviceInstance(input: GetDeviceInstanceInput) async throws -> GetDeviceInstanceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2248,6 +2273,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetDeviceInstanceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetDeviceInstanceInput, GetDeviceInstanceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetDeviceInstanceInput, GetDeviceInstanceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetDeviceInstanceInput, GetDeviceInstanceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetDeviceInstanceInput, GetDeviceInstanceOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -2283,7 +2309,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func getDevicePool(input: GetDevicePoolInput) async throws -> GetDevicePoolOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2326,6 +2352,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetDevicePoolOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetDevicePoolInput, GetDevicePoolOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetDevicePoolInput, GetDevicePoolOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetDevicePoolInput, GetDevicePoolOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetDevicePoolInput, GetDevicePoolOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -2361,7 +2388,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func getDevicePoolCompatibility(input: GetDevicePoolCompatibilityInput) async throws -> GetDevicePoolCompatibilityOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2404,6 +2431,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetDevicePoolCompatibilityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetDevicePoolCompatibilityInput, GetDevicePoolCompatibilityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetDevicePoolCompatibilityInput, GetDevicePoolCompatibilityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetDevicePoolCompatibilityInput, GetDevicePoolCompatibilityOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetDevicePoolCompatibilityInput, GetDevicePoolCompatibilityOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -2439,7 +2467,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func getInstanceProfile(input: GetInstanceProfileInput) async throws -> GetInstanceProfileOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2482,6 +2510,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetInstanceProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetInstanceProfileInput, GetInstanceProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetInstanceProfileInput, GetInstanceProfileOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetInstanceProfileInput, GetInstanceProfileOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetInstanceProfileInput, GetInstanceProfileOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -2517,7 +2546,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func getJob(input: GetJobInput) async throws -> GetJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2560,6 +2589,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetJobInput, GetJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetJobInput, GetJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetJobInput, GetJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetJobInput, GetJobOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -2595,7 +2625,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func getNetworkProfile(input: GetNetworkProfileInput) async throws -> GetNetworkProfileOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2638,6 +2668,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetNetworkProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetNetworkProfileInput, GetNetworkProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetNetworkProfileInput, GetNetworkProfileOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetNetworkProfileInput, GetNetworkProfileOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetNetworkProfileInput, GetNetworkProfileOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -2674,7 +2705,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func getOfferingStatus(input: GetOfferingStatusInput) async throws -> GetOfferingStatusOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2717,6 +2748,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetOfferingStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetOfferingStatusInput, GetOfferingStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetOfferingStatusInput, GetOfferingStatusOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetOfferingStatusInput, GetOfferingStatusOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetOfferingStatusInput, GetOfferingStatusOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -2752,7 +2784,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func getProject(input: GetProjectInput) async throws -> GetProjectOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2795,6 +2827,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetProjectOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetProjectInput, GetProjectOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetProjectInput, GetProjectOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetProjectInput, GetProjectOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetProjectInput, GetProjectOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -2830,7 +2863,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func getRemoteAccessSession(input: GetRemoteAccessSessionInput) async throws -> GetRemoteAccessSessionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2873,6 +2906,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetRemoteAccessSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetRemoteAccessSessionInput, GetRemoteAccessSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetRemoteAccessSessionInput, GetRemoteAccessSessionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetRemoteAccessSessionInput, GetRemoteAccessSessionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetRemoteAccessSessionInput, GetRemoteAccessSessionOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -2908,7 +2942,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func getRun(input: GetRunInput) async throws -> GetRunOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2951,6 +2985,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetRunOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetRunInput, GetRunOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetRunInput, GetRunOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetRunInput, GetRunOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetRunInput, GetRunOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -2986,7 +3021,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func getSuite(input: GetSuiteInput) async throws -> GetSuiteOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3029,6 +3064,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetSuiteOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetSuiteInput, GetSuiteOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetSuiteInput, GetSuiteOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetSuiteInput, GetSuiteOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetSuiteInput, GetSuiteOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -3064,7 +3100,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func getTest(input: GetTestInput) async throws -> GetTestOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3107,6 +3143,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetTestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetTestInput, GetTestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetTestInput, GetTestOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetTestInput, GetTestOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetTestInput, GetTestOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -3141,7 +3178,7 @@ extension DeviceFarmClient {
     /// - `NotFoundException` : The specified entity was not found.
     public func getTestGridProject(input: GetTestGridProjectInput) async throws -> GetTestGridProjectOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3184,6 +3221,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetTestGridProjectOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetTestGridProjectInput, GetTestGridProjectOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetTestGridProjectInput, GetTestGridProjectOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetTestGridProjectInput, GetTestGridProjectOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetTestGridProjectInput, GetTestGridProjectOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -3222,7 +3260,7 @@ extension DeviceFarmClient {
     /// - `NotFoundException` : The specified entity was not found.
     public func getTestGridSession(input: GetTestGridSessionInput) async throws -> GetTestGridSessionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3265,6 +3303,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetTestGridSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetTestGridSessionInput, GetTestGridSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetTestGridSessionInput, GetTestGridSessionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetTestGridSessionInput, GetTestGridSessionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetTestGridSessionInput, GetTestGridSessionOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -3300,7 +3339,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func getUpload(input: GetUploadInput) async throws -> GetUploadOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3343,6 +3382,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetUploadOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetUploadInput, GetUploadOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetUploadInput, GetUploadOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetUploadInput, GetUploadOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetUploadInput, GetUploadOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -3377,7 +3417,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func getVPCEConfiguration(input: GetVPCEConfigurationInput) async throws -> GetVPCEConfigurationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3420,6 +3460,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetVPCEConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetVPCEConfigurationInput, GetVPCEConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetVPCEConfigurationInput, GetVPCEConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetVPCEConfigurationInput, GetVPCEConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetVPCEConfigurationInput, GetVPCEConfigurationOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -3455,7 +3496,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func installToRemoteAccessSession(input: InstallToRemoteAccessSessionInput) async throws -> InstallToRemoteAccessSessionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3498,6 +3539,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<InstallToRemoteAccessSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<InstallToRemoteAccessSessionInput, InstallToRemoteAccessSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<InstallToRemoteAccessSessionInput, InstallToRemoteAccessSessionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<InstallToRemoteAccessSessionInput, InstallToRemoteAccessSessionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<InstallToRemoteAccessSessionInput, InstallToRemoteAccessSessionOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -3533,7 +3575,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func listArtifacts(input: ListArtifactsInput) async throws -> ListArtifactsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3576,6 +3618,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListArtifactsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListArtifactsInput, ListArtifactsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListArtifactsInput, ListArtifactsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListArtifactsInput, ListArtifactsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListArtifactsInput, ListArtifactsOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -3611,7 +3654,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func listDeviceInstances(input: ListDeviceInstancesInput) async throws -> ListDeviceInstancesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3654,6 +3697,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListDeviceInstancesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListDeviceInstancesInput, ListDeviceInstancesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListDeviceInstancesInput, ListDeviceInstancesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListDeviceInstancesInput, ListDeviceInstancesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListDeviceInstancesInput, ListDeviceInstancesOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -3689,7 +3733,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func listDevicePools(input: ListDevicePoolsInput) async throws -> ListDevicePoolsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3732,6 +3776,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListDevicePoolsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListDevicePoolsInput, ListDevicePoolsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListDevicePoolsInput, ListDevicePoolsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListDevicePoolsInput, ListDevicePoolsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListDevicePoolsInput, ListDevicePoolsOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -3767,7 +3812,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func listDevices(input: ListDevicesInput) async throws -> ListDevicesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3810,6 +3855,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListDevicesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListDevicesInput, ListDevicesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListDevicesInput, ListDevicesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListDevicesInput, ListDevicesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListDevicesInput, ListDevicesOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -3845,7 +3891,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func listInstanceProfiles(input: ListInstanceProfilesInput) async throws -> ListInstanceProfilesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3888,6 +3934,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListInstanceProfilesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListInstanceProfilesInput, ListInstanceProfilesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListInstanceProfilesInput, ListInstanceProfilesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListInstanceProfilesInput, ListInstanceProfilesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListInstanceProfilesInput, ListInstanceProfilesOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -3923,7 +3970,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func listJobs(input: ListJobsInput) async throws -> ListJobsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3966,6 +4013,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListJobsInput, ListJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListJobsInput, ListJobsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListJobsInput, ListJobsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListJobsInput, ListJobsOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -4001,7 +4049,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func listNetworkProfiles(input: ListNetworkProfilesInput) async throws -> ListNetworkProfilesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4044,6 +4092,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListNetworkProfilesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListNetworkProfilesInput, ListNetworkProfilesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListNetworkProfilesInput, ListNetworkProfilesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListNetworkProfilesInput, ListNetworkProfilesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListNetworkProfilesInput, ListNetworkProfilesOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -4080,7 +4129,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func listOfferingPromotions(input: ListOfferingPromotionsInput) async throws -> ListOfferingPromotionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4123,6 +4172,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListOfferingPromotionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListOfferingPromotionsInput, ListOfferingPromotionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListOfferingPromotionsInput, ListOfferingPromotionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListOfferingPromotionsInput, ListOfferingPromotionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListOfferingPromotionsInput, ListOfferingPromotionsOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -4159,7 +4209,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func listOfferingTransactions(input: ListOfferingTransactionsInput) async throws -> ListOfferingTransactionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4202,6 +4252,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListOfferingTransactionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListOfferingTransactionsInput, ListOfferingTransactionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListOfferingTransactionsInput, ListOfferingTransactionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListOfferingTransactionsInput, ListOfferingTransactionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListOfferingTransactionsInput, ListOfferingTransactionsOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -4238,7 +4289,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func listOfferings(input: ListOfferingsInput) async throws -> ListOfferingsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4281,6 +4332,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListOfferingsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListOfferingsInput, ListOfferingsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListOfferingsInput, ListOfferingsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListOfferingsInput, ListOfferingsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListOfferingsInput, ListOfferingsOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -4316,7 +4368,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func listProjects(input: ListProjectsInput) async throws -> ListProjectsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4359,6 +4411,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListProjectsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListProjectsInput, ListProjectsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListProjectsInput, ListProjectsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListProjectsInput, ListProjectsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListProjectsInput, ListProjectsOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -4394,7 +4447,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func listRemoteAccessSessions(input: ListRemoteAccessSessionsInput) async throws -> ListRemoteAccessSessionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4437,6 +4490,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListRemoteAccessSessionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListRemoteAccessSessionsInput, ListRemoteAccessSessionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListRemoteAccessSessionsInput, ListRemoteAccessSessionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListRemoteAccessSessionsInput, ListRemoteAccessSessionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListRemoteAccessSessionsInput, ListRemoteAccessSessionsOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -4472,7 +4526,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func listRuns(input: ListRunsInput) async throws -> ListRunsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4515,6 +4569,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListRunsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListRunsInput, ListRunsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListRunsInput, ListRunsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListRunsInput, ListRunsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListRunsInput, ListRunsOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -4550,7 +4605,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func listSamples(input: ListSamplesInput) async throws -> ListSamplesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4593,6 +4648,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListSamplesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListSamplesInput, ListSamplesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListSamplesInput, ListSamplesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListSamplesInput, ListSamplesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListSamplesInput, ListSamplesOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -4628,7 +4684,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func listSuites(input: ListSuitesInput) async throws -> ListSuitesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4671,6 +4727,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListSuitesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListSuitesInput, ListSuitesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListSuitesInput, ListSuitesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListSuitesInput, ListSuitesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListSuitesInput, ListSuitesOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -4705,7 +4762,7 @@ extension DeviceFarmClient {
     /// - `TagOperationException` : The operation was not successful. Try again.
     public func listTagsForResource(input: ListTagsForResourceInput) async throws -> ListTagsForResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4748,6 +4805,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTagsForResourceInput, ListTagsForResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -4781,7 +4839,7 @@ extension DeviceFarmClient {
     /// - `InternalServiceException` : An internal exception was raised in the service. Contact [aws-devicefarm-support@amazon.com](mailto:aws-devicefarm-support@amazon.com) if you see this error.
     public func listTestGridProjects(input: ListTestGridProjectsInput) async throws -> ListTestGridProjectsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4824,6 +4882,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTestGridProjectsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTestGridProjectsInput, ListTestGridProjectsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTestGridProjectsInput, ListTestGridProjectsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTestGridProjectsInput, ListTestGridProjectsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTestGridProjectsInput, ListTestGridProjectsOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -4858,7 +4917,7 @@ extension DeviceFarmClient {
     /// - `NotFoundException` : The specified entity was not found.
     public func listTestGridSessionActions(input: ListTestGridSessionActionsInput) async throws -> ListTestGridSessionActionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4901,6 +4960,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTestGridSessionActionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTestGridSessionActionsInput, ListTestGridSessionActionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTestGridSessionActionsInput, ListTestGridSessionActionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTestGridSessionActionsInput, ListTestGridSessionActionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTestGridSessionActionsInput, ListTestGridSessionActionsOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -4935,7 +4995,7 @@ extension DeviceFarmClient {
     /// - `NotFoundException` : The specified entity was not found.
     public func listTestGridSessionArtifacts(input: ListTestGridSessionArtifactsInput) async throws -> ListTestGridSessionArtifactsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4978,6 +5038,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTestGridSessionArtifactsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTestGridSessionArtifactsInput, ListTestGridSessionArtifactsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTestGridSessionArtifactsInput, ListTestGridSessionArtifactsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTestGridSessionArtifactsInput, ListTestGridSessionArtifactsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTestGridSessionArtifactsInput, ListTestGridSessionArtifactsOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -5012,7 +5073,7 @@ extension DeviceFarmClient {
     /// - `NotFoundException` : The specified entity was not found.
     public func listTestGridSessions(input: ListTestGridSessionsInput) async throws -> ListTestGridSessionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5055,6 +5116,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTestGridSessionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTestGridSessionsInput, ListTestGridSessionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTestGridSessionsInput, ListTestGridSessionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTestGridSessionsInput, ListTestGridSessionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTestGridSessionsInput, ListTestGridSessionsOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -5090,7 +5152,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func listTests(input: ListTestsInput) async throws -> ListTestsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5133,6 +5195,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTestsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTestsInput, ListTestsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTestsInput, ListTestsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTestsInput, ListTestsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTestsInput, ListTestsOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -5168,7 +5231,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func listUniqueProblems(input: ListUniqueProblemsInput) async throws -> ListUniqueProblemsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5211,6 +5274,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListUniqueProblemsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListUniqueProblemsInput, ListUniqueProblemsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListUniqueProblemsInput, ListUniqueProblemsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListUniqueProblemsInput, ListUniqueProblemsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListUniqueProblemsInput, ListUniqueProblemsOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -5246,7 +5310,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func listUploads(input: ListUploadsInput) async throws -> ListUploadsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5289,6 +5353,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListUploadsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListUploadsInput, ListUploadsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListUploadsInput, ListUploadsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListUploadsInput, ListUploadsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListUploadsInput, ListUploadsOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -5322,7 +5387,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func listVPCEConfigurations(input: ListVPCEConfigurationsInput) async throws -> ListVPCEConfigurationsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5365,6 +5430,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListVPCEConfigurationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListVPCEConfigurationsInput, ListVPCEConfigurationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListVPCEConfigurationsInput, ListVPCEConfigurationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListVPCEConfigurationsInput, ListVPCEConfigurationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListVPCEConfigurationsInput, ListVPCEConfigurationsOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -5401,7 +5467,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func purchaseOffering(input: PurchaseOfferingInput) async throws -> PurchaseOfferingOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5444,6 +5510,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PurchaseOfferingOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PurchaseOfferingInput, PurchaseOfferingOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PurchaseOfferingInput, PurchaseOfferingOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<PurchaseOfferingInput, PurchaseOfferingOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PurchaseOfferingInput, PurchaseOfferingOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -5480,7 +5547,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func renewOffering(input: RenewOfferingInput) async throws -> RenewOfferingOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5523,6 +5590,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<RenewOfferingOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<RenewOfferingInput, RenewOfferingOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RenewOfferingInput, RenewOfferingOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<RenewOfferingInput, RenewOfferingOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<RenewOfferingInput, RenewOfferingOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -5559,7 +5627,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func scheduleRun(input: ScheduleRunInput) async throws -> ScheduleRunOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5602,6 +5670,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ScheduleRunOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ScheduleRunInput, ScheduleRunOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ScheduleRunInput, ScheduleRunOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ScheduleRunInput, ScheduleRunOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ScheduleRunInput, ScheduleRunOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -5637,7 +5706,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func stopJob(input: StopJobInput) async throws -> StopJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5680,6 +5749,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopJobInput, StopJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopJobInput, StopJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StopJobInput, StopJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopJobInput, StopJobOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -5715,7 +5785,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func stopRemoteAccessSession(input: StopRemoteAccessSessionInput) async throws -> StopRemoteAccessSessionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5758,6 +5828,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopRemoteAccessSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopRemoteAccessSessionInput, StopRemoteAccessSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopRemoteAccessSessionInput, StopRemoteAccessSessionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StopRemoteAccessSessionInput, StopRemoteAccessSessionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopRemoteAccessSessionInput, StopRemoteAccessSessionOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -5793,7 +5864,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func stopRun(input: StopRunInput) async throws -> StopRunOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5836,6 +5907,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopRunOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopRunInput, StopRunOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopRunInput, StopRunOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StopRunInput, StopRunOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopRunInput, StopRunOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -5872,7 +5944,7 @@ extension DeviceFarmClient {
     /// - `TooManyTagsException` : The list of tags on the repository is over the limit. The maximum number of tags that can be applied to a repository is 50.
     public func tagResource(input: TagResourceInput) async throws -> TagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5915,6 +5987,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<TagResourceInput, TagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagResourceInput, TagResourceOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -5949,7 +6022,7 @@ extension DeviceFarmClient {
     /// - `TagOperationException` : The operation was not successful. Try again.
     public func untagResource(input: UntagResourceInput) async throws -> UntagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5992,6 +6065,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UntagResourceInput, UntagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagResourceInput, UntagResourceOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -6027,7 +6101,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func updateDeviceInstance(input: UpdateDeviceInstanceInput) async throws -> UpdateDeviceInstanceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6070,6 +6144,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateDeviceInstanceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateDeviceInstanceInput, UpdateDeviceInstanceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateDeviceInstanceInput, UpdateDeviceInstanceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateDeviceInstanceInput, UpdateDeviceInstanceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateDeviceInstanceInput, UpdateDeviceInstanceOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -6105,7 +6180,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func updateDevicePool(input: UpdateDevicePoolInput) async throws -> UpdateDevicePoolOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6148,6 +6223,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateDevicePoolOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateDevicePoolInput, UpdateDevicePoolOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateDevicePoolInput, UpdateDevicePoolOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateDevicePoolInput, UpdateDevicePoolOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateDevicePoolInput, UpdateDevicePoolOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -6183,7 +6259,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func updateInstanceProfile(input: UpdateInstanceProfileInput) async throws -> UpdateInstanceProfileOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6226,6 +6302,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateInstanceProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateInstanceProfileInput, UpdateInstanceProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateInstanceProfileInput, UpdateInstanceProfileOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateInstanceProfileInput, UpdateInstanceProfileOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateInstanceProfileInput, UpdateInstanceProfileOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -6261,7 +6338,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func updateNetworkProfile(input: UpdateNetworkProfileInput) async throws -> UpdateNetworkProfileOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6304,6 +6381,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateNetworkProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateNetworkProfileInput, UpdateNetworkProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateNetworkProfileInput, UpdateNetworkProfileOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateNetworkProfileInput, UpdateNetworkProfileOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateNetworkProfileInput, UpdateNetworkProfileOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -6339,7 +6417,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func updateProject(input: UpdateProjectInput) async throws -> UpdateProjectOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6382,6 +6460,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateProjectOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateProjectInput, UpdateProjectOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateProjectInput, UpdateProjectOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateProjectInput, UpdateProjectOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateProjectInput, UpdateProjectOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -6417,7 +6496,7 @@ extension DeviceFarmClient {
     /// - `NotFoundException` : The specified entity was not found.
     public func updateTestGridProject(input: UpdateTestGridProjectInput) async throws -> UpdateTestGridProjectOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6460,6 +6539,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateTestGridProjectOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateTestGridProjectInput, UpdateTestGridProjectOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateTestGridProjectInput, UpdateTestGridProjectOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateTestGridProjectInput, UpdateTestGridProjectOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateTestGridProjectInput, UpdateTestGridProjectOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -6495,7 +6575,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func updateUpload(input: UpdateUploadInput) async throws -> UpdateUploadOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6538,6 +6618,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateUploadOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateUploadInput, UpdateUploadOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateUploadInput, UpdateUploadOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateUploadInput, UpdateUploadOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateUploadInput, UpdateUploadOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))
@@ -6573,7 +6654,7 @@ extension DeviceFarmClient {
     /// - `ServiceAccountException` : There was a problem with the service account.
     public func updateVPCEConfiguration(input: UpdateVPCEConfigurationInput) async throws -> UpdateVPCEConfigurationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6616,6 +6697,7 @@ extension DeviceFarmClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateVPCEConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateVPCEConfigurationInput, UpdateVPCEConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateVPCEConfigurationInput, UpdateVPCEConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateVPCEConfigurationInput, UpdateVPCEConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Device Farm"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateVPCEConfigurationInput, UpdateVPCEConfigurationOutput>(serviceID: serviceName, version: DeviceFarmClient.version, config: config))

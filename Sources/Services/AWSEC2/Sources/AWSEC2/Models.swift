@@ -11149,6 +11149,25 @@ extension EC2ClientTypes {
 
 extension EC2ClientTypes {
 
+    /// Reserved for future use.
+    public struct VolumePlacementResponse: Swift.Sendable {
+        /// Reserved for future use.
+        public var groupId: Swift.String?
+        /// Reserved for future use.
+        public var partitionNumber: Swift.Int?
+
+        public init(
+            groupId: Swift.String? = nil,
+            partitionNumber: Swift.Int? = nil
+        ) {
+            self.groupId = groupId
+            self.partitionNumber = partitionNumber
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
     /// Describes a volume.
     public struct Volume: Swift.Sendable {
         /// This parameter is not returned by CreateVolume. Information about the volume attachments.
@@ -11203,6 +11222,8 @@ extension EC2ClientTypes {
         public var volumeId: Swift.String?
         /// The Amazon EBS Provisioned Rate for Volume Initialization (volume initialization rate) specified for the volume during creation, in MiB/s. If no volume initialization rate was specified, the value is null.
         public var volumeInitializationRate: Swift.Int?
+        /// Reserved for future use.
+        public var volumePlacement: EC2ClientTypes.VolumePlacementResponse?
         /// The volume type.
         public var volumeType: EC2ClientTypes.VolumeType?
 
@@ -11231,6 +11252,7 @@ extension EC2ClientTypes {
             volumeArn: Swift.String? = nil,
             volumeId: Swift.String? = nil,
             volumeInitializationRate: Swift.Int? = nil,
+            volumePlacement: EC2ClientTypes.VolumePlacementResponse? = nil,
             volumeType: EC2ClientTypes.VolumeType? = nil
         ) {
             self.attachments = attachments
@@ -11257,6 +11279,7 @@ extension EC2ClientTypes {
             self.volumeArn = volumeArn
             self.volumeId = volumeId
             self.volumeInitializationRate = volumeInitializationRate
+            self.volumePlacement = volumePlacement
             self.volumeType = volumeType
         }
     }
@@ -22844,6 +22867,25 @@ public struct CreateFpgaImageOutput: Swift.Sendable {
 
 extension EC2ClientTypes {
 
+    /// Reserved for future use.
+    public struct VolumePlacement: Swift.Sendable {
+        /// Reserved for future use.
+        public var groupId: Swift.String?
+        /// Reserved for future use.
+        public var partitionNumber: Swift.Int?
+
+        public init(
+            groupId: Swift.String? = nil,
+            partitionNumber: Swift.Int? = nil
+        ) {
+            self.groupId = groupId
+            self.partitionNumber = partitionNumber
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
     /// Describes a block device for an EBS volume.
     public struct EbsBlockDevice: Swift.Sendable {
         /// The Availability Zone where the EBS volume will be created (for example, us-east-1a). Either AvailabilityZone or AvailabilityZoneId can be specified, but not both. If neither is specified, Amazon EC2 automatically selects an Availability Zone within the Region. This parameter is not supported when using [CreateFleet](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateFleet.html), [CreateImage](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateImage.html), [DescribeImages](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_DescribeImages.html), [RequestSpotFleet](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_RequestSpotFleet.html), [RequestSpotInstances](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_RequestSpotInstances.html), and [RunInstances](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_RunInstances.html).
@@ -22898,6 +22940,8 @@ extension EC2ClientTypes {
         ///
         /// This parameter is not supported when using [CreateImage](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateImage.html) and [DescribeImages](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_DescribeImages.html). Valid range: 100 - 300 MiB/s
         public var volumeInitializationRate: Swift.Int?
+        /// Reserved for future use.
+        public var volumePlacement: EC2ClientTypes.VolumePlacement?
         /// The size of the volume, in GiBs. You must specify either a snapshot ID or a volume size. If you specify a snapshot, the default is the snapshot size. You can specify a volume size that is equal to or larger than the snapshot size. The following are the supported sizes for each volume type:
         ///
         /// * gp2: 1 - 16,384 GiB
@@ -22932,6 +22976,7 @@ extension EC2ClientTypes {
             snapshotId: Swift.String? = nil,
             throughput: Swift.Int? = nil,
             volumeInitializationRate: Swift.Int? = nil,
+            volumePlacement: EC2ClientTypes.VolumePlacement? = nil,
             volumeSize: Swift.Int? = nil,
             volumeType: EC2ClientTypes.VolumeType? = nil
         ) {
@@ -22947,6 +22992,7 @@ extension EC2ClientTypes {
             self.snapshotId = snapshotId
             self.throughput = throughput
             self.volumeInitializationRate = volumeInitializationRate
+            self.volumePlacement = volumePlacement
             self.volumeSize = volumeSize
             self.volumeType = volumeType
         }
@@ -35094,6 +35140,8 @@ public struct CreateSecurityGroupInput: Swift.Sendable {
     /// The name of the security group. Names are case-insensitive and must be unique within the VPC. Constraints: Up to 255 characters in length. Can't start with sg-. Valid characters: a-z, A-Z, 0-9, spaces, and ._-:/()#,@[]+=&;{}!$*
     /// This member is required.
     public var groupName: Swift.String?
+    /// The maximum number of inbound or outbound rules for the security group. Use this parameter to set a limit that differs from your quota for inbound or outbound rules per security group. The value applies separately to IPv4 inbound, IPv4 outbound, IPv6 inbound, and IPv6 outbound rules. The value must be at least 1 and can't exceed your quota for security group rules per network interface.
+    public var maxRules: Swift.Int?
     /// The tags to assign to the security group.
     public var tagSpecifications: [EC2ClientTypes.TagSpecification]?
     /// The ID of the VPC. Required for a nondefault VPC.
@@ -35103,12 +35151,14 @@ public struct CreateSecurityGroupInput: Swift.Sendable {
         description: Swift.String? = nil,
         dryRun: Swift.Bool? = nil,
         groupName: Swift.String? = nil,
+        maxRules: Swift.Int? = nil,
         tagSpecifications: [EC2ClientTypes.TagSpecification]? = nil,
         vpcId: Swift.String? = nil
     ) {
         self.description = description
         self.dryRun = dryRun
         self.groupName = groupName
+        self.maxRules = maxRules
         self.tagSpecifications = tagSpecifications
         self.vpcId = vpcId
     }
@@ -35117,6 +35167,8 @@ public struct CreateSecurityGroupInput: Swift.Sendable {
 public struct CreateSecurityGroupOutput: Swift.Sendable {
     /// The ID of the security group.
     public var groupId: Swift.String?
+    /// The maximum number of inbound or outbound rules for the security group.
+    public var maxRules: Swift.Int?
     /// The security group ARN.
     public var securityGroupArn: Swift.String?
     /// The tags assigned to the security group.
@@ -35124,10 +35176,12 @@ public struct CreateSecurityGroupOutput: Swift.Sendable {
 
     public init(
         groupId: Swift.String? = nil,
+        maxRules: Swift.Int? = nil,
         securityGroupArn: Swift.String? = nil,
         tags: [EC2ClientTypes.Tag]? = nil
     ) {
         self.groupId = groupId
+        self.maxRules = maxRules
         self.securityGroupArn = securityGroupArn
         self.tags = tags
     }
@@ -41282,6 +41336,8 @@ public struct CreateVolumeInput: Swift.Sendable {
     ///
     /// For more information, see [ Initialize Amazon EBS volumes](https://docs.aws.amazon.com/ebs/latest/userguide/initalize-volume.html) in the Amazon EC2 User Guide. Valid range: 100 - 300 MiB/s
     public var volumeInitializationRate: Swift.Int?
+    /// Reserved for future use.
+    public var volumePlacement: EC2ClientTypes.VolumePlacement?
     /// The volume type. This parameter can be one of the following values:
     ///
     /// * General Purpose SSD: gp2 | gp3
@@ -41320,6 +41376,7 @@ public struct CreateVolumeInput: Swift.Sendable {
         throughput: Swift.Int? = nil,
         trimOnAttach: EC2ClientTypes.TrimOnAttach? = nil,
         volumeInitializationRate: Swift.Int? = nil,
+        volumePlacement: EC2ClientTypes.VolumePlacement? = nil,
         volumeType: EC2ClientTypes.VolumeType? = nil
     ) {
         self.availabilityZone = availabilityZone
@@ -41339,6 +41396,7 @@ public struct CreateVolumeInput: Swift.Sendable {
         self.throughput = throughput
         self.trimOnAttach = trimOnAttach
         self.volumeInitializationRate = volumeInitializationRate
+        self.volumePlacement = volumePlacement
         self.volumeType = volumeType
     }
 }
@@ -41397,6 +41455,8 @@ public struct CreateVolumeOutput: Swift.Sendable {
     public var volumeId: Swift.String?
     /// The Amazon EBS Provisioned Rate for Volume Initialization (volume initialization rate) specified for the volume during creation, in MiB/s. If no volume initialization rate was specified, the value is null.
     public var volumeInitializationRate: Swift.Int?
+    /// Reserved for future use.
+    public var volumePlacement: EC2ClientTypes.VolumePlacementResponse?
     /// The volume type.
     public var volumeType: EC2ClientTypes.VolumeType?
 
@@ -41425,6 +41485,7 @@ public struct CreateVolumeOutput: Swift.Sendable {
         volumeArn: Swift.String? = nil,
         volumeId: Swift.String? = nil,
         volumeInitializationRate: Swift.Int? = nil,
+        volumePlacement: EC2ClientTypes.VolumePlacementResponse? = nil,
         volumeType: EC2ClientTypes.VolumeType? = nil
     ) {
         self.attachments = attachments
@@ -41451,6 +41512,7 @@ public struct CreateVolumeOutput: Swift.Sendable {
         self.volumeArn = volumeArn
         self.volumeId = volumeId
         self.volumeInitializationRate = volumeInitializationRate
+        self.volumePlacement = volumePlacement
         self.volumeType = volumeType
     }
 }
@@ -67231,6 +67293,67 @@ public struct DescribeSecurityGroupsInput: Swift.Sendable {
 
 extension EC2ClientTypes {
 
+    public enum MaxRulesUpdateStatusCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case modifyComplete
+        case modifyFailed
+        case modifyInProgress
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [MaxRulesUpdateStatusCode] {
+            return [
+                .modifyComplete,
+                .modifyFailed,
+                .modifyInProgress
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .modifyComplete: return "modify-complete"
+            case .modifyFailed: return "modify-failed"
+            case .modifyInProgress: return "modify-in-progress"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes the status and requested value of an update to the maximum number of inbound or outbound rules (MaxRules) for a security group.
+    public struct MaxRulesUpdate: Swift.Sendable {
+        /// The reason that the update failed. This value is present only if the status is modify-failed.
+        public var message: Swift.String?
+        /// The status of the update can be one of the following:
+        ///
+        /// * modify-in-progress: The update is in progress.
+        ///
+        /// * modify-complete: The update succeeded.
+        ///
+        /// * modify-failed: The update failed. For the reason, see message.
+        public var status: EC2ClientTypes.MaxRulesUpdateStatusCode?
+        /// The requested MaxRules value. This value isn't present if the update removes MaxRules from the security group, or if you set MaxRules when you created the security group.
+        public var value: Swift.Int?
+
+        public init(
+            message: Swift.String? = nil,
+            status: EC2ClientTypes.MaxRulesUpdateStatusCode? = nil,
+            value: Swift.Int? = nil
+        ) {
+            self.message = message
+            self.status = status
+            self.value = value
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
     /// Describes a security group.
     public struct SecurityGroup: Swift.Sendable {
         /// A description of the security group.
@@ -67243,6 +67366,10 @@ extension EC2ClientTypes {
         public var ipPermissions: [EC2ClientTypes.IpPermission]?
         /// The outbound rules associated with the security group.
         public var ipPermissionsEgress: [EC2ClientTypes.IpPermission]?
+        /// The maximum number of inbound or outbound rules for the security group.
+        public var maxRules: Swift.Int?
+        /// The status of the most recent update to MaxRules for the security group. This information is present while an update is in progress and for a limited time after it completes or fails. Setting MaxRules when you create a security group also counts as an update. To find the current value, check maxRules.
+        public var maxRulesUpdate: EC2ClientTypes.MaxRulesUpdate?
         /// The Amazon Web Services account ID of the owner of the security group.
         public var ownerId: Swift.String?
         /// The ARN of the security group.
@@ -67258,6 +67385,8 @@ extension EC2ClientTypes {
             groupName: Swift.String? = nil,
             ipPermissions: [EC2ClientTypes.IpPermission]? = nil,
             ipPermissionsEgress: [EC2ClientTypes.IpPermission]? = nil,
+            maxRules: Swift.Int? = nil,
+            maxRulesUpdate: EC2ClientTypes.MaxRulesUpdate? = nil,
             ownerId: Swift.String? = nil,
             securityGroupArn: Swift.String? = nil,
             tags: [EC2ClientTypes.Tag]? = nil,
@@ -67268,6 +67397,8 @@ extension EC2ClientTypes {
             self.groupName = groupName
             self.ipPermissions = ipPermissions
             self.ipPermissionsEgress = ipPermissionsEgress
+            self.maxRules = maxRules
+            self.maxRulesUpdate = maxRulesUpdate
             self.ownerId = ownerId
             self.securityGroupArn = securityGroupArn
             self.tags = tags
@@ -84112,6 +84243,8 @@ extension EC2ClientTypes {
         public var groupId: Swift.String?
         /// The security group name.
         public var groupName: Swift.String?
+        /// The maximum number of inbound or outbound rules for the security group.
+        public var maxRules: Swift.Int?
         /// The security group owner ID.
         public var ownerId: Swift.String?
         /// The VPC ID in which the security group was created.
@@ -84123,6 +84256,7 @@ extension EC2ClientTypes {
             description: Swift.String? = nil,
             groupId: Swift.String? = nil,
             groupName: Swift.String? = nil,
+            maxRules: Swift.Int? = nil,
             ownerId: Swift.String? = nil,
             primaryVpcId: Swift.String? = nil,
             tags: [EC2ClientTypes.Tag]? = nil
@@ -84130,6 +84264,7 @@ extension EC2ClientTypes {
             self.description = description
             self.groupId = groupId
             self.groupName = groupName
+            self.maxRules = maxRules
             self.ownerId = ownerId
             self.primaryVpcId = primaryVpcId
             self.tags = tags
@@ -89353,6 +89488,41 @@ public struct ModifyRouteServerOutput: Swift.Sendable {
     }
 }
 
+public struct ModifySecurityGroupAttributeInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The ID of the security group.
+    /// This member is required.
+    public var groupId: Swift.String?
+    /// The maximum number of inbound or outbound rules for the security group. The value must be at least 1 and can't exceed your quota for security group rules per network interface. If the security group has a MaxRules value, the new value must differ from it.
+    public var maxRules: Swift.Int?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        groupId: Swift.String? = nil,
+        maxRules: Swift.Int? = nil
+    ) {
+        self.dryRun = dryRun
+        self.groupId = groupId
+        self.maxRules = maxRules
+    }
+}
+
+public struct ModifySecurityGroupAttributeOutput: Swift.Sendable {
+    /// The ID of the security group.
+    public var groupId: Swift.String?
+    /// The status and requested value of the update.
+    public var maxRulesUpdate: EC2ClientTypes.MaxRulesUpdate?
+
+    public init(
+        groupId: Swift.String? = nil,
+        maxRulesUpdate: EC2ClientTypes.MaxRulesUpdate? = nil
+    ) {
+        self.groupId = groupId
+        self.maxRulesUpdate = maxRulesUpdate
+    }
+}
+
 extension EC2ClientTypes {
 
     /// Describes a security group rule. You must specify exactly one of the following parameters, based on the rule type:
@@ -94500,6 +94670,68 @@ public struct ResetNetworkInterfaceAttributeInput: Swift.Sendable {
         self.dryRun = dryRun
         self.networkInterfaceId = networkInterfaceId
         self.sourceDestCheck = sourceDestCheck
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum SecurityGroupAttributeName: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case maxrules
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SecurityGroupAttributeName] {
+            return [
+                .maxrules
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .maxrules: return "maxRules"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct ResetSecurityGroupAttributeInput: Swift.Sendable {
+    /// The name of the attribute to reset. Specify maxRules.
+    /// This member is required.
+    public var attribute: EC2ClientTypes.SecurityGroupAttributeName?
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The ID of the security group.
+    /// This member is required.
+    public var groupId: Swift.String?
+
+    public init(
+        attribute: EC2ClientTypes.SecurityGroupAttributeName? = nil,
+        dryRun: Swift.Bool? = nil,
+        groupId: Swift.String? = nil
+    ) {
+        self.attribute = attribute
+        self.dryRun = dryRun
+        self.groupId = groupId
+    }
+}
+
+public struct ResetSecurityGroupAttributeOutput: Swift.Sendable {
+    /// The ID of the security group.
+    public var groupId: Swift.String?
+    /// The status of the update.
+    public var maxRulesUpdate: EC2ClientTypes.MaxRulesUpdate?
+
+    public init(
+        groupId: Swift.String? = nil,
+        maxRulesUpdate: EC2ClientTypes.MaxRulesUpdate? = nil
+    ) {
+        self.groupId = groupId
+        self.maxRulesUpdate = maxRulesUpdate
     }
 }
 

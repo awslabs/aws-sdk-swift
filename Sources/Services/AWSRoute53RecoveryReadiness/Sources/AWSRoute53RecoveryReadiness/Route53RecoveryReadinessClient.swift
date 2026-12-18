@@ -31,6 +31,7 @@ import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -51,6 +52,7 @@ import protocol SmithyIdentity.BearerTokenIdentityResolver
 import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 @_spi(SmithyReadWrite) import struct ClientRuntime.BodyMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
@@ -217,6 +219,7 @@ extension Route53RecoveryReadinessClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: Route53RecoveryReadinessClient.clientName)
         }
 
@@ -274,6 +277,7 @@ extension Route53RecoveryReadinessClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: Route53RecoveryReadinessClient.clientName)
         }
 
@@ -455,6 +459,7 @@ extension Route53RecoveryReadinessClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: Route53RecoveryReadinessClient.clientName)
         }
 
@@ -512,6 +517,7 @@ extension Route53RecoveryReadinessClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: Route53RecoveryReadinessClient.clientName)
         }
 
@@ -687,6 +693,7 @@ extension Route53RecoveryReadinessClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateCellOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateCellInput, CreateCellOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateCellInput, CreateCellOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateCellInput, CreateCellOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Route53 Recovery Readiness"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateCellInput, CreateCellOutput>(serviceID: serviceName, version: Route53RecoveryReadinessClient.version, config: config))
@@ -760,6 +767,7 @@ extension Route53RecoveryReadinessClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateCrossAccountAuthorizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateCrossAccountAuthorizationInput, CreateCrossAccountAuthorizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateCrossAccountAuthorizationInput, CreateCrossAccountAuthorizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateCrossAccountAuthorizationInput, CreateCrossAccountAuthorizationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Route53 Recovery Readiness"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateCrossAccountAuthorizationInput, CreateCrossAccountAuthorizationOutput>(serviceID: serviceName, version: Route53RecoveryReadinessClient.version, config: config))
@@ -833,6 +841,7 @@ extension Route53RecoveryReadinessClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateReadinessCheckOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateReadinessCheckInput, CreateReadinessCheckOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateReadinessCheckInput, CreateReadinessCheckOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateReadinessCheckInput, CreateReadinessCheckOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Route53 Recovery Readiness"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateReadinessCheckInput, CreateReadinessCheckOutput>(serviceID: serviceName, version: Route53RecoveryReadinessClient.version, config: config))
@@ -906,6 +915,7 @@ extension Route53RecoveryReadinessClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateRecoveryGroupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateRecoveryGroupInput, CreateRecoveryGroupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateRecoveryGroupInput, CreateRecoveryGroupOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateRecoveryGroupInput, CreateRecoveryGroupOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Route53 Recovery Readiness"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateRecoveryGroupInput, CreateRecoveryGroupOutput>(serviceID: serviceName, version: Route53RecoveryReadinessClient.version, config: config))
@@ -979,6 +989,7 @@ extension Route53RecoveryReadinessClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateResourceSetOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateResourceSetInput, CreateResourceSetOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateResourceSetInput, CreateResourceSetOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateResourceSetInput, CreateResourceSetOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Route53 Recovery Readiness"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateResourceSetInput, CreateResourceSetOutput>(serviceID: serviceName, version: Route53RecoveryReadinessClient.version, config: config))
@@ -1049,6 +1060,7 @@ extension Route53RecoveryReadinessClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteCellOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteCellInput, DeleteCellOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteCellInput, DeleteCellOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteCellInput, DeleteCellOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Route53 Recovery Readiness"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteCellInput, DeleteCellOutput>(serviceID: serviceName, version: Route53RecoveryReadinessClient.version, config: config))
@@ -1118,6 +1130,7 @@ extension Route53RecoveryReadinessClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteCrossAccountAuthorizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteCrossAccountAuthorizationInput, DeleteCrossAccountAuthorizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteCrossAccountAuthorizationInput, DeleteCrossAccountAuthorizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteCrossAccountAuthorizationInput, DeleteCrossAccountAuthorizationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Route53 Recovery Readiness"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteCrossAccountAuthorizationInput, DeleteCrossAccountAuthorizationOutput>(serviceID: serviceName, version: Route53RecoveryReadinessClient.version, config: config))
@@ -1188,6 +1201,7 @@ extension Route53RecoveryReadinessClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteReadinessCheckOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteReadinessCheckInput, DeleteReadinessCheckOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteReadinessCheckInput, DeleteReadinessCheckOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteReadinessCheckInput, DeleteReadinessCheckOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Route53 Recovery Readiness"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteReadinessCheckInput, DeleteReadinessCheckOutput>(serviceID: serviceName, version: Route53RecoveryReadinessClient.version, config: config))
@@ -1258,6 +1272,7 @@ extension Route53RecoveryReadinessClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteRecoveryGroupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteRecoveryGroupInput, DeleteRecoveryGroupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteRecoveryGroupInput, DeleteRecoveryGroupOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteRecoveryGroupInput, DeleteRecoveryGroupOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Route53 Recovery Readiness"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteRecoveryGroupInput, DeleteRecoveryGroupOutput>(serviceID: serviceName, version: Route53RecoveryReadinessClient.version, config: config))
@@ -1328,6 +1343,7 @@ extension Route53RecoveryReadinessClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteResourceSetOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteResourceSetInput, DeleteResourceSetOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteResourceSetInput, DeleteResourceSetOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteResourceSetInput, DeleteResourceSetOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Route53 Recovery Readiness"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteResourceSetInput, DeleteResourceSetOutput>(serviceID: serviceName, version: Route53RecoveryReadinessClient.version, config: config))
@@ -1399,6 +1415,7 @@ extension Route53RecoveryReadinessClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetArchitectureRecommendationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetArchitectureRecommendationsInput, GetArchitectureRecommendationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetArchitectureRecommendationsInput, GetArchitectureRecommendationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetArchitectureRecommendationsInput, GetArchitectureRecommendationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Route53 Recovery Readiness"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetArchitectureRecommendationsInput, GetArchitectureRecommendationsOutput>(serviceID: serviceName, version: Route53RecoveryReadinessClient.version, config: config))
@@ -1469,6 +1486,7 @@ extension Route53RecoveryReadinessClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetCellOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetCellInput, GetCellOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCellInput, GetCellOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetCellInput, GetCellOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Route53 Recovery Readiness"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetCellInput, GetCellOutput>(serviceID: serviceName, version: Route53RecoveryReadinessClient.version, config: config))
@@ -1540,6 +1558,7 @@ extension Route53RecoveryReadinessClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetCellReadinessSummaryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetCellReadinessSummaryInput, GetCellReadinessSummaryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCellReadinessSummaryInput, GetCellReadinessSummaryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetCellReadinessSummaryInput, GetCellReadinessSummaryOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Route53 Recovery Readiness"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetCellReadinessSummaryInput, GetCellReadinessSummaryOutput>(serviceID: serviceName, version: Route53RecoveryReadinessClient.version, config: config))
@@ -1610,6 +1629,7 @@ extension Route53RecoveryReadinessClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetReadinessCheckOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetReadinessCheckInput, GetReadinessCheckOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetReadinessCheckInput, GetReadinessCheckOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetReadinessCheckInput, GetReadinessCheckOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Route53 Recovery Readiness"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetReadinessCheckInput, GetReadinessCheckOutput>(serviceID: serviceName, version: Route53RecoveryReadinessClient.version, config: config))
@@ -1681,6 +1701,7 @@ extension Route53RecoveryReadinessClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetReadinessCheckResourceStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetReadinessCheckResourceStatusInput, GetReadinessCheckResourceStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetReadinessCheckResourceStatusInput, GetReadinessCheckResourceStatusOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetReadinessCheckResourceStatusInput, GetReadinessCheckResourceStatusOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Route53 Recovery Readiness"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetReadinessCheckResourceStatusInput, GetReadinessCheckResourceStatusOutput>(serviceID: serviceName, version: Route53RecoveryReadinessClient.version, config: config))
@@ -1752,6 +1773,7 @@ extension Route53RecoveryReadinessClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetReadinessCheckStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetReadinessCheckStatusInput, GetReadinessCheckStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetReadinessCheckStatusInput, GetReadinessCheckStatusOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetReadinessCheckStatusInput, GetReadinessCheckStatusOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Route53 Recovery Readiness"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetReadinessCheckStatusInput, GetReadinessCheckStatusOutput>(serviceID: serviceName, version: Route53RecoveryReadinessClient.version, config: config))
@@ -1822,6 +1844,7 @@ extension Route53RecoveryReadinessClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetRecoveryGroupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetRecoveryGroupInput, GetRecoveryGroupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetRecoveryGroupInput, GetRecoveryGroupOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetRecoveryGroupInput, GetRecoveryGroupOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Route53 Recovery Readiness"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetRecoveryGroupInput, GetRecoveryGroupOutput>(serviceID: serviceName, version: Route53RecoveryReadinessClient.version, config: config))
@@ -1893,6 +1916,7 @@ extension Route53RecoveryReadinessClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetRecoveryGroupReadinessSummaryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetRecoveryGroupReadinessSummaryInput, GetRecoveryGroupReadinessSummaryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetRecoveryGroupReadinessSummaryInput, GetRecoveryGroupReadinessSummaryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetRecoveryGroupReadinessSummaryInput, GetRecoveryGroupReadinessSummaryOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Route53 Recovery Readiness"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetRecoveryGroupReadinessSummaryInput, GetRecoveryGroupReadinessSummaryOutput>(serviceID: serviceName, version: Route53RecoveryReadinessClient.version, config: config))
@@ -1963,6 +1987,7 @@ extension Route53RecoveryReadinessClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetResourceSetOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetResourceSetInput, GetResourceSetOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetResourceSetInput, GetResourceSetOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetResourceSetInput, GetResourceSetOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Route53 Recovery Readiness"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetResourceSetInput, GetResourceSetOutput>(serviceID: serviceName, version: Route53RecoveryReadinessClient.version, config: config))
@@ -2033,6 +2058,7 @@ extension Route53RecoveryReadinessClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListCellsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListCellsInput, ListCellsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListCellsInput, ListCellsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListCellsInput, ListCellsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Route53 Recovery Readiness"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListCellsInput, ListCellsOutput>(serviceID: serviceName, version: Route53RecoveryReadinessClient.version, config: config))
@@ -2103,6 +2129,7 @@ extension Route53RecoveryReadinessClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListCrossAccountAuthorizationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListCrossAccountAuthorizationsInput, ListCrossAccountAuthorizationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListCrossAccountAuthorizationsInput, ListCrossAccountAuthorizationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListCrossAccountAuthorizationsInput, ListCrossAccountAuthorizationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Route53 Recovery Readiness"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListCrossAccountAuthorizationsInput, ListCrossAccountAuthorizationsOutput>(serviceID: serviceName, version: Route53RecoveryReadinessClient.version, config: config))
@@ -2173,6 +2200,7 @@ extension Route53RecoveryReadinessClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListReadinessChecksOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListReadinessChecksInput, ListReadinessChecksOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListReadinessChecksInput, ListReadinessChecksOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListReadinessChecksInput, ListReadinessChecksOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Route53 Recovery Readiness"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListReadinessChecksInput, ListReadinessChecksOutput>(serviceID: serviceName, version: Route53RecoveryReadinessClient.version, config: config))
@@ -2243,6 +2271,7 @@ extension Route53RecoveryReadinessClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListRecoveryGroupsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListRecoveryGroupsInput, ListRecoveryGroupsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListRecoveryGroupsInput, ListRecoveryGroupsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListRecoveryGroupsInput, ListRecoveryGroupsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Route53 Recovery Readiness"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListRecoveryGroupsInput, ListRecoveryGroupsOutput>(serviceID: serviceName, version: Route53RecoveryReadinessClient.version, config: config))
@@ -2313,6 +2342,7 @@ extension Route53RecoveryReadinessClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListResourceSetsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListResourceSetsInput, ListResourceSetsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListResourceSetsInput, ListResourceSetsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListResourceSetsInput, ListResourceSetsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Route53 Recovery Readiness"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListResourceSetsInput, ListResourceSetsOutput>(serviceID: serviceName, version: Route53RecoveryReadinessClient.version, config: config))
@@ -2383,6 +2413,7 @@ extension Route53RecoveryReadinessClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListRulesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListRulesInput, ListRulesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListRulesInput, ListRulesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListRulesInput, ListRulesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Route53 Recovery Readiness"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListRulesInput, ListRulesOutput>(serviceID: serviceName, version: Route53RecoveryReadinessClient.version, config: config))
@@ -2451,6 +2482,7 @@ extension Route53RecoveryReadinessClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagsForResourcesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsForResourcesInput, ListTagsForResourcesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourcesInput, ListTagsForResourcesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTagsForResourcesInput, ListTagsForResourcesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Route53 Recovery Readiness"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsForResourcesInput, ListTagsForResourcesOutput>(serviceID: serviceName, version: Route53RecoveryReadinessClient.version, config: config))
@@ -2522,6 +2554,7 @@ extension Route53RecoveryReadinessClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<TagResourceInput, TagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Route53 Recovery Readiness"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagResourceInput, TagResourceOutput>(serviceID: serviceName, version: Route53RecoveryReadinessClient.version, config: config))
@@ -2591,6 +2624,7 @@ extension Route53RecoveryReadinessClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UntagResourceInput, UntagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Route53 Recovery Readiness"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagResourceInput, UntagResourceOutput>(serviceID: serviceName, version: Route53RecoveryReadinessClient.version, config: config))
@@ -2664,6 +2698,7 @@ extension Route53RecoveryReadinessClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateCellOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateCellInput, UpdateCellOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateCellInput, UpdateCellOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateCellInput, UpdateCellOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Route53 Recovery Readiness"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateCellInput, UpdateCellOutput>(serviceID: serviceName, version: Route53RecoveryReadinessClient.version, config: config))
@@ -2737,6 +2772,7 @@ extension Route53RecoveryReadinessClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateReadinessCheckOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateReadinessCheckInput, UpdateReadinessCheckOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateReadinessCheckInput, UpdateReadinessCheckOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateReadinessCheckInput, UpdateReadinessCheckOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Route53 Recovery Readiness"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateReadinessCheckInput, UpdateReadinessCheckOutput>(serviceID: serviceName, version: Route53RecoveryReadinessClient.version, config: config))
@@ -2810,6 +2846,7 @@ extension Route53RecoveryReadinessClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateRecoveryGroupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateRecoveryGroupInput, UpdateRecoveryGroupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateRecoveryGroupInput, UpdateRecoveryGroupOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateRecoveryGroupInput, UpdateRecoveryGroupOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Route53 Recovery Readiness"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateRecoveryGroupInput, UpdateRecoveryGroupOutput>(serviceID: serviceName, version: Route53RecoveryReadinessClient.version, config: config))
@@ -2883,6 +2920,7 @@ extension Route53RecoveryReadinessClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateResourceSetOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateResourceSetInput, UpdateResourceSetOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateResourceSetInput, UpdateResourceSetOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateResourceSetInput, UpdateResourceSetOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Route53 Recovery Readiness"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateResourceSetInput, UpdateResourceSetOutput>(serviceID: serviceName, version: Route53RecoveryReadinessClient.version, config: config))

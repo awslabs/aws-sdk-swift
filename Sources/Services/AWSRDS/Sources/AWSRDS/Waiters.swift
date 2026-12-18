@@ -16,6 +16,232 @@ import struct SmithyWaitersAPI.WaiterOutcome
 
 extension RDSClient {
 
+    static func branchAvailableWaiterConfig() throws -> SmithyWaitersAPI.WaiterConfiguration<DescribeBranchesInput, DescribeBranchesOutput> {
+        let acceptors: [SmithyWaitersAPI.WaiterConfiguration<DescribeBranchesInput, DescribeBranchesOutput>.Acceptor] = [
+            .init(state: .success, matcher: { (input: DescribeBranchesInput, result: Swift.Result<DescribeBranchesOutput, Swift.Error>) -> Bool in
+                // JMESPath expression: "Branches[].Status"
+                // JMESPath comparator: "allStringEquals"
+                // JMESPath expected value: "available"
+                guard case .success(let output) = result else { return false }
+                let branches = output.branches
+                let projection: [RDSClientTypes.BranchStatus]? = branches?.compactMap { original in
+                    let status = original.status
+                    return status
+                }
+                return (projection?.count ?? 0) >= 1 && (projection?.allSatisfy { SmithyWaitersAPI.JMESUtils.compare($0, ==, "available") } ?? false)
+            }),
+            .init(state: .failure, matcher: { (input: DescribeBranchesInput, result: Swift.Result<DescribeBranchesOutput, Swift.Error>) -> Bool in
+                // JMESPath expression: "Branches[].Status"
+                // JMESPath comparator: "anyStringEquals"
+                // JMESPath expected value: "deleting"
+                guard case .success(let output) = result else { return false }
+                let branches = output.branches
+                let projection: [RDSClientTypes.BranchStatus]? = branches?.compactMap { original in
+                    let status = original.status
+                    return status
+                }
+                return projection?.contains(where: { SmithyWaitersAPI.JMESUtils.compare($0, ==, "deleting") }) ?? false
+            }),
+            .init(state: .failure, matcher: { (input: DescribeBranchesInput, result: Swift.Result<DescribeBranchesOutput, Swift.Error>) -> Bool in
+                // JMESPath expression: "Branches[].Status"
+                // JMESPath comparator: "anyStringEquals"
+                // JMESPath expected value: "failed"
+                guard case .success(let output) = result else { return false }
+                let branches = output.branches
+                let projection: [RDSClientTypes.BranchStatus]? = branches?.compactMap { original in
+                    let status = original.status
+                    return status
+                }
+                return projection?.contains(where: { SmithyWaitersAPI.JMESUtils.compare($0, ==, "failed") }) ?? false
+            }),
+            .init(state: .failure, matcher: { (input: DescribeBranchesInput, result: Swift.Result<DescribeBranchesOutput, Swift.Error>) -> Bool in
+                // JMESPath expression: "Branches[].Status"
+                // JMESPath comparator: "anyStringEquals"
+                // JMESPath expected value: "insufficient-capacity"
+                guard case .success(let output) = result else { return false }
+                let branches = output.branches
+                let projection: [RDSClientTypes.BranchStatus]? = branches?.compactMap { original in
+                    let status = original.status
+                    return status
+                }
+                return projection?.contains(where: { SmithyWaitersAPI.JMESUtils.compare($0, ==, "insufficient-capacity") }) ?? false
+            }),
+            .init(state: .failure, matcher: { (input: DescribeBranchesInput, result: Swift.Result<DescribeBranchesOutput, Swift.Error>) -> Bool in
+                // JMESPath expression: "Branches[].Status"
+                // JMESPath comparator: "anyStringEquals"
+                // JMESPath expected value: "incompatible-network"
+                guard case .success(let output) = result else { return false }
+                let branches = output.branches
+                let projection: [RDSClientTypes.BranchStatus]? = branches?.compactMap { original in
+                    let status = original.status
+                    return status
+                }
+                return projection?.contains(where: { SmithyWaitersAPI.JMESUtils.compare($0, ==, "incompatible-network") }) ?? false
+            }),
+        ]
+        return try SmithyWaitersAPI.WaiterConfiguration<DescribeBranchesInput, DescribeBranchesOutput>(acceptors: acceptors, minDelay: 1.0, maxDelay: 60.0)
+    }
+
+    /// Initiates waiting for the BranchAvailable event on the describeBranches operation.
+    /// The operation will be tried and (if necessary) retried until the wait succeeds, fails, or times out.
+    /// Returns a `WaiterOutcome` asynchronously on waiter success, throws an error asynchronously on
+    /// waiter failure or timeout.
+    /// - Parameters:
+    ///   - options: `WaiterOptions` to be used to configure this wait.
+    ///   - input: The `DescribeBranchesInput` object to be used as a parameter when performing the operation.
+    /// - Returns: A `WaiterOutcome` with the result of the final, successful performance of the operation.
+    /// - Throws: `WaiterFailureError` if the waiter fails due to matching an `Acceptor` with state `failure`
+    /// or there is an error not handled by any `Acceptor.`
+    /// `WaiterTimeoutError` if the waiter times out.
+    public func waitUntilBranchAvailable(options: SmithyWaitersAPI.WaiterOptions, input: DescribeBranchesInput) async throws -> SmithyWaitersAPI.WaiterOutcome<DescribeBranchesOutput> {
+        let waiter = SmithyWaitersAPI.Waiter(config: try Self.branchAvailableWaiterConfig(), operation: self.describeBranches(input:))
+        return try await waiter.waitUntil(options: options, input: input)
+    }
+
+    static func branchDeletedWaiterConfig() throws -> SmithyWaitersAPI.WaiterConfiguration<DescribeBranchesInput, DescribeBranchesOutput> {
+        let acceptors: [SmithyWaitersAPI.WaiterConfiguration<DescribeBranchesInput, DescribeBranchesOutput>.Acceptor] = [
+            .init(state: .success, matcher: { (input: DescribeBranchesInput, result: Swift.Result<DescribeBranchesOutput, Swift.Error>) -> Bool in
+                // JMESPath expression: "length(Branches) == `0`"
+                // JMESPath comparator: "booleanEquals"
+                // JMESPath expected value: "true"
+                guard case .success(let output) = result else { return false }
+                let branches = output.branches
+                let count = Double(branches?.count ?? 0)
+                let number = Double(0)
+                let comparison = SmithyWaitersAPI.JMESUtils.compare(count, ==, number)
+                return SmithyWaitersAPI.JMESUtils.compare(comparison, ==, true)
+            }),
+            .init(state: .success, matcher: { (input: DescribeBranchesInput, result: Swift.Result<DescribeBranchesOutput, Swift.Error>) -> Bool in
+                guard case .failure(let error) = result else { return false }
+                return (error as? ClientRuntime.ServiceError)?.typeName == "BranchNotFoundFault"
+            }),
+        ]
+        return try SmithyWaitersAPI.WaiterConfiguration<DescribeBranchesInput, DescribeBranchesOutput>(acceptors: acceptors, minDelay: 1.0, maxDelay: 60.0)
+    }
+
+    /// Initiates waiting for the BranchDeleted event on the describeBranches operation.
+    /// The operation will be tried and (if necessary) retried until the wait succeeds, fails, or times out.
+    /// Returns a `WaiterOutcome` asynchronously on waiter success, throws an error asynchronously on
+    /// waiter failure or timeout.
+    /// - Parameters:
+    ///   - options: `WaiterOptions` to be used to configure this wait.
+    ///   - input: The `DescribeBranchesInput` object to be used as a parameter when performing the operation.
+    /// - Returns: A `WaiterOutcome` with the result of the final, successful performance of the operation.
+    /// - Throws: `WaiterFailureError` if the waiter fails due to matching an `Acceptor` with state `failure`
+    /// or there is an error not handled by any `Acceptor.`
+    /// `WaiterTimeoutError` if the waiter times out.
+    public func waitUntilBranchDeleted(options: SmithyWaitersAPI.WaiterOptions, input: DescribeBranchesInput) async throws -> SmithyWaitersAPI.WaiterOutcome<DescribeBranchesOutput> {
+        let waiter = SmithyWaitersAPI.Waiter(config: try Self.branchDeletedWaiterConfig(), operation: self.describeBranches(input:))
+        return try await waiter.waitUntil(options: options, input: input)
+    }
+
+    static func dataGroupActiveWaiterConfig() throws -> SmithyWaitersAPI.WaiterConfiguration<DescribeDataGroupsInput, DescribeDataGroupsOutput> {
+        let acceptors: [SmithyWaitersAPI.WaiterConfiguration<DescribeDataGroupsInput, DescribeDataGroupsOutput>.Acceptor] = [
+            .init(state: .success, matcher: { (input: DescribeDataGroupsInput, result: Swift.Result<DescribeDataGroupsOutput, Swift.Error>) -> Bool in
+                // JMESPath expression: "DataGroups[].Status"
+                // JMESPath comparator: "allStringEquals"
+                // JMESPath expected value: "active"
+                guard case .success(let output) = result else { return false }
+                let dataGroups = output.dataGroups
+                let projection: [RDSClientTypes.DataGroupStatus]? = dataGroups?.compactMap { original in
+                    let status = original.status
+                    return status
+                }
+                return (projection?.count ?? 0) >= 1 && (projection?.allSatisfy { SmithyWaitersAPI.JMESUtils.compare($0, ==, "active") } ?? false)
+            }),
+            .init(state: .failure, matcher: { (input: DescribeDataGroupsInput, result: Swift.Result<DescribeDataGroupsOutput, Swift.Error>) -> Bool in
+                // JMESPath expression: "DataGroups[].Status"
+                // JMESPath comparator: "anyStringEquals"
+                // JMESPath expected value: "create-failed"
+                guard case .success(let output) = result else { return false }
+                let dataGroups = output.dataGroups
+                let projection: [RDSClientTypes.DataGroupStatus]? = dataGroups?.compactMap { original in
+                    let status = original.status
+                    return status
+                }
+                return projection?.contains(where: { SmithyWaitersAPI.JMESUtils.compare($0, ==, "create-failed") }) ?? false
+            }),
+            .init(state: .failure, matcher: { (input: DescribeDataGroupsInput, result: Swift.Result<DescribeDataGroupsOutput, Swift.Error>) -> Bool in
+                // JMESPath expression: "DataGroups[].Status"
+                // JMESPath comparator: "anyStringEquals"
+                // JMESPath expected value: "inaccessible-encryption-credentials"
+                guard case .success(let output) = result else { return false }
+                let dataGroups = output.dataGroups
+                let projection: [RDSClientTypes.DataGroupStatus]? = dataGroups?.compactMap { original in
+                    let status = original.status
+                    return status
+                }
+                return projection?.contains(where: { SmithyWaitersAPI.JMESUtils.compare($0, ==, "inaccessible-encryption-credentials") }) ?? false
+            }),
+            .init(state: .failure, matcher: { (input: DescribeDataGroupsInput, result: Swift.Result<DescribeDataGroupsOutput, Swift.Error>) -> Bool in
+                // JMESPath expression: "DataGroups[].Status"
+                // JMESPath comparator: "anyStringEquals"
+                // JMESPath expected value: "deleting"
+                guard case .success(let output) = result else { return false }
+                let dataGroups = output.dataGroups
+                let projection: [RDSClientTypes.DataGroupStatus]? = dataGroups?.compactMap { original in
+                    let status = original.status
+                    return status
+                }
+                return projection?.contains(where: { SmithyWaitersAPI.JMESUtils.compare($0, ==, "deleting") }) ?? false
+            }),
+        ]
+        return try SmithyWaitersAPI.WaiterConfiguration<DescribeDataGroupsInput, DescribeDataGroupsOutput>(acceptors: acceptors, minDelay: 15.0, maxDelay: 1800.0)
+    }
+
+    /// Initiates waiting for the DataGroupActive event on the describeDataGroups operation.
+    /// The operation will be tried and (if necessary) retried until the wait succeeds, fails, or times out.
+    /// Returns a `WaiterOutcome` asynchronously on waiter success, throws an error asynchronously on
+    /// waiter failure or timeout.
+    /// - Parameters:
+    ///   - options: `WaiterOptions` to be used to configure this wait.
+    ///   - input: The `DescribeDataGroupsInput` object to be used as a parameter when performing the operation.
+    /// - Returns: A `WaiterOutcome` with the result of the final, successful performance of the operation.
+    /// - Throws: `WaiterFailureError` if the waiter fails due to matching an `Acceptor` with state `failure`
+    /// or there is an error not handled by any `Acceptor.`
+    /// `WaiterTimeoutError` if the waiter times out.
+    public func waitUntilDataGroupActive(options: SmithyWaitersAPI.WaiterOptions, input: DescribeDataGroupsInput) async throws -> SmithyWaitersAPI.WaiterOutcome<DescribeDataGroupsOutput> {
+        let waiter = SmithyWaitersAPI.Waiter(config: try Self.dataGroupActiveWaiterConfig(), operation: self.describeDataGroups(input:))
+        return try await waiter.waitUntil(options: options, input: input)
+    }
+
+    static func dataGroupDeletedWaiterConfig() throws -> SmithyWaitersAPI.WaiterConfiguration<DescribeDataGroupsInput, DescribeDataGroupsOutput> {
+        let acceptors: [SmithyWaitersAPI.WaiterConfiguration<DescribeDataGroupsInput, DescribeDataGroupsOutput>.Acceptor] = [
+            .init(state: .success, matcher: { (input: DescribeDataGroupsInput, result: Swift.Result<DescribeDataGroupsOutput, Swift.Error>) -> Bool in
+                // JMESPath expression: "length(DataGroups) == `0`"
+                // JMESPath comparator: "booleanEquals"
+                // JMESPath expected value: "true"
+                guard case .success(let output) = result else { return false }
+                let dataGroups = output.dataGroups
+                let count = Double(dataGroups?.count ?? 0)
+                let number = Double(0)
+                let comparison = SmithyWaitersAPI.JMESUtils.compare(count, ==, number)
+                return SmithyWaitersAPI.JMESUtils.compare(comparison, ==, true)
+            }),
+            .init(state: .success, matcher: { (input: DescribeDataGroupsInput, result: Swift.Result<DescribeDataGroupsOutput, Swift.Error>) -> Bool in
+                guard case .failure(let error) = result else { return false }
+                return (error as? ClientRuntime.ServiceError)?.typeName == "DataGroupNotFoundFault"
+            }),
+        ]
+        return try SmithyWaitersAPI.WaiterConfiguration<DescribeDataGroupsInput, DescribeDataGroupsOutput>(acceptors: acceptors, minDelay: 15.0, maxDelay: 1800.0)
+    }
+
+    /// Initiates waiting for the DataGroupDeleted event on the describeDataGroups operation.
+    /// The operation will be tried and (if necessary) retried until the wait succeeds, fails, or times out.
+    /// Returns a `WaiterOutcome` asynchronously on waiter success, throws an error asynchronously on
+    /// waiter failure or timeout.
+    /// - Parameters:
+    ///   - options: `WaiterOptions` to be used to configure this wait.
+    ///   - input: The `DescribeDataGroupsInput` object to be used as a parameter when performing the operation.
+    /// - Returns: A `WaiterOutcome` with the result of the final, successful performance of the operation.
+    /// - Throws: `WaiterFailureError` if the waiter fails due to matching an `Acceptor` with state `failure`
+    /// or there is an error not handled by any `Acceptor.`
+    /// `WaiterTimeoutError` if the waiter times out.
+    public func waitUntilDataGroupDeleted(options: SmithyWaitersAPI.WaiterOptions, input: DescribeDataGroupsInput) async throws -> SmithyWaitersAPI.WaiterOutcome<DescribeDataGroupsOutput> {
+        let waiter = SmithyWaitersAPI.Waiter(config: try Self.dataGroupDeletedWaiterConfig(), operation: self.describeDataGroups(input:))
+        return try await waiter.waitUntil(options: options, input: input)
+    }
+
     static func dbClusterAvailableWaiterConfig() throws -> SmithyWaitersAPI.WaiterConfiguration<DescribeDBClustersInput, DescribeDBClustersOutput> {
         let acceptors: [SmithyWaitersAPI.WaiterConfiguration<DescribeDBClustersInput, DescribeDBClustersOutput>.Acceptor] = [
             .init(state: .success, matcher: { (input: DescribeDBClustersInput, result: Swift.Result<DescribeDBClustersOutput, Swift.Error>) -> Bool in

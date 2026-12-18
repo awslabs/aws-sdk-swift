@@ -33,6 +33,7 @@ import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
 import enum Smithy.ByteStream
 @_spi(SmithyReadWrite) import enum SmithyReadWrite.WritingClosures
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -53,6 +54,7 @@ import protocol SmithyIdentity.BearerTokenIdentityResolver
 import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 import struct ClientRuntime.BlobBodyMiddleware
 @_spi(SmithyReadWrite) import struct ClientRuntime.BodyMiddleware
@@ -224,6 +226,7 @@ extension BedrockAgentCoreClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: BedrockAgentCoreClient.clientName)
         }
 
@@ -281,6 +284,7 @@ extension BedrockAgentCoreClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: BedrockAgentCoreClient.clientName)
         }
 
@@ -462,6 +466,7 @@ extension BedrockAgentCoreClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: BedrockAgentCoreClient.clientName)
         }
 
@@ -519,6 +524,7 @@ extension BedrockAgentCoreClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: BedrockAgentCoreClient.clientName)
         }
 
@@ -641,20 +647,11 @@ extension BedrockAgentCoreClient {
 extension BedrockAgentCoreClient {
     /// Performs the `AuthorizePaymentIntent` operation on the `BedrockAgentCore` service.
     ///
-    /// Authorize a payment intent with its stored payment connector. Completes provider authorization and transitions the intent to AUTHORIZED (captureStrategy=FUTURE — funds held) or CAPTURED (captureStrategy=INSTANT — funds captured). For Stripe this is a server-side verify of the browser-confirmed authorization; for PayPal/Amazon Pay it is a mandatory server call that produces the authorization/charge-permission. The partnerCallbackResult varies by partner:
+    /// Authorizes a payment intent with its payment connector. For the FUTURE capture strategy, the funds are held and the payment intent moves to AUTHORIZED. For the INSTANT capture strategy, the funds are captured and the payment intent moves to CAPTURED. For Stripe, this operation verifies the authorization that the buyer confirmed in the browser. For PayPal and Amazon Pay, this operation creates the authorization with the payment provider.
     ///
-    /// * Stripe: not required (confirmed client-side)
+    /// - Parameter input: Request structure for authorizing a payment intent. (Type: `AuthorizePaymentIntentInput`)
     ///
-    /// * PayPal: not required
-    ///
-    /// * Amazon Pay: amazonCheckoutSessionId (required)
-    ///
-    ///
-    /// Authentication: IAM or OAuth
-    ///
-    /// - Parameter input: Request structure for authorizing a payment intent (Type: `AuthorizePaymentIntentInput`)
-    ///
-    /// - Returns: Response structure for authorizing a payment intent (Type: `AuthorizePaymentIntentOutput`)
+    /// - Returns: Response structure for authorizing a payment intent. (Type: `AuthorizePaymentIntentOutput`)
     ///
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
@@ -706,6 +703,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AuthorizePaymentIntentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AuthorizePaymentIntentInput, AuthorizePaymentIntentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AuthorizePaymentIntentInput, AuthorizePaymentIntentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AuthorizePaymentIntentInput, AuthorizePaymentIntentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AuthorizePaymentIntentInput, AuthorizePaymentIntentOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -781,6 +779,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<BatchCreateMemoryRecordsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<BatchCreateMemoryRecordsInput, BatchCreateMemoryRecordsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<BatchCreateMemoryRecordsInput, BatchCreateMemoryRecordsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<BatchCreateMemoryRecordsInput, BatchCreateMemoryRecordsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<BatchCreateMemoryRecordsInput, BatchCreateMemoryRecordsOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -855,6 +854,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<BatchDeleteMemoryRecordsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<BatchDeleteMemoryRecordsInput, BatchDeleteMemoryRecordsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<BatchDeleteMemoryRecordsInput, BatchDeleteMemoryRecordsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<BatchDeleteMemoryRecordsInput, BatchDeleteMemoryRecordsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<BatchDeleteMemoryRecordsInput, BatchDeleteMemoryRecordsOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -929,6 +929,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<BatchUpdateMemoryRecordsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<BatchUpdateMemoryRecordsInput, BatchUpdateMemoryRecordsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<BatchUpdateMemoryRecordsInput, BatchUpdateMemoryRecordsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<BatchUpdateMemoryRecordsInput, BatchUpdateMemoryRecordsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<BatchUpdateMemoryRecordsInput, BatchUpdateMemoryRecordsOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -949,11 +950,11 @@ extension BedrockAgentCoreClient {
 
     /// Performs the `CancelPaymentIntent` operation on the `BedrockAgentCore` service.
     ///
-    /// Cancel a payment intent. Cancels an intent that has not been captured: a pre-authorization intent is abandoned (CANCELLED), and an authorized (held) intent has its authorization released / voided. Terminal intents (CAPTURED, FAILED, already CANCELLED) cannot be cancelled. Authentication: IAM or OAuth
+    /// Cancels a payment intent that hasn't been captured. You can cancel a payment intent in the CREATED, INITIATED, or AUTHORIZED status. A payment intent that the payment provider has authorized has its authorization released (voided). The payment intent moves to CANCELLED. Supported for Stripe, PayPal, and Amazon Pay payment connectors. For the SETUP capture strategy, cancellation is supported for Stripe only.
     ///
-    /// - Parameter input: Request structure for cancelling a payment intent (Type: `CancelPaymentIntentInput`)
+    /// - Parameter input: Request structure for cancelling a payment intent. (Type: `CancelPaymentIntentInput`)
     ///
-    /// - Returns: Response structure for cancelling a payment intent (Type: `CancelPaymentIntentOutput`)
+    /// - Returns: Response structure for cancelling a payment intent. (Type: `CancelPaymentIntentOutput`)
     ///
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
@@ -1005,6 +1006,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CancelPaymentIntentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CancelPaymentIntentInput, CancelPaymentIntentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CancelPaymentIntentInput, CancelPaymentIntentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CancelPaymentIntentInput, CancelPaymentIntentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CancelPaymentIntentInput, CancelPaymentIntentOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -1025,11 +1027,11 @@ extension BedrockAgentCoreClient {
 
     /// Performs the `CapturePaymentIntent` operation on the `BedrockAgentCore` service.
     ///
-    /// Capture previously-authorized funds for a payment intent (FUTURE capture strategy). Settles funds held at Authorize using the intent's partnerAuthorizationReference. Transitions the intent to CAPTURED (full/final) or PARTIALLY_CAPTURED. Not used for INSTANT intents (already captured at Authorize). Supported for Stripe and PayPal. If the provider accepts the capture but has not settled it yet (e.g. PayPal capture status PENDING), the capture is returned with status CAPTURE_PENDING, it is not counted in the intent's capturedAmount, and the intent status is unchanged. Do not retry with a new clientToken: the capture already exists at the provider. Any later CapturePaymentIntent call first refreshes pending captures, and GetPaymentIntent lists them. Authentication: IAM or OAuth
+    /// Captures funds for a payment intent. For the FUTURE capture strategy, this operation captures funds that were held at authorization. For the SETUP capture strategy, it charges the saved payment method off-session. You don't call this operation for the INSTANT capture strategy, which captures the funds at authorization. The payment intent moves to CAPTURED when the full amount is captured, or to PARTIALLY_CAPTURED when part of it is. Supported for Stripe, PayPal, and Amazon Pay payment connectors. Amazon Pay supports one capture per authorization. If the payment provider accepts the capture but hasn't settled it yet, for example a PayPal capture with the status PENDING, the capture is returned with the status CAPTURE_PENDING. A pending capture isn't counted in the payment intent's capturedAmount, and the payment intent status doesn't change. Don't retry with a new clientToken, because the capture already exists with the payment provider. Later CapturePaymentIntent calls refresh pending captures, and GetPaymentIntent lists them.
     ///
-    /// - Parameter input: Request structure for capturing a payment intent (Type: `CapturePaymentIntentInput`)
+    /// - Parameter input: Request structure for capturing a payment intent. (Type: `CapturePaymentIntentInput`)
     ///
-    /// - Returns: Response structure for capturing a payment intent (Type: `CapturePaymentIntentOutput`)
+    /// - Returns: Response structure for capturing a payment intent. (Type: `CapturePaymentIntentOutput`)
     ///
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
@@ -1081,6 +1083,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CapturePaymentIntentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CapturePaymentIntentInput, CapturePaymentIntentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CapturePaymentIntentInput, CapturePaymentIntentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CapturePaymentIntentInput, CapturePaymentIntentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CapturePaymentIntentInput, CapturePaymentIntentOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -1155,6 +1158,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CompleteResourceTokenAuthOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CompleteResourceTokenAuthInput, CompleteResourceTokenAuthOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CompleteResourceTokenAuthInput, CompleteResourceTokenAuthOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CompleteResourceTokenAuthInput, CompleteResourceTokenAuthOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CompleteResourceTokenAuthInput, CompleteResourceTokenAuthOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -1231,6 +1235,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateABTestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateABTestInput, CreateABTestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateABTestInput, CreateABTestOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateABTestInput, CreateABTestOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateABTestInput, CreateABTestOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -1251,11 +1256,11 @@ extension BedrockAgentCoreClient {
 
     /// Performs the `CreateBuyerApprovalUrl` operation on the `BedrockAgentCore` service.
     ///
-    /// Create an opaque URL for collecting buyer approval of the current PaymentIntent version. Authentication: IAM or OAuth
+    /// Creates a URL that the buyer opens to approve the current version of a payment intent. The URL is opaque, and it must first be opened before the time in expiresAt.
     ///
-    /// - Parameter input: Request structure for creating a Buyer Approval URL. (Type: `CreateBuyerApprovalUrlInput`)
+    /// - Parameter input: Request structure for creating a buyer approval URL. (Type: `CreateBuyerApprovalUrlInput`)
     ///
-    /// - Returns: Response structure containing the opaque Buyer Approval URL. (Type: `CreateBuyerApprovalUrlOutput`)
+    /// - Returns: Response structure for creating a buyer approval URL. (Type: `CreateBuyerApprovalUrlOutput`)
     ///
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
@@ -1307,6 +1312,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateBuyerApprovalUrlOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateBuyerApprovalUrlInput, CreateBuyerApprovalUrlOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateBuyerApprovalUrlInput, CreateBuyerApprovalUrlOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateBuyerApprovalUrlInput, CreateBuyerApprovalUrlOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateBuyerApprovalUrlInput, CreateBuyerApprovalUrlOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -1384,6 +1390,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateEventOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateEventInput, CreateEventOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateEventInput, CreateEventOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateEventInput, CreateEventOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateEventInput, CreateEventOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -1462,6 +1469,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreatePaymentInstrumentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreatePaymentInstrumentInput, CreatePaymentInstrumentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreatePaymentInstrumentInput, CreatePaymentInstrumentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreatePaymentInstrumentInput, CreatePaymentInstrumentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreatePaymentInstrumentInput, CreatePaymentInstrumentOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -1482,11 +1490,11 @@ extension BedrockAgentCoreClient {
 
     /// Performs the `CreatePaymentIntent` operation on the `BedrockAgentCore` service.
     ///
-    /// Create a new payment intent. A payment intent represents a customer's intention to make a payment. It captures the checkout details (line items, total amount, return URL) and serves as the entry point for the traditional payment flow before a specific connector is selected. Authentication: IAM or OAuth
+    /// Amazon Bedrock AgentCore Payments (AgentCore Payments) lets you create and manage payment intents, which represent a buyer's intention to pay a merchant. CreatePaymentIntent creates a payment intent that records the checkout details, such as the line items, the total amount, and the return URL, and the payment connector that processes the payment. Before the payment can proceed, the buyer approves the payment intent through the URL that CreateBuyerApprovalUrl returns.
     ///
-    /// - Parameter input: Request structure for creating a payment intent (Type: `CreatePaymentIntentInput`)
+    /// - Parameter input: Request structure for creating a payment intent. (Type: `CreatePaymentIntentInput`)
     ///
-    /// - Returns: Response structure for creating a payment intent (Type: `CreatePaymentIntentOutput`)
+    /// - Returns: Response structure for creating a payment intent. (Type: `CreatePaymentIntentOutput`)
     ///
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
@@ -1539,6 +1547,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreatePaymentIntentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreatePaymentIntentInput, CreatePaymentIntentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreatePaymentIntentInput, CreatePaymentIntentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreatePaymentIntentInput, CreatePaymentIntentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreatePaymentIntentInput, CreatePaymentIntentOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -1616,6 +1625,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreatePaymentSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreatePaymentSessionInput, CreatePaymentSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreatePaymentSessionInput, CreatePaymentSessionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreatePaymentSessionInput, CreatePaymentSessionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreatePaymentSessionInput, CreatePaymentSessionOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -1688,6 +1698,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteABTestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteABTestInput, DeleteABTestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteABTestInput, DeleteABTestOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteABTestInput, DeleteABTestOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteABTestInput, DeleteABTestOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -1760,6 +1771,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteBatchEvaluationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteBatchEvaluationInput, DeleteBatchEvaluationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteBatchEvaluationInput, DeleteBatchEvaluationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteBatchEvaluationInput, DeleteBatchEvaluationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteBatchEvaluationInput, DeleteBatchEvaluationOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -1830,6 +1842,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteCapacityProviderSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteCapacityProviderSessionInput, DeleteCapacityProviderSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteCapacityProviderSessionInput, DeleteCapacityProviderSessionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteCapacityProviderSessionInput, DeleteCapacityProviderSessionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteCapacityProviderSessionInput, DeleteCapacityProviderSessionOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -1902,6 +1915,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteDatasetGenerationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteDatasetGenerationInput, DeleteDatasetGenerationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteDatasetGenerationInput, DeleteDatasetGenerationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteDatasetGenerationInput, DeleteDatasetGenerationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteDatasetGenerationInput, DeleteDatasetGenerationOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -1974,6 +1988,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteEventOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteEventInput, DeleteEventOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteEventInput, DeleteEventOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteEventInput, DeleteEventOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteEventInput, DeleteEventOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -2047,6 +2062,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteMemoryRecordOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteMemoryRecordInput, DeleteMemoryRecordOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteMemoryRecordInput, DeleteMemoryRecordOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteMemoryRecordInput, DeleteMemoryRecordOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteMemoryRecordInput, DeleteMemoryRecordOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -2121,6 +2137,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeletePaymentInstrumentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeletePaymentInstrumentInput, DeletePaymentInstrumentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeletePaymentInstrumentInput, DeletePaymentInstrumentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeletePaymentInstrumentInput, DeletePaymentInstrumentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeletePaymentInstrumentInput, DeletePaymentInstrumentOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -2195,6 +2212,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeletePaymentSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeletePaymentSessionInput, DeletePaymentSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeletePaymentSessionInput, DeletePaymentSessionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeletePaymentSessionInput, DeletePaymentSessionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeletePaymentSessionInput, DeletePaymentSessionOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -2266,6 +2284,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteRecommendationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteRecommendationInput, DeleteRecommendationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteRecommendationInput, DeleteRecommendationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteRecommendationInput, DeleteRecommendationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteRecommendationInput, DeleteRecommendationOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -2343,6 +2362,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<EvaluateOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<EvaluateInput, EvaluateOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<EvaluateInput, EvaluateOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<EvaluateInput, EvaluateOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<EvaluateInput, EvaluateOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -2414,6 +2434,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetABTestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetABTestInput, GetABTestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetABTestInput, GetABTestOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetABTestInput, GetABTestOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetABTestInput, GetABTestOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -2490,6 +2511,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAgentCardOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAgentCardInput, GetAgentCardOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAgentCardInput, GetAgentCardOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetAgentCardInput, GetAgentCardOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAgentCardInput, GetAgentCardOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -2561,6 +2583,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAgentInsightOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAgentInsightInput, GetAgentInsightOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAgentInsightInput, GetAgentInsightOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetAgentInsightInput, GetAgentInsightOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAgentInsightInput, GetAgentInsightOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -2632,6 +2655,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetBatchEvaluationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetBatchEvaluationInput, GetBatchEvaluationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetBatchEvaluationInput, GetBatchEvaluationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetBatchEvaluationInput, GetBatchEvaluationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetBatchEvaluationInput, GetBatchEvaluationOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -2709,6 +2733,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetBrowserSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetBrowserSessionInput, GetBrowserSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetBrowserSessionInput, GetBrowserSessionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetBrowserSessionInput, GetBrowserSessionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetBrowserSessionInput, GetBrowserSessionOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -2786,6 +2811,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetCodeInterpreterSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetCodeInterpreterSessionInput, GetCodeInterpreterSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCodeInterpreterSessionInput, GetCodeInterpreterSessionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetCodeInterpreterSessionInput, GetCodeInterpreterSessionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetCodeInterpreterSessionInput, GetCodeInterpreterSessionOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -2857,6 +2883,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetDatasetGenerationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetDatasetGenerationInput, GetDatasetGenerationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetDatasetGenerationInput, GetDatasetGenerationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetDatasetGenerationInput, GetDatasetGenerationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetDatasetGenerationInput, GetDatasetGenerationOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -2929,6 +2956,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetEventOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetEventInput, GetEventOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetEventInput, GetEventOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetEventInput, GetEventOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetEventInput, GetEventOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -3002,6 +3030,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetMemoryRecordOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetMemoryRecordInput, GetMemoryRecordOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetMemoryRecordInput, GetMemoryRecordOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetMemoryRecordInput, GetMemoryRecordOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetMemoryRecordInput, GetMemoryRecordOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -3076,6 +3105,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetPaymentInstrumentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetPaymentInstrumentInput, GetPaymentInstrumentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetPaymentInstrumentInput, GetPaymentInstrumentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetPaymentInstrumentInput, GetPaymentInstrumentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetPaymentInstrumentInput, GetPaymentInstrumentOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -3150,6 +3180,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetPaymentInstrumentBalanceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetPaymentInstrumentBalanceInput, GetPaymentInstrumentBalanceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetPaymentInstrumentBalanceInput, GetPaymentInstrumentBalanceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetPaymentInstrumentBalanceInput, GetPaymentInstrumentBalanceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetPaymentInstrumentBalanceInput, GetPaymentInstrumentBalanceOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -3170,11 +3201,11 @@ extension BedrockAgentCoreClient {
 
     /// Performs the `GetPaymentIntent` operation on the `BedrockAgentCore` service.
     ///
-    /// Get a payment intent by ID. Returns the full payment intent record from the database. Authentication: IAM or OAuth
+    /// Gets a payment intent, including its checkout details, status, and captures.
     ///
-    /// - Parameter input: Request structure for getting a payment intent (Type: `GetPaymentIntentInput`)
+    /// - Parameter input: Request structure for getting a payment intent. (Type: `GetPaymentIntentInput`)
     ///
-    /// - Returns: Response structure for getting a payment intent (Type: `GetPaymentIntentOutput`)
+    /// - Returns: Response structure for getting a payment intent. (Type: `GetPaymentIntentOutput`)
     ///
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
@@ -3224,6 +3255,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetPaymentIntentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetPaymentIntentInput, GetPaymentIntentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetPaymentIntentInput, GetPaymentIntentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetPaymentIntentInput, GetPaymentIntentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetPaymentIntentInput, GetPaymentIntentOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -3298,6 +3330,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetPaymentSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetPaymentSessionInput, GetPaymentSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetPaymentSessionInput, GetPaymentSessionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetPaymentSessionInput, GetPaymentSessionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetPaymentSessionInput, GetPaymentSessionOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -3368,6 +3401,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetRecommendationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetRecommendationInput, GetRecommendationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetRecommendationInput, GetRecommendationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetRecommendationInput, GetRecommendationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetRecommendationInput, GetRecommendationOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -3442,6 +3476,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetResourceApiKeyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetResourceApiKeyInput, GetResourceApiKeyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetResourceApiKeyInput, GetResourceApiKeyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetResourceApiKeyInput, GetResourceApiKeyOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetResourceApiKeyInput, GetResourceApiKeyOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -3516,6 +3551,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetResourceOauth2TokenOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetResourceOauth2TokenInput, GetResourceOauth2TokenOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetResourceOauth2TokenInput, GetResourceOauth2TokenOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetResourceOauth2TokenInput, GetResourceOauth2TokenOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetResourceOauth2TokenInput, GetResourceOauth2TokenOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -3590,6 +3626,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetResourcePaymentTokenOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetResourcePaymentTokenInput, GetResourcePaymentTokenOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetResourcePaymentTokenInput, GetResourcePaymentTokenOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetResourcePaymentTokenInput, GetResourcePaymentTokenOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetResourcePaymentTokenInput, GetResourcePaymentTokenOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -3664,6 +3701,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetWorkloadAccessTokenOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetWorkloadAccessTokenInput, GetWorkloadAccessTokenOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetWorkloadAccessTokenInput, GetWorkloadAccessTokenOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetWorkloadAccessTokenInput, GetWorkloadAccessTokenOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetWorkloadAccessTokenInput, GetWorkloadAccessTokenOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -3738,6 +3776,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetWorkloadAccessTokenForJWTOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetWorkloadAccessTokenForJWTInput, GetWorkloadAccessTokenForJWTOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetWorkloadAccessTokenForJWTInput, GetWorkloadAccessTokenForJWTOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetWorkloadAccessTokenForJWTInput, GetWorkloadAccessTokenForJWTOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetWorkloadAccessTokenForJWTInput, GetWorkloadAccessTokenForJWTOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -3812,6 +3851,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetWorkloadAccessTokenForUserIdOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetWorkloadAccessTokenForUserIdInput, GetWorkloadAccessTokenForUserIdOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetWorkloadAccessTokenForUserIdInput, GetWorkloadAccessTokenForUserIdOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetWorkloadAccessTokenForUserIdInput, GetWorkloadAccessTokenForUserIdOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetWorkloadAccessTokenForUserIdInput, GetWorkloadAccessTokenForUserIdOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -3887,6 +3927,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<IngestDataOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<IngestDataInput, IngestDataOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<IngestDataInput, IngestDataOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<IngestDataInput, IngestDataOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<IngestDataInput, IngestDataOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -3907,11 +3948,11 @@ extension BedrockAgentCoreClient {
 
     /// Performs the `InitiatePaymentIntent` operation on the `BedrockAgentCore` service.
     ///
-    /// Initiate the approved payment intent with its stored payment connector. Creates a partner-side payment session only after Buyer Approval is confirmed for the current PaymentIntent version. The connector is selected at CreatePaymentIntent and loaded by the service. Authentication: IAM or OAuth
+    /// Initiates a payment intent with its payment connector after the buyer approves it. This operation creates a payment session with the payment provider, and it succeeds only after buyer approval is confirmed for the current version of the payment intent. The payment connector is the one that you specified when you created the payment intent.
     ///
-    /// - Parameter input: Request structure for initiating a payment intent with a connector (Type: `InitiatePaymentIntentInput`)
+    /// - Parameter input: Request structure for initiating a payment intent. (Type: `InitiatePaymentIntentInput`)
     ///
-    /// - Returns: Response structure for initiating a payment intent (Type: `InitiatePaymentIntentOutput`)
+    /// - Returns: Response structure for initiating a payment intent. (Type: `InitiatePaymentIntentOutput`)
     ///
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
@@ -3963,6 +4004,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<InitiatePaymentIntentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<InitiatePaymentIntentInput, InitiatePaymentIntentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<InitiatePaymentIntentInput, InitiatePaymentIntentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<InitiatePaymentIntentInput, InitiatePaymentIntentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<InitiatePaymentIntentInput, InitiatePaymentIntentOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -4042,6 +4084,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<InvokeAgentRuntimeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<InvokeAgentRuntimeInput, InvokeAgentRuntimeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<InvokeAgentRuntimeInput, InvokeAgentRuntimeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout, isStreaming: true))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<InvokeAgentRuntimeInput, InvokeAgentRuntimeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<InvokeAgentRuntimeInput, InvokeAgentRuntimeOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -4121,6 +4164,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<InvokeAgentRuntimeCommandOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<InvokeAgentRuntimeCommandInput, InvokeAgentRuntimeCommandOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<InvokeAgentRuntimeCommandInput, InvokeAgentRuntimeCommandOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout, isStreaming: true))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<InvokeAgentRuntimeCommandInput, InvokeAgentRuntimeCommandOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<InvokeAgentRuntimeCommandInput, InvokeAgentRuntimeCommandOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -4202,6 +4246,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<InvokeBrowserOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<InvokeBrowserInput, InvokeBrowserOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<InvokeBrowserInput, InvokeBrowserOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<InvokeBrowserInput, InvokeBrowserOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<InvokeBrowserInput, InvokeBrowserOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -4282,6 +4327,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<InvokeCodeInterpreterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<InvokeCodeInterpreterInput, InvokeCodeInterpreterOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<InvokeCodeInterpreterInput, InvokeCodeInterpreterOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout, isStreaming: true))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<InvokeCodeInterpreterInput, InvokeCodeInterpreterOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<InvokeCodeInterpreterInput, InvokeCodeInterpreterOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -4359,6 +4405,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<InvokeHarnessOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<InvokeHarnessInput, InvokeHarnessOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<InvokeHarnessInput, InvokeHarnessOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout, isStreaming: true))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<InvokeHarnessInput, InvokeHarnessOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<InvokeHarnessInput, InvokeHarnessOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -4433,6 +4480,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<InvokeWebSearchOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<InvokeWebSearchInput, InvokeWebSearchOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<InvokeWebSearchInput, InvokeWebSearchOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<InvokeWebSearchInput, InvokeWebSearchOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<InvokeWebSearchInput, InvokeWebSearchOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -4504,6 +4552,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListABTestsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListABTestsInput, ListABTestsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListABTestsInput, ListABTestsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListABTestsInput, ListABTestsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListABTestsInput, ListABTestsOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -4579,6 +4628,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListActorsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListActorsInput, ListActorsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListActorsInput, ListActorsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListActorsInput, ListActorsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListActorsInput, ListActorsOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -4649,6 +4699,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAgentInsightsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAgentInsightsInput, ListAgentInsightsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAgentInsightsInput, ListAgentInsightsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAgentInsightsInput, ListAgentInsightsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAgentInsightsInput, ListAgentInsightsOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -4720,6 +4771,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListBatchEvaluationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListBatchEvaluationsInput, ListBatchEvaluationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListBatchEvaluationsInput, ListBatchEvaluationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListBatchEvaluationsInput, ListBatchEvaluationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListBatchEvaluationsInput, ListBatchEvaluationsOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -4797,6 +4849,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListBrowserSessionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListBrowserSessionsInput, ListBrowserSessionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListBrowserSessionsInput, ListBrowserSessionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListBrowserSessionsInput, ListBrowserSessionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListBrowserSessionsInput, ListBrowserSessionsOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -4874,6 +4927,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListCodeInterpreterSessionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListCodeInterpreterSessionsInput, ListCodeInterpreterSessionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListCodeInterpreterSessionsInput, ListCodeInterpreterSessionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListCodeInterpreterSessionsInput, ListCodeInterpreterSessionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListCodeInterpreterSessionsInput, ListCodeInterpreterSessionsOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -4946,6 +5000,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListDatasetGenerationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListDatasetGenerationsInput, ListDatasetGenerationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListDatasetGenerationsInput, ListDatasetGenerationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListDatasetGenerationsInput, ListDatasetGenerationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListDatasetGenerationsInput, ListDatasetGenerationsOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -5021,6 +5076,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListEventsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListEventsInput, ListEventsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListEventsInput, ListEventsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListEventsInput, ListEventsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListEventsInput, ListEventsOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -5095,6 +5151,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListMemoryExtractionJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListMemoryExtractionJobsInput, ListMemoryExtractionJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListMemoryExtractionJobsInput, ListMemoryExtractionJobsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListMemoryExtractionJobsInput, ListMemoryExtractionJobsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListMemoryExtractionJobsInput, ListMemoryExtractionJobsOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -5170,6 +5227,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListMemoryRecordsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListMemoryRecordsInput, ListMemoryRecordsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListMemoryRecordsInput, ListMemoryRecordsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListMemoryRecordsInput, ListMemoryRecordsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListMemoryRecordsInput, ListMemoryRecordsOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -5243,6 +5301,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListPaymentInstrumentsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListPaymentInstrumentsInput, ListPaymentInstrumentsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListPaymentInstrumentsInput, ListPaymentInstrumentsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListPaymentInstrumentsInput, ListPaymentInstrumentsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListPaymentInstrumentsInput, ListPaymentInstrumentsOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -5316,6 +5375,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListPaymentSessionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListPaymentSessionsInput, ListPaymentSessionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListPaymentSessionsInput, ListPaymentSessionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListPaymentSessionsInput, ListPaymentSessionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListPaymentSessionsInput, ListPaymentSessionsOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -5386,6 +5446,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListRecommendationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListRecommendationsInput, ListRecommendationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListRecommendationsInput, ListRecommendationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListRecommendationsInput, ListRecommendationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListRecommendationsInput, ListRecommendationsOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -5461,6 +5522,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListSessionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListSessionsInput, ListSessionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListSessionsInput, ListSessionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListSessionsInput, ListSessionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListSessionsInput, ListSessionsOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -5539,6 +5601,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ProcessPaymentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ProcessPaymentInput, ProcessPaymentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ProcessPaymentInput, ProcessPaymentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ProcessPaymentInput, ProcessPaymentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ProcessPaymentInput, ProcessPaymentOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -5614,6 +5677,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<RetrieveMemoryRecordsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<RetrieveMemoryRecordsInput, RetrieveMemoryRecordsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RetrieveMemoryRecordsInput, RetrieveMemoryRecordsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<RetrieveMemoryRecordsInput, RetrieveMemoryRecordsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<RetrieveMemoryRecordsInput, RetrieveMemoryRecordsOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -5694,6 +5758,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SaveBrowserSessionProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SaveBrowserSessionProfileInput, SaveBrowserSessionProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SaveBrowserSessionProfileInput, SaveBrowserSessionProfileOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SaveBrowserSessionProfileInput, SaveBrowserSessionProfileOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SaveBrowserSessionProfileInput, SaveBrowserSessionProfileOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -5768,6 +5833,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SearchRegistryRecordsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SearchRegistryRecordsInput, SearchRegistryRecordsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SearchRegistryRecordsInput, SearchRegistryRecordsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SearchRegistryRecordsInput, SearchRegistryRecordsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SearchRegistryRecordsInput, SearchRegistryRecordsOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -5844,6 +5910,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartBatchEvaluationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartBatchEvaluationInput, StartBatchEvaluationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartBatchEvaluationInput, StartBatchEvaluationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartBatchEvaluationInput, StartBatchEvaluationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartBatchEvaluationInput, StartBatchEvaluationOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -5931,6 +5998,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartBrowserSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartBrowserSessionInput, StartBrowserSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartBrowserSessionInput, StartBrowserSessionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartBrowserSessionInput, StartBrowserSessionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartBrowserSessionInput, StartBrowserSessionOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -6014,6 +6082,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartCodeInterpreterSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartCodeInterpreterSessionInput, StartCodeInterpreterSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartCodeInterpreterSessionInput, StartCodeInterpreterSessionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartCodeInterpreterSessionInput, StartCodeInterpreterSessionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartCodeInterpreterSessionInput, StartCodeInterpreterSessionOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -6091,6 +6160,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartDatasetGenerationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartDatasetGenerationInput, StartDatasetGenerationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartDatasetGenerationInput, StartDatasetGenerationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartDatasetGenerationInput, StartDatasetGenerationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartDatasetGenerationInput, StartDatasetGenerationOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -6166,6 +6236,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartMemoryExtractionJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartMemoryExtractionJobInput, StartMemoryExtractionJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartMemoryExtractionJobInput, StartMemoryExtractionJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartMemoryExtractionJobInput, StartMemoryExtractionJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartMemoryExtractionJobInput, StartMemoryExtractionJobOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -6241,6 +6312,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartRecommendationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartRecommendationInput, StartRecommendationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartRecommendationInput, StartRecommendationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartRecommendationInput, StartRecommendationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartRecommendationInput, StartRecommendationOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -6313,6 +6385,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopBatchEvaluationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopBatchEvaluationInput, StopBatchEvaluationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopBatchEvaluationInput, StopBatchEvaluationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StopBatchEvaluationInput, StopBatchEvaluationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopBatchEvaluationInput, StopBatchEvaluationOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -6395,6 +6468,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopBrowserSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopBrowserSessionInput, StopBrowserSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopBrowserSessionInput, StopBrowserSessionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StopBrowserSessionInput, StopBrowserSessionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopBrowserSessionInput, StopBrowserSessionOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -6477,6 +6551,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopCodeInterpreterSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopCodeInterpreterSessionInput, StopCodeInterpreterSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopCodeInterpreterSessionInput, StopCodeInterpreterSessionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StopCodeInterpreterSessionInput, StopCodeInterpreterSessionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopCodeInterpreterSessionInput, StopCodeInterpreterSessionOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -6558,6 +6633,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopRuntimeSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopRuntimeSessionInput, StopRuntimeSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopRuntimeSessionInput, StopRuntimeSessionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StopRuntimeSessionInput, StopRuntimeSessionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopRuntimeSessionInput, StopRuntimeSessionOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -6635,6 +6711,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateABTestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateABTestInput, UpdateABTestOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateABTestInput, UpdateABTestOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateABTestInput, UpdateABTestOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateABTestInput, UpdateABTestOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -6710,6 +6787,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateAgentInsightOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateAgentInsightInput, UpdateAgentInsightOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateAgentInsightInput, UpdateAgentInsightOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateAgentInsightInput, UpdateAgentInsightOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateAgentInsightInput, UpdateAgentInsightOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))
@@ -6787,6 +6865,7 @@ extension BedrockAgentCoreClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateBrowserStreamOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateBrowserStreamInput, UpdateBrowserStreamOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateBrowserStreamInput, UpdateBrowserStreamOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateBrowserStreamInput, UpdateBrowserStreamOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock AgentCore"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateBrowserStreamInput, UpdateBrowserStreamOutput>(serviceID: serviceName, version: BedrockAgentCoreClient.version, config: config))

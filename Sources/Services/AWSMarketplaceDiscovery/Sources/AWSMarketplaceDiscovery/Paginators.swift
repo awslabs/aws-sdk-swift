@@ -43,6 +43,38 @@ extension PaginatorSequence where OperationStackInput == GetOfferTermsInput, Ope
     }
 }
 extension MarketplaceDiscoveryClient {
+    /// Paginate over `[GetPrincipalOfferTermsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[GetPrincipalOfferTermsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `GetPrincipalOfferTermsOutput`
+    public func getPrincipalOfferTermsPaginated(input: GetPrincipalOfferTermsInput) -> ClientRuntime.PaginatorSequence<GetPrincipalOfferTermsInput, GetPrincipalOfferTermsOutput> {
+        return ClientRuntime.PaginatorSequence<GetPrincipalOfferTermsInput, GetPrincipalOfferTermsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.getPrincipalOfferTerms(input:))
+    }
+}
+
+extension GetPrincipalOfferTermsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> GetPrincipalOfferTermsInput {
+        return GetPrincipalOfferTermsInput(
+            locale: self.locale,
+            maxResults: self.maxResults,
+            nextToken: token,
+            principalOfferId: self.principalOfferId
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == GetPrincipalOfferTermsInput, OperationStackOutput == GetPrincipalOfferTermsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `getPrincipalOfferTermsPaginated`
+    /// to access the nested member `[MarketplaceDiscoveryClientTypes.PrincipalOfferTerm]`
+    /// - Returns: `[MarketplaceDiscoveryClientTypes.PrincipalOfferTerm]`
+    public func terms() async throws -> [MarketplaceDiscoveryClientTypes.PrincipalOfferTerm] {
+        return try await self.asyncCompactMap { item in item.terms }
+    }
+}
+extension MarketplaceDiscoveryClient {
     /// Paginate over `[ListFulfillmentOptionsOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service

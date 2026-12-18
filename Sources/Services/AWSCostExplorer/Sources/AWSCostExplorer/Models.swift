@@ -1076,7 +1076,7 @@ extension CostExplorerClientTypes {
     ///
     ///
     ///
-    /// The following operations support product attributes: GetCostAndUsage, GetCostAndUsageWithResources, GetDimensionValues (in the COST_AND_USAGE context), GetTags, and GetCostCategories. Product attribute data is available for time periods that start on or after September 1, 2026. Requests for earlier time periods that use product attributes fail with a DataUnavailableException. The SERVICE filter rules for product attributes depend on the operation:
+    /// The following operations support product attributes: GetCostAndUsage, GetCostAndUsageWithResources, GetDimensionValues (in the COST_AND_USAGE context), GetTags, and GetCostCategories. Cost category rules also support product attributes. For more information, see [CostCategoryRule](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_CostCategoryRule.html). Product attribute data is available for time periods that start on or after September 1, 2026. Requests for earlier time periods that use product attributes fail with a DataUnavailableException. The SERVICE filter rules for product attributes depend on the operation:
     ///
     /// * GetCostAndUsage and GetCostAndUsageWithResources - Optional.
     ///
@@ -1466,7 +1466,7 @@ extension CostExplorerClientTypes {
 
     /// When you create or update a cost category, you can define the CostCategoryRule rule type as INHERITED_VALUE. This rule type adds the flexibility to define a rule that dynamically inherits the cost category value from the dimension value that's defined by CostCategoryInheritedValueDimension. For example, suppose that you want to dynamically group costs that are based on the value of a specific tag key. First, choose an inherited value rule type, and then choose the tag dimension and specify the tag key to use.
     public struct CostCategoryInheritedValueDimension: Swift.Sendable {
-        /// The key to extract cost category values.
+        /// The key to extract cost category values. When DimensionName is TAG, you must specify DimensionKey as the tag key. The tag key can be up to 128 characters. Don't specify DimensionKey when DimensionName is LINKED_ACCOUNT_NAME.
         public var dimensionKey: Swift.String?
         /// The name of the dimension that's used to group costs. If you specify LINKED_ACCOUNT_NAME, the cost category value is based on account name. If you specify TAG, the cost category value is based on the value of the specified tag key.
         public var dimensionName: CostExplorerClientTypes.CostCategoryInheritedValueDimensionName?
@@ -1602,7 +1602,7 @@ extension CostExplorerClientTypes {
         /// The parameter type.
         /// This member is required.
         public var type: CostExplorerClientTypes.CostCategorySplitChargeRuleParameterType?
-        /// The parameter values.
+        /// The parameter values. For ALLOCATION_PERCENTAGES, specify one percentage for each target, in the same order as Targets. The percentages must add up to 100.
         /// This member is required.
         public var values: [Swift.String]?
 
@@ -1620,10 +1620,10 @@ extension CostExplorerClientTypes {
 
     /// Use the split charge rule to split the cost of one cost category value across several other target values.
     public struct CostCategorySplitChargeRule: Swift.Sendable {
-        /// The method that's used to define how to split your source costs across your targets. Proportional - Allocates charges across your targets based on the proportional weighted cost of each target. Fixed - Allocates charges across your targets based on your defined allocation percentage. >Even - Allocates costs evenly across all targets.
+        /// The method that's used to define how to split your source costs across your targets. Proportional – Allocates charges across your targets based on the proportional weighted cost of each target. Fixed – Allocates charges across your targets based on your defined allocation percentage. Even – Allocates costs evenly across all targets.
         /// This member is required.
         public var method: CostExplorerClientTypes.CostCategorySplitChargeMethod?
-        /// The parameters for a split charge method. This is only required for the FIXED method.
+        /// The parameters for a split charge method. This is only required for the FIXED method. For the FIXED method, specify one ALLOCATION_PERCENTAGES parameter with one value for each target, in the same order as Targets. Each value must be a positive number, and the values must add up to 100. Use ALLOCATION_PERCENTAGES only with the FIXED method.
         public var parameters: [CostExplorerClientTypes.CostCategorySplitChargeRuleParameter]?
         /// The cost category value that you want to split. That value can't be used as a source or a target in other split charge rules. To indicate uncategorized costs, you can use an empty string as the source.
         /// This member is required.
@@ -1759,7 +1759,7 @@ public struct DeleteCostCategoryDefinitionInput: Swift.Sendable {
 public struct DeleteCostCategoryDefinitionOutput: Swift.Sendable {
     /// The unique identifier for your cost category.
     public var costCategoryArn: Swift.String?
-    /// The effective end date of the cost category as a result of deleting it. No costs after this date is categorized by the deleted cost category.
+    /// The effective end date of the cost category after you delete it. The deleted cost category doesn't categorize costs after this date.
     public var effectiveEnd: Swift.String?
 
     public init(
@@ -5266,9 +5266,9 @@ public struct ListCostAllocationTagsInput: Swift.Sendable {
     public var nextToken: Swift.String?
     /// The status of cost allocation tag keys that are returned for this request.
     public var status: CostExplorerClientTypes.CostAllocationTagStatus?
-    /// The list of cost allocation tag keys that are returned for this request.
+    /// The request returns only the cost allocation tag keys in this list. Each key must match exactly, including case and any prefix. List each key only once. Otherwise, the request fails with a ValidationException.
     public var tagKeys: [Swift.String]?
-    /// The type of CostAllocationTag object that are returned for this request. The AWSGenerated type tags are tags that Amazon Web Services defines and applies to support Amazon Web Services resources for cost allocation purposes. The UserDefined type tags are tags that you define, create, and apply to resources.
+    /// The request returns only CostAllocationTag objects of this type. The tag type depends on the key: AWSGenerated The key starts with aws:. Amazon Web Services defines and applies these tags to supported Amazon Web Services resources for cost allocation purposes. UserDefined The key doesn't start with aws:.
     public var type: CostExplorerClientTypes.CostAllocationTagType?
 
     public init(
@@ -5290,7 +5290,7 @@ extension CostExplorerClientTypes {
 
     /// The cost allocation tag structure. This includes detailed metadata for the CostAllocationTag object.
     public struct CostAllocationTag: Swift.Sendable {
-        /// The last date that the tag was either activated or deactivated.
+        /// The tag status last changed on this date. This field is empty if the tag status has never changed.
         public var lastUpdatedDate: Swift.String?
         /// The last month that the tag was used on an Amazon Web Services resource.
         public var lastUsedDate: Swift.String?
@@ -5300,7 +5300,7 @@ extension CostExplorerClientTypes {
         /// The key for the cost allocation tag.
         /// This member is required.
         public var tagKey: Swift.String?
-        /// The type of cost allocation tag. You can use AWSGenerated or UserDefined type tags. AWSGenerated type tags are tags that Amazon Web Services defines and applies to support Amazon Web Services resources for cost allocation purposes. UserDefined type tags are tags that you define, create, and apply to resources.
+        /// The tag type depends on the key: AWSGenerated The key starts with aws:. Amazon Web Services defines and applies these tags to supported Amazon Web Services resources for cost allocation purposes. UserDefined The key doesn't start with aws:.
         /// This member is required.
         public var type: CostExplorerClientTypes.CostAllocationTagType?
 
@@ -5338,7 +5338,7 @@ public struct ListCostAllocationTagsOutput: Swift.Sendable {
 public struct ListCostCategoryDefinitionsInput: Swift.Sendable {
     /// The date when the cost category was effective.
     public var effectiveOn: Swift.String?
-    /// The number of entries a paginated response contains.
+    /// The number of entries a paginated response contains. The default is 100. To get the next page of results, use NextToken.
     public var maxResults: Swift.Int?
     /// The token to retrieve the next set of results. Amazon Web Services provides the token when the response from a previous call has more results than the maximum page size.
     public var nextToken: Swift.String?
@@ -5360,7 +5360,7 @@ public struct ListCostCategoryDefinitionsInput: Swift.Sendable {
 
 extension CostExplorerClientTypes {
 
-    /// A reference to a cost category containing only enough information to identify the Cost Category. You can use this information to retrieve the full cost category information using DescribeCostCategory.
+    /// A reference to a cost category containing only enough information to identify the Cost Category. You can use this information to retrieve the full cost category information using DescribeCostCategoryDefinition.
     public struct CostCategoryReference: Swift.Sendable {
         /// The unique identifier for your cost category.
         public var costCategoryArn: Swift.String?
@@ -5423,7 +5423,7 @@ public struct ListCostCategoryDefinitionsOutput: Swift.Sendable {
 public struct ListCostCategoryResourceAssociationsInput: Swift.Sendable {
     /// The unique identifier for your cost category.
     public var costCategoryArn: Swift.String?
-    /// The number of entries a paginated response contains.
+    /// The number of entries a paginated response contains. The default is 100. To get the next page of results, use NextToken.
     public var maxResults: Swift.Int?
     /// The token to retrieve the next set of results. Amazon Web Services provides the token when the response from a previous call has more results than the maximum page size.
     public var nextToken: Swift.String?
@@ -5687,7 +5687,7 @@ public struct StartCommitmentPurchaseAnalysisOutput: Swift.Sendable {
     }
 }
 
-/// A request to backfill is already in progress. Once the previous request is complete, you can create another request.
+/// The error that's returned when a backfill request is already in progress or was made less than 24 hours ago. Wait until the current request finishes and 24 hours have passed since your last request, then try again.
 public struct BackfillLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
@@ -5711,7 +5711,7 @@ public struct BackfillLimitExceededException: ClientRuntime.ModeledError, AWSCli
 }
 
 public struct StartCostAllocationTagBackfillInput: Swift.Sendable {
-    /// The date you want the backfill to start from. The date can only be a first day of the month (a billing start date). Dates can't precede the previous twelve months, or in the future.
+    /// The date you want the backfill to start from. The date must be the first day of a month at 00:00:00 UTC, for example 2024-02-01T00:00:00Z. You can choose the current month or any of the previous 12 months. You can't choose a future month.
     /// This member is required.
     public var backfillFrom: Swift.String?
 
@@ -5888,7 +5888,7 @@ extension CostExplorerClientTypes {
         /// The status of a cost allocation tag.
         /// This member is required.
         public var status: CostExplorerClientTypes.CostAllocationTagStatus?
-        /// The key for the cost allocation tag.
+        /// The key identifies the cost allocation tag. Use the key exactly as ListCostAllocationTags returns it. Tag keys are case sensitive, and some tag types have a prefix in the key.
         /// This member is required.
         public var tagKey: Swift.String?
 
@@ -5977,7 +5977,7 @@ extension CostExplorerClientTypes {
     ///
     /// * Specify the Dimensions field to define a filter that acts on the [DimensionValues](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_DimensionValues.html).
     ///
-    /// * Specify the ProductAttributes field to define a filter that acts on the product attributes of supported services, such as Amazon Bedrock. Only GetCostAndUsage, GetCostAndUsageWithResources, GetDimensionValues (in the COST_AND_USAGE context), GetTags, and GetCostCategories support ProductAttributes. For the supported services, keys and SERVICE filter rules, see [ProductAttributeValues](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_ProductAttributeValues.html).
+    /// * Specify the ProductAttributes field to define a filter that acts on the product attributes of supported services, such as Amazon Bedrock. Only GetCostAndUsage, GetCostAndUsageWithResources, GetDimensionValues (in the COST_AND_USAGE context), GetTags, GetCostCategories, and CostCategoryRule support ProductAttributes. For the supported services, keys and SERVICE filter rules, see [ProductAttributeValues](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_ProductAttributeValues.html).
     ///
     ///
     ///
@@ -6029,7 +6029,7 @@ extension CostExplorerClientTypes {
         @Indirect public var not: CostExplorerClientTypes.Expression?
         /// Return results that match either Dimension object.
         public var or: [CostExplorerClientTypes.Expression]?
-        /// The filter that's based on ProductAttributeValues. Use it to filter the costs of supported services, such as Amazon Bedrock, by product attributes. The following operations support this filter: GetCostAndUsage, GetCostAndUsageWithResources, GetDimensionValues (in the COST_AND_USAGE context), GetTags, and GetCostCategories. For the supported services and keys, see [ProductAttributeValues](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_ProductAttributeValues.html).
+        /// The filter that's based on ProductAttributeValues. Use it to filter the costs of supported services, such as Amazon Bedrock, by product attributes. The following operations support this filter: GetCostAndUsage, GetCostAndUsageWithResources, GetDimensionValues (in the COST_AND_USAGE context), GetTags, and GetCostCategories. Cost category rules also support product attributes. For more information, see [CostCategoryRule](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_CostCategoryRule.html). For the supported services and keys, see [ProductAttributeValues](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_ProductAttributeValues.html).
         public var productAttributes: CostExplorerClientTypes.ProductAttributeValues?
         /// The specific Tag to use for Expression.
         public var tags: CostExplorerClientTypes.TagValues?
@@ -6190,7 +6190,7 @@ extension CostExplorerClientTypes {
         ///
         /// * Specify the Dimensions field to define a filter that acts on the [DimensionValues](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_DimensionValues.html).
         ///
-        /// * Specify the ProductAttributes field to define a filter that acts on the product attributes of supported services, such as Amazon Bedrock. Only GetCostAndUsage, GetCostAndUsageWithResources, GetDimensionValues (in the COST_AND_USAGE context), GetTags, and GetCostCategories support ProductAttributes. For the supported services, keys and SERVICE filter rules, see [ProductAttributeValues](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_ProductAttributeValues.html).
+        /// * Specify the ProductAttributes field to define a filter that acts on the product attributes of supported services, such as Amazon Bedrock. Only GetCostAndUsage, GetCostAndUsageWithResources, GetDimensionValues (in the COST_AND_USAGE context), GetTags, GetCostCategories, and CostCategoryRule support ProductAttributes. For the supported services, keys and SERVICE filter rules, see [ProductAttributeValues](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_ProductAttributeValues.html).
         ///
         ///
         ///
@@ -6251,11 +6251,11 @@ extension CostExplorerClientTypes {
     public struct CostCategoryRule: Swift.Sendable {
         /// The value the line item is categorized as if the line item contains the matched dimension.
         public var inheritedValue: CostExplorerClientTypes.CostCategoryInheritedValueDimension?
-        /// An [Expression](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_Expression.html) object used to categorize costs. This supports dimensions, tags, and nested expressions. Currently the only dimensions supported are LINKED_ACCOUNT, SERVICE_CODE, RECORD_TYPE, LINKED_ACCOUNT_NAME, REGION, and USAGE_TYPE. RECORD_TYPE is a dimension used for Cost Explorer APIs, and is also supported for cost category expressions. This dimension uses different terms, depending on whether you're using the console or API/JSON editor. For a detailed comparison, see [Term Comparisons](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-cost-categories.html#cost-categories-terms) in the Billing and Cost Management User Guide.
+        /// An [Expression](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_Expression.html) object used to categorize costs. This supports dimensions, tags, cost categories, product attributes, and nested expressions. You must specify Rule for REGULAR rules. Don't specify it for INHERITED_VALUE rules. The supported dimensions are LINKED_ACCOUNT, LINKED_ACCOUNT_NAME, SERVICE, SERVICE_CODE, RECORD_TYPE, REGION, USAGE_TYPE, and BILLING_ENTITY. SERVICE is the service name that Amazon Web Services Cost Explorer shows, such as EC2 - Other. SERVICE_CODE is the product code as shown in the Amazon Web Services Cost and Usage Report, such as AmazonEC2. They are separate dimensions. Tags, cost categories, product attributes, and the LINKED_ACCOUNT_NAME, SERVICE, and USAGE_TYPE dimensions support the CONTAINS, STARTS_WITH, and ENDS_WITH match options. Only tags support the ABSENT match option. For the product attribute keys and how product attribute conditions match, see [Product attributes](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-cost-categories.html#cost-categories-product-attributes) in the Billing and Cost Management User Guide. For more information about supported dimensions and operations, see [Supported dimensions](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-cost-categories.html#cost-categories-dimensions) and [Supported operations](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-cost-categories.html#cost-categories-ops) in the Billing and Cost Management User Guide. RECORD_TYPE is a dimension used for Cost Explorer APIs, and is also supported for cost category expressions. This dimension uses different terms, depending on whether you're using the console or API/JSON editor. For a detailed comparison, see [Term Comparisons](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-cost-categories.html#cost-categories-terms) in the Billing and Cost Management User Guide.
         public var rule: CostExplorerClientTypes.Expression?
         /// You can define the CostCategoryRule rule type as either REGULAR or INHERITED_VALUE. The INHERITED_VALUE rule type adds the flexibility to define a rule that dynamically inherits the cost category value. This value is from the dimension value that's defined by CostCategoryInheritedValueDimension. For example, suppose that you want to costs to be dynamically grouped based on the value of a specific tag key. First, choose an inherited value rule type, and then choose the tag dimension and specify the tag key to use.
         public var type: CostExplorerClientTypes.CostCategoryRuleType?
-        /// The default value for the cost category.
+        /// The cost category value that Amazon Web Services assigns to a cost when the cost matches the Rule expression. You must specify Value for REGULAR rules. Don't specify it for INHERITED_VALUE rules. These rules take their value from InheritedValue.
         public var value: Swift.String?
 
         public init(
@@ -6290,7 +6290,7 @@ extension CostExplorerClientTypes {
         ///
         /// * Specify the Dimensions field to define a filter that acts on the [DimensionValues](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_DimensionValues.html).
         ///
-        /// * Specify the ProductAttributes field to define a filter that acts on the product attributes of supported services, such as Amazon Bedrock. Only GetCostAndUsage, GetCostAndUsageWithResources, GetDimensionValues (in the COST_AND_USAGE context), GetTags, and GetCostCategories support ProductAttributes. For the supported services, keys and SERVICE filter rules, see [ProductAttributeValues](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_ProductAttributeValues.html).
+        /// * Specify the ProductAttributes field to define a filter that acts on the product attributes of supported services, such as Amazon Bedrock. Only GetCostAndUsage, GetCostAndUsageWithResources, GetDimensionValues (in the COST_AND_USAGE context), GetTags, GetCostCategories, and CostCategoryRule support ProductAttributes. For the supported services, keys and SERVICE filter rules, see [ProductAttributeValues](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_ProductAttributeValues.html).
         ///
         ///
         ///
@@ -6368,7 +6368,7 @@ public struct GetCostAndUsageComparisonsInput: Swift.Sendable {
     ///
     /// * Specify the Dimensions field to define a filter that acts on the [DimensionValues](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_DimensionValues.html).
     ///
-    /// * Specify the ProductAttributes field to define a filter that acts on the product attributes of supported services, such as Amazon Bedrock. Only GetCostAndUsage, GetCostAndUsageWithResources, GetDimensionValues (in the COST_AND_USAGE context), GetTags, and GetCostCategories support ProductAttributes. For the supported services, keys and SERVICE filter rules, see [ProductAttributeValues](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_ProductAttributeValues.html).
+    /// * Specify the ProductAttributes field to define a filter that acts on the product attributes of supported services, such as Amazon Bedrock. Only GetCostAndUsage, GetCostAndUsageWithResources, GetDimensionValues (in the COST_AND_USAGE context), GetTags, GetCostCategories, and CostCategoryRule support ProductAttributes. For the supported services, keys and SERVICE filter rules, see [ProductAttributeValues](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_ProductAttributeValues.html).
     ///
     ///
     ///
@@ -6543,7 +6543,7 @@ public struct GetCostCategoriesInput: Swift.Sendable {
     ///
     /// * Specify the Dimensions field to define a filter that acts on the [DimensionValues](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_DimensionValues.html).
     ///
-    /// * Specify the ProductAttributes field to define a filter that acts on the product attributes of supported services, such as Amazon Bedrock. Only GetCostAndUsage, GetCostAndUsageWithResources, GetDimensionValues (in the COST_AND_USAGE context), GetTags, and GetCostCategories support ProductAttributes. For the supported services, keys and SERVICE filter rules, see [ProductAttributeValues](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_ProductAttributeValues.html).
+    /// * Specify the ProductAttributes field to define a filter that acts on the product attributes of supported services, such as Amazon Bedrock. Only GetCostAndUsage, GetCostAndUsageWithResources, GetDimensionValues (in the COST_AND_USAGE context), GetTags, GetCostCategories, and CostCategoryRule support ProductAttributes. For the supported services, keys and SERVICE filter rules, see [ProductAttributeValues](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_ProductAttributeValues.html).
     ///
     ///
     ///
@@ -6666,7 +6666,7 @@ public struct GetCostComparisonDriversInput: Swift.Sendable {
     ///
     /// * Specify the Dimensions field to define a filter that acts on the [DimensionValues](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_DimensionValues.html).
     ///
-    /// * Specify the ProductAttributes field to define a filter that acts on the product attributes of supported services, such as Amazon Bedrock. Only GetCostAndUsage, GetCostAndUsageWithResources, GetDimensionValues (in the COST_AND_USAGE context), GetTags, and GetCostCategories support ProductAttributes. For the supported services, keys and SERVICE filter rules, see [ProductAttributeValues](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_ProductAttributeValues.html).
+    /// * Specify the ProductAttributes field to define a filter that acts on the product attributes of supported services, such as Amazon Bedrock. Only GetCostAndUsage, GetCostAndUsageWithResources, GetDimensionValues (in the COST_AND_USAGE context), GetTags, GetCostCategories, and CostCategoryRule support ProductAttributes. For the supported services, keys and SERVICE filter rules, see [ProductAttributeValues](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_ProductAttributeValues.html).
     ///
     ///
     ///
@@ -7120,7 +7120,7 @@ public struct GetReservationPurchaseRecommendationInput: Swift.Sendable {
     ///
     /// * Specify the Dimensions field to define a filter that acts on the [DimensionValues](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_DimensionValues.html).
     ///
-    /// * Specify the ProductAttributes field to define a filter that acts on the product attributes of supported services, such as Amazon Bedrock. Only GetCostAndUsage, GetCostAndUsageWithResources, GetDimensionValues (in the COST_AND_USAGE context), GetTags, and GetCostCategories support ProductAttributes. For the supported services, keys and SERVICE filter rules, see [ProductAttributeValues](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_ProductAttributeValues.html).
+    /// * Specify the ProductAttributes field to define a filter that acts on the product attributes of supported services, such as Amazon Bedrock. Only GetCostAndUsage, GetCostAndUsageWithResources, GetDimensionValues (in the COST_AND_USAGE context), GetTags, GetCostCategories, and CostCategoryRule support ProductAttributes. For the supported services, keys and SERVICE filter rules, see [ProductAttributeValues](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_ProductAttributeValues.html).
     ///
     ///
     ///
@@ -7321,7 +7321,7 @@ public struct GetRightsizingRecommendationInput: Swift.Sendable {
     ///
     /// * Specify the Dimensions field to define a filter that acts on the [DimensionValues](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_DimensionValues.html).
     ///
-    /// * Specify the ProductAttributes field to define a filter that acts on the product attributes of supported services, such as Amazon Bedrock. Only GetCostAndUsage, GetCostAndUsageWithResources, GetDimensionValues (in the COST_AND_USAGE context), GetTags, and GetCostCategories support ProductAttributes. For the supported services, keys and SERVICE filter rules, see [ProductAttributeValues](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_ProductAttributeValues.html).
+    /// * Specify the ProductAttributes field to define a filter that acts on the product attributes of supported services, such as Amazon Bedrock. Only GetCostAndUsage, GetCostAndUsageWithResources, GetDimensionValues (in the COST_AND_USAGE context), GetTags, GetCostCategories, and CostCategoryRule support ProductAttributes. For the supported services, keys and SERVICE filter rules, see [ProductAttributeValues](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_ProductAttributeValues.html).
     ///
     ///
     ///
@@ -7655,7 +7655,7 @@ public struct GetTagsInput: Swift.Sendable {
     ///
     /// * Specify the Dimensions field to define a filter that acts on the [DimensionValues](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_DimensionValues.html).
     ///
-    /// * Specify the ProductAttributes field to define a filter that acts on the product attributes of supported services, such as Amazon Bedrock. Only GetCostAndUsage, GetCostAndUsageWithResources, GetDimensionValues (in the COST_AND_USAGE context), GetTags, and GetCostCategories support ProductAttributes. For the supported services, keys and SERVICE filter rules, see [ProductAttributeValues](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_ProductAttributeValues.html).
+    /// * Specify the ProductAttributes field to define a filter that acts on the product attributes of supported services, such as Amazon Bedrock. Only GetCostAndUsage, GetCostAndUsageWithResources, GetDimensionValues (in the COST_AND_USAGE context), GetTags, GetCostCategories, and CostCategoryRule support ProductAttributes. For the supported services, keys and SERVICE filter rules, see [ProductAttributeValues](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_ProductAttributeValues.html).
     ///
     ///
     ///

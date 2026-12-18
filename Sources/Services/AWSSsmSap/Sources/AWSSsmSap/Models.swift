@@ -167,7 +167,8 @@ extension SsmSapClientTypes {
 
     /// An SAP application registered with AWS Systems Manager for SAP.
     public struct Application: Swift.Sendable {
-        /// The Amazon Resource Name (ARN) of the Application Registry.
+        /// The Amazon Resource Name (ARN) of the AWS Service Catalog AppRegistry application. This member is deprecated. Use Id or Arn instead.
+        @available(*, deprecated, message: "Use Id or Arn instead. API deprecated since 2026-12-09")
         public var appRegistryArn: Swift.String?
         /// The Amazon Resource Name (ARN) of the application.
         public var arn: Swift.String?
@@ -1559,7 +1560,8 @@ extension SsmSapClientTypes {
 }
 
 public struct GetApplicationInput: Swift.Sendable {
-    /// The Amazon Resource Name (ARN) of the application registry.
+    /// The Amazon Resource Name (ARN) of the AWS Service Catalog AppRegistry application. This member is deprecated. Use ApplicationId or ApplicationArn instead.
+    @available(*, deprecated, message: "Use ApplicationId or ApplicationArn instead. API deprecated since 2026-12-09")
     public var appRegistryArn: Swift.String?
     /// The Amazon Resource Name (ARN) of the application.
     public var applicationArn: Swift.String?

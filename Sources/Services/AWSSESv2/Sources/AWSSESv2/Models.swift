@@ -1557,6 +1557,26 @@ extension SESv2ClientTypes {
     }
 }
 
+extension SESv2ClientTypes {
+
+    /// An object that contains the contact list, and optionally the topic, that Amazon SES applies to emails that you send using a configuration set. It has the same members as the ListManagementOptions of a send request.
+    public struct ConfigurationSetListManagementOptions: Swift.Sendable {
+        /// The name of the contact list.
+        /// This member is required.
+        public var contactListName: Swift.String?
+        /// The name of the topic.
+        public var topicName: Swift.String?
+
+        public init(
+            contactListName: Swift.String? = nil,
+            topicName: Swift.String? = nil
+        ) {
+            self.contactListName = contactListName
+            self.topicName = topicName
+        }
+    }
+}
+
 /// If there is already an ongoing account details update under review.
 public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
@@ -1577,6 +1597,43 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
         message: Swift.String? = nil
     ) {
         self.properties.message = message
+    }
+}
+
+extension SESv2ClientTypes {
+
+    /// The default subscription status of a contact. It determines the subscription status of the contact for a topic whose SubscriptionManagement is ENABLED and for which the contact has no explicit preference. It also determines whether an email whose ListManagementOptions names the contact list and no topic reaches the contact.
+    ///
+    /// * INHERIT – The DefaultSubscriptionStatus of the topic applies, and an email that names no topic reaches the contact.
+    ///
+    /// * OPT_OUT – Only explicit opt-ins count. A topic for which the contact has no explicit preference is treated as OPT_OUT, an email that names no topic doesn't reach the contact, and TopicDefaultPreferences is empty.
+    ///
+    ///
+    /// UnsubscribeAll and explicit topic preferences apply with either value. For emails on a topic whose SubscriptionManagement is DISABLED, Amazon SES doesn't check this value. Sending an email never changes this value. The TopicFilter of ListContacts doesn't use this value. A contact that Amazon SES adds to a contact list from an email on a topic whose SubscriptionManagement is DISABLED has the value OPT_OUT. Amazon SES deletes that contact at its ContactExpiryTime, unless you set the value to INHERIT or the contact opts in to a topic.
+    public enum DefaultContactSubscriptionStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case inherit
+        case optOut
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DefaultContactSubscriptionStatus] {
+            return [
+                .inherit,
+                .optOut
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .inherit: return "INHERIT"
+            case .optOut: return "OPT_OUT"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
@@ -1634,29 +1691,556 @@ extension SESv2ClientTypes {
 
     /// A contact is the end-user who is receiving the email.
     public struct Contact: Swift.Sendable {
+        /// The attribute data attached to the contact. In a ListContacts response, this value contains only the attributes that the request names in AttributesToGet. Without AttributesToGet, ListContacts doesn't return attribute data, even if the request contains an AttributeFilter.
+        public var attributesData: Swift.String?
+        /// The time at or after which Amazon SES deletes the contact, unless the contact opts in to a topic or you set DefaultSubscriptionStatus to INHERIT. ListContacts can omit this value, so a missing value doesn't mean that Amazon SES keeps the contact. To check, call GetContact.
+        public var contactExpiryTime: Foundation.Date?
+        /// The default subscription status of the contact. ListContacts can omit this value. A missing value means that the value isn't known. It doesn't mean INHERIT.
+        public var defaultSubscriptionStatus: SESv2ClientTypes.DefaultContactSubscriptionStatus?
         /// The contact's email address.
         public var emailAddress: Swift.String?
         /// A timestamp noting the last time the contact's information was updated.
         public var lastUpdatedTimestamp: Foundation.Date?
-        /// The default topic preferences applied to the contact.
+        /// The default topic preferences applied to the contact. This list doesn't include topics whose SubscriptionManagement is DISABLED.
         public var topicDefaultPreferences: [SESv2ClientTypes.TopicPreference]?
-        /// The contact's preference for being opted-in to or opted-out of a topic.
+        /// The contact's preference for being opted-in to or opted-out of a topic. This list doesn't include topics whose SubscriptionManagement is DISABLED.
         public var topicPreferences: [SESv2ClientTypes.TopicPreference]?
         /// A boolean value status noting if the contact is unsubscribed from all contact list topics.
         public var unsubscribeAll: Swift.Bool
 
         public init(
+            attributesData: Swift.String? = nil,
+            contactExpiryTime: Foundation.Date? = nil,
+            defaultSubscriptionStatus: SESv2ClientTypes.DefaultContactSubscriptionStatus? = nil,
             emailAddress: Swift.String? = nil,
             lastUpdatedTimestamp: Foundation.Date? = nil,
             topicDefaultPreferences: [SESv2ClientTypes.TopicPreference]? = nil,
             topicPreferences: [SESv2ClientTypes.TopicPreference]? = nil,
             unsubscribeAll: Swift.Bool = false
         ) {
+            self.attributesData = attributesData
+            self.contactExpiryTime = contactExpiryTime
+            self.defaultSubscriptionStatus = defaultSubscriptionStatus
             self.emailAddress = emailAddress
             self.lastUpdatedTimestamp = lastUpdatedTimestamp
             self.topicDefaultPreferences = topicDefaultPreferences
             self.topicPreferences = topicPreferences
             self.unsubscribeAll = unsubscribeAll
+        }
+    }
+}
+
+extension SESv2ClientTypes.Contact: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "Contact(contactExpiryTime: \(Swift.String(describing: contactExpiryTime)), defaultSubscriptionStatus: \(Swift.String(describing: defaultSubscriptionStatus)), emailAddress: \(Swift.String(describing: emailAddress)), lastUpdatedTimestamp: \(Swift.String(describing: lastUpdatedTimestamp)), topicDefaultPreferences: \(Swift.String(describing: topicDefaultPreferences)), topicPreferences: \(Swift.String(describing: topicPreferences)), unsubscribeAll: \(Swift.String(describing: unsubscribeAll)), attributesData: \"CONTENT_REDACTED\")"}
+}
+
+extension SESv2ClientTypes {
+
+    /// The operator to apply to a boolean attribute: IS_TRUE or IS_FALSE.
+    public enum ContactAttributeBooleanOperator: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case isFalse
+        case isTrue
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ContactAttributeBooleanOperator] {
+            return [
+                .isFalse,
+                .isTrue
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .isFalse: return "IS_FALSE"
+            case .isTrue: return "IS_TRUE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SESv2ClientTypes {
+
+    /// An expression that tests the value of a boolean attribute.
+    public struct ContactAttributeBooleanExpression: Swift.Sendable {
+        /// The name of the attribute.
+        /// This member is required.
+        public var attributeName: Swift.String?
+        /// The operator to apply. IS_TRUE matches contacts whose attribute is true. IS_FALSE matches contacts that have the attribute and whose attribute is false.
+        /// This member is required.
+        public var `operator`: SESv2ClientTypes.ContactAttributeBooleanOperator?
+
+        public init(
+            attributeName: Swift.String? = nil,
+            `operator`: SESv2ClientTypes.ContactAttributeBooleanOperator? = nil
+        ) {
+            self.attributeName = attributeName
+            self.`operator` = `operator`
+        }
+    }
+}
+
+extension SESv2ClientTypes {
+
+    /// The operator to apply to a date attribute: BEFORE or AFTER.
+    public enum ContactAttributeDateOperator: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case after
+        case before
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ContactAttributeDateOperator] {
+            return [
+                .after,
+                .before
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .after: return "AFTER"
+            case .before: return "BEFORE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SESv2ClientTypes {
+
+    /// An expression that compares a date attribute with a timestamp.
+    public struct ContactAttributeDateExpression: Swift.Sendable {
+        /// The name of the attribute.
+        /// This member is required.
+        public var attributeName: Swift.String?
+        /// The operator to apply. BEFORE matches contacts whose attribute is before Value. AFTER matches contacts whose attribute is after Value.
+        /// This member is required.
+        public var `operator`: SESv2ClientTypes.ContactAttributeDateOperator?
+        /// The timestamp to compare the attribute with.
+        /// This member is required.
+        public var value: Foundation.Date?
+
+        public init(
+            attributeName: Swift.String? = nil,
+            `operator`: SESv2ClientTypes.ContactAttributeDateOperator? = nil,
+            value: Foundation.Date? = nil
+        ) {
+            self.attributeName = attributeName
+            self.`operator` = `operator`
+            self.value = value
+        }
+    }
+}
+
+extension SESv2ClientTypes.ContactAttributeDateExpression: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ContactAttributeDateExpression(operator: \(Swift.String(describing: `operator`)), attributeName: \(Swift.String(describing: attributeName)), value: \"CONTENT_REDACTED\")"}
+}
+
+extension SESv2ClientTypes {
+
+    /// The operator that tests whether a contact has an attribute: EXISTS or NOT_EXISTS.
+    public enum ContactAttributeExistenceOperator: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case exists
+        case notExists
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ContactAttributeExistenceOperator] {
+            return [
+                .exists,
+                .notExists
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .exists: return "EXISTS"
+            case .notExists: return "NOT_EXISTS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SESv2ClientTypes {
+
+    /// An expression that tests whether a contact has an attribute.
+    public struct ContactAttributeExistenceExpression: Swift.Sendable {
+        /// The name of the attribute.
+        /// This member is required.
+        public var attributeName: Swift.String?
+        /// The operator to apply. EXISTS matches contacts that have the attribute. NOT_EXISTS matches contacts that don't have the attribute.
+        /// This member is required.
+        public var `operator`: SESv2ClientTypes.ContactAttributeExistenceOperator?
+
+        public init(
+            attributeName: Swift.String? = nil,
+            `operator`: SESv2ClientTypes.ContactAttributeExistenceOperator? = nil
+        ) {
+            self.attributeName = attributeName
+            self.`operator` = `operator`
+        }
+    }
+}
+
+extension SESv2ClientTypes {
+
+    /// The operator to apply to a number attribute: EQUALS, NOT_EQUALS, GREATER_THAN, GREATER_THAN_OR_EQUAL, LESS_THAN, or LESS_THAN_OR_EQUAL.
+    public enum ContactAttributeNumberOperator: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case equals
+        case greaterThan
+        case greaterThanOrEqual
+        case lessThan
+        case lessThanOrEqual
+        case notEquals
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ContactAttributeNumberOperator] {
+            return [
+                .equals,
+                .greaterThan,
+                .greaterThanOrEqual,
+                .lessThan,
+                .lessThanOrEqual,
+                .notEquals
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .equals: return "EQUALS"
+            case .greaterThan: return "GREATER_THAN"
+            case .greaterThanOrEqual: return "GREATER_THAN_OR_EQUAL"
+            case .lessThan: return "LESS_THAN"
+            case .lessThanOrEqual: return "LESS_THAN_OR_EQUAL"
+            case .notEquals: return "NOT_EQUALS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SESv2ClientTypes {
+
+    /// An expression that compares a number attribute with one or more values. For the EQUALS and NOT_EQUALS operators, specify Values and not Value. For the other operators, specify Value and not Values. Amazon SES API v2 rejects any other combination with a BadRequestException.
+    public struct ContactAttributeNumberExpression: Swift.Sendable {
+        /// The name of the attribute.
+        /// This member is required.
+        public var attributeName: Swift.String?
+        /// The operator to apply. The following are the possible values:
+        ///
+        /// * EQUALS – The attribute equals at least one of the Values.
+        ///
+        /// * NOT_EQUALS – The contact has the attribute, and the attribute equals none of the Values.
+        ///
+        /// * GREATER_THAN, GREATER_THAN_OR_EQUAL, LESS_THAN, and LESS_THAN_OR_EQUAL – The attribute is greater than, greater than or equal to, less than, or less than or equal to Value, respectively.
+        /// This member is required.
+        public var `operator`: SESv2ClientTypes.ContactAttributeNumberOperator?
+        /// The value to compare the attribute with, for the GREATER_THAN, GREATER_THAN_OR_EQUAL, LESS_THAN, and LESS_THAN_OR_EQUAL operators.
+        public var value: Swift.Double?
+        /// The values to compare the attribute with, for the EQUALS and NOT_EQUALS operators. You can specify from 1 to 10 values.
+        public var values: [Swift.Double]?
+
+        public init(
+            attributeName: Swift.String? = nil,
+            `operator`: SESv2ClientTypes.ContactAttributeNumberOperator? = nil,
+            value: Swift.Double? = nil,
+            values: [Swift.Double]? = nil
+        ) {
+            self.attributeName = attributeName
+            self.`operator` = `operator`
+            self.value = value
+            self.values = values
+        }
+    }
+}
+
+extension SESv2ClientTypes.ContactAttributeNumberExpression: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ContactAttributeNumberExpression(operator: \(Swift.String(describing: `operator`)), attributeName: \(Swift.String(describing: attributeName)), value: \"CONTENT_REDACTED\", values: \"CONTENT_REDACTED\")"}
+}
+
+extension SESv2ClientTypes {
+
+    /// The operator to apply to a string attribute: EQUALS, NOT_EQUALS, CONTAINS, or NOT_CONTAINS.
+    public enum ContactAttributeStringOperator: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case contains
+        case equals
+        case notContains
+        case notEquals
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ContactAttributeStringOperator] {
+            return [
+                .contains,
+                .equals,
+                .notContains,
+                .notEquals
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .contains: return "CONTAINS"
+            case .equals: return "EQUALS"
+            case .notContains: return "NOT_CONTAINS"
+            case .notEquals: return "NOT_EQUALS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SESv2ClientTypes {
+
+    /// An expression that compares a string attribute with one or more values.
+    public struct ContactAttributeStringExpression: Swift.Sendable {
+        /// The name of the attribute.
+        /// This member is required.
+        public var attributeName: Swift.String?
+        /// The operator to apply. The following are the possible values:
+        ///
+        /// * EQUALS – The attribute equals at least one of the values.
+        ///
+        /// * NOT_EQUALS – The contact has the attribute, and the attribute equals none of the values.
+        ///
+        /// * CONTAINS – The attribute contains at least one of the values. Each value must have at least 3 characters, or Amazon SES API v2 rejects the request with a BadRequestException.
+        ///
+        /// * NOT_CONTAINS – The contact has the attribute, and the attribute contains none of the values.
+        /// This member is required.
+        public var `operator`: SESv2ClientTypes.ContactAttributeStringOperator?
+        /// The values to compare the attribute with. You can specify from 1 to 10 values, and each value can have from 1 to 256 characters.
+        /// This member is required.
+        public var values: [Swift.String]?
+
+        public init(
+            attributeName: Swift.String? = nil,
+            `operator`: SESv2ClientTypes.ContactAttributeStringOperator? = nil,
+            values: [Swift.String]? = nil
+        ) {
+            self.attributeName = attributeName
+            self.`operator` = `operator`
+            self.values = values
+        }
+    }
+}
+
+extension SESv2ClientTypes.ContactAttributeStringExpression: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ContactAttributeStringExpression(operator: \(Swift.String(describing: `operator`)), attributeName: \(Swift.String(describing: attributeName)), values: \"CONTENT_REDACTED\")"}
+}
+
+extension SESv2ClientTypes {
+
+    /// An expression on one contact attribute. This is a union type, so you specify exactly one of its members. Every Operator value except NOT_EXISTS matches only contacts that have the attribute. This includes NOT_EQUALS, NOT_CONTAINS, and IS_FALSE. To also match contacts that don't have the attribute, add an ExistenceExpression whose Operator is NOT_EXISTS to the same filter group, and set the LogicalOperator of the filter group to OR. Amazon SES API v2 rejects the request with a BadRequestException, and returns no contacts, if an expression names one of the following attributes:
+    ///
+    /// * An attribute that isn't in the contact attributes schema of the contact list. If the contact list has no schema, this applies to every attribute.
+    ///
+    /// * An attribute whose status is PENDING.
+    ///
+    /// * An attribute whose type in the schema doesn't match the type of the expression. An ExistenceExpression accepts an attribute of any type.
+    ///
+    ///
+    /// An attribute name that starts with ses: is an Amazon SES attribute, and the preceding schema rules don't apply to it. The name must be a supported Amazon SES attribute, the expression must match the type of that attribute unless it is an ExistenceExpression, and the attribute must support the Operator value. Otherwise, Amazon SES API v2 rejects the request with a BadRequestException.
+    public enum ContactAttributeExpression: Swift.Sendable {
+        /// An expression on an attribute of type STRING.
+        case stringexpression(SESv2ClientTypes.ContactAttributeStringExpression)
+        /// An expression on an attribute of type NUMBER.
+        case numberexpression(SESv2ClientTypes.ContactAttributeNumberExpression)
+        /// An expression on an attribute of type BOOLEAN.
+        case booleanexpression(SESv2ClientTypes.ContactAttributeBooleanExpression)
+        /// An expression on an attribute of type DATE.
+        case dateexpression(SESv2ClientTypes.ContactAttributeDateExpression)
+        /// An expression that tests whether a contact has an attribute, for an attribute of any type.
+        case existenceexpression(SESv2ClientTypes.ContactAttributeExistenceExpression)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension SESv2ClientTypes {
+
+    /// The operator that combines filter groups or expressions: AND or OR.
+    public enum ContactAttributeLogicalOperator: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case and
+        case or
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ContactAttributeLogicalOperator] {
+            return [
+                .and,
+                .or
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .and: return "AND"
+            case .or: return "OR"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SESv2ClientTypes {
+
+    /// A group of expressions on contact attributes.
+    public struct ContactAttributeFilterGroup: Swift.Sendable {
+        /// The expressions of the filter group. You can specify from 1 to 30 expressions. The filter can have at most 30 expressions across all of its filter groups.
+        /// This member is required.
+        public var expressions: [SESv2ClientTypes.ContactAttributeExpression]?
+        /// The operator that combines the expressions of the filter group. If the value is AND, a contact must match every expression. If the value is OR, a contact must match at least one expression.
+        /// This member is required.
+        public var logicalOperator: SESv2ClientTypes.ContactAttributeLogicalOperator?
+
+        public init(
+            expressions: [SESv2ClientTypes.ContactAttributeExpression]? = nil,
+            logicalOperator: SESv2ClientTypes.ContactAttributeLogicalOperator? = nil
+        ) {
+            self.expressions = expressions
+            self.logicalOperator = logicalOperator
+        }
+    }
+}
+
+extension SESv2ClientTypes {
+
+    /// A filter that selects contacts by the values of their contact attributes. The filter contains from 1 to 5 filter groups, and each filter group contains from 1 to 30 expressions. If the filter contains more than 30 expressions in total across all of its filter groups, or more than 30 CONTAINS values in total, Amazon SES API v2 rejects the request with a BadRequestException.
+    public struct ContactAttributeFilter: Swift.Sendable {
+        /// The filter groups of the filter. You can specify from 1 to 5 filter groups.
+        /// This member is required.
+        public var filterGroups: [SESv2ClientTypes.ContactAttributeFilterGroup]?
+        /// The operator that combines the filter groups. If the value is AND, a contact must match every filter group. If the value is OR, a contact must match at least one filter group.
+        /// This member is required.
+        public var logicalOperator: SESv2ClientTypes.ContactAttributeLogicalOperator?
+
+        public init(
+            filterGroups: [SESv2ClientTypes.ContactAttributeFilterGroup]? = nil,
+            logicalOperator: SESv2ClientTypes.ContactAttributeLogicalOperator? = nil
+        ) {
+            self.filterGroups = filterGroups
+            self.logicalOperator = logicalOperator
+        }
+    }
+}
+
+extension SESv2ClientTypes {
+
+    /// The type of a contact attribute: STRING, NUMBER, BOOLEAN, or DATE.
+    public enum ContactAttributeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case boolean
+        case date
+        case number
+        case string
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ContactAttributeType] {
+            return [
+                .boolean,
+                .date,
+                .number,
+                .string
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .boolean: return "BOOLEAN"
+            case .date: return "DATE"
+            case .number: return "NUMBER"
+            case .string: return "STRING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SESv2ClientTypes {
+
+    /// The status of an attribute in the contact attributes schema of a contact list: PENDING or ACTIVE.
+    public enum ContactAttributesSchemaStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case pending
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ContactAttributesSchemaStatus] {
+            return [
+                .active,
+                .pending
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .pending: return "PENDING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SESv2ClientTypes {
+
+    /// The details of an attribute in the contact attributes schema of a contact list.
+    public struct ContactAttributesSchemaDetail: Swift.Sendable {
+        /// The status of the attribute. The following are the possible values:
+        ///
+        /// * PENDING – Amazon SES API v2 is indexing the existing contacts of the contact list for this attribute. You can't filter contacts by the attribute yet.
+        ///
+        /// * ACTIVE – You can filter contacts by the attribute.
+        /// This member is required.
+        public var status: SESv2ClientTypes.ContactAttributesSchemaStatus?
+        /// The type of the attribute: STRING, NUMBER, BOOLEAN, or DATE.
+        /// This member is required.
+        public var type: SESv2ClientTypes.ContactAttributeType?
+
+        public init(
+            status: SESv2ClientTypes.ContactAttributesSchemaStatus? = nil,
+            type: SESv2ClientTypes.ContactAttributeType? = nil
+        ) {
+            self.status = status
+            self.type = type
         }
     }
 }
@@ -1711,6 +2295,65 @@ extension SESv2ClientTypes {
 
 extension SESv2ClientTypes {
 
+    /// The lowest email address validation confidence for which Amazon SES imports a contact:
+    ///
+    /// * MEDIUM – Imports contacts whose addresses have medium or high delivery likelihood.
+    ///
+    /// * HIGH – Imports only contacts whose addresses have high delivery likelihood.
+    ///
+    /// * MANAGED – Amazon SES manages the threshold. Amazon SES imports contacts whose addresses have medium or high delivery likelihood, the same as MEDIUM.
+    public enum EmailAddressValidationConfidenceVerdictThreshold: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case high
+        case managed
+        case medium
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [EmailAddressValidationConfidenceVerdictThreshold] {
+            return [
+                .high,
+                .managed,
+                .medium
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .high: return "HIGH"
+            case .managed: return "MANAGED"
+            case .medium: return "MEDIUM"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SESv2ClientTypes {
+
+    /// An object that defines the email address validation options for a contact list import job. When validation is enabled, Amazon SES doesn't import a contact whose email address is on the account-level suppression list, or whose email address validation confidence is below ConfidenceVerdictThreshold. Each contact that isn't imported is counted in FailedRecordsCount and listed, with the reason, in the failed records file of the import job. To create an import job with validation enabled, you need permission for ses:GetEmailAddressInsights and ses:GetSuppressedDestination, in addition to ses:CreateImportJob.
+    public struct EmailAddressValidation: Swift.Sendable {
+        /// The lowest email address validation confidence for which Amazon SES imports a contact. If you don't specify a value, Amazon SES uses MANAGED.
+        public var confidenceVerdictThreshold: SESv2ClientTypes.EmailAddressValidationConfidenceVerdictThreshold?
+        /// Specifies whether Amazon SES validates the email addresses of the import job. If the value is ENABLED, Amazon SES validates each email address before it imports the contact. If the value is DISABLED, Amazon SES imports the contacts without validation and ignores ConfidenceVerdictThreshold.
+        /// This member is required.
+        public var status: SESv2ClientTypes.FeatureStatus?
+
+        public init(
+            confidenceVerdictThreshold: SESv2ClientTypes.EmailAddressValidationConfidenceVerdictThreshold? = nil,
+            status: SESv2ClientTypes.FeatureStatus? = nil
+        ) {
+            self.confidenceVerdictThreshold = confidenceVerdictThreshold
+            self.status = status
+        }
+    }
+}
+
+extension SESv2ClientTypes {
+
     /// An object that contains details about the action of a contact list.
     public struct ContactListDestination: Swift.Sendable {
         /// >The type of action to perform on the addresses. The following are the possible values:
@@ -1723,14 +2366,39 @@ extension SESv2ClientTypes {
         /// The name of the contact list.
         /// This member is required.
         public var contactListName: Swift.String?
+        /// The email address validation options for the import job. Use these options to import only the contacts whose email addresses meet a confidence threshold. You can specify these options only when ContactListImportAction is PUT. Otherwise, Amazon SES API v2 rejects the request with a BadRequestException.
+        public var emailAddressValidation: SESv2ClientTypes.EmailAddressValidation?
 
         public init(
             contactListImportAction: SESv2ClientTypes.ContactListImportAction? = nil,
-            contactListName: Swift.String? = nil
+            contactListName: Swift.String? = nil,
+            emailAddressValidation: SESv2ClientTypes.EmailAddressValidation? = nil
         ) {
             self.contactListImportAction = contactListImportAction
             self.contactListName = contactListName
+            self.emailAddressValidation = emailAddressValidation
         }
+    }
+}
+
+extension SESv2ClientTypes {
+
+    /// Specifies that Amazon SES applies no contact list or topic to emails that you send using a configuration set.
+    public struct NoContactListOptions: Swift.Sendable {
+
+        public init() { }
+    }
+}
+
+extension SESv2ClientTypes {
+
+    /// Specifies the contact list, and optionally the topic, that Amazon SES applies to emails that you send using a configuration set. This is a union type, so you specify exactly one of its members. For each email that you send, the SubscriptionManagement setting of the topic determines whether Amazon SES manages subscriptions for the email. While a configuration set uses a contact list, a DeleteContactList request for that list fails with a BadRequestException. While a configuration set uses a topic, an UpdateContactList request that removes that topic fails with a BadRequestException. To release the list, set each configuration set that uses it to NoContactListOptions, or delete the configuration set. To release the topic, set each configuration set that uses it to NoContactListOptions or to a different topic, or delete the configuration set.
+    public enum ContactListOptions: Swift.Sendable {
+        /// Specifies that Amazon SES applies no contact list or topic to emails that you send using the configuration set.
+        case nocontactlistoptions(SESv2ClientTypes.NoContactListOptions)
+        /// The contact list, and optionally the topic, to apply to emails that you send using the configuration set.
+        case listmanagementoptions(SESv2ClientTypes.ConfigurationSetListManagementOptions)
+        case sdkUnknown(Swift.String)
     }
 }
 
@@ -1822,7 +2490,7 @@ extension SESv2ClientTypes {
 
 extension SESv2ClientTypes {
 
-    /// Used to associate a configuration set with a dedicated IP pool.
+    /// The delivery options that apply to email that you send with a configuration set. They include the dedicated IP pool, the TLS policy, the maximum delivery time, and the shared pool delivery mode.
     public struct DeliveryOptions: Swift.Sendable {
         /// The maximum amount of time, in seconds, that Amazon SES API v2 will attempt delivery of email. If specified, the value must greater than or equal to 300 seconds (5 minutes) and less than or equal to 50400 seconds (840 minutes).
         public var maxDeliverySeconds: Swift.Int?
@@ -2343,6 +3011,8 @@ public struct CreateConfigurationSetInput: Swift.Sendable {
     /// The name of the configuration set. The name can contain up to 64 alphanumeric characters, including letters, numbers, hyphens (-) and underscores (_) only.
     /// This member is required.
     public var configurationSetName: Swift.String?
+    /// An object that contains the contact list, and optionally the topic, that Amazon SES applies to emails that you send using the configuration set. If the contact list or the topic that you specify doesn't exist, the request fails with a NotFoundException. When you specify a contact list, Amazon SES API v2 authorizes the request against both the configuration set and the contact list. Your IAM policy must allow ses:CreateConfigurationSet on the contact list's ARN as well as on the configuration set's ARN. Otherwise, the request fails with an AccessDeniedException.
+    public var contactListOptions: SESv2ClientTypes.ContactListOptions?
     /// An object that defines the dedicated IP pool that is used to send emails that you send using the configuration set.
     public var deliveryOptions: SESv2ClientTypes.DeliveryOptions?
     /// The message security options to apply to the configuration set, such as the signing scheme used for messages that you send with the configuration set.
@@ -2363,6 +3033,7 @@ public struct CreateConfigurationSetInput: Swift.Sendable {
     public init(
         archivingOptions: SESv2ClientTypes.ArchivingOptions? = nil,
         configurationSetName: Swift.String? = nil,
+        contactListOptions: SESv2ClientTypes.ContactListOptions? = nil,
         deliveryOptions: SESv2ClientTypes.DeliveryOptions? = nil,
         messageSecurityOptions: SESv2ClientTypes.MessageSecurityOptions? = nil,
         reputationOptions: SESv2ClientTypes.ReputationOptions? = nil,
@@ -2374,6 +3045,7 @@ public struct CreateConfigurationSetInput: Swift.Sendable {
     ) {
         self.archivingOptions = archivingOptions
         self.configurationSetName = configurationSetName
+        self.contactListOptions = contactListOptions
         self.deliveryOptions = deliveryOptions
         self.messageSecurityOptions = messageSecurityOptions
         self.reputationOptions = reputationOptions
@@ -2582,11 +3254,24 @@ public struct CreateConfigurationSetEventDestinationOutput: Swift.Sendable {
 }
 
 public struct CreateContactInput: Swift.Sendable {
-    /// The attribute data attached to a contact.
+    /// The attribute data attached to a contact. The value can have a maximum of 1,000 characters. If the contact list has a non-empty contact attributes schema, Amazon SES API v2 rejects the request with a BadRequestException and doesn't create the contact in any of the following cases:
+    ///
+    /// * The attribute data isn't a single JSON object. Amazon SES API v2 rejects duplicate keys.
+    ///
+    /// * The attribute data has a key, at any nesting level, that isn't in the schema.
+    ///
+    /// * A schema attribute's value isn't of its declared type. Attribute values can't be arrays. To store several values, use separate attributes.
+    ///
+    /// * A nested schema attribute is sent as one dotted key, such as {"address.city": "Seattle"} instead of {"address": {"city": "Seattle"}}.
+    ///
+    ///
+    /// Schema attributes are optional, and a null value counts as an absent attribute.
     public var attributesData: Swift.String?
     /// The name of the contact list to which the contact should be added.
     /// This member is required.
     public var contactListName: Swift.String?
+    /// The default subscription status of the contact. If you don't specify a value, the contact uses INHERIT.
+    public var defaultSubscriptionStatus: SESv2ClientTypes.DefaultContactSubscriptionStatus?
     /// The contact's email address.
     /// This member is required.
     public var emailAddress: Swift.String?
@@ -2598,16 +3283,23 @@ public struct CreateContactInput: Swift.Sendable {
     public init(
         attributesData: Swift.String? = nil,
         contactListName: Swift.String? = nil,
+        defaultSubscriptionStatus: SESv2ClientTypes.DefaultContactSubscriptionStatus? = nil,
         emailAddress: Swift.String? = nil,
         topicPreferences: [SESv2ClientTypes.TopicPreference]? = nil,
         unsubscribeAll: Swift.Bool? = false
     ) {
         self.attributesData = attributesData
         self.contactListName = contactListName
+        self.defaultSubscriptionStatus = defaultSubscriptionStatus
         self.emailAddress = emailAddress
         self.topicPreferences = topicPreferences
         self.unsubscribeAll = unsubscribeAll
     }
+}
+
+extension CreateContactInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateContactInput(contactListName: \(Swift.String(describing: contactListName)), defaultSubscriptionStatus: \(Swift.String(describing: defaultSubscriptionStatus)), emailAddress: \(Swift.String(describing: emailAddress)), topicPreferences: \(Swift.String(describing: topicPreferences)), unsubscribeAll: \(Swift.String(describing: unsubscribeAll)), attributesData: \"CONTENT_REDACTED\")"}
 }
 
 public struct CreateContactOutput: Swift.Sendable {
@@ -2627,6 +3319,8 @@ extension SESv2ClientTypes {
         /// The name of the topic the contact will see.
         /// This member is required.
         public var displayName: Swift.String?
+        /// Specifies whether Amazon SES manages subscriptions for the topic. If the value is DISABLED, Amazon SES doesn't add an unsubscribe link or unsubscribe headers for the topic to your emails, and doesn't check subscriptions to the topic before it sends. If you don't specify a value, the topic uses ENABLED. You set this value when you create the topic. An UpdateContactList request that specifies a different value for an existing topic fails. If you don't specify a value, or you specify the stored value, the stored value doesn't change. A topic whose value is DISABLED isn't in TopicDefaultPreferences, and isn't in the TopicPreferences of a GetContact or ListContacts response, even when the contact has an explicit preference for it. Amazon SES still stores that preference.
+        public var subscriptionManagement: SESv2ClientTypes.FeatureStatus?
         /// The name of the topic.
         /// This member is required.
         public var topicName: Swift.String?
@@ -2635,17 +3329,21 @@ extension SESv2ClientTypes {
             defaultSubscriptionStatus: SESv2ClientTypes.SubscriptionStatus? = nil,
             description: Swift.String? = nil,
             displayName: Swift.String? = nil,
+            subscriptionManagement: SESv2ClientTypes.FeatureStatus? = nil,
             topicName: Swift.String? = nil
         ) {
             self.defaultSubscriptionStatus = defaultSubscriptionStatus
             self.description = description
             self.displayName = displayName
+            self.subscriptionManagement = subscriptionManagement
             self.topicName = topicName
         }
     }
 }
 
 public struct CreateContactListInput: Swift.Sendable {
+    /// The contact attributes schema of the contact list. The schema maps each attribute name to its type. If you don't specify a schema, or you specify an empty map, the contact list has no schema. Each attribute that you declare is ACTIVE as soon as the contact list is created. The schema can have a maximum of 20 attributes. An attribute name can have from 1 to 64 characters. It can't contain spaces or other separator characters, control or format characters, private-use or unassigned characters, or a dollar sign ($). It can't start with ses:. An attribute can't be named *, because ListContacts reserves that name in AttributesToGet. Each type must be STRING, NUMBER, BOOLEAN, or DATE. Amazon SES API v2 rejects a schema that doesn't meet these requirements with a BadRequestException. In an attribute name, a period (.) separates nesting levels. For example, address.city names the city value inside address, written as {"address": {"city": ...}}. A name can have at most 5 levels, a level can't be empty or contain [, ], or \, and a level can't have whitespace at its start or end. In a schema, a name can't also be the parent of another name, such as address together with address.city.
+    public var attributesSchema: [Swift.String: SESv2ClientTypes.ContactAttributeType]?
     /// The name of the contact list.
     /// This member is required.
     public var contactListName: Swift.String?
@@ -2657,11 +3355,13 @@ public struct CreateContactListInput: Swift.Sendable {
     public var topics: [SESv2ClientTypes.Topic]?
 
     public init(
+        attributesSchema: [Swift.String: SESv2ClientTypes.ContactAttributeType]? = nil,
         contactListName: Swift.String? = nil,
         description: Swift.String? = nil,
         tags: [SESv2ClientTypes.Tag]? = nil,
         topics: [SESv2ClientTypes.Topic]? = nil
     ) {
+        self.attributesSchema = attributesSchema
         self.contactListName = contactListName
         self.description = description
         self.tags = tags
@@ -3015,6 +3715,310 @@ public struct CreateDeliverabilityTestReportOutput: Swift.Sendable {
         self.deliverabilityTestStatus = deliverabilityTestStatus
         self.reportId = reportId
     }
+}
+
+/// The DNS provider of the domain doesn't support automatic setup. This can happen because Amazon SES couldn't identify a provider that offers automatic setup for the domain, or the provider it found isn't one Amazon SES supports.
+public struct DnsSetupNotSupportedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "DnsSetupNotSupportedException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+extension SESv2ClientTypes {
+
+    /// Requests a BIMI record for the identity, that Amazon SES recommends at default._bimi below the domain identity.
+    public struct DnsSetupBimi: Swift.Sendable {
+        /// The HTTPS URL of the Verified Mark Certificate (VMC) to reference in the BIMI record. This value is optional.
+        public var certificateUrl: Swift.String?
+        /// The HTTPS URL of the brand logo to reference in the BIMI record. This value is required when you request a BIMI record.
+        /// This member is required.
+        public var logoUrl: Swift.String?
+
+        public init(
+            certificateUrl: Swift.String? = nil,
+            logoUrl: Swift.String? = nil
+        ) {
+            self.certificateUrl = certificateUrl
+            self.logoUrl = logoUrl
+        }
+    }
+}
+
+extension SESv2ClientTypes {
+
+    /// Requests the Easy DKIM CNAME records for the identity. To request these records, include this empty structure in the request.
+    public struct DnsSetupDkim: Swift.Sendable {
+
+        public init() { }
+    }
+}
+
+extension SESv2ClientTypes {
+
+    /// Requests a DMARC record for the identity. To request this record, include this empty structure in the request.
+    public struct DnsSetupDmarc: Swift.Sendable {
+
+        public init() { }
+    }
+}
+
+extension SESv2ClientTypes {
+
+    /// Requests the MX and SPF records for the identity's custom MAIL FROM domain. To request these records, include this empty structure in the request.
+    public struct DnsSetupMailFrom: Swift.Sendable {
+
+        public init() { }
+    }
+}
+
+extension SESv2ClientTypes {
+
+    /// Requests the open and click tracking CNAME record for the identity. Amazon SES recommends this record at SubdomainPrefix below the domain identity.
+    public struct DnsSetupTracking: Swift.Sendable {
+        /// The subdomain where the open and click tracking record is published, below the domain identity.
+        /// This member is required.
+        public var subdomainPrefix: Swift.String?
+
+        public init(
+            subdomainPrefix: Swift.String? = nil
+        ) {
+            self.subdomainPrefix = subdomainPrefix
+        }
+    }
+}
+
+/// A request to create a DNS setup URL for a domain identity. Supply one block for each Domain Name System (DNS) record set that you want to request. You must supply at least one of Dkim, MailFrom, Dmarc, Tracking, or Bimi. If you don't, the request returns a BadRequestException. Every record uses a name at or below the domain identity.
+public struct CreateDnsSetupUrlInput: Swift.Sendable {
+    /// Include this block to request a Brand Indicators for Message Identification (BIMI) record for the identity, at default._bimi below the domain identity. Amazon SES leaves this record out when a BIMI record already exists there, or is inherited from the identity's organizational domain.
+    public var bimi: SESv2ClientTypes.DnsSetupBimi?
+    /// Include this block to request the Easy DKIM CNAME records for the identity.
+    public var dkim: SESv2ClientTypes.DnsSetupDkim?
+    /// Include this block to request a Domain-based Message Authentication, Reporting, and Conformance (DMARC) record for the identity. Amazon SES leaves this record out when a DMARC record already exists at the identity, or at a parent domain whose DMARC policy a receiver would apply.
+    public var dmarc: SESv2ClientTypes.DnsSetupDmarc?
+    /// The domain identity that the DNS records apply to. This must be a domain identity in your account.
+    /// This member is required.
+    public var emailIdentity: Swift.String?
+    /// Include this block to request the MX and Sender Policy Framework (SPF) records for the identity's custom MAIL FROM domain.
+    public var mailFrom: SESv2ClientTypes.DnsSetupMailFrom?
+    /// Include this block to request the open and click tracking CNAME record for the identity, at the subdomain that you specify.
+    public var tracking: SESv2ClientTypes.DnsSetupTracking?
+
+    public init(
+        bimi: SESv2ClientTypes.DnsSetupBimi? = nil,
+        dkim: SESv2ClientTypes.DnsSetupDkim? = nil,
+        dmarc: SESv2ClientTypes.DnsSetupDmarc? = nil,
+        emailIdentity: Swift.String? = nil,
+        mailFrom: SESv2ClientTypes.DnsSetupMailFrom? = nil,
+        tracking: SESv2ClientTypes.DnsSetupTracking? = nil
+    ) {
+        self.bimi = bimi
+        self.dkim = dkim
+        self.dmarc = dmarc
+        self.emailIdentity = emailIdentity
+        self.mailFrom = mailFrom
+        self.tracking = tracking
+    }
+}
+
+extension SESv2ClientTypes {
+
+    /// Specifies whether the records for a requested set are included in the URL. The value can be one of the following:
+    ///
+    /// * INCLUDED – The records for this set are included in the URL.
+    ///
+    /// * SKIPPED – The records for this set aren't included in the URL. The Reason field explains why.
+    public enum DnsSetupRecordsOutcome: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case included
+        case skipped
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DnsSetupRecordsOutcome] {
+            return [
+                .included,
+                .skipped
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .included: return "INCLUDED"
+            case .skipped: return "SKIPPED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SESv2ClientTypes {
+
+    /// The reason a requested record set was skipped. The value can be one of the following:
+    ///
+    /// * EXISTING_RECORD – The name already holds a record, which Amazon SES keeps.
+    ///
+    /// * CONFLICT – Amazon SES can't include this record set. Check the conditions documented for the requested record set. Correct the conflicting configuration or resolve the DNS lookup problem, then try again.
+    ///
+    /// * NOT_CONFIGURED – The identity has nothing to publish for this set, for example when it has no custom MAIL FROM domain.
+    ///
+    /// * EXTERNAL_KEY – The identity doesn't use Easy DKIM for signing, and you manage its DKIM records yourself.
+    public enum DnsSetupSkipReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case conflict
+        case existingRecord
+        case externalKey
+        case notConfigured
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DnsSetupSkipReason] {
+            return [
+                .conflict,
+                .existingRecord,
+                .externalKey,
+                .notConfigured
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .conflict: return "CONFLICT"
+            case .existingRecord: return "EXISTING_RECORD"
+            case .externalKey: return "EXTERNAL_KEY"
+            case .notConfigured: return "NOT_CONFIGURED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SESv2ClientTypes {
+
+    /// The outcome for a single requested record set. The Reason field is present only when Outcome is SKIPPED.
+    public struct DnsSetupRecordsResult: Swift.Sendable {
+        /// Specifies whether the records for this set are included in the URL.
+        /// This member is required.
+        public var outcome: SESv2ClientTypes.DnsSetupRecordsOutcome?
+        /// The reason the record set was skipped. This field is present only when Outcome is SKIPPED.
+        public var reason: SESv2ClientTypes.DnsSetupSkipReason?
+
+        public init(
+            outcome: SESv2ClientTypes.DnsSetupRecordsOutcome? = nil,
+            reason: SESv2ClientTypes.DnsSetupSkipReason? = nil
+        ) {
+            self.outcome = outcome
+            self.reason = reason
+        }
+    }
+}
+
+extension SESv2ClientTypes {
+
+    /// The outcome for each requested record set. There is one entry for each block supplied in the request.
+    public struct DnsSetupRecords: Swift.Sendable {
+        /// The outcome for the BIMI record set. This entry is present only when you request BIMI. The value can be one of the following:
+        ///
+        /// * INCLUDED – No BIMI record exists at default._bimi below the identity or inherited from its organizational domain.
+        ///
+        /// * SKIPPED with the reason EXISTING_RECORD – A BIMI record already exists there.
+        ///
+        /// * SKIPPED with the reason CONFLICT – Amazon SES can't resolve the DNS name.
+        public var bimi: SESv2ClientTypes.DnsSetupRecordsResult?
+        /// The outcome for the Easy DKIM record set. This entry is present only when you request DKIM. The value can be one of the following:
+        ///
+        /// * INCLUDED – The identity uses Easy DKIM.
+        ///
+        /// * SKIPPED with the reason EXTERNAL_KEY – The identity doesn't use Easy DKIM for signing.
+        ///
+        /// * SKIPPED with the reason NOT_CONFIGURED – The identity has no DKIM configured.
+        public var dkim: SESv2ClientTypes.DnsSetupRecordsResult?
+        /// The outcome for the DMARC record set. This entry is present only when you request DMARC. The value can be one of the following:
+        ///
+        /// * INCLUDED – No DMARC record exists at the identity, or at a parent domain whose DMARC policy a receiver would apply.
+        ///
+        /// * SKIPPED with the reason EXISTING_RECORD – A DMARC record already exists there.
+        ///
+        /// * SKIPPED with the reason CONFLICT – Amazon SES can't resolve the DNS name.
+        public var dmarc: SESv2ClientTypes.DnsSetupRecordsResult?
+        /// The outcome for the custom MAIL FROM record set. This entry is present only when you request MAIL FROM. The value can be one of the following:
+        ///
+        /// * INCLUDED – The identity has a custom MAIL FROM domain below the identity.
+        ///
+        /// * SKIPPED with the reason NOT_CONFIGURED – The identity has no custom MAIL FROM domain.
+        ///
+        /// * SKIPPED with the reason CONFLICT – The custom MAIL FROM domain isn't below the identity.
+        public var mailFrom: SESv2ClientTypes.DnsSetupRecordsResult?
+        /// The outcome for the open and click tracking record set. This entry is present only when you request tracking. The value can be one of the following:
+        ///
+        /// * INCLUDED – The tracking subdomain holds no record.
+        ///
+        /// * SKIPPED with the reason EXISTING_RECORD – The tracking subdomain already holds a record.
+        ///
+        /// * SKIPPED with the reason CONFLICT – The tracking subdomain is the same as the custom MAIL FROM domain, or Amazon SES can't resolve the DNS name.
+        public var tracking: SESv2ClientTypes.DnsSetupRecordsResult?
+
+        public init(
+            bimi: SESv2ClientTypes.DnsSetupRecordsResult? = nil,
+            dkim: SESv2ClientTypes.DnsSetupRecordsResult? = nil,
+            dmarc: SESv2ClientTypes.DnsSetupRecordsResult? = nil,
+            mailFrom: SESv2ClientTypes.DnsSetupRecordsResult? = nil,
+            tracking: SESv2ClientTypes.DnsSetupRecordsResult? = nil
+        ) {
+            self.bimi = bimi
+            self.dkim = dkim
+            self.dmarc = dmarc
+            self.mailFrom = mailFrom
+            self.tracking = tracking
+        }
+    }
+}
+
+/// The result of a CreateDnsSetupUrl request. The SetupRecords field reports the outcome for each requested record set. The SetupUrl field is present only when at least one record set is INCLUDED.
+public struct CreateDnsSetupUrlOutput: Swift.Sendable {
+    /// This field contains the name of the DNS provider that Amazon SES identified for the domain.
+    public var dnsProvider: Swift.String?
+    /// The outcome for each requested record set. There is one entry for each block that you supplied in the request.
+    /// This member is required.
+    public var setupRecords: SESv2ClientTypes.DnsSetupRecords?
+    /// The setup URL to open at the DNS provider to approve the record updates. This field is present only when at least one requested record set is INCLUDED.
+    public var setupUrl: Swift.String?
+
+    public init(
+        dnsProvider: Swift.String? = nil,
+        setupRecords: SESv2ClientTypes.DnsSetupRecords? = nil,
+        setupUrl: Swift.String? = nil
+    ) {
+        self.dnsProvider = dnsProvider
+        self.setupRecords = setupRecords
+        self.setupUrl = setupUrl
+    }
+}
+
+extension CreateDnsSetupUrlOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateDnsSetupUrlOutput(dnsProvider: \(Swift.String(describing: dnsProvider)), setupRecords: \(Swift.String(describing: setupRecords)), setupUrl: \"CONTENT_REDACTED\")"}
 }
 
 extension SESv2ClientTypes {
@@ -5508,8 +6512,46 @@ extension SESv2ClientTypes {
 
 extension SESv2ClientTypes {
 
+    public enum RecommendationActionMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case auto
+        case manual
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RecommendationActionMode] {
+            return [
+                .auto,
+                .manual
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .auto: return "AUTO"
+            case .manual: return "MANUAL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SESv2ClientTypes {
+
     /// An object containing additional settings for your VDM configuration as applicable to the Guardian.
     public struct GuardianAttributes: Swift.Sendable {
+        /// Eligible accounts can set the action mode for recommendations.
+        ///
+        /// * MANUAL – Every change waits for you to accept it.
+        ///
+        /// * AUTO – Amazon SES applies eligible changes itself.
+        ///
+        ///
+        /// The default for eligible accounts is MANUAL.
+        public var actionMode: SESv2ClientTypes.RecommendationActionMode?
         /// Specifies the status of your VDM optimized shared delivery. Can be one of the following:
         ///
         /// * ENABLED – Amazon SES enables optimized shared delivery for your account.
@@ -5518,8 +6560,10 @@ extension SESv2ClientTypes {
         public var optimizedSharedDelivery: SESv2ClientTypes.FeatureStatus?
 
         public init(
+            actionMode: SESv2ClientTypes.RecommendationActionMode? = nil,
             optimizedSharedDelivery: SESv2ClientTypes.FeatureStatus? = nil
         ) {
+            self.actionMode = actionMode
             self.optimizedSharedDelivery = optimizedSharedDelivery
         }
     }
@@ -5652,6 +6696,8 @@ public struct GetConfigurationSetOutput: Swift.Sendable {
     public var archivingOptions: SESv2ClientTypes.ArchivingOptions?
     /// The name of the configuration set.
     public var configurationSetName: Swift.String?
+    /// An object that contains the contact list, and optionally the topic, that Amazon SES applies to emails that you send using the configuration set.
+    public var contactListOptions: SESv2ClientTypes.ContactListOptions?
     /// An object that defines the dedicated IP pool that is used to send emails that you send using the configuration set.
     public var deliveryOptions: SESv2ClientTypes.DeliveryOptions?
     /// The message security options that are applied to the configuration set, such as the signing scheme used for messages that you send with the configuration set.
@@ -5672,6 +6718,7 @@ public struct GetConfigurationSetOutput: Swift.Sendable {
     public init(
         archivingOptions: SESv2ClientTypes.ArchivingOptions? = nil,
         configurationSetName: Swift.String? = nil,
+        contactListOptions: SESv2ClientTypes.ContactListOptions? = nil,
         deliveryOptions: SESv2ClientTypes.DeliveryOptions? = nil,
         messageSecurityOptions: SESv2ClientTypes.MessageSecurityOptions? = nil,
         reputationOptions: SESv2ClientTypes.ReputationOptions? = nil,
@@ -5683,6 +6730,7 @@ public struct GetConfigurationSetOutput: Swift.Sendable {
     ) {
         self.archivingOptions = archivingOptions
         self.configurationSetName = configurationSetName
+        self.contactListOptions = contactListOptions
         self.deliveryOptions = deliveryOptions
         self.messageSecurityOptions = messageSecurityOptions
         self.reputationOptions = reputationOptions
@@ -5739,25 +6787,31 @@ public struct GetContactInput: Swift.Sendable {
 public struct GetContactOutput: Swift.Sendable {
     /// The attribute data attached to a contact.
     public var attributesData: Swift.String?
+    /// The time at or after which Amazon SES deletes the contact, unless the contact opts in to a topic or you set DefaultSubscriptionStatus to INHERIT. If this value is absent, Amazon SES doesn't delete the contact.
+    public var contactExpiryTime: Foundation.Date?
     /// The name of the contact list to which the contact belongs.
     public var contactListName: Swift.String?
     /// A timestamp noting when the contact was created.
     public var createdTimestamp: Foundation.Date?
+    /// The default subscription status of the contact.
+    public var defaultSubscriptionStatus: SESv2ClientTypes.DefaultContactSubscriptionStatus?
     /// The contact's email address.
     public var emailAddress: Swift.String?
     /// A timestamp noting the last time the contact's information was updated.
     public var lastUpdatedTimestamp: Foundation.Date?
-    /// The default topic preferences applied to the contact.
+    /// The default topic preferences applied to the contact. This list doesn't include topics whose SubscriptionManagement is DISABLED.
     public var topicDefaultPreferences: [SESv2ClientTypes.TopicPreference]?
-    /// The contact's preference for being opted-in to or opted-out of a topic.>
+    /// The contact's preference for being opted-in to or opted-out of a topic. This list doesn't include topics whose SubscriptionManagement is DISABLED.
     public var topicPreferences: [SESv2ClientTypes.TopicPreference]?
     /// A boolean value status noting if the contact is unsubscribed from all contact list topics.
     public var unsubscribeAll: Swift.Bool
 
     public init(
         attributesData: Swift.String? = nil,
+        contactExpiryTime: Foundation.Date? = nil,
         contactListName: Swift.String? = nil,
         createdTimestamp: Foundation.Date? = nil,
+        defaultSubscriptionStatus: SESv2ClientTypes.DefaultContactSubscriptionStatus? = nil,
         emailAddress: Swift.String? = nil,
         lastUpdatedTimestamp: Foundation.Date? = nil,
         topicDefaultPreferences: [SESv2ClientTypes.TopicPreference]? = nil,
@@ -5765,14 +6819,21 @@ public struct GetContactOutput: Swift.Sendable {
         unsubscribeAll: Swift.Bool = false
     ) {
         self.attributesData = attributesData
+        self.contactExpiryTime = contactExpiryTime
         self.contactListName = contactListName
         self.createdTimestamp = createdTimestamp
+        self.defaultSubscriptionStatus = defaultSubscriptionStatus
         self.emailAddress = emailAddress
         self.lastUpdatedTimestamp = lastUpdatedTimestamp
         self.topicDefaultPreferences = topicDefaultPreferences
         self.topicPreferences = topicPreferences
         self.unsubscribeAll = unsubscribeAll
     }
+}
+
+extension GetContactOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GetContactOutput(contactExpiryTime: \(Swift.String(describing: contactExpiryTime)), contactListName: \(Swift.String(describing: contactListName)), createdTimestamp: \(Swift.String(describing: createdTimestamp)), defaultSubscriptionStatus: \(Swift.String(describing: defaultSubscriptionStatus)), emailAddress: \(Swift.String(describing: emailAddress)), lastUpdatedTimestamp: \(Swift.String(describing: lastUpdatedTimestamp)), topicDefaultPreferences: \(Swift.String(describing: topicDefaultPreferences)), topicPreferences: \(Swift.String(describing: topicPreferences)), unsubscribeAll: \(Swift.String(describing: unsubscribeAll)), attributesData: \"CONTENT_REDACTED\")"}
 }
 
 public struct GetContactListInput: Swift.Sendable {
@@ -5788,6 +6849,8 @@ public struct GetContactListInput: Swift.Sendable {
 }
 
 public struct GetContactListOutput: Swift.Sendable {
+    /// The contact attributes schema of the contact list. The map contains the type and the status of each attribute, keyed by attribute name.
+    public var attributesSchemaDetails: [Swift.String: SESv2ClientTypes.ContactAttributesSchemaDetail]?
     /// The name of the contact list.
     public var contactListName: Swift.String?
     /// A timestamp noting when the contact list was created.
@@ -5802,6 +6865,7 @@ public struct GetContactListOutput: Swift.Sendable {
     public var topics: [SESv2ClientTypes.Topic]?
 
     public init(
+        attributesSchemaDetails: [Swift.String: SESv2ClientTypes.ContactAttributesSchemaDetail]? = nil,
         contactListName: Swift.String? = nil,
         createdTimestamp: Foundation.Date? = nil,
         description: Swift.String? = nil,
@@ -5809,6 +6873,7 @@ public struct GetContactListOutput: Swift.Sendable {
         tags: [SESv2ClientTypes.Tag]? = nil,
         topics: [SESv2ClientTypes.Topic]? = nil
     ) {
+        self.attributesSchemaDetails = attributesSchemaDetails
         self.contactListName = contactListName
         self.createdTimestamp = createdTimestamp
         self.description = description
@@ -6643,6 +7708,212 @@ public struct GetExportJobOutput: Swift.Sendable {
     }
 }
 
+/// A request to retrieve the health of your account in the current Amazon Web Services Region.
+public struct GetHealthInput: Swift.Sendable {
+
+    public init() { }
+}
+
+extension SESv2ClientTypes {
+
+    /// The status of the account or of a vital. HEALTHY means that there is nothing to fix. INFO means that there are some opportunities to improve. WARNING means that the account needs attention. INSUFFICIENT_DATA means that Amazon SES has insufficient information to assess health. DISABLED is reserved.
+    public enum HealthStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case healthy
+        case info
+        case insufficientData
+        case warning
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [HealthStatus] {
+            return [
+                .disabled,
+                .healthy,
+                .info,
+                .insufficientData,
+                .warning
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .healthy: return "HEALTHY"
+            case .info: return "INFO"
+            case .insufficientData: return "INSUFFICIENT_DATA"
+            case .warning: return "WARNING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SESv2ClientTypes {
+
+    /// One problem that lowers a vital.
+    public struct HealthIssue: Swift.Sendable {
+        /// The number of points this issue deducts from the vital's score.
+        /// This member is required.
+        public var points: Swift.Int?
+        /// Up to 100 IDs of the recommendations that address this problem, one for each affected resource. ListRecommendations with the VITAL and STATUS filters returns all matching recommendations for the vital, including recommendations for other issues.
+        /// This member is required.
+        public var recommendationIds: [Swift.String]?
+        /// The problem, in one line.
+        /// This member is required.
+        public var title: Swift.String?
+
+        public init(
+            points: Swift.Int? = nil,
+            recommendationIds: [Swift.String]? = nil,
+            title: Swift.String? = nil
+        ) {
+            self.points = points
+            self.recommendationIds = recommendationIds
+            self.title = title
+        }
+    }
+}
+
+extension SESv2ClientTypes {
+
+    /// Why a vital has the status INSUFFICIENT_DATA. PENDING means that Amazon SES has not evaluated the account yet. STALE means that Amazon SES has no current evaluation of the vital that it can report. NOT_APPLICABLE means that no recommendation type applies to the account for the vital. PROBATION and SHUTDOWN are reserved.
+    public enum HealthStatusReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case notApplicable
+        case pending
+        case probation
+        case shutdown
+        case stale
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [HealthStatusReason] {
+            return [
+                .notApplicable,
+                .pending,
+                .probation,
+                .shutdown,
+                .stale
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .notApplicable: return "NOT_APPLICABLE"
+            case .pending: return "PENDING"
+            case .probation: return "PROBATION"
+            case .shutdown: return "SHUTDOWN"
+            case .stale: return "STALE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SESv2ClientTypes {
+
+    public enum HealthVitalName: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case delivery
+        case engagement
+        case readiness
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [HealthVitalName] {
+            return [
+                .delivery,
+                .engagement,
+                .readiness
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .delivery: return "DELIVERY"
+            case .engagement: return "ENGAGEMENT"
+            case .readiness: return "READINESS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SESv2ClientTypes {
+
+    /// An assessment of one aspect of email deliverability. READINESS covers your sending setup, DELIVERY covers whether messages reach recipients' mail servers, and ENGAGEMENT covers how recipients respond to your messages.
+    public struct HealthVital: Swift.Sendable {
+        /// The issues that lower the vital, one entry for each problem.
+        /// This member is required.
+        public var issues: [SESv2ClientTypes.HealthIssue]?
+        /// The maximum possible score for this vital. For a scored vital, the difference between MaxScore and Score is the total points deducted by its issues.
+        public var maxScore: Swift.Int?
+        /// When present, explains why the vital has the status INSUFFICIENT_DATA.
+        public var reason: SESv2ClientTypes.HealthStatusReason?
+        /// The current score for this vital. Absent when Status is INSUFFICIENT_DATA.
+        public var score: Swift.Int?
+        /// The status of the vital. Amazon SES returns HEALTHY, WARNING, or INSUFFICIENT_DATA.
+        /// This member is required.
+        public var status: SESv2ClientTypes.HealthStatus?
+        /// The name of the vital: READINESS, DELIVERY, or ENGAGEMENT.
+        /// This member is required.
+        public var vitalName: SESv2ClientTypes.HealthVitalName?
+
+        public init(
+            issues: [SESv2ClientTypes.HealthIssue]? = nil,
+            maxScore: Swift.Int? = nil,
+            reason: SESv2ClientTypes.HealthStatusReason? = nil,
+            score: Swift.Int? = nil,
+            status: SESv2ClientTypes.HealthStatus? = nil,
+            vitalName: SESv2ClientTypes.HealthVitalName? = nil
+        ) {
+            self.issues = issues
+            self.maxScore = maxScore
+            self.reason = reason
+            self.score = score
+            self.status = status
+            self.vitalName = vitalName
+        }
+    }
+}
+
+/// The health of your account.
+public struct GetHealthOutput: Swift.Sendable {
+    /// The time when Amazon SES last updated the health of the account.
+    public var lastUpdatedTimestamp: Foundation.Date?
+    /// The health score, out of 100. It is the sum of the vitals' scores, and the vitals' MaxScore values add up to 100 when fully scored. Absent when Amazon SES has no account health score to report.
+    public var score: Swift.Int?
+    /// The account health status. Amazon SES returns HEALTHY, INFO, WARNING, or INSUFFICIENT_DATA.
+    /// This member is required.
+    public var status: SESv2ClientTypes.HealthStatus?
+    /// The deliverability categories that make up your account health score.
+    /// This member is required.
+    public var vitals: [SESv2ClientTypes.HealthVital]?
+
+    public init(
+        lastUpdatedTimestamp: Foundation.Date? = nil,
+        score: Swift.Int? = nil,
+        status: SESv2ClientTypes.HealthStatus? = nil,
+        vitals: [SESv2ClientTypes.HealthVital]? = nil
+    ) {
+        self.lastUpdatedTimestamp = lastUpdatedTimestamp
+        self.score = score
+        self.status = status
+        self.vitals = vitals
+    }
+}
+
 /// Represents a request for information about an import job using the import job ID.
 public struct GetImportJobInput: Swift.Sendable {
     /// The ID of the import job.
@@ -6815,6 +8086,346 @@ public struct GetMultiRegionEndpointOutput: Swift.Sendable {
     }
 }
 
+/// A request to retrieve a recommendation.
+public struct GetRecommendationInput: Swift.Sendable {
+    /// The ID of the recommendation to retrieve.
+    /// This member is required.
+    public var recommendationId: Swift.String?
+
+    public init(
+        recommendationId: Swift.String? = nil
+    ) {
+        self.recommendationId = recommendationId
+    }
+}
+
+extension SESv2ClientTypes {
+
+    public enum RecommendationActionType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case customerManaged
+        case sesManaged
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RecommendationActionType] {
+            return [
+                .customerManaged,
+                .sesManaged
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .customerManaged: return "CUSTOMER_MANAGED"
+            case .sesManaged: return "SES_MANAGED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SESv2ClientTypes {
+
+    public enum RecommendationActionReversibility: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case notReversible
+        case reversible
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RecommendationActionReversibility] {
+            return [
+                .notReversible,
+                .reversible
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .notReversible: return "NOT_REVERSIBLE"
+            case .reversible: return "REVERSIBLE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SESv2ClientTypes {
+
+    public enum RecommendationActionStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case failed
+        case inProgress
+        case pending
+        case success
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RecommendationActionStatus] {
+            return [
+                .failed,
+                .inProgress,
+                .pending,
+                .success
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .failed: return "FAILED"
+            case .inProgress: return "IN_PROGRESS"
+            case .pending: return "PENDING"
+            case .success: return "SUCCESS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SESv2ClientTypes {
+
+    /// The change that Amazon SES proposes to fix a recommendation.
+    public struct RecommendationAction: Swift.Sendable {
+        /// Amazon SES returns SES_MANAGED for changes it can make. CUSTOMER_MANAGED is reserved.
+        /// This member is required.
+        public var actionType: SESv2ClientTypes.RecommendationActionType?
+        /// A description of the proposed change.
+        /// This member is required.
+        public var description: Swift.String?
+        /// Whether the change itself is reversible. Undo through UpdateRecommendation is unavailable, including for actions marked REVERSIBLE.
+        public var reversibility: SESv2ClientTypes.RecommendationActionReversibility?
+        /// The execution status of the action. Amazon SES returns PENDING, IN_PROGRESS, or SUCCESS. FAILED is reserved. SUCCESS means the action completed. The recommendation becomes FIXED when its success condition is met. The recommendation's status reflects its lifecycle, including any decision you record.
+        /// This member is required.
+        public var status: SESv2ClientTypes.RecommendationActionStatus?
+
+        public init(
+            actionType: SESv2ClientTypes.RecommendationActionType? = nil,
+            description: Swift.String? = nil,
+            reversibility: SESv2ClientTypes.RecommendationActionReversibility? = nil,
+            status: SESv2ClientTypes.RecommendationActionStatus? = nil
+        ) {
+            self.actionType = actionType
+            self.description = description
+            self.reversibility = reversibility
+            self.status = status
+        }
+    }
+}
+
+extension SESv2ClientTypes {
+
+    public enum RecommendationImpact: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case critical
+        case high
+        case low
+        case medium
+        case `none`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RecommendationImpact] {
+            return [
+                .critical,
+                .high,
+                .low,
+                .medium,
+                .none
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .critical: return "CRITICAL"
+            case .high: return "HIGH"
+            case .low: return "LOW"
+            case .medium: return "MEDIUM"
+            case .none: return "NONE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SESv2ClientTypes {
+
+    /// The status of a recommendation. OPEN means the issue is outstanding. PENDING_REVIEW means a proposed action awaits your decision. ACCEPTED and REJECTED record your decision. MONITORING means that Amazon SES is checking whether the change resolves the issue. FIXED means the issue is resolved. REVERTED is reserved.
+    public enum RecommendationStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case accepted
+        case fixed
+        case monitoring
+        case `open`
+        case pendingReview
+        case rejected
+        case reverted
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RecommendationStatus] {
+            return [
+                .accepted,
+                .fixed,
+                .monitoring,
+                .open,
+                .pendingReview,
+                .rejected,
+                .reverted
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .accepted: return "ACCEPTED"
+            case .fixed: return "FIXED"
+            case .monitoring: return "MONITORING"
+            case .open: return "OPEN"
+            case .pendingReview: return "PENDING_REVIEW"
+            case .rejected: return "REJECTED"
+            case .reverted: return "REVERTED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SESv2ClientTypes {
+
+    public enum RecommendationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case bimi
+        case bounce
+        case complaint
+        case dkim
+        case dmarc
+        case feedback3p
+        case ipListing
+        case spf
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RecommendationType] {
+            return [
+                .bimi,
+                .bounce,
+                .complaint,
+                .dkim,
+                .dmarc,
+                .feedback3p,
+                .ipListing,
+                .spf
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .bimi: return "BIMI"
+            case .bounce: return "BOUNCE"
+            case .complaint: return "COMPLAINT"
+            case .dkim: return "DKIM"
+            case .dmarc: return "DMARC"
+            case .feedback3p: return "FEEDBACK_3P"
+            case .ipListing: return "IP_LISTING"
+            case .spf: return "SPF"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SESv2ClientTypes {
+
+    /// Details about a recommendation, including its deliverability category, success condition, and proposed action.
+    public struct RecommendationDetails: Swift.Sendable {
+        /// The optional change that Amazon SES proposes to fix the recommendation.
+        public var action: SESv2ClientTypes.RecommendationAction?
+        /// The time when Amazon SES first found the problem.
+        public var createdTimestamp: Foundation.Date?
+        /// A description of the problem and how to address it.
+        public var description: Swift.String?
+        /// How much the problem affects your sending: NONE, LOW, MEDIUM, HIGH, or CRITICAL.
+        public var impact: SESv2ClientTypes.RecommendationImpact?
+        /// The time when the recommendation last changed.
+        public var lastUpdatedTimestamp: Foundation.Date?
+        /// The ID of the recommendation.
+        /// This member is required.
+        public var recommendationId: Swift.String?
+        /// The optional ARN of the resource affected by the recommendation.
+        public var resourceArn: Swift.String?
+        /// The status of the recommendation.
+        /// This member is required.
+        public var status: SESv2ClientTypes.RecommendationStatus?
+        /// The condition that must be met for Amazon SES to mark the recommendation FIXED.
+        public var successCondition: Swift.String?
+        /// A one-line summary of the recommendation.
+        public var title: Swift.String?
+        /// The recommendation type.
+        public var type: SESv2ClientTypes.RecommendationType?
+        /// The aspect of email deliverability that the recommendation concerns: READINESS, DELIVERY, or ENGAGEMENT.
+        public var vital: SESv2ClientTypes.HealthVitalName?
+
+        public init(
+            action: SESv2ClientTypes.RecommendationAction? = nil,
+            createdTimestamp: Foundation.Date? = nil,
+            description: Swift.String? = nil,
+            impact: SESv2ClientTypes.RecommendationImpact? = nil,
+            lastUpdatedTimestamp: Foundation.Date? = nil,
+            recommendationId: Swift.String? = nil,
+            resourceArn: Swift.String? = nil,
+            status: SESv2ClientTypes.RecommendationStatus? = nil,
+            successCondition: Swift.String? = nil,
+            title: Swift.String? = nil,
+            type: SESv2ClientTypes.RecommendationType? = nil,
+            vital: SESv2ClientTypes.HealthVitalName? = nil
+        ) {
+            self.action = action
+            self.createdTimestamp = createdTimestamp
+            self.description = description
+            self.impact = impact
+            self.lastUpdatedTimestamp = lastUpdatedTimestamp
+            self.recommendationId = recommendationId
+            self.resourceArn = resourceArn
+            self.status = status
+            self.successCondition = successCondition
+            self.title = title
+            self.type = type
+            self.vital = vital
+        }
+    }
+}
+
+/// The recommendation that you requested.
+public struct GetRecommendationOutput: Swift.Sendable {
+    /// The details of the requested recommendation.
+    /// This member is required.
+    public var recommendation: SESv2ClientTypes.RecommendationDetails?
+
+    public init(
+        recommendation: SESv2ClientTypes.RecommendationDetails? = nil
+    ) {
+        self.recommendation = recommendation
+    }
+}
+
 extension SESv2ClientTypes {
 
     /// The type of reputation entity. Currently, only RESOURCE type entities are supported, which represent resources in your Amazon SES account that have reputation tracking capabilities.
@@ -6885,35 +8496,6 @@ extension SESv2ClientTypes {
             self.cause = cause
             self.lastUpdatedTimestamp = lastUpdatedTimestamp
             self.status = status
-        }
-    }
-}
-
-extension SESv2ClientTypes {
-
-    public enum RecommendationImpact: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case high
-        case low
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [RecommendationImpact] {
-            return [
-                .high,
-                .low
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .high: return "HIGH"
-            case .low: return "LOW"
-            case let .sdkUnknown(s): return s
-            }
         }
     }
 }
@@ -7461,15 +9043,19 @@ extension SESv2ClientTypes {
 
     /// A filter that can be applied to a list of contacts.
     public struct ListContactsFilter: Swift.Sendable {
+        /// The filter that selects contacts by the values of their contact attributes. You can't use this filter together with FilteredStatus or TopicFilter. If you do, Amazon SES API v2 rejects the request with a BadRequestException. This filter selects contacts by their attribute values, so the contacts that it returns reveal those values. A ListContacts request that contains this filter therefore also requires permission for ses:GetContact on the contact list, in addition to ses:ListContacts. Without that permission, the request fails with an AccessDeniedException. This filter doesn't return attribute data. To return attributes, use AttributesToGet.
+        public var attributeFilter: SESv2ClientTypes.ContactAttributeFilter?
         /// The status by which you are filtering: OPT_IN or OPT_OUT.
         public var filteredStatus: SESv2ClientTypes.SubscriptionStatus?
         /// Used for filtering by a specific topic preference.
         public var topicFilter: SESv2ClientTypes.TopicFilter?
 
         public init(
+            attributeFilter: SESv2ClientTypes.ContactAttributeFilter? = nil,
             filteredStatus: SESv2ClientTypes.SubscriptionStatus? = nil,
             topicFilter: SESv2ClientTypes.TopicFilter? = nil
         ) {
+            self.attributeFilter = attributeFilter
             self.filteredStatus = filteredStatus
             self.topicFilter = topicFilter
         }
@@ -7477,6 +9063,8 @@ extension SESv2ClientTypes {
 }
 
 public struct ListContactsInput: Swift.Sendable {
+    /// The names of the contact attributes to return in the AttributesData of each contact. You can specify up to 20 names. You can use this parameter with any filter, or with no filter. If you don't specify this parameter, or if you specify an empty list, ListContacts doesn't return attribute data. To return every attribute in the contact attributes schema of the contact list, specify * as the only name in the list. If the list contains * and any other name, Amazon SES API v2 rejects the request with a BadRequestException. If the contact list has a contact attributes schema, each name other than * must be an attribute in the schema. Otherwise, Amazon SES API v2 rejects the request with a BadRequestException. If the contact list has no schema, each name other than * must still be a valid attribute path, or Amazon SES API v2 rejects the request with a BadRequestException. A period (.) separates nesting levels, so address.city names the city value inside address, never a key that contains a period. A name can have at most 5 levels, and a level can't be empty, contain [, ], or \, or have whitespace at its start or end. Amazon SES API v2 returns the value at each listed path, nested the same way in AttributesData, and * returns every top-level key of each contact. A stored key that itself contains a period can be returned only with *. A request that specifies one or more names also requires permission for ses:GetContact on the contact list, in addition to ses:ListContacts. Without that permission, the request fails with an AccessDeniedException.
+    public var attributesToGet: [Swift.String]?
     /// The name of the contact list.
     /// This member is required.
     public var contactListName: Swift.String?
@@ -7488,11 +9076,13 @@ public struct ListContactsInput: Swift.Sendable {
     public var pageSize: Swift.Int?
 
     public init(
+        attributesToGet: [Swift.String]? = nil,
         contactListName: Swift.String? = nil,
         filter: SESv2ClientTypes.ListContactsFilter? = nil,
         nextToken: Swift.String? = nil,
         pageSize: Swift.Int? = nil
     ) {
+        self.attributesToGet = attributesToGet
         self.contactListName = contactListName
         self.filter = filter
         self.nextToken = nextToken
@@ -7938,20 +9528,171 @@ public struct ListMultiRegionEndpointsOutput: Swift.Sendable {
 
 extension SESv2ClientTypes {
 
+    public enum SortOrder: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case ascending
+        case descending
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SortOrder] {
+            return [
+                .ascending,
+                .descending
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .ascending: return "ASCENDING"
+            case .descending: return "DESCENDING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SESv2ClientTypes {
+
+    /// The type of a recommendation event. EVIDENCE records what Amazon SES observed. ACTION records a decision or a change. OUTCOME records what Amazon SES observed after a change.
+    public enum RecommendationEventType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case action
+        case evidence
+        case outcome
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RecommendationEventType] {
+            return [
+                .action,
+                .evidence,
+                .outcome
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .action: return "ACTION"
+            case .evidence: return "EVIDENCE"
+            case .outcome: return "OUTCOME"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+/// A request to list the history of a recommendation.
+public struct ListRecommendationEventsInput: Swift.Sendable {
+    /// A token returned from a previous call to ListRecommendationEvents to indicate the position in the list of events.
+    public var nextToken: Swift.String?
+    /// The maximum number of events to return in one call. Specify a value between 1 and 100. If the response includes a NextToken, use it to continue listing events.
+    public var pageSize: Swift.Int?
+    /// The ID of the recommendation whose history you want to list.
+    /// This member is required.
+    public var recommendationId: Swift.String?
+    /// The order of the events by Timestamp. The default is DESCENDING, which lists the newest event first.
+    public var sortOrder: SESv2ClientTypes.SortOrder?
+    /// Lists only the events of this type. Without it, the list has every type.
+    public var type: SESv2ClientTypes.RecommendationEventType?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        pageSize: Swift.Int? = nil,
+        recommendationId: Swift.String? = nil,
+        sortOrder: SESv2ClientTypes.SortOrder? = nil,
+        type: SESv2ClientTypes.RecommendationEventType? = nil
+    ) {
+        self.nextToken = nextToken
+        self.pageSize = pageSize
+        self.recommendationId = recommendationId
+        self.sortOrder = sortOrder
+        self.type = type
+    }
+}
+
+extension SESv2ClientTypes {
+
+    /// An event in the history of a recommendation.
+    public struct RecommendationEvent: Swift.Sendable {
+        /// A sentence that describes the event.
+        /// This member is required.
+        public var description: Swift.String?
+        /// The ID of the event.
+        /// This member is required.
+        public var eventId: Swift.String?
+        /// Data about the event that depends on the recommendation type, such as the email addresses or message IDs in the evidence. Each name has one or more values.
+        public var metadata: [Swift.String: [Swift.String]]?
+        /// The time when the event occurred.
+        /// This member is required.
+        public var timestamp: Foundation.Date?
+        /// The type of the event: EVIDENCE, ACTION, or OUTCOME.
+        /// This member is required.
+        public var type: SESv2ClientTypes.RecommendationEventType?
+
+        public init(
+            description: Swift.String? = nil,
+            eventId: Swift.String? = nil,
+            metadata: [Swift.String: [Swift.String]]? = nil,
+            timestamp: Foundation.Date? = nil,
+            type: SESv2ClientTypes.RecommendationEventType? = nil
+        ) {
+            self.description = description
+            self.eventId = eventId
+            self.metadata = metadata
+            self.timestamp = timestamp
+            self.type = type
+        }
+    }
+}
+
+extension SESv2ClientTypes.RecommendationEvent: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RecommendationEvent(description: \(Swift.String(describing: description)), eventId: \(Swift.String(describing: eventId)), timestamp: \(Swift.String(describing: timestamp)), type: \(Swift.String(describing: type)), metadata: [keys: \(Swift.String(describing: metadata?.keys)), values: \"CONTENT_REDACTED\"])"}
+}
+
+/// A page of events from the history of a recommendation.
+public struct ListRecommendationEventsOutput: Swift.Sendable {
+    /// The events on this page. An empty page can still include a NextToken.
+    /// This member is required.
+    public var events: [SESv2ClientTypes.RecommendationEvent]?
+    /// A token that indicates that there are additional events to list. To view additional events, issue another request to ListRecommendationEvents, and pass this token in the NextToken parameter. A page can contain fewer events than the page size, or none, and still include a token. The last page has no token.
+    public var nextToken: Swift.String?
+
+    public init(
+        events: [SESv2ClientTypes.RecommendationEvent]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.events = events
+        self.nextToken = nextToken
+    }
+}
+
+extension SESv2ClientTypes {
+
     /// The ListRecommendations filter type. This can be one of the following:
     ///
     /// * TYPE – The recommendation type, with values like DKIM, SPF, DMARC, BIMI, or COMPLAINT.
     ///
-    /// * IMPACT – The recommendation impact, with values like HIGH or LOW.
+    /// * IMPACT – The impact of the recommendation on your sending, such as HIGH or LOW.
     ///
-    /// * STATUS – The recommendation status, with values like OPEN or FIXED.
+    /// * STATUS – The status of the recommendation, such as OPEN or FIXED.
     ///
     /// * RESOURCE_ARN – The resource affected by the recommendation, with values like arn:aws:ses:us-east-1:123456789012:identity/example.com.
+    ///
+    /// * VITAL – The deliverability category that the recommendation concerns. The categories are READINESS, DELIVERY, and ENGAGEMENT.
     public enum ListRecommendationsFilterKey: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case impact
         case resourceArn
         case status
         case type
+        case vital
         case sdkUnknown(Swift.String)
 
         public static var allCases: [ListRecommendationsFilterKey] {
@@ -7959,7 +9700,8 @@ extension SESv2ClientTypes {
                 .impact,
                 .resourceArn,
                 .status,
-                .type
+                .type,
+                .vital
             ]
         }
 
@@ -7974,6 +9716,7 @@ extension SESv2ClientTypes {
             case .resourceArn: return "RESOURCE_ARN"
             case .status: return "STATUS"
             case .type: return "TYPE"
+            case .vital: return "VITAL"
             case let .sdkUnknown(s): return s
             }
         }
@@ -7982,7 +9725,7 @@ extension SESv2ClientTypes {
 
 /// Represents a request to list the existing recommendations for your account.
 public struct ListRecommendationsInput: Swift.Sendable {
-    /// Filters applied when retrieving recommendations. Can eiter be an individual filter, or combinations of STATUS and IMPACT or STATUS and TYPE
+    /// Use a single filter, or combine STATUS with IMPACT or TYPE. See ListRecommendationsFilterKey for the filter keys and their values. Eligible accounts can combine the listed filter keys and use comma-separated STATUS values to match any of the specified statuses. The filter {"VITAL":"DELIVERY","STATUS":"OPEN,PENDING_REVIEW"} matches delivery recommendations with either status.
     public var filter: [Swift.String: Swift.String]?
     /// A token returned from a previous call to ListRecommendations to indicate the position in the list of recommendations.
     public var nextToken: Swift.String?
@@ -8002,115 +9745,51 @@ public struct ListRecommendationsInput: Swift.Sendable {
 
 extension SESv2ClientTypes {
 
-    public enum RecommendationStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case fixed
-        case `open`
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [RecommendationStatus] {
-            return [
-                .fixed,
-                .open
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .fixed: return "FIXED"
-            case .open: return "OPEN"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-extension SESv2ClientTypes {
-
-    public enum RecommendationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case bimi
-        case bounce
-        case complaint
-        case dkim
-        case dmarc
-        case feedback3p
-        case ipListing
-        case spf
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [RecommendationType] {
-            return [
-                .bimi,
-                .bounce,
-                .complaint,
-                .dkim,
-                .dmarc,
-                .feedback3p,
-                .ipListing,
-                .spf
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .bimi: return "BIMI"
-            case .bounce: return "BOUNCE"
-            case .complaint: return "COMPLAINT"
-            case .dkim: return "DKIM"
-            case .dmarc: return "DMARC"
-            case .feedback3p: return "FEEDBACK_3P"
-            case .ipListing: return "IP_LISTING"
-            case .spf: return "SPF"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-extension SESv2ClientTypes {
-
-    /// A recommendation generated for your account.
+    /// A recommendation generated for your account. RecommendationId, Title, and Vital are optional fields.
     public struct Recommendation: Swift.Sendable {
         /// The first time this issue was encountered and the recommendation was generated.
         public var createdTimestamp: Foundation.Date?
-        /// The recommendation description / disambiguator - e.g. DKIM1 and DKIM2 are different recommendations about your DKIM setup.
+        /// A description of the problem or a code identifying the specific issue, such as DKIM1 or DKIM2.
         public var description: Swift.String?
-        /// The recommendation impact, with values like HIGH or LOW.
+        /// How much the recommendation affects your sending. Possible values are NONE, LOW, MEDIUM, HIGH, and CRITICAL.
         public var impact: SESv2ClientTypes.RecommendationImpact?
         /// The last time the recommendation was updated.
         public var lastUpdatedTimestamp: Foundation.Date?
-        /// The resource affected by the recommendation, with values like arn:aws:ses:us-east-1:123456789012:identity/example.com.
+        /// The ID of the recommendation, when available. Use an ID returned by Amazon SES to call GetRecommendation, UpdateRecommendation, and ListRecommendationEvents. GetHealth also returns IDs for recommendations associated with a health issue. The recommendation ID is the only identifier these operations accept.
+        public var recommendationId: Swift.String?
+        /// The optional ARN of the resource affected by the recommendation, for example arn:aws:ses:us-east-1:123456789012:identity/example.com.
         public var resourceArn: Swift.String?
-        /// The recommendation status, with values like OPEN or FIXED.
+        /// The status of the recommendation. See RecommendationStatus for possible values.
         public var status: SESv2ClientTypes.RecommendationStatus?
+        /// A one-line summary of the recommendation.
+        public var title: Swift.String?
         /// The recommendation type, with values like DKIM, SPF, DMARC, BIMI, or COMPLAINT.
         public var type: SESv2ClientTypes.RecommendationType?
+        /// The aspect of email deliverability that the recommendation concerns: READINESS, DELIVERY, or ENGAGEMENT.
+        public var vital: SESv2ClientTypes.HealthVitalName?
 
         public init(
             createdTimestamp: Foundation.Date? = nil,
             description: Swift.String? = nil,
             impact: SESv2ClientTypes.RecommendationImpact? = nil,
             lastUpdatedTimestamp: Foundation.Date? = nil,
+            recommendationId: Swift.String? = nil,
             resourceArn: Swift.String? = nil,
             status: SESv2ClientTypes.RecommendationStatus? = nil,
-            type: SESv2ClientTypes.RecommendationType? = nil
+            title: Swift.String? = nil,
+            type: SESv2ClientTypes.RecommendationType? = nil,
+            vital: SESv2ClientTypes.HealthVitalName? = nil
         ) {
             self.createdTimestamp = createdTimestamp
             self.description = description
             self.impact = impact
             self.lastUpdatedTimestamp = lastUpdatedTimestamp
+            self.recommendationId = recommendationId
             self.resourceArn = resourceArn
             self.status = status
+            self.title = title
             self.type = type
+            self.vital = vital
         }
     }
 }
@@ -8805,9 +10484,9 @@ public struct PutConfigurationSetArchivingOptionsOutput: Swift.Sendable {
     public init() { }
 }
 
-/// A request to associate a configuration set with a dedicated IP pool.
+/// A request to change the delivery options for a configuration set.
 public struct PutConfigurationSetDeliveryOptionsInput: Swift.Sendable {
-    /// The name of the configuration set to associate with a dedicated IP pool.
+    /// The name of the configuration set to change the delivery options for.
     /// This member is required.
     public var configurationSetName: Swift.String?
     /// The maximum amount of time, in seconds, that Amazon SES API v2 will attempt delivery of email. If specified, the value must greater than or equal to 300 seconds (5 minutes) and less than or equal to 50400 seconds (840 minutes).
@@ -9300,6 +10979,38 @@ public struct PutTenantSuppressionAttributesOutput: Swift.Sendable {
     public init() { }
 }
 
+extension SESv2ClientTypes {
+
+    public enum RecommendationDecision: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case accepted
+        case rejected
+        case reverted
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RecommendationDecision] {
+            return [
+                .accepted,
+                .rejected,
+                .reverted
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .accepted: return "ACCEPTED"
+            case .rejected: return "REJECTED"
+            case .reverted: return "REVERTED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
 /// Represents a request to send email messages to multiple destinations using Amazon SES. For more information, see the [Amazon SES Developer Guide](https://docs.aws.amazon.com/ses/latest/DeveloperGuide/send-personalized-email-api.html).
 public struct SendBulkEmailInput: Swift.Sendable {
     /// The list of bulk email entry objects.
@@ -9428,7 +11139,7 @@ public struct SendEmailInput: Swift.Sendable {
     public var fromEmailAddress: Swift.String?
     /// This parameter is used only for sending authorization. It is the ARN of the identity that is associated with the sending authorization policy that permits you to use the email address specified in the FromEmailAddress parameter. For example, if the owner of example.com (which has ARN arn:aws:ses:us-east-1:123456789012:identity/example.com) attaches a policy to it that authorizes you to use sender@example.com, then you would specify the FromEmailAddressIdentityArn to be arn:aws:ses:us-east-1:123456789012:identity/example.com, and the FromEmailAddress to be sender@example.com. For more information about sending authorization, see the [Amazon SES Developer Guide](https://docs.aws.amazon.com/ses/latest/DeveloperGuide/sending-authorization.html). For Raw emails, the FromEmailAddressIdentityArn value overrides the X-SES-SOURCE-ARN and X-SES-FROM-ARN headers specified in raw email message content.
     public var fromEmailAddressIdentityArn: Swift.String?
-    /// An object used to specify a list or topic to which an email belongs, which will be used when a contact chooses to unsubscribe.
+    /// An object used to specify a list or topic to which an email belongs, which will be used when a contact chooses to unsubscribe. If the configuration set that the email uses specifies ContactListOptions, this value overrides it for this email.
     public var listManagementOptions: SESv2ClientTypes.ListManagementOptions?
     /// The "Reply-to" email addresses for the message. When the recipient replies to the message, each Reply-to address receives the reply.
     public var replyToAddresses: [Swift.String]?
@@ -9558,6 +11269,8 @@ public struct UpdateConfigurationSetInput: Swift.Sendable {
     /// The name of the configuration set to update.
     /// This member is required.
     public var configurationSetName: Swift.String?
+    /// An object that contains the contact list, and optionally the topic, that Amazon SES applies to emails that you send using the configuration set. If you specify this value, it replaces the stored value. To stop applying a contact list or topic, specify NoContactListOptions. If the contact list or the topic that you specify doesn't exist, the request fails with a NotFoundException. When you specify a contact list, Amazon SES API v2 authorizes the request against both the configuration set and the contact list. Your IAM policy must allow ses:UpdateConfigurationSet on the contact list's ARN as well as on the configuration set's ARN. Otherwise, the request fails with an AccessDeniedException.
+    public var contactListOptions: SESv2ClientTypes.ContactListOptions?
     /// The security options that apply to the MIME message itself for messages sent with the configuration set.
     public var messageSecurityOptions: SESv2ClientTypes.MessageSecurityOptions?
     /// The tracking options to update for the configuration set. Use the MessageThreading member to change the message threading options. You can specify only the message threading members that you want to change. Amazon SES API v2 does not change the members that you omit. To change the custom tracking domain, use PutConfigurationSetTrackingOptions.
@@ -9565,10 +11278,12 @@ public struct UpdateConfigurationSetInput: Swift.Sendable {
 
     public init(
         configurationSetName: Swift.String? = nil,
+        contactListOptions: SESv2ClientTypes.ContactListOptions? = nil,
         messageSecurityOptions: SESv2ClientTypes.MessageSecurityOptions? = nil,
         trackingOptions: SESv2ClientTypes.TrackingOptions? = nil
     ) {
         self.configurationSetName = configurationSetName
+        self.contactListOptions = contactListOptions
         self.messageSecurityOptions = messageSecurityOptions
         self.trackingOptions = trackingOptions
     }
@@ -9610,11 +11325,24 @@ public struct UpdateConfigurationSetEventDestinationOutput: Swift.Sendable {
 }
 
 public struct UpdateContactInput: Swift.Sendable {
-    /// The attribute data attached to a contact.
+    /// The attribute data attached to a contact. The value can have a maximum of 1,000 characters. If the contact list has a non-empty contact attributes schema, Amazon SES API v2 rejects the request with a BadRequestException and doesn't change the contact in any of the following cases:
+    ///
+    /// * The attribute data isn't a single JSON object. Amazon SES API v2 rejects duplicate keys.
+    ///
+    /// * The attribute data has a key, at any nesting level, that isn't in the schema.
+    ///
+    /// * A schema attribute's value isn't of its declared type. Attribute values can't be arrays. To store several values, use separate attributes.
+    ///
+    /// * A nested schema attribute is sent as one dotted key, such as {"address.city": "Seattle"} instead of {"address": {"city": "Seattle"}}.
+    ///
+    ///
+    /// Schema attributes are optional, and a null value counts as an absent attribute.
     public var attributesData: Swift.String?
     /// The name of the contact list.
     /// This member is required.
     public var contactListName: Swift.String?
+    /// The default subscription status of the contact. If you don't specify a value, the stored value doesn't change.
+    public var defaultSubscriptionStatus: SESv2ClientTypes.DefaultContactSubscriptionStatus?
     /// The contact's email address.
     /// This member is required.
     public var emailAddress: Swift.String?
@@ -9626,16 +11354,23 @@ public struct UpdateContactInput: Swift.Sendable {
     public init(
         attributesData: Swift.String? = nil,
         contactListName: Swift.String? = nil,
+        defaultSubscriptionStatus: SESv2ClientTypes.DefaultContactSubscriptionStatus? = nil,
         emailAddress: Swift.String? = nil,
         topicPreferences: [SESv2ClientTypes.TopicPreference]? = nil,
         unsubscribeAll: Swift.Bool? = false
     ) {
         self.attributesData = attributesData
         self.contactListName = contactListName
+        self.defaultSubscriptionStatus = defaultSubscriptionStatus
         self.emailAddress = emailAddress
         self.topicPreferences = topicPreferences
         self.unsubscribeAll = unsubscribeAll
     }
+}
+
+extension UpdateContactInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UpdateContactInput(contactListName: \(Swift.String(describing: contactListName)), defaultSubscriptionStatus: \(Swift.String(describing: defaultSubscriptionStatus)), emailAddress: \(Swift.String(describing: emailAddress)), topicPreferences: \(Swift.String(describing: topicPreferences)), unsubscribeAll: \(Swift.String(describing: unsubscribeAll)), attributesData: \"CONTENT_REDACTED\")"}
 }
 
 public struct UpdateContactOutput: Swift.Sendable {
@@ -9644,6 +11379,17 @@ public struct UpdateContactOutput: Swift.Sendable {
 }
 
 public struct UpdateContactListInput: Swift.Sendable {
+    /// The contact attributes schema of the contact list. The schema maps each attribute name to its type.
+    ///
+    /// * If you don't specify this value, Amazon SES API v2 doesn't change the schema.
+    ///
+    /// * If you specify a map, it replaces the schema of the contact list. A map with the same names and types as the current schema doesn't change the schema.
+    ///
+    /// * If you specify an empty map, Amazon SES API v2 removes the schema from the contact list.
+    ///
+    ///
+    /// An attribute that you add, or whose type you change, is PENDING until Amazon SES API v2 indexes the existing contacts of the contact list. You can't use a PENDING attribute in a ListContacts filter. While any attribute is PENDING, a request that changes the schema fails with a ConcurrentModificationException. Adding a schema to a contact list that already has contacts doesn't change those contacts. The schema can have a maximum of 20 attributes. An attribute name can have from 1 to 64 characters. It can't contain spaces or other separator characters, control or format characters, private-use or unassigned characters, or a dollar sign ($). It can't start with ses:. An attribute can't be named *, because ListContacts reserves that name in AttributesToGet. Each type must be STRING, NUMBER, BOOLEAN, or DATE. Amazon SES API v2 rejects a schema that doesn't meet these requirements with a BadRequestException. In an attribute name, a period (.) separates nesting levels. For example, address.city names the city value inside address, written as {"address": {"city": ...}}. A name can have at most 5 levels, a level can't be empty or contain [, ], or \, and a level can't have whitespace at its start or end. In a schema, a name can't also be the parent of another name, such as address together with address.city.
+    public var attributesSchema: [Swift.String: SESv2ClientTypes.ContactAttributeType]?
     /// The name of the contact list.
     /// This member is required.
     public var contactListName: Swift.String?
@@ -9653,10 +11399,12 @@ public struct UpdateContactListInput: Swift.Sendable {
     public var topics: [SESv2ClientTypes.Topic]?
 
     public init(
+        attributesSchema: [Swift.String: SESv2ClientTypes.ContactAttributeType]? = nil,
         contactListName: Swift.String? = nil,
         description: Swift.String? = nil,
         topics: [SESv2ClientTypes.Topic]? = nil
     ) {
+        self.attributesSchema = attributesSchema
         self.contactListName = contactListName
         self.description = description
         self.topics = topics
@@ -9761,6 +11509,29 @@ public struct UpdateEmailTemplateInput: Swift.Sendable {
 
 /// If the action is successful, the service sends back an HTTP 200 response with an empty HTTP body.
 public struct UpdateEmailTemplateOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+/// A request to record your decision on a recommendation. You must specify Status. Omitting it returns BadRequestException.
+public struct UpdateRecommendationInput: Swift.Sendable {
+    /// The ID of the recommendation that you decide on.
+    /// This member is required.
+    public var recommendationId: Swift.String?
+    /// Your decision. Specify ACCEPTED or REJECTED. Omitting Status returns BadRequestException. REVERTED is reserved. Sending it for an existing action returns ConflictException.
+    public var status: SESv2ClientTypes.RecommendationDecision?
+
+    public init(
+        recommendationId: Swift.String? = nil,
+        status: SESv2ClientTypes.RecommendationDecision? = nil
+    ) {
+        self.recommendationId = recommendationId
+        self.status = status
+    }
+}
+
+/// An HTTP 200 response confirms that your decision is recorded. Action execution is asynchronous.
+public struct UpdateRecommendationOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -9905,6 +11676,16 @@ extension CreateDeliverabilityTestReportInput {
 
     static func urlPathProvider(_ value: CreateDeliverabilityTestReportInput) -> Swift.String? {
         return "/v2/email/deliverability-dashboard/test"
+    }
+}
+
+extension CreateDnsSetupUrlInput {
+
+    static func urlPathProvider(_ value: CreateDnsSetupUrlInput) -> Swift.String? {
+        guard let emailIdentity = value.emailIdentity else {
+            return nil
+        }
+        return "/v2/email/identities/\(emailIdentity.urlPercentEncoding())/dns-setup-url"
     }
 }
 
@@ -10356,6 +12137,13 @@ extension GetExportJobInput {
     }
 }
 
+extension GetHealthInput {
+
+    static func urlPathProvider(_ value: GetHealthInput) -> Swift.String? {
+        return "/v2/email/vdm/health"
+    }
+}
+
 extension GetImportJobInput {
 
     static func urlPathProvider(_ value: GetImportJobInput) -> Swift.String? {
@@ -10383,6 +12171,16 @@ extension GetMultiRegionEndpointInput {
             return nil
         }
         return "/v2/email/multi-region-endpoints/\(endpointName.urlPercentEncoding())"
+    }
+}
+
+extension GetRecommendationInput {
+
+    static func urlPathProvider(_ value: GetRecommendationInput) -> Swift.String? {
+        guard let recommendationId = value.recommendationId else {
+            return nil
+        }
+        return "/v2/email/vdm/recommendations/\(recommendationId.urlPercentEncoding())"
     }
 }
 
@@ -10646,6 +12444,16 @@ extension ListMultiRegionEndpointsInput {
             items.append(pageSizeQueryItem)
         }
         return items
+    }
+}
+
+extension ListRecommendationEventsInput {
+
+    static func urlPathProvider(_ value: ListRecommendationEventsInput) -> Swift.String? {
+        guard let recommendationId = value.recommendationId else {
+            return nil
+        }
+        return "/v2/email/vdm/recommendations/\(recommendationId.urlPercentEncoding())/events/list"
     }
 }
 
@@ -11109,6 +12917,16 @@ extension UpdateEmailTemplateInput {
     }
 }
 
+extension UpdateRecommendationInput {
+
+    static func urlPathProvider(_ value: UpdateRecommendationInput) -> Swift.String? {
+        guard let recommendationId = value.recommendationId else {
+            return nil
+        }
+        return "/v2/email/vdm/recommendations/\(recommendationId.urlPercentEncoding())"
+    }
+}
+
 extension UpdateReputationEntityCustomerManagedStatusInput {
 
     static func urlPathProvider(_ value: UpdateReputationEntityCustomerManagedStatusInput) -> Swift.String? {
@@ -11159,6 +12977,7 @@ extension CreateConfigurationSetInput {
         guard let value else { return }
         try writer["ArchivingOptions"].write(value.archivingOptions, with: SESv2ClientTypes.ArchivingOptions.write(value:to:))
         try writer["ConfigurationSetName"].write(value.configurationSetName)
+        try writer["ContactListOptions"].write(value.contactListOptions, with: SESv2ClientTypes.ContactListOptions.write(value:to:))
         try writer["DeliveryOptions"].write(value.deliveryOptions, with: SESv2ClientTypes.DeliveryOptions.write(value:to:))
         try writer["MessageSecurityOptions"].write(value.messageSecurityOptions, with: SESv2ClientTypes.MessageSecurityOptions.write(value:to:))
         try writer["ReputationOptions"].write(value.reputationOptions, with: SESv2ClientTypes.ReputationOptions.write(value:to:))
@@ -11184,6 +13003,7 @@ extension CreateContactInput {
     static func write(value: CreateContactInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["AttributesData"].write(value.attributesData)
+        try writer["DefaultSubscriptionStatus"].write(value.defaultSubscriptionStatus)
         try writer["EmailAddress"].write(value.emailAddress)
         try writer["TopicPreferences"].writeList(value.topicPreferences, memberWritingClosure: SESv2ClientTypes.TopicPreference.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["UnsubscribeAll"].write(value.unsubscribeAll)
@@ -11194,6 +13014,7 @@ extension CreateContactListInput {
 
     static func write(value: CreateContactListInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["AttributesSchema"].writeMap(value.attributesSchema, valueWritingClosure: SmithyReadWrite.WritingClosureBox<SESv2ClientTypes.ContactAttributeType>().write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["ContactListName"].write(value.contactListName)
         try writer["Description"].write(value.description)
         try writer["Tags"].writeList(value.tags, memberWritingClosure: SESv2ClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
@@ -11233,6 +13054,18 @@ extension CreateDeliverabilityTestReportInput {
         try writer["FromEmailAddress"].write(value.fromEmailAddress)
         try writer["ReportName"].write(value.reportName)
         try writer["Tags"].writeList(value.tags, memberWritingClosure: SESv2ClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension CreateDnsSetupUrlInput {
+
+    static func write(value: CreateDnsSetupUrlInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Bimi"].write(value.bimi, with: SESv2ClientTypes.DnsSetupBimi.write(value:to:))
+        try writer["Dkim"].write(value.dkim, with: SESv2ClientTypes.DnsSetupDkim.write(value:to:))
+        try writer["Dmarc"].write(value.dmarc, with: SESv2ClientTypes.DnsSetupDmarc.write(value:to:))
+        try writer["MailFrom"].write(value.mailFrom, with: SESv2ClientTypes.DnsSetupMailFrom.write(value:to:))
+        try writer["Tracking"].write(value.tracking, with: SESv2ClientTypes.DnsSetupTracking.write(value:to:))
     }
 }
 
@@ -11368,6 +13201,7 @@ extension ListContactsInput {
 
     static func write(value: ListContactsInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["AttributesToGet"].writeList(value.attributesToGet, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["Filter"].write(value.filter, with: SESv2ClientTypes.ListContactsFilter.write(value:to:))
         try writer["NextToken"].write(value.nextToken)
         try writer["PageSize"].write(value.pageSize)
@@ -11412,6 +13246,17 @@ extension ListImportJobsInput {
         try writer["ImportDestinationType"].write(value.importDestinationType)
         try writer["NextToken"].write(value.nextToken)
         try writer["PageSize"].write(value.pageSize)
+    }
+}
+
+extension ListRecommendationEventsInput {
+
+    static func write(value: ListRecommendationEventsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["NextToken"].write(value.nextToken)
+        try writer["PageSize"].write(value.pageSize)
+        try writer["SortOrder"].write(value.sortOrder)
+        try writer["Type"].write(value.type)
     }
 }
 
@@ -11756,6 +13601,7 @@ extension UpdateConfigurationSetInput {
     static func write(value: UpdateConfigurationSetInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["ConfigurationSetName"].write(value.configurationSetName)
+        try writer["ContactListOptions"].write(value.contactListOptions, with: SESv2ClientTypes.ContactListOptions.write(value:to:))
         try writer["MessageSecurityOptions"].write(value.messageSecurityOptions, with: SESv2ClientTypes.MessageSecurityOptions.write(value:to:))
         try writer["TrackingOptions"].write(value.trackingOptions, with: SESv2ClientTypes.TrackingOptions.write(value:to:))
     }
@@ -11774,6 +13620,7 @@ extension UpdateContactInput {
     static func write(value: UpdateContactInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["AttributesData"].write(value.attributesData)
+        try writer["DefaultSubscriptionStatus"].write(value.defaultSubscriptionStatus)
         try writer["TopicPreferences"].writeList(value.topicPreferences, memberWritingClosure: SESv2ClientTypes.TopicPreference.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["UnsubscribeAll"].write(value.unsubscribeAll)
     }
@@ -11783,6 +13630,7 @@ extension UpdateContactListInput {
 
     static func write(value: UpdateContactListInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["AttributesSchema"].writeMap(value.attributesSchema, valueWritingClosure: SmithyReadWrite.WritingClosureBox<SESv2ClientTypes.ContactAttributeType>().write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["Description"].write(value.description)
         try writer["Topics"].writeList(value.topics, memberWritingClosure: SESv2ClientTypes.Topic.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
@@ -11813,6 +13661,14 @@ extension UpdateEmailTemplateInput {
     static func write(value: UpdateEmailTemplateInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["TemplateContent"].write(value.templateContent, with: SESv2ClientTypes.EmailTemplateContent.write(value:to:))
+    }
+}
+
+extension UpdateRecommendationInput {
+
+    static func write(value: UpdateRecommendationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Status"].write(value.status)
     }
 }
 
@@ -11910,6 +13766,20 @@ extension CreateDeliverabilityTestReportOutput {
         var value = CreateDeliverabilityTestReportOutput()
         value.deliverabilityTestStatus = try reader["DeliverabilityTestStatus"].readIfPresent() ?? .sdkUnknown("")
         value.reportId = try reader["ReportId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension CreateDnsSetupUrlOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateDnsSetupUrlOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateDnsSetupUrlOutput()
+        value.dnsProvider = try reader["DnsProvider"].readIfPresent()
+        value.setupRecords = try reader["SetupRecords"].readIfPresent(with: SESv2ClientTypes.DnsSetupRecords.read(from:))
+        value.setupUrl = try reader["SetupUrl"].readIfPresent()
         return value
     }
 }
@@ -12149,6 +14019,7 @@ extension GetConfigurationSetOutput {
         var value = GetConfigurationSetOutput()
         value.archivingOptions = try reader["ArchivingOptions"].readIfPresent(with: SESv2ClientTypes.ArchivingOptions.read(from:))
         value.configurationSetName = try reader["ConfigurationSetName"].readIfPresent()
+        value.contactListOptions = try reader["ContactListOptions"].readIfPresent(with: SESv2ClientTypes.ContactListOptions.read(from:))
         value.deliveryOptions = try reader["DeliveryOptions"].readIfPresent(with: SESv2ClientTypes.DeliveryOptions.read(from:))
         value.messageSecurityOptions = try reader["MessageSecurityOptions"].readIfPresent(with: SESv2ClientTypes.MessageSecurityOptions.read(from:))
         value.reputationOptions = try reader["ReputationOptions"].readIfPresent(with: SESv2ClientTypes.ReputationOptions.read(from:))
@@ -12181,8 +14052,10 @@ extension GetContactOutput {
         let reader = responseReader
         var value = GetContactOutput()
         value.attributesData = try reader["AttributesData"].readIfPresent()
+        value.contactExpiryTime = try reader["ContactExpiryTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.contactListName = try reader["ContactListName"].readIfPresent()
         value.createdTimestamp = try reader["CreatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.defaultSubscriptionStatus = try reader["DefaultSubscriptionStatus"].readIfPresent()
         value.emailAddress = try reader["EmailAddress"].readIfPresent()
         value.lastUpdatedTimestamp = try reader["LastUpdatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.topicDefaultPreferences = try reader["TopicDefaultPreferences"].readListIfPresent(memberReadingClosure: SESv2ClientTypes.TopicPreference.read(from:), memberNodeInfo: "member", isFlattened: false)
@@ -12199,6 +14072,7 @@ extension GetContactListOutput {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let reader = responseReader
         var value = GetContactListOutput()
+        value.attributesSchemaDetails = try reader["AttributesSchemaDetails"].readMapIfPresent(valueReadingClosure: SESv2ClientTypes.ContactAttributesSchemaDetail.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.contactListName = try reader["ContactListName"].readIfPresent()
         value.createdTimestamp = try reader["CreatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.description = try reader["Description"].readIfPresent()
@@ -12400,6 +14274,21 @@ extension GetExportJobOutput {
     }
 }
 
+extension GetHealthOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetHealthOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetHealthOutput()
+        value.lastUpdatedTimestamp = try reader["LastUpdatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.score = try reader["Score"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        value.vitals = try reader["Vitals"].readListIfPresent(memberReadingClosure: SESv2ClientTypes.HealthVital.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
 extension GetImportJobOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetImportJobOutput {
@@ -12449,6 +14338,18 @@ extension GetMultiRegionEndpointOutput {
         value.lastUpdatedTimestamp = try reader["LastUpdatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.routes = try reader["Routes"].readListIfPresent(memberReadingClosure: SESv2ClientTypes.Route.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.status = try reader["Status"].readIfPresent()
+        return value
+    }
+}
+
+extension GetRecommendationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetRecommendationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetRecommendationOutput()
+        value.recommendation = try reader["Recommendation"].readIfPresent(with: SESv2ClientTypes.RecommendationDetails.read(from:))
         return value
     }
 }
@@ -12653,6 +14554,19 @@ extension ListMultiRegionEndpointsOutput {
         let reader = responseReader
         var value = ListMultiRegionEndpointsOutput()
         value.multiRegionEndpoints = try reader["MultiRegionEndpoints"].readListIfPresent(memberReadingClosure: SESv2ClientTypes.MultiRegionEndpoint.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListRecommendationEventsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListRecommendationEventsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListRecommendationEventsOutput()
+        value.events = try reader["Events"].readListIfPresent(memberReadingClosure: SESv2ClientTypes.RecommendationEvent.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         value.nextToken = try reader["NextToken"].readIfPresent()
         return value
     }
@@ -13041,6 +14955,13 @@ extension UpdateEmailTemplateOutput {
     }
 }
 
+extension UpdateRecommendationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateRecommendationOutput {
+        return UpdateRecommendationOutput()
+    }
+}
+
 extension UpdateReputationEntityCustomerManagedStatusOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateReputationEntityCustomerManagedStatusOutput {
@@ -13228,6 +15149,24 @@ enum CreateDeliverabilityTestReportOutputError {
             case "MessageRejected": return try MessageRejected.makeError(baseError: baseError)
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
             case "SendingPausedException": return try SendingPausedException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateDnsSetupUrlOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "DnsSetupNotSupportedException": return try DnsSetupNotSupportedException.makeError(baseError: baseError)
+            case "InternalServiceErrorException": return try InternalServiceErrorException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
             case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -13903,6 +15842,23 @@ enum GetExportJobOutputError {
     }
 }
 
+enum GetHealthOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServiceErrorException": return try InternalServiceErrorException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum GetImportJobOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -13944,6 +15900,23 @@ enum GetMultiRegionEndpointOutputError {
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetRecommendationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServiceErrorException": return try InternalServiceErrorException.makeError(baseError: baseError)
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
             case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -14192,6 +16165,23 @@ enum ListMultiRegionEndpointsOutputError {
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListRecommendationEventsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServiceErrorException": return try InternalServiceErrorException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
             case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -14933,6 +16923,24 @@ enum UpdateEmailTemplateOutputError {
     }
 }
 
+enum UpdateRecommendationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServiceErrorException": return try InternalServiceErrorException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum UpdateReputationEntityCustomerManagedStatusOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -15100,6 +17108,19 @@ extension SendingPausedException {
     static func makeError(baseError: ClientRuntime.RestJSONError) throws -> SendingPausedException {
         let reader = baseError.errorBodyReader
         var value = SendingPausedException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension DnsSetupNotSupportedException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> DnsSetupNotSupportedException {
+        let reader = baseError.errorBodyReader
+        var value = DnsSetupNotSupportedException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -15308,6 +17329,23 @@ extension SESv2ClientTypes.ConfigurationOverrides {
     }
 }
 
+extension SESv2ClientTypes.ConfigurationSetListManagementOptions {
+
+    static func write(value: SESv2ClientTypes.ConfigurationSetListManagementOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ContactListName"].write(value.contactListName)
+        try writer["TopicName"].write(value.topicName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SESv2ClientTypes.ConfigurationSetListManagementOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SESv2ClientTypes.ConfigurationSetListManagementOptions()
+        value.contactListName = try reader["ContactListName"].readIfPresent() ?? ""
+        value.topicName = try reader["TopicName"].readIfPresent()
+        return value
+    }
+}
+
 extension SESv2ClientTypes.Contact {
 
     static func read(from reader: SmithyJSON.Reader) throws -> SESv2ClientTypes.Contact {
@@ -15317,8 +17355,110 @@ extension SESv2ClientTypes.Contact {
         value.topicPreferences = try reader["TopicPreferences"].readListIfPresent(memberReadingClosure: SESv2ClientTypes.TopicPreference.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.topicDefaultPreferences = try reader["TopicDefaultPreferences"].readListIfPresent(memberReadingClosure: SESv2ClientTypes.TopicPreference.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.unsubscribeAll = try reader["UnsubscribeAll"].readIfPresent() ?? false
+        value.attributesData = try reader["AttributesData"].readIfPresent()
         value.lastUpdatedTimestamp = try reader["LastUpdatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.contactExpiryTime = try reader["ContactExpiryTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.defaultSubscriptionStatus = try reader["DefaultSubscriptionStatus"].readIfPresent()
         return value
+    }
+}
+
+extension SESv2ClientTypes.ContactAttributeBooleanExpression {
+
+    static func write(value: SESv2ClientTypes.ContactAttributeBooleanExpression?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AttributeName"].write(value.attributeName)
+        try writer["Operator"].write(value.`operator`)
+    }
+}
+
+extension SESv2ClientTypes.ContactAttributeDateExpression {
+
+    static func write(value: SESv2ClientTypes.ContactAttributeDateExpression?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AttributeName"].write(value.attributeName)
+        try writer["Operator"].write(value.`operator`)
+        try writer["Value"].writeTimestamp(value.value, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+    }
+}
+
+extension SESv2ClientTypes.ContactAttributeExistenceExpression {
+
+    static func write(value: SESv2ClientTypes.ContactAttributeExistenceExpression?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AttributeName"].write(value.attributeName)
+        try writer["Operator"].write(value.`operator`)
+    }
+}
+
+extension SESv2ClientTypes.ContactAttributeExpression {
+
+    static func write(value: SESv2ClientTypes.ContactAttributeExpression?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .booleanexpression(booleanexpression):
+                try writer["BooleanExpression"].write(booleanexpression, with: SESv2ClientTypes.ContactAttributeBooleanExpression.write(value:to:))
+            case let .dateexpression(dateexpression):
+                try writer["DateExpression"].write(dateexpression, with: SESv2ClientTypes.ContactAttributeDateExpression.write(value:to:))
+            case let .existenceexpression(existenceexpression):
+                try writer["ExistenceExpression"].write(existenceexpression, with: SESv2ClientTypes.ContactAttributeExistenceExpression.write(value:to:))
+            case let .numberexpression(numberexpression):
+                try writer["NumberExpression"].write(numberexpression, with: SESv2ClientTypes.ContactAttributeNumberExpression.write(value:to:))
+            case let .stringexpression(stringexpression):
+                try writer["StringExpression"].write(stringexpression, with: SESv2ClientTypes.ContactAttributeStringExpression.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension SESv2ClientTypes.ContactAttributeFilter {
+
+    static func write(value: SESv2ClientTypes.ContactAttributeFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["FilterGroups"].writeList(value.filterGroups, memberWritingClosure: SESv2ClientTypes.ContactAttributeFilterGroup.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["LogicalOperator"].write(value.logicalOperator)
+    }
+}
+
+extension SESv2ClientTypes.ContactAttributeFilterGroup {
+
+    static func write(value: SESv2ClientTypes.ContactAttributeFilterGroup?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Expressions"].writeList(value.expressions, memberWritingClosure: SESv2ClientTypes.ContactAttributeExpression.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["LogicalOperator"].write(value.logicalOperator)
+    }
+}
+
+extension SESv2ClientTypes.ContactAttributeNumberExpression {
+
+    static func write(value: SESv2ClientTypes.ContactAttributeNumberExpression?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AttributeName"].write(value.attributeName)
+        try writer["Operator"].write(value.`operator`)
+        try writer["Value"].write(value.value)
+        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension SESv2ClientTypes.ContactAttributesSchemaDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SESv2ClientTypes.ContactAttributesSchemaDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SESv2ClientTypes.ContactAttributesSchemaDetail()
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension SESv2ClientTypes.ContactAttributeStringExpression {
+
+    static func write(value: SESv2ClientTypes.ContactAttributeStringExpression?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AttributeName"].write(value.attributeName)
+        try writer["Operator"].write(value.`operator`)
+        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -15339,6 +17479,7 @@ extension SESv2ClientTypes.ContactListDestination {
         guard let value else { return }
         try writer["ContactListImportAction"].write(value.contactListImportAction)
         try writer["ContactListName"].write(value.contactListName)
+        try writer["EmailAddressValidation"].write(value.emailAddressValidation, with: SESv2ClientTypes.EmailAddressValidation.write(value:to:))
     }
 
     static func read(from reader: SmithyJSON.Reader) throws -> SESv2ClientTypes.ContactListDestination {
@@ -15346,7 +17487,36 @@ extension SESv2ClientTypes.ContactListDestination {
         var value = SESv2ClientTypes.ContactListDestination()
         value.contactListName = try reader["ContactListName"].readIfPresent() ?? ""
         value.contactListImportAction = try reader["ContactListImportAction"].readIfPresent() ?? .sdkUnknown("")
+        value.emailAddressValidation = try reader["EmailAddressValidation"].readIfPresent(with: SESv2ClientTypes.EmailAddressValidation.read(from:))
         return value
+    }
+}
+
+extension SESv2ClientTypes.ContactListOptions {
+
+    static func write(value: SESv2ClientTypes.ContactListOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .listmanagementoptions(listmanagementoptions):
+                try writer["ListManagementOptions"].write(listmanagementoptions, with: SESv2ClientTypes.ConfigurationSetListManagementOptions.write(value:to:))
+            case let .nocontactlistoptions(nocontactlistoptions):
+                try writer["NoContactListOptions"].write(nocontactlistoptions, with: SESv2ClientTypes.NoContactListOptions.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SESv2ClientTypes.ContactListOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "NoContactListOptions":
+                return .nocontactlistoptions(try reader["NoContactListOptions"].read(with: SESv2ClientTypes.NoContactListOptions.read(from:)))
+            case "ListManagementOptions":
+                return .listmanagementoptions(try reader["ListManagementOptions"].read(with: SESv2ClientTypes.ConfigurationSetListManagementOptions.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
     }
 }
 
@@ -15544,6 +17714,72 @@ extension SESv2ClientTypes.DkimSigningAttributes {
     }
 }
 
+extension SESv2ClientTypes.DnsSetupBimi {
+
+    static func write(value: SESv2ClientTypes.DnsSetupBimi?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CertificateUrl"].write(value.certificateUrl)
+        try writer["LogoUrl"].write(value.logoUrl)
+    }
+}
+
+extension SESv2ClientTypes.DnsSetupDkim {
+
+    static func write(value: SESv2ClientTypes.DnsSetupDkim?, to writer: SmithyJSON.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+    }
+}
+
+extension SESv2ClientTypes.DnsSetupDmarc {
+
+    static func write(value: SESv2ClientTypes.DnsSetupDmarc?, to writer: SmithyJSON.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+    }
+}
+
+extension SESv2ClientTypes.DnsSetupMailFrom {
+
+    static func write(value: SESv2ClientTypes.DnsSetupMailFrom?, to writer: SmithyJSON.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+    }
+}
+
+extension SESv2ClientTypes.DnsSetupRecords {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SESv2ClientTypes.DnsSetupRecords {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SESv2ClientTypes.DnsSetupRecords()
+        value.dkim = try reader["Dkim"].readIfPresent(with: SESv2ClientTypes.DnsSetupRecordsResult.read(from:))
+        value.mailFrom = try reader["MailFrom"].readIfPresent(with: SESv2ClientTypes.DnsSetupRecordsResult.read(from:))
+        value.dmarc = try reader["Dmarc"].readIfPresent(with: SESv2ClientTypes.DnsSetupRecordsResult.read(from:))
+        value.tracking = try reader["Tracking"].readIfPresent(with: SESv2ClientTypes.DnsSetupRecordsResult.read(from:))
+        value.bimi = try reader["Bimi"].readIfPresent(with: SESv2ClientTypes.DnsSetupRecordsResult.read(from:))
+        return value
+    }
+}
+
+extension SESv2ClientTypes.DnsSetupRecordsResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SESv2ClientTypes.DnsSetupRecordsResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SESv2ClientTypes.DnsSetupRecordsResult()
+        value.outcome = try reader["Outcome"].readIfPresent() ?? .sdkUnknown("")
+        value.reason = try reader["Reason"].readIfPresent()
+        return value
+    }
+}
+
+extension SESv2ClientTypes.DnsSetupTracking {
+
+    static func write(value: SESv2ClientTypes.DnsSetupTracking?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["SubdomainPrefix"].write(value.subdomainPrefix)
+    }
+}
+
 extension SESv2ClientTypes.DomainDeliverabilityCampaign {
 
     static func read(from reader: SmithyJSON.Reader) throws -> SESv2ClientTypes.DomainDeliverabilityCampaign {
@@ -15621,6 +17857,23 @@ extension SESv2ClientTypes.EmailAddressInsightsVerdict {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = SESv2ClientTypes.EmailAddressInsightsVerdict()
         value.confidenceVerdict = try reader["ConfidenceVerdict"].readIfPresent()
+        return value
+    }
+}
+
+extension SESv2ClientTypes.EmailAddressValidation {
+
+    static func write(value: SESv2ClientTypes.EmailAddressValidation?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ConfidenceVerdictThreshold"].write(value.confidenceVerdictThreshold)
+        try writer["Status"].write(value.status)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SESv2ClientTypes.EmailAddressValidation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SESv2ClientTypes.EmailAddressValidation()
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        value.confidenceVerdictThreshold = try reader["ConfidenceVerdictThreshold"].readIfPresent()
         return value
     }
 }
@@ -15825,6 +18078,7 @@ extension SESv2ClientTypes.GuardianAttributes {
 
     static func write(value: SESv2ClientTypes.GuardianAttributes?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["ActionMode"].write(value.actionMode)
         try writer["OptimizedSharedDelivery"].write(value.optimizedSharedDelivery)
     }
 
@@ -15832,6 +18086,7 @@ extension SESv2ClientTypes.GuardianAttributes {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = SESv2ClientTypes.GuardianAttributes()
         value.optimizedSharedDelivery = try reader["OptimizedSharedDelivery"].readIfPresent()
+        value.actionMode = try reader["ActionMode"].readIfPresent()
         return value
     }
 }
@@ -15847,6 +18102,33 @@ extension SESv2ClientTypes.GuardianOptions {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = SESv2ClientTypes.GuardianOptions()
         value.optimizedSharedDelivery = try reader["OptimizedSharedDelivery"].readIfPresent()
+        return value
+    }
+}
+
+extension SESv2ClientTypes.HealthIssue {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SESv2ClientTypes.HealthIssue {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SESv2ClientTypes.HealthIssue()
+        value.title = try reader["Title"].readIfPresent() ?? ""
+        value.points = try reader["Points"].readIfPresent() ?? 0
+        value.recommendationIds = try reader["RecommendationIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension SESv2ClientTypes.HealthVital {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SESv2ClientTypes.HealthVital {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SESv2ClientTypes.HealthVital()
+        value.vitalName = try reader["VitalName"].readIfPresent() ?? .sdkUnknown("")
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        value.reason = try reader["Reason"].readIfPresent()
+        value.score = try reader["Score"].readIfPresent()
+        value.maxScore = try reader["MaxScore"].readIfPresent()
+        value.issues = try reader["Issues"].readListIfPresent(memberReadingClosure: SESv2ClientTypes.HealthIssue.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
     }
 }
@@ -15987,6 +18269,7 @@ extension SESv2ClientTypes.ListContactsFilter {
 
     static func write(value: SESv2ClientTypes.ListContactsFilter?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["AttributeFilter"].write(value.attributeFilter, with: SESv2ClientTypes.ContactAttributeFilter.write(value:to:))
         try writer["FilteredStatus"].write(value.filteredStatus)
         try writer["TopicFilter"].write(value.topicFilter, with: SESv2ClientTypes.TopicFilter.write(value:to:))
     }
@@ -16209,6 +18492,19 @@ extension SESv2ClientTypes.MultiRegionEndpoint {
     }
 }
 
+extension SESv2ClientTypes.NoContactListOptions {
+
+    static func write(value: SESv2ClientTypes.NoContactListOptions?, to writer: SmithyJSON.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SESv2ClientTypes.NoContactListOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        return SESv2ClientTypes.NoContactListOptions()
+    }
+}
+
 extension SESv2ClientTypes.OverallVolume {
 
     static func read(from reader: SmithyJSON.Reader) throws -> SESv2ClientTypes.OverallVolume {
@@ -16281,6 +18577,57 @@ extension SESv2ClientTypes.Recommendation {
         value.createdTimestamp = try reader["CreatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.lastUpdatedTimestamp = try reader["LastUpdatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.impact = try reader["Impact"].readIfPresent()
+        value.recommendationId = try reader["RecommendationId"].readIfPresent()
+        value.title = try reader["Title"].readIfPresent()
+        value.vital = try reader["Vital"].readIfPresent()
+        return value
+    }
+}
+
+extension SESv2ClientTypes.RecommendationAction {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SESv2ClientTypes.RecommendationAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SESv2ClientTypes.RecommendationAction()
+        value.description = try reader["Description"].readIfPresent() ?? ""
+        value.actionType = try reader["ActionType"].readIfPresent() ?? .sdkUnknown("")
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        value.reversibility = try reader["Reversibility"].readIfPresent()
+        return value
+    }
+}
+
+extension SESv2ClientTypes.RecommendationDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SESv2ClientTypes.RecommendationDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SESv2ClientTypes.RecommendationDetails()
+        value.recommendationId = try reader["RecommendationId"].readIfPresent() ?? ""
+        value.title = try reader["Title"].readIfPresent()
+        value.resourceArn = try reader["ResourceArn"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        value.impact = try reader["Impact"].readIfPresent()
+        value.vital = try reader["Vital"].readIfPresent()
+        value.successCondition = try reader["SuccessCondition"].readIfPresent()
+        value.createdTimestamp = try reader["CreatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedTimestamp = try reader["LastUpdatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.action = try reader["Action"].readIfPresent(with: SESv2ClientTypes.RecommendationAction.read(from:))
+        return value
+    }
+}
+
+extension SESv2ClientTypes.RecommendationEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SESv2ClientTypes.RecommendationEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SESv2ClientTypes.RecommendationEvent()
+        value.eventId = try reader["EventId"].readIfPresent() ?? ""
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        value.timestamp = try reader["Timestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.description = try reader["Description"].readIfPresent() ?? ""
+        value.metadata = try reader["Metadata"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -16724,6 +19071,7 @@ extension SESv2ClientTypes.Topic {
         try writer["DefaultSubscriptionStatus"].write(value.defaultSubscriptionStatus)
         try writer["Description"].write(value.description)
         try writer["DisplayName"].write(value.displayName)
+        try writer["SubscriptionManagement"].write(value.subscriptionManagement)
         try writer["TopicName"].write(value.topicName)
     }
 
@@ -16734,6 +19082,7 @@ extension SESv2ClientTypes.Topic {
         value.displayName = try reader["DisplayName"].readIfPresent() ?? ""
         value.description = try reader["Description"].readIfPresent()
         value.defaultSubscriptionStatus = try reader["DefaultSubscriptionStatus"].readIfPresent() ?? .sdkUnknown("")
+        value.subscriptionManagement = try reader["SubscriptionManagement"].readIfPresent()
         return value
     }
 }

@@ -1588,9 +1588,9 @@ extension SageMakerClientTypes {
     ///
     /// You must specify RAG_KNOWLEDGE_BASE_ARN and RAG_NUMBER_OF_RESULTS together. Each key can appear only once. Dimension values can't contain whitespace, control characters, format characters, or the | character.
     public struct LeaderboardCustomerModelConfig: Swift.Sendable {
-        /// The dataset the candidate was evaluated on: the ARN of a SageMaker hub content DataSet, or the S3 URI of the dataset. Optional.
+        /// The dataset that the candidate was evaluated on. Optional. Specify the ARN of a SageMaker hub content DataSet, or the Amazon S3 URI of the dataset.
         public var datasetArn: Swift.String?
-        /// Additional key-value pairs that define the candidate, such as the retrieval-augmented generation (RAG) Knowledge Base, RAG prompt template, and RAG number of results. Dimensions are part of the candidate's identity: two candidates that differ only in their dimensions are distinct candidates. Each key can appear at most once.
+        /// Additional key-value pairs that define the candidate, such as the retrieval-augmented generation (RAG) knowledge base, RAG prompt template, and RAG number of results. Dimensions are part of the candidate's identity: two candidates that differ only in their dimensions are distinct candidates. Each key can appear at most once.
         public var dimensions: [SageMakerClientTypes.LeaderboardCandidateDimension]?
         /// The ARN of the evaluation criteria that the candidate was evaluated with. Specify the ARN of a SageMaker hub content document of type JsonDoc, optionally with its version, for example arn:aws:sagemaker:aa-example-3:111122223333:hub-content/my-hub/JsonDoc/my-criteria/1.0.0. For content in a public hub, the account is aws.
         /// This member is required.
@@ -4340,6 +4340,54 @@ extension SageMakerClientTypes {
 
 extension SageMakerClientTypes {
 
+    /// How an endpoint routes requests across its model copies; values from SageMaker AI's RoutingStrategy.
+    public enum AIRecommendationRoutingStrategy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Requests go to the copies that have the capacity to process them, by the requests each has outstanding.
+        case leastOutstandingRequests
+        /// Each request goes to a copy chosen at random. SageMaker AI's default.
+        case random
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AIRecommendationRoutingStrategy] {
+            return [
+                .leastOutstandingRequests,
+                .random
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .leastOutstandingRequests: return "LEAST_OUTSTANDING_REQUESTS"
+            case .random: return "RANDOM"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// Request routing for a deployment, as in ProductionVariantRoutingConfig.
+    public struct AIRecommendationRoutingConfig: Swift.Sendable {
+        /// The routing strategy. The service recommends LEAST_OUTSTANDING_REQUESTS.
+        /// This member is required.
+        public var routingStrategy: SageMakerClientTypes.AIRecommendationRoutingStrategy?
+
+        public init(
+            routingStrategy: SageMakerClientTypes.AIRecommendationRoutingStrategy? = nil
+        ) {
+            self.routingStrategy = routingStrategy
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
     /// An Amazon S3 data channel for a recommended deployment configuration, containing model artifacts or optimized model outputs.
     public struct AIRecommendationDeploymentS3Channel: Swift.Sendable {
         /// A custom name for this Amazon S3 data channel.
@@ -4373,6 +4421,8 @@ extension SageMakerClientTypes {
         public var instanceType: SageMakerClientTypes.AIRecommendationInstanceType?
         /// The minimum host (CPU) memory, in MiB, to reserve for each model copy when deploying the recommendation as an Inference Component. This value maps to the Inference Component's ComputeResourceRequirements$MinMemoryRequiredInMb field.
         public var minCpuMemoryRequiredInMb: Swift.Int?
+        /// How to route requests across the deployment's model copies. On a SageMaker AI endpoint, set it as the production variant's RoutingConfig when you create the endpoint configuration. The service recommends LEAST_OUTSTANDING_REQUESTS. ExpectedPerformance is measured on one model copy, and least-outstanding-requests routing keeps the load on each copy even, so each copy runs at about the load measured. With random routing, SageMaker AI's default, some copies get more requests than others, and a deployment of several copies can have a tail latency many times the measured one. Absent on recommendations from jobs that finished before the service returned it.
+        public var routingConfig: SageMakerClientTypes.AIRecommendationRoutingConfig?
         /// The Amazon S3 data channels for the deployment.
         public var s3: [SageMakerClientTypes.AIRecommendationDeploymentS3Channel]?
 
@@ -4383,6 +4433,7 @@ extension SageMakerClientTypes {
             instanceCount: Swift.Int? = nil,
             instanceType: SageMakerClientTypes.AIRecommendationInstanceType? = nil,
             minCpuMemoryRequiredInMb: Swift.Int? = nil,
+            routingConfig: SageMakerClientTypes.AIRecommendationRoutingConfig? = nil,
             s3: [SageMakerClientTypes.AIRecommendationDeploymentS3Channel]? = nil
         ) {
             self.copyCountPerInstance = copyCountPerInstance
@@ -4391,7 +4442,108 @@ extension SageMakerClientTypes {
             self.instanceCount = instanceCount
             self.instanceType = instanceType
             self.minCpuMemoryRequiredInMb = minCpuMemoryRequiredInMb
+            self.routingConfig = routingConfig
             self.s3 = s3
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// Currency of a cost figure.
+    public enum AIRecommendationCurrency: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case usd
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AIRecommendationCurrency] {
+            return [
+                .usd
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .usd: return "USD"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// One Price List filter: products whose attribute Field equals Value (the GetProducts filter type TERM_MATCH).
+    public struct AIRecommendationPriceFilter: Swift.Sendable {
+        /// The product attribute, for example regionCode or instanceName.
+        /// This member is required.
+        public var field: Swift.String?
+        /// The attribute's value, for example us-west-2 or ml.g6e.12xlarge.
+        /// This member is required.
+        public var value: Swift.String?
+
+        public init(
+            field: Swift.String? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.field = field
+            self.value = value
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// Where a price comes from: an Amazon Web Services Price List query, as the ServiceCode and Filters of a Price List GetProducts request. Run that request and it returns one product, whose on-demand price is the instance price used. For a SageMaker AI real-time hosting instance the query is ServiceCodeAmazonSageMaker with the filters regionCode (the job's Region), productFamily (ML Instance), component (Hosting) and instanceName (for example ml.g6e.12xlarge). A price from another service or component arrives as other filter values in the same shape.
+    public struct AIRecommendationPriceSource: Swift.Sendable {
+        /// The query's filters. Every filter must match for a product to be returned.
+        /// This member is required.
+        public var filters: [SageMakerClientTypes.AIRecommendationPriceFilter]?
+        /// The Price List service code, for example AmazonSageMaker.
+        /// This member is required.
+        public var serviceCode: Swift.String?
+
+        public init(
+            filters: [SageMakerClientTypes.AIRecommendationPriceFilter]? = nil,
+            serviceCode: Swift.String? = nil
+        ) {
+            self.filters = filters
+            self.serviceCode = serviceCode
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// What a recommended deployment costs, and where its price comes from. Prices are the Amazon Web Services Price List's public on-demand prices when the job ran; PriceSource is the Price List query that returns the price. Only a Price List price is reported: when the Price List doesn't return the instance's price, the recommendation has no EstimatedCost. An estimate, not a bill.
+    public struct AIRecommendationEstimatedCost: Swift.Sendable {
+        /// The cost of one million output tokens at the deployment's measured output token rate, at the load the recommendation was judged at.
+        /// This member is required.
+        public var costPerMillionTokens: Swift.Double?
+        /// HourlyPrice and CostPerMillionTokens are in this currency.
+        /// This member is required.
+        public var currency: SageMakerClientTypes.AIRecommendationCurrency?
+        /// The price of the whole deployment per hour: the instance price times InstanceCount.
+        /// This member is required.
+        public var hourlyPrice: Swift.Double?
+        /// The Amazon Web Services Price List query that returns the price used.
+        /// This member is required.
+        public var priceSource: SageMakerClientTypes.AIRecommendationPriceSource?
+
+        public init(
+            costPerMillionTokens: Swift.Double? = nil,
+            currency: SageMakerClientTypes.AIRecommendationCurrency? = nil,
+            hourlyPrice: Swift.Double? = nil,
+            priceSource: SageMakerClientTypes.AIRecommendationPriceSource? = nil
+        ) {
+            self.costPerMillionTokens = costPerMillionTokens
+            self.currency = currency
+            self.hourlyPrice = hourlyPrice
+            self.priceSource = priceSource
         }
     }
 }
@@ -4522,6 +4674,162 @@ extension SageMakerClientTypes {
 
 extension SageMakerClientTypes {
 
+    /// The metric a TargetEvaluation reports: a numeric target's metric, or concurrency, which the service adds.
+    public enum AIRecommendationTargetEvaluationMetric: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The workload's required concurrency, reported when the AIWorkloadConfig states a concurrency, or a concurrency_min above 1 without a search_recipe. Target is the larger of the two that count; Value is the concurrency the item's deployment carries (InstanceCount times CopyCountPerInstance times its per-copy ClientSideConcurrency). The Result is MET when Value is at least Target. Takes no statistic. Not a request metric: the service sets it from the AIWorkloadConfig.
+        case concurrency
+        case cost
+        case costPerMillionTokens
+        case requestsPerSecond
+        case requestLatencyMs
+        case throughput
+        case ttftMs
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AIRecommendationTargetEvaluationMetric] {
+            return [
+                .concurrency,
+                .cost,
+                .costPerMillionTokens,
+                .requestsPerSecond,
+                .requestLatencyMs,
+                .throughput,
+                .ttftMs
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .concurrency: return "concurrency"
+            case .cost: return "cost"
+            case .costPerMillionTokens: return "cost-per-million-tokens"
+            case .requestsPerSecond: return "requests-per-second"
+            case .requestLatencyMs: return "request-latency-ms"
+            case .throughput: return "throughput"
+            case .ttftMs: return "ttft-ms"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// Whether a target is met. An enum rather than a boolean so a later outcome can be added compatibly.
+    public enum AIRecommendationTargetResult: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case met
+        case notMet
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AIRecommendationTargetResult] {
+            return [
+                .met,
+                .notMet
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .met: return "MET"
+            case .notMet: return "NOT_MET"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// A statistic over a level's requests. In a numeric performance target, ttft-ms and request-latency-ms take p50 or p90 (p50 when omitted; p99 is not supported yet), and the other metrics take no statistic.
+    public enum AIRecommendationStat: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case average
+        case max
+        case min
+        case p50
+        case p90
+        case p95
+        case p99
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AIRecommendationStat] {
+            return [
+                .average,
+                .max,
+                .min,
+                .p50,
+                .p90,
+                .p95,
+                .p99
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .average: return "average"
+            case .max: return "max"
+            case .min: return "min"
+            case .p50: return "p50"
+            case .p90: return "p90"
+            case .p95: return "p95"
+            case .p99: return "p99"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// One target's result at a recommendation. Latency targets are judged on one model copy; requests-per-second, cost-per-million-tokens and the concurrency entry on the whole deployment. A deployment of several copies meets a latency target judged on one copy when it routes requests as DeploymentConfiguration.RoutingConfig says.
+    public struct AIRecommendationTargetEvaluation: Swift.Sendable {
+        /// The metric this result is for: a numeric target's, or concurrency.
+        /// This member is required.
+        public var metric: SageMakerClientTypes.AIRecommendationTargetEvaluationMetric?
+        /// MET when the measured value is within Target: at or below it for a ceiling, and at or above it for a floor. Otherwise, NOT_MET. The result is judged on the unrounded value, so a Value that equals Target after rounding can be NOT_MET. For the concurrency entry, Target is the larger of the AIWorkloadConfig's concurrency and its concurrency_min floor, of those that apply, Value is the concurrency the deployment carries (InstanceCount times CopyCountPerInstance times the ClientSideConcurrency of each copy), and the result is MET when Value is at least Target. A recommendation meets the targets only when every result is MET.
+        /// This member is required.
+        public var result: SageMakerClientTypes.AIRecommendationTargetResult?
+        /// Absent for metrics that take no statistic.
+        public var stat: SageMakerClientTypes.AIRecommendationStat?
+        /// The threshold, as requested; for the concurrency entry, the concurrency the workload requires.
+        /// This member is required.
+        public var target: Swift.Float?
+        /// The measured value, rounded; for the concurrency entry, the concurrency the deployment carries. With a stated concurrency, rates and cost are those at that load, or at the deployment's full capacity when it carries less. Result is judged on the unrounded value.
+        /// This member is required.
+        public var value: Swift.Double?
+
+        public init(
+            metric: SageMakerClientTypes.AIRecommendationTargetEvaluationMetric? = nil,
+            result: SageMakerClientTypes.AIRecommendationTargetResult? = nil,
+            stat: SageMakerClientTypes.AIRecommendationStat? = nil,
+            target: Swift.Float? = nil,
+            value: Swift.Double? = nil
+        ) {
+            self.metric = metric
+            self.result = result
+            self.stat = stat
+            self.target = target
+            self.value = value
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
     /// An optimization recommendation generated by an AI recommendation job.
     public struct AIRecommendation: Swift.Sendable {
         /// The LoRA adapter details for this recommendation. This field contains both the model package ARNs and Amazon S3 URIs for each adapter, regardless of which form was originally supplied. This field is absent when the job was created without LoRA adapters.
@@ -4530,31 +4838,91 @@ extension SageMakerClientTypes {
         public var aiBenchmarkJobArn: Swift.String?
         /// The deployment configuration for this recommendation, including the container image, instance type, instance count, and environment variables.
         public var deploymentConfiguration: SageMakerClientTypes.AIRecommendationDeploymentConfiguration?
-        /// The expected performance metrics for this recommendation.
+        /// What the whole deployment costs at the public on-demand price when the job ran. Present only for jobs with numeric performance targets, and only when the Amazon Web Services Price List returned the instance's price: a price from any other source is never reported, so an instance the Price List doesn't price in the job's Region has no EstimatedCost.
+        public var estimatedCost: SageMakerClientTypes.AIRecommendationEstimatedCost?
+        /// The expected performance metrics for this recommendation, measured on one model copy at the load for each copy in its ClientSideConcurrency entry. Rates are for each copy. The deployment's rates at full capacity are these values times InstanceCount times CopyCountPerInstance, a projection. A deployment of several copies holds the measured latency when it routes requests as DeploymentConfigurationRoutingConfig says.
         public var expectedPerformance: [SageMakerClientTypes.AIRecommendationPerformanceMetric]?
         /// Details about the model package associated with this recommendation.
         public var modelDetails: SageMakerClientTypes.AIRecommendationModelDetails?
         /// The optimization techniques applied in this recommendation.
         public var optimizationDetails: [SageMakerClientTypes.AIRecommendationOptimizationDetail]?
-        /// A description of the recommendation.
+        /// A description of the recommendation. When an AcceleratorLimits cap keeps the deployment from carrying the workload's concurrency, it names the accelerator devices the instance type needs and the cap. Such a deployment carries less than the workload needs. On a job with a numeric performance target, its concurrency target evaluation is NOT_MET and the service doesn't publish it. On a job without one, the service returns and publishes it like the other recommendations. On a job with a numeric performance target that names its instance types, the first recommendation's description also says, for each named instance type with no recommendation, what happened to it. For example, the instance type was benchmarked and its best values were further from the target, no capacity was available, or the model doesn't fit on it.
         public var recommendationDescription: Swift.String?
+        /// How this recommendation did against each numeric target, one entry per constraint, plus, when the AIWorkloadConfig states a concurrency, or a concurrency_min above 1 without a search_recipe, a last concurrency entry for the concurrency the deployment must carry. It meets the targets when the list is non-empty and every Result is MET. Recommendations that meet every target are listed first, so the job met its targets exactly when the first item does. Present only for jobs with numeric performance targets. A job whose recommendations all fall short of the targets still completes, with no FailureReason. When an AcceleratorLimits cap is why a deployment can't carry the workload's concurrency, its RecommendationDescription names the accelerator devices it needs and the cap.
+        public var targetEvaluations: [SageMakerClientTypes.AIRecommendationTargetEvaluation]?
 
         public init(
             adapterDetails: SageMakerClientTypes.AIRecommendationAdapterDetails? = nil,
             aiBenchmarkJobArn: Swift.String? = nil,
             deploymentConfiguration: SageMakerClientTypes.AIRecommendationDeploymentConfiguration? = nil,
+            estimatedCost: SageMakerClientTypes.AIRecommendationEstimatedCost? = nil,
             expectedPerformance: [SageMakerClientTypes.AIRecommendationPerformanceMetric]? = nil,
             modelDetails: SageMakerClientTypes.AIRecommendationModelDetails? = nil,
             optimizationDetails: [SageMakerClientTypes.AIRecommendationOptimizationDetail]? = nil,
-            recommendationDescription: Swift.String? = nil
+            recommendationDescription: Swift.String? = nil,
+            targetEvaluations: [SageMakerClientTypes.AIRecommendationTargetEvaluation]? = nil
         ) {
             self.adapterDetails = adapterDetails
             self.aiBenchmarkJobArn = aiBenchmarkJobArn
             self.deploymentConfiguration = deploymentConfiguration
+            self.estimatedCost = estimatedCost
             self.expectedPerformance = expectedPerformance
             self.modelDetails = modelDetails
             self.optimizationDetails = optimizationDetails
             self.recommendationDescription = recommendationDescription
+            self.targetEvaluations = targetEvaluations
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// Selects instances by instance type.
+    public struct AIRecommendationNodeSelector: Swift.Sendable {
+        /// The instance type the selection applies to.
+        /// This member is required.
+        public var instanceType: SageMakerClientTypes.AIRecommendationInstanceType?
+
+        public init(
+            instanceType: SageMakerClientTypes.AIRecommendationInstanceType? = nil
+        ) {
+            self.instanceType = instanceType
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// A limit on the accelerator devices (GPUs) a recommended deployment may use on one instance type.
+    public struct AIRecommendationAcceleratorLimit: Swift.Sendable {
+        /// The most accelerator devices (GPUs) a recommended deployment on the selected instance type may use in total, across all its instances and model copies. The service chooses how many devices each copy uses within it. At most 8000, the most devices any recommended deployment can use (1000 instances of an 8-device instance type).
+        /// This member is required.
+        public var maxAcceleratorDevices: Swift.Int?
+        /// Which instances the limit applies to.
+        /// This member is required.
+        public var selector: SageMakerClientTypes.AIRecommendationNodeSelector?
+
+        public init(
+            maxAcceleratorDevices: Swift.Int? = nil,
+            selector: SageMakerClientTypes.AIRecommendationNodeSelector? = nil
+        ) {
+            self.maxAcceleratorDevices = maxAcceleratorDevices
+            self.selector = selector
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// Limits on the resources a recommended deployment may use. Each is a ceiling, not a reservation.
+    public struct AIRecommendationResourceLimits: Swift.Sendable {
+        /// The most accelerator devices a recommended deployment may use, per instance type. Each instance type may appear at most once and, when InstanceTypes is set, must be one of them. An instance type with no entry has no limit. Absent means no limit.
+        public var acceleratorLimits: [SageMakerClientTypes.AIRecommendationAcceleratorLimit]?
+
+        public init(
+            acceleratorLimits: [SageMakerClientTypes.AIRecommendationAcceleratorLimit]? = nil
+        ) {
+            self.acceleratorLimits = acceleratorLimits
         }
     }
 }
@@ -4565,15 +4933,19 @@ extension SageMakerClientTypes {
     public struct AIRecommendationComputeSpec: Swift.Sendable {
         /// The capacity reservation configuration.
         public var capacityReservationConfig: SageMakerClientTypes.AICapacityReservationConfig?
-        /// The list of instance types to consider for recommendations. You can specify up to 3 instance types.
+        /// The list of instance types to consider for recommendations. You can specify up to 3 instance types, each at most once.
         public var instanceTypes: [SageMakerClientTypes.AIRecommendationInstanceType]?
+        /// Limits on the resources a recommended deployment may use. The service chooses each candidate's layout within them. Available where numeric performance targets are enabled. Absent means no limit. These limits cap the recommended deployment.
+        public var resourceLimits: SageMakerClientTypes.AIRecommendationResourceLimits?
 
         public init(
             capacityReservationConfig: SageMakerClientTypes.AICapacityReservationConfig? = nil,
-            instanceTypes: [SageMakerClientTypes.AIRecommendationInstanceType]? = nil
+            instanceTypes: [SageMakerClientTypes.AIRecommendationInstanceType]? = nil,
+            resourceLimits: SageMakerClientTypes.AIRecommendationResourceLimits? = nil
         ) {
             self.capacityReservationConfig = capacityReservationConfig
             self.instanceTypes = instanceTypes
+            self.resourceLimits = resourceLimits
         }
     }
 }
@@ -4582,6 +4954,12 @@ extension SageMakerClientTypes {
 
     public enum AIRecommendationMetric: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case cost
+        /// USD per one million output tokens for the whole deployment, at the public on-demand price when the job runs. As a Target, a ceiling. Available where numeric performance targets are enabled.
+        case costPerMillionTokens
+        /// Requests per second across the deployment. As a Target, a floor. Available where numeric performance targets are enabled.
+        case requestsPerSecond
+        /// End-to-end request latency, in milliseconds: from sending a request to receiving its last output token. As a Target, a ceiling. It bounds generation speed at the workload's output length, so set that length to your production p90. Available where numeric performance targets are enabled.
+        case requestLatencyMs
         case throughput
         case ttftMs
         case sdkUnknown(Swift.String)
@@ -4589,6 +4967,9 @@ extension SageMakerClientTypes {
         public static var allCases: [AIRecommendationMetric] {
             return [
                 .cost,
+                .costPerMillionTokens,
+                .requestsPerSecond,
+                .requestLatencyMs,
                 .throughput,
                 .ttftMs
             ]
@@ -4602,6 +4983,9 @@ extension SageMakerClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .cost: return "cost"
+            case .costPerMillionTokens: return "cost-per-million-tokens"
+            case .requestsPerSecond: return "requests-per-second"
+            case .requestLatencyMs: return "request-latency-ms"
             case .throughput: return "throughput"
             case .ttftMs: return "ttft-ms"
             case let .sdkUnknown(s): return s
@@ -4612,16 +4996,24 @@ extension SageMakerClientTypes {
 
 extension SageMakerClientTypes {
 
-    /// A performance constraint for an AI recommendation job.
+    /// A performance constraint for an AI recommendation job. It sets the metric that the service ranks recommendations by or, for a numeric performance target, the Target that recommendations must meet (at its Stat, for a latency metric). Without a Target, the service ranks recommendations by Metric. With a numeric performance target, the service lists the recommendations that meet it first, cheapest first: by the deployment's price per hour when the AIWorkloadConfig states a concurrency, or a concurrency_min above 1 without a search_recipe, and otherwise by the cost per million output tokens. At an equal price, deployments with fewer accelerator devices per model copy, and then fewer instances, are listed first. When the AIWorkloadConfig states a concurrency, or a concurrency_min above 1 without a search_recipe, each recommended deployment is sized to carry the larger of those stated.
     public struct AIRecommendationConstraint: Swift.Sendable {
-        /// The performance metric. Valid values are ttft-ms (time to first token in milliseconds), throughput, and cost.
+        /// The performance metric. Valid values are ttft-ms (time to first token in milliseconds), throughput, cost, request-latency-ms (end-to-end request latency in milliseconds), requests-per-second, and cost-per-million-tokens. You can use the last three where numeric performance targets are enabled, and you must set a Target on them. There, you can't set a Target on throughput or cost.
         /// This member is required.
         public var metric: SageMakerClientTypes.AIRecommendationMetric?
+        /// The statistic Target applies to. In a numeric performance target, it may be omitted for ttft-ms and request-latency-ms, where it defaults to p50, and is omitted for every other metric; the valid values are listed on AIRecommendationStat. Elsewhere, including on a job with AdapterSource, it is required whenever Target is set.
+        public var stat: SageMakerClientTypes.AIRecommendationStat?
+        /// A threshold for Metric at Stat, in the metric's unit. Where numeric performance targets are enabled, on compute that supports them, and there is no AdapterSource, Target must be positive and makes the constraint a numeric performance target: a ceiling or a floor, as each metric's documentation states. A Target on throughput or cost is rejected there; use requests-per-second or cost-per-million-tokens. One numeric target is supported for now. With a concurrency value in the workload config, each configuration is judged at that load, on a deployment sized to carry it: latency per copy at each measured level, rates and cost at the stated load, or at the deployment's full capacity when it carries less. The measured levels are the stated value and the highest levels a copy holds, which are normally above it, so on a deployment with several copies latency can be judged at a higher per-copy load than each copy carries. To have a lower per-copy load measured, also set concurrency_min to it: it is always one of the measured levels. An instance type the service can tell up front can't carry the load within its AcceleratorLimits cap or 1000 instances is left out. A configuration whose measured deployment can't carry the load is never listed as meeting the targets; the closest such configurations are returned as near misses. See AIRecommendation.TargetEvaluations. Without a concurrency value, the service sweeps the concurrency levels and judges each configuration at each level; a concurrency_min above 1 without a search_recipe is then the load each deployment is sized to carry, rates and cost are judged at the deployment's full capacity, and a configuration that can't carry it is a near miss in the same way. Numeric targets can't be combined with AdapterSource (LoRA adapters) yet: such a request with a constraint on another metric is rejected, and a single constraint on ttft-ms, throughput, or cost keeps its Target unapplied, as before. A job with a numeric target can use up to 3 instance types; one whose capacity reservations resolve to more instance types is rejected. Where numeric performance targets aren't enabled, Target is not applied, and only Metric is used, as the direction recommendations are ranked in. A rejection is a 400 at create, except where the service can only decide it when the job starts: when it couldn't confirm at create that numeric performance targets are enabled for the account, when it couldn't read the AIWorkloadConfig at create, when the capacity reservations resolve to more than 3 instance types, and when no instance type is left that can carry the workload's concurrency within its AcceleratorLimits cap or 1000 instances. Then the job fails when it starts, before it uses any capacity; in the last case its FailureReason says why: when 1000 instances fall short, the highest concurrency the candidates can carry, with the advice to lower concurrency and concurrency_min to it; and, for each instance type an AcceleratorLimits cap holds back, the accelerator devices it needs and its MaxAcceleratorDevices.
+        public var target: Swift.Float?
 
         public init(
-            metric: SageMakerClientTypes.AIRecommendationMetric? = nil
+            metric: SageMakerClientTypes.AIRecommendationMetric? = nil,
+            stat: SageMakerClientTypes.AIRecommendationStat? = nil,
+            target: Swift.Float? = nil
         ) {
             self.metric = metric
+            self.stat = stat
+            self.target = target
         }
     }
 }
@@ -4794,7 +5186,7 @@ extension SageMakerClientTypes {
 
     /// The performance targets for an AI recommendation job.
     public struct AIRecommendationPerformanceTarget: Swift.Sendable {
-        /// An array of performance constraints that define the optimization objectives.
+        /// An array with one performance constraint: the metric recommendations are ranked by or, where numeric performance targets are enabled, a Target they must meet. A job with a numeric performance target can use up to 3 instance types, including the instance types from your capacity reservations. With AdapterSource, a Target on ttft-ms, throughput, or cost isn't applied, and a Target on any other metric is rejected.
         /// This member is required.
         public var constraints: [SageMakerClientTypes.AIRecommendationConstraint]?
 
@@ -19394,7 +19786,7 @@ public struct CreateAIBenchmarkJobOutput: Swift.Sendable {
 }
 
 public struct CreateAIRecommendationJobInput: Swift.Sendable {
-    /// The LoRA adapter source for the recommendation job. Specify either a list of model package ARNs or Amazon S3 URIs for your LoRA adapters. When this parameter is absent, the recommendation job runs without LoRA adapter support.
+    /// The LoRA adapter source for the recommendation job. Specify either a list of model package ARNs or Amazon S3 URIs for your LoRA adapters. When this parameter is absent, the recommendation job runs without LoRA adapter support. With LoRA adapters, a Target on ttft-ms, throughput, or cost isn't applied, and a Target on any other metric is rejected.
     public var adapterSource: SageMakerClientTypes.AIAdapterSource?
     /// The name of the AI recommendation job. The name must be unique within your Amazon Web Services account in the current Amazon Web Services Region.
     /// This member is required.
@@ -19402,19 +19794,19 @@ public struct CreateAIRecommendationJobInput: Swift.Sendable {
     /// The name or Amazon Resource Name (ARN) of the AI workload configuration to use for this recommendation job.
     /// This member is required.
     public var aiWorkloadConfigIdentifier: Swift.String?
-    /// The compute resource specification for the recommendation job. You can specify up to 3 instance types to consider, and optionally provide capacity reservation configuration.
+    /// The compute resource specification for the recommendation job. You can specify up to 3 instance types to consider, and optionally provide capacity reservation configuration. Use ResourceLimits to cap the accelerator devices that a recommended deployment can use on each instance type.
     public var computeSpec: SageMakerClientTypes.AIRecommendationComputeSpec?
     /// The inference framework configuration. Specify the framework (such as LMI or vLLM) for the recommendation job.
     public var inferenceSpecification: SageMakerClientTypes.AIRecommendationInferenceSpecification?
     /// The source of the model to optimize. Specify the Amazon S3 location of the model artifacts.
     /// This member is required.
     public var modelSource: SageMakerClientTypes.AIModelSource?
-    /// Whether to allow model optimization techniques such as quantization, speculative decoding, and kernel tuning. The default is true.
+    /// Whether to allow model optimization techniques such as quantization, speculative decoding, and kernel tuning. The default is true. For a numeric performance target on requests-per-second, model optimization can use your dataset to train a speculative-decoding draft model. Before you set OptimizeModel to true with such a target, create the AIWorkloadConfig with a DatasetConfig. Otherwise, the service rejects the request or the job fails. To run without a dataset, set OptimizeModel to false.
     public var optimizeModel: Swift.Bool?
     /// The output configuration for the recommendation job, including the Amazon S3 location for results and an optional model package group where the optimized model is registered.
     /// This member is required.
     public var outputConfig: SageMakerClientTypes.AIRecommendationOutputConfig?
-    /// The performance targets for the recommendation job. Specify constraints on metrics such as time to first token (ttft-ms), throughput, or cost.
+    /// The performance targets for the recommendation job. Specify a constraint on a metric such as time to first token (ttft-ms), throughput, or cost. Where numeric performance targets are enabled, you can also set a Target on the constraint, such as a p90 ttft-ms of at most 300 milliseconds, and the service lists the recommendations that meet it first.
     /// This member is required.
     public var performanceTarget: SageMakerClientTypes.AIRecommendationPerformanceTarget?
     /// The Amazon Resource Name (ARN) of an IAM role that enables Amazon SageMaker AI to perform tasks on your behalf.
@@ -32711,6 +33103,22 @@ public struct CreateOptimizationJobOutput: Swift.Sendable {
 
 extension SageMakerClientTypes {
 
+    /// Specifies the Amazon EventBridge event bus that a SageMaker Partner AI App publishes alert events to.
+    public struct PartnerAppEventBridgeConfiguration: Swift.Sendable {
+        /// The name of an event bus in the same Amazon Web Services account and Region as the SageMaker Partner AI App. Specify the name, not the ARN. SageMaker doesn't check that the event bus exists, so create the event bus and allow the app's execution role to call events:PutEvents on it before you specify it.
+        /// This member is required.
+        public var eventBusName: Swift.String?
+
+        public init(
+            eventBusName: Swift.String? = nil
+        ) {
+            self.eventBusName = eventBusName
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
     /// Defines the mapping between an in-app role and the Amazon Web Services IAM Identity Center group patterns that should be assigned to that role within the SageMaker Partner AI App.
     public struct RoleGroupAssignment: Swift.Sendable {
         /// A list of Amazon Web Services IAM Identity Center group patterns that should be assigned to the specified role. Group patterns support wildcard matching using *.
@@ -32740,6 +33148,8 @@ extension SageMakerClientTypes {
         public var arguments: [Swift.String: Swift.String]?
         /// A list of Amazon Web Services IAM Identity Center group patterns that can access the SageMaker Partner AI App. Group names support wildcard matching using *. An empty list indicates the app will not use Identity Center group features. All groups specified in RoleGroupAssignments must match patterns in this list.
         public var assignedGroupPatterns: [Swift.String]?
+        /// The Amazon EventBridge event bus that the SageMaker Partner AI App publishes alert events to. Supported only for Comet apps. If you don't specify this parameter, the app publishes to the default event bus in your account.
+        public var eventBridgeConfiguration: SageMakerClientTypes.PartnerAppEventBridgeConfiguration?
         /// A map of in-app roles to Amazon Web Services IAM Identity Center group patterns. Groups assigned to specific roles receive those permissions, while groups in AssignedGroupPatterns but not in this map receive default in-app role depending on app type. Group patterns support wildcard matching using *. Currently supported by Fiddler version 1.3 and later with roles: ORG_MEMBER (default) and ORG_ADMIN.
         public var roleGroupAssignments: [SageMakerClientTypes.RoleGroupAssignment]?
 
@@ -32747,11 +33157,13 @@ extension SageMakerClientTypes {
             adminUsers: [Swift.String]? = nil,
             arguments: [Swift.String: Swift.String]? = nil,
             assignedGroupPatterns: [Swift.String]? = nil,
+            eventBridgeConfiguration: SageMakerClientTypes.PartnerAppEventBridgeConfiguration? = nil,
             roleGroupAssignments: [SageMakerClientTypes.RoleGroupAssignment]? = nil
         ) {
             self.adminUsers = adminUsers
             self.arguments = arguments
             self.assignedGroupPatterns = assignedGroupPatterns
+            self.eventBridgeConfiguration = eventBridgeConfiguration
             self.roleGroupAssignments = roleGroupAssignments
         }
     }
@@ -34451,6 +34863,249 @@ extension SageMakerClientTypes {
 
 extension SageMakerClientTypes {
 
+    public enum DcgmMetricLevel: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case advanced
+        case basic
+        case disabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DcgmMetricLevel] {
+            return [
+                .advanced,
+                .basic,
+                .disabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .advanced: return "ADVANCED"
+            case .basic: return "BASIC"
+            case .disabled: return "DISABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The configuration for NVIDIA GPU metrics, which SageMaker collects with NVIDIA Data Center GPU Manager (DCGM).
+    public struct DcgmMetrics: Swift.Sendable {
+        /// The level of NVIDIA GPU metrics to collect. Valid values:
+        ///
+        /// * DISABLED: Don't collect NVIDIA GPU metrics.
+        ///
+        /// * BASIC: Collect the basic set of NVIDIA GPU metrics.
+        ///
+        /// * ADVANCED: Collect the basic set and additional NVIDIA GPU metrics.
+        /// This member is required.
+        public var metricLevel: SageMakerClientTypes.DcgmMetricLevel?
+
+        public init(
+            metricLevel: SageMakerClientTypes.DcgmMetricLevel? = nil
+        ) {
+            self.metricLevel = metricLevel
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    public enum HostMetricLevel: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case advanced
+        case basic
+        case disabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [HostMetricLevel] {
+            return [
+                .advanced,
+                .basic,
+                .disabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .advanced: return "ADVANCED"
+            case .basic: return "BASIC"
+            case .disabled: return "DISABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The configuration for host metrics, such as CPU, memory, and disk I/O.
+    public struct HostMetrics: Swift.Sendable {
+        /// The level of host metrics to collect. Valid values:
+        ///
+        /// * DISABLED: Don't collect host metrics.
+        ///
+        /// * BASIC: Collect CPU, memory, and disk I/O metrics.
+        ///
+        /// * ADVANCED: Collect the basic set and additional host metrics.
+        /// This member is required.
+        public var metricLevel: SageMakerClientTypes.HostMetricLevel?
+
+        public init(
+            metricLevel: SageMakerClientTypes.HostMetricLevel? = nil
+        ) {
+            self.metricLevel = metricLevel
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    public enum NcclMetricLevel: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [NcclMetricLevel] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The configuration for NVIDIA Collective Communications Library (NCCL) metrics, such as the duration and bus bandwidth of NCCL operations. For NCCL metrics, the training container must have NCCL 2.28 or later and glibc 2.34 or later. The training code must not set NCCL_PROFILER_PLUGIN. SageMaker can't check these requirements before the training job starts. If the container doesn't meet them, the training job runs without NCCL metrics. SageMaker rejects the configuration if the job's Environment sets any of the following variables, because only one NCCL profiler plugin can be active per process:
+    ///
+    /// * NCCL_PROFILER_PLUGIN
+    ///
+    /// * NCCL_INSPECTOR_ENABLE
+    ///
+    /// * NCCL_INSPECTOR_PROM_DUMP
+    ///
+    /// * NCCL_INSPECTOR_DUMP_THREAD_INTERVAL_MICROSECONDS
+    ///
+    /// * NCCL_INSPECTOR_DUMP_DIR
+    public struct NcclMetrics: Swift.Sendable {
+        /// Whether to collect NCCL metrics. Valid values:
+        ///
+        /// * DISABLED: Don't collect NCCL metrics.
+        ///
+        /// * ENABLED: Collect NCCL metrics.
+        /// This member is required.
+        public var metricLevel: SageMakerClientTypes.NcclMetricLevel?
+
+        public init(
+            metricLevel: SageMakerClientTypes.NcclMetricLevel? = nil
+        ) {
+            self.metricLevel = metricLevel
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    public enum NetworkMetricLevel: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [NetworkMetricLevel] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The configuration for Elastic Fabric Adapter (EFA) network metrics.
+    public struct NetworkMetrics: Swift.Sendable {
+        /// Whether to collect EFA network metrics. Valid values:
+        ///
+        /// * DISABLED: Don't collect EFA network metrics.
+        ///
+        /// * ENABLED: Collect EFA network metrics.
+        /// This member is required.
+        public var metricLevel: SageMakerClientTypes.NetworkMetricLevel?
+
+        public init(
+            metricLevel: SageMakerClientTypes.NetworkMetricLevel? = nil
+        ) {
+            self.metricLevel = metricLevel
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The configuration for detailed metrics that SageMaker collects from the instances of a training job and publishes to Amazon CloudWatch in your account. Use these metrics to find slow or failing GPUs, communication bottlenecks, and network problems in distributed training. Each metric group is optional, and SageMaker collects only the metric groups that you specify. Higher metric levels publish more metrics. These are OpenTelemetry metrics, not classic CloudWatch metrics. They have no namespace or dimensions, and you query them with PromQL. To publish the metrics, the training job's execution role must have the cloudwatch:PutMetricData permission, the same permission that the training job's standard metrics use. If CloudWatch rejects the metrics, for example because the role lacks this permission, SageMaker drops the metrics, and the training job continues. For the Regions where detailed metrics are available, see [Supported Amazon Web Services Regions](https://docs.aws.amazon.com/sagemaker/latest/dg/training-detailed-observability.html#training-detailed-observability-regions). Detailed metrics aren't supported for serverless training jobs, Amazon Nova training jobs, or training jobs that use a built-in algorithm or an Amazon Web Services Marketplace algorithm. They also aren't supported for training jobs that another job or platform creates, such as hyperparameter tuning jobs. If a training job uses more than one instance type, at least one of them must meet a metric group's instance type requirement. Only the instances that meet it collect that metric group. For more information, see [Amazon SageMaker AI detailed observability for training jobs](https://docs.aws.amazon.com/sagemaker/latest/dg/training-detailed-observability.html).
+    public struct DetailedObservabilityConfig: Swift.Sendable {
+        /// The configuration for NVIDIA GPU metrics, which SageMaker collects with NVIDIA Data Center GPU Manager (DCGM). The training job must use an instance type with NVIDIA GPUs.
+        public var dcgmMetrics: SageMakerClientTypes.DcgmMetrics?
+        /// The configuration for host metrics, such as CPU, memory, and disk I/O. Available on any instance type.
+        public var hostMetrics: SageMakerClientTypes.HostMetrics?
+        /// The configuration for NVIDIA Collective Communications Library (NCCL) metrics. The training job must use an instance type with NVIDIA GPUs.
+        public var ncclMetrics: SageMakerClientTypes.NcclMetrics?
+        /// The configuration for Elastic Fabric Adapter (EFA) network metrics. The training job must use an instance type that supports EFA.
+        public var networkMetrics: SageMakerClientTypes.NetworkMetrics?
+
+        public init(
+            dcgmMetrics: SageMakerClientTypes.DcgmMetrics? = nil,
+            hostMetrics: SageMakerClientTypes.HostMetrics? = nil,
+            ncclMetrics: SageMakerClientTypes.NcclMetrics? = nil,
+            networkMetrics: SageMakerClientTypes.NetworkMetrics? = nil
+        ) {
+            self.dcgmMetrics = dcgmMetrics
+            self.hostMetrics = hostMetrics
+            self.ncclMetrics = ncclMetrics
+            self.networkMetrics = networkMetrics
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
     /// Configuration information for the infrastructure health check of a training job. A SageMaker-provided health check tests the health of instance hardware and cluster network connectivity.
     public struct InfraCheckConfig: Swift.Sendable {
         /// Enables an infrastructure health check.
@@ -34802,6 +35457,8 @@ public struct CreateTrainingJobInput: Swift.Sendable {
     public var debugHookConfig: SageMakerClientTypes.DebugHookConfig?
     /// Configuration information for Amazon SageMaker Debugger rules for debugging output tensors.
     public var debugRuleConfigurations: [SageMakerClientTypes.DebugRuleConfiguration]?
+    /// The configuration for detailed metrics that SageMaker collects from the instances of the training job and publishes to Amazon CloudWatch as OpenTelemetry metrics. SageMaker collects only the metric groups that you specify.
+    public var detailedObservabilityConfig: SageMakerClientTypes.DetailedObservabilityConfig?
     /// To encrypt all communications between ML compute instances in distributed training, choose True. Encryption provides greater security for distributed training, but training might take longer. How long it takes depends on the amount of communication between compute instances, especially if you use a deep learning algorithm in distributed training. For more information, see [Protect Communications Between ML Compute Instances in a Distributed Training Job](https://docs.aws.amazon.com/sagemaker/latest/dg/train-encrypt.html).
     public var enableInterContainerTrafficEncryption: Swift.Bool?
     /// To train models using managed spot training, choose True. Managed spot training provides a fully managed and scalable infrastructure for training machine learning models. this option is useful when training jobs can be interrupted and when there is flexibility when the training job is run. The complete and intermediate results of jobs are stored in an Amazon S3 bucket, and can be used as a starting point to train models incrementally. Amazon SageMaker provides metrics and logs in CloudWatch. They can be used to see when managed spot training jobs are running, interrupted, resumed, or completed.
@@ -34865,6 +35522,7 @@ public struct CreateTrainingJobInput: Swift.Sendable {
         checkpointConfig: SageMakerClientTypes.CheckpointConfig? = nil,
         debugHookConfig: SageMakerClientTypes.DebugHookConfig? = nil,
         debugRuleConfigurations: [SageMakerClientTypes.DebugRuleConfiguration]? = nil,
+        detailedObservabilityConfig: SageMakerClientTypes.DetailedObservabilityConfig? = nil,
         enableInterContainerTrafficEncryption: Swift.Bool? = nil,
         enableManagedSpotTraining: Swift.Bool? = nil,
         enableNetworkIsolation: Swift.Bool? = nil,
@@ -34894,6 +35552,7 @@ public struct CreateTrainingJobInput: Swift.Sendable {
         self.checkpointConfig = checkpointConfig
         self.debugHookConfig = debugHookConfig
         self.debugRuleConfigurations = debugRuleConfigurations
+        self.detailedObservabilityConfig = detailedObservabilityConfig
         self.enableInterContainerTrafficEncryption = enableInterContainerTrafficEncryption
         self.enableManagedSpotTraining = enableManagedSpotTraining
         self.enableNetworkIsolation = enableNetworkIsolation
@@ -46468,7 +47127,7 @@ extension SageMakerClientTypes {
         public var repositoryConfig: SageMakerClientTypes.RepositoryConfig?
         /// The HTTPS clone URL of the project's source code repository.
         public var repositoryUrl: Swift.String?
-        /// Why creating the project failed. Set only when creation fails.
+        /// The reason that the project failed to be created. SageMaker returns this only when project creation fails.
         public var statusMessage: Swift.String?
 
         public init(
@@ -47581,6 +48240,8 @@ public struct DescribeTrainingJobOutput: Swift.Sendable {
     public var debugRuleConfigurations: [SageMakerClientTypes.DebugRuleConfiguration]?
     /// Evaluation status of Amazon SageMaker Debugger rules for debugging on a training job.
     public var debugRuleEvaluationStatuses: [SageMakerClientTypes.DebugRuleEvaluationStatus]?
+    /// The detailed metrics configuration of the training job.
+    public var detailedObservabilityConfig: SageMakerClientTypes.DetailedObservabilityConfig?
     /// To encrypt all communications between ML compute instances in distributed training, choose True. Encryption provides greater security for distributed training, but training might take longer. How long it takes depends on the amount of communication between compute instances, especially if you use a deep learning algorithms in distributed training.
     public var enableInterContainerTrafficEncryption: Swift.Bool?
     /// A Boolean indicating whether managed spot training is enabled (True) or not (False).
@@ -47744,6 +48405,7 @@ public struct DescribeTrainingJobOutput: Swift.Sendable {
         debugHookConfig: SageMakerClientTypes.DebugHookConfig? = nil,
         debugRuleConfigurations: [SageMakerClientTypes.DebugRuleConfiguration]? = nil,
         debugRuleEvaluationStatuses: [SageMakerClientTypes.DebugRuleEvaluationStatus]? = nil,
+        detailedObservabilityConfig: SageMakerClientTypes.DetailedObservabilityConfig? = nil,
         enableInterContainerTrafficEncryption: Swift.Bool? = nil,
         enableManagedSpotTraining: Swift.Bool? = nil,
         enableNetworkIsolation: Swift.Bool? = nil,
@@ -47795,6 +48457,7 @@ public struct DescribeTrainingJobOutput: Swift.Sendable {
         self.debugHookConfig = debugHookConfig
         self.debugRuleConfigurations = debugRuleConfigurations
         self.debugRuleEvaluationStatuses = debugRuleEvaluationStatuses
+        self.detailedObservabilityConfig = detailedObservabilityConfig
         self.enableInterContainerTrafficEncryption = enableInterContainerTrafficEncryption
         self.enableManagedSpotTraining = enableManagedSpotTraining
         self.enableNetworkIsolation = enableNetworkIsolation
@@ -53826,11 +54489,11 @@ extension SageMakerClientTypes {
 
     /// A leaderboard in a ListLeaderboards response.
     public struct LeaderboardSummary: Swift.Sendable {
-        /// The ARN of the leaderboard.
+        /// The Amazon Resource Name (ARN) of the leaderboard.
         public var arn: Swift.String?
-        /// When the leaderboard was created.
+        /// The time when the leaderboard was created.
         public var creationTime: Foundation.Date?
-        /// When the leaderboard was last modified.
+        /// The time when the leaderboard was last modified.
         public var lastModifiedTime: Foundation.Date?
         /// The name of the leaderboard.
         public var name: Swift.String?

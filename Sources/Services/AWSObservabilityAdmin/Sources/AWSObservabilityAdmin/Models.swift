@@ -2475,6 +2475,8 @@ extension ObservabilityAdminClientTypes {
     /// * ALERT_LOGS – Amazon Web Services Network Firewall alert logs.
     ///
     /// * TLS_LOGS – Amazon Web Services Network Firewall TLS logs.
+    ///
+    /// * AWS_CONFIG_CONFIGURATION_ITEM_LOGS – Amazon Web Services Config configuration item logs from customer-managed configuration recorders.
     public enum LogType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case access
         case albAccess
@@ -2482,6 +2484,7 @@ extension ObservabilityAdminClientTypes {
         case albHealthCheck
         case alert
         case application
+        case awsConfigConfigurationItem
         case connection
         case flow
         case s3ServerAccess
@@ -2498,6 +2501,7 @@ extension ObservabilityAdminClientTypes {
                 .albHealthCheck,
                 .alert,
                 .application,
+                .awsConfigConfigurationItem,
                 .connection,
                 .flow,
                 .s3ServerAccess,
@@ -2520,6 +2524,7 @@ extension ObservabilityAdminClientTypes {
             case .albHealthCheck: return "ALB_HEALTH_CHECK_LOGS"
             case .alert: return "ALERT_LOGS"
             case .application: return "APPLICATION_LOGS"
+            case .awsConfigConfigurationItem: return "AWS_CONFIG_CONFIGURATION_ITEM_LOGS"
             case .connection: return "CONNECTION_LOGS"
             case .flow: return "FLOW_LOGS"
             case .s3ServerAccess: return "S3_SERVER_ACCESS_LOGS"
@@ -2534,7 +2539,7 @@ extension ObservabilityAdminClientTypes {
 
 extension ObservabilityAdminClientTypes {
 
-    /// The configuration parameters for log delivery, including logType settings. Applies to resource types that support configurable log delivery, such as Amazon Bedrock Knowledge Bases, Amazon Bedrock AgentCore payment managers, Amazon Web Services Network Firewall firewalls, and Elastic Load Balancing Application Load Balancers.
+    /// The configuration parameters for log delivery, including logType settings. Applies to resource types that support configurable log delivery, such as Amazon Bedrock Knowledge Bases, Amazon Bedrock AgentCore payment managers, Amazon Web Services Network Firewall firewalls, Amazon Web Services Config configuration recorders, and Elastic Load Balancing Application Load Balancers.
     public struct LogDeliveryParameters: Swift.Sendable {
         /// The types of logs to collect from the resource.
         public var logTypes: [ObservabilityAdminClientTypes.LogType]?
@@ -2600,22 +2605,86 @@ extension ObservabilityAdminClientTypes {
 
 extension ObservabilityAdminClientTypes {
 
+    /// Specifies the resource types whose tags can be included in flow log records. Valid values are network-interface, instance, and auto-scaling-group.
+    public enum VPCFlowLogTagFieldResourceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case autoScalingGroup
+        case instance
+        case networkInterface
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [VPCFlowLogTagFieldResourceType] {
+            return [
+                .autoScalingGroup,
+                .instance,
+                .networkInterface
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .autoScalingGroup: return "auto-scaling-group"
+            case .instance: return "instance"
+            case .networkInterface: return "network-interface"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ObservabilityAdminClientTypes {
+
+    /// Specifies the tag keys to include in the flow log records for one resource type. The ResourceType field identifies the resource type, and the TagKeys field lists the tag keys whose values are included.
+    public struct VPCFlowLogTagFieldSpecification: Swift.Sendable {
+        /// Specify the resource type whose tags are included in the flow log records. Each resource type can appear only once. Valid values are the following:
+        ///
+        /// * network-interface - Used for ${interface-tag} and ${interface-tag-2}.
+        ///
+        /// * instance - Used for ${instance-tag} and ${instance-tag-2}.
+        ///
+        /// * auto-scaling-group - Used for ${asg-tag} and ${asg-tag-2}.
+        /// This member is required.
+        public var resourceType: ObservabilityAdminClientTypes.VPCFlowLogTagFieldResourceType?
+        /// Specify one or two tag keys whose values are included in the flow log records. The first key populates the first tag field of the resource type, for example ${instance-tag}. The second key populates the second tag field, for example ${instance-tag-2}. The number of keys must equal the number of tag fields for the resource type in LogFormat. You can use the second tag field only together with the first. Each key must be unique within the entry.
+        /// This member is required.
+        public var tagKeys: [Swift.String]?
+
+        public init(
+            resourceType: ObservabilityAdminClientTypes.VPCFlowLogTagFieldResourceType? = nil,
+            tagKeys: [Swift.String]? = nil
+        ) {
+            self.resourceType = resourceType
+            self.tagKeys = tagKeys
+        }
+    }
+}
+
+extension ObservabilityAdminClientTypes {
+
     /// Configuration parameters specific to VPC Flow Logs.
     public struct VPCFlowLogParameters: Swift.Sendable {
         /// The format in which VPC Flow Log entries should be logged.
         public var logFormat: Swift.String?
         /// The maximum interval in seconds between the capture of flow log records.
         public var maxAggregationInterval: Swift.Int?
+        /// The tag keys whose values are used to populate the Amazon EC2 tag fields in the flow log records. This parameter is required when LogFormat includes any of the following fields: ${interface-tag}, ${interface-tag-2}, ${instance-tag}, ${instance-tag-2}, ${asg-tag}, or ${asg-tag-2}. Specify one entry for each resource type whose tag fields are used in LogFormat. Don't specify entries for resource types whose tag fields aren't used.
+        public var tagFieldSpecifications: [ObservabilityAdminClientTypes.VPCFlowLogTagFieldSpecification]?
         /// The type of traffic to log (ACCEPT, REJECT, or ALL).
         public var trafficType: Swift.String?
 
         public init(
             logFormat: Swift.String? = nil,
             maxAggregationInterval: Swift.Int? = nil,
+            tagFieldSpecifications: [ObservabilityAdminClientTypes.VPCFlowLogTagFieldSpecification]? = nil,
             trafficType: Swift.String? = nil
         ) {
             self.logFormat = logFormat
             self.maxAggregationInterval = maxAggregationInterval
+            self.tagFieldSpecifications = tagFieldSpecifications
             self.trafficType = trafficType
         }
     }
@@ -2829,7 +2898,7 @@ extension ObservabilityAdminClientTypes {
         public var elbLoadBalancerLoggingParameters: ObservabilityAdminClientTypes.ELBLoadBalancerLoggingParameters?
         /// The Amazon Resource Name (ARN) of the customer-managed Amazon Web Services KMS key used to encrypt the log groups created during telemetry rule remediation.
         public var kmsKeyArn: Swift.String?
-        /// The configuration parameters for log delivery when the resource type supports configurable log types, such as Amazon Bedrock Knowledge Bases, Amazon Bedrock AgentCore payment managers, Amazon Web Services Network Firewall firewalls, or Elastic Load Balancing Application Load Balancers.
+        /// The configuration parameters for log delivery when the resource type supports configurable log types, such as Amazon Bedrock Knowledge Bases, Amazon Bedrock AgentCore payment managers, Amazon Web Services Network Firewall firewalls, Amazon Web Services Config configuration recorders, or Elastic Load Balancing Application Load Balancers.
         public var logDeliveryParameters: ObservabilityAdminClientTypes.LogDeliveryParameters?
         /// Configuration parameters specific to MSK monitoring when MSK is the resource type.
         public var mskMonitoringParameters: ObservabilityAdminClientTypes.MskMonitoringParameters?
@@ -2880,6 +2949,7 @@ extension ObservabilityAdminClientTypes {
         case awsCloudfrontDistribution
         case awsCloudtrail
         case awsCloudwatchOmni
+        case awsConfigConfigurationRecorder
         case awsEc2Instance
         case awsEc2Vpc
         case awsEksCluster
@@ -2909,6 +2979,7 @@ extension ObservabilityAdminClientTypes {
                 .awsCloudfrontDistribution,
                 .awsCloudtrail,
                 .awsCloudwatchOmni,
+                .awsConfigConfigurationRecorder,
                 .awsEc2Instance,
                 .awsEc2Vpc,
                 .awsEksCluster,
@@ -2944,6 +3015,7 @@ extension ObservabilityAdminClientTypes {
             case .awsCloudfrontDistribution: return "AWS::CloudFront::Distribution"
             case .awsCloudtrail: return "AWS::CloudTrail"
             case .awsCloudwatchOmni: return "AWS::CloudWatchOmni"
+            case .awsConfigConfigurationRecorder: return "AWS::Config::ConfigurationRecorder"
             case .awsEc2Instance: return "AWS::EC2::Instance"
             case .awsEc2Vpc: return "AWS::EC2::VPC"
             case .awsEksCluster: return "AWS::EKS::Cluster"
@@ -3056,7 +3128,7 @@ extension ObservabilityAdminClientTypes {
         public var destinationConfiguration: ObservabilityAdminClientTypes.TelemetryDestinationConfiguration?
         /// An optional list of Amazon Web Services Regions where this telemetry rule should be replicated. When specified, the rule is created in the home region and automatically replicated to all listed regions. Mutually exclusive with AllRegions.
         public var regions: [Swift.String]?
-        /// The type of Amazon Web Services resource to configure telemetry for (for example, AWS::EC2::VPC, AWS::EKS::Cluster, AWS::ElasticLoadBalancingV2::LoadBalancer, AWS::Bedrock::KnowledgeBase, AWS::BedrockAgentCore::PaymentManager, AWS::XRay::TransactionSearchConfig, AWS::CloudWatchOmni, or AWS::NetworkFirewall::Firewall).
+        /// The type of Amazon Web Services resource to configure telemetry for (for example, AWS::EC2::VPC, AWS::EKS::Cluster, AWS::ElasticLoadBalancingV2::LoadBalancer, AWS::Bedrock::KnowledgeBase, AWS::BedrockAgentCore::PaymentManager, AWS::XRay::TransactionSearchConfig, AWS::CloudWatchOmni, AWS::NetworkFirewall::Firewall, or AWS::Config::ConfigurationRecorder).
         public var resourceType: ObservabilityAdminClientTypes.ResourceType?
         /// The organizational scope to which the rule applies, specified using accounts or organizational units.
         public var scope: Swift.String?
@@ -9765,6 +9837,7 @@ extension ObservabilityAdminClientTypes.VPCFlowLogParameters {
         guard let value else { return }
         try writer["LogFormat"].write(value.logFormat)
         try writer["MaxAggregationInterval"].write(value.maxAggregationInterval)
+        try writer["TagFieldSpecifications"].writeList(value.tagFieldSpecifications, memberWritingClosure: ObservabilityAdminClientTypes.VPCFlowLogTagFieldSpecification.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["TrafficType"].write(value.trafficType)
     }
 
@@ -9774,6 +9847,24 @@ extension ObservabilityAdminClientTypes.VPCFlowLogParameters {
         value.logFormat = try reader["LogFormat"].readIfPresent()
         value.trafficType = try reader["TrafficType"].readIfPresent()
         value.maxAggregationInterval = try reader["MaxAggregationInterval"].readIfPresent()
+        value.tagFieldSpecifications = try reader["TagFieldSpecifications"].readListIfPresent(memberReadingClosure: ObservabilityAdminClientTypes.VPCFlowLogTagFieldSpecification.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ObservabilityAdminClientTypes.VPCFlowLogTagFieldSpecification {
+
+    static func write(value: ObservabilityAdminClientTypes.VPCFlowLogTagFieldSpecification?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ResourceType"].write(value.resourceType)
+        try writer["TagKeys"].writeList(value.tagKeys, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ObservabilityAdminClientTypes.VPCFlowLogTagFieldSpecification {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ObservabilityAdminClientTypes.VPCFlowLogTagFieldSpecification()
+        value.resourceType = try reader["ResourceType"].readIfPresent() ?? .sdkUnknown("")
+        value.tagKeys = try reader["TagKeys"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
     }
 }

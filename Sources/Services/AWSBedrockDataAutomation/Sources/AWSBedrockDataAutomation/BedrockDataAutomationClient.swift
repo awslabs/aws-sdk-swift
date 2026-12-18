@@ -30,6 +30,7 @@ import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -50,6 +51,7 @@ import protocol SmithyIdentity.BearerTokenIdentityResolver
 import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 @_spi(SmithyReadWrite) import struct ClientRuntime.BodyMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
@@ -217,6 +219,7 @@ extension BedrockDataAutomationClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: BedrockDataAutomationClient.clientName)
         }
 
@@ -274,6 +277,7 @@ extension BedrockDataAutomationClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: BedrockDataAutomationClient.clientName)
         }
 
@@ -455,6 +459,7 @@ extension BedrockDataAutomationClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: BedrockDataAutomationClient.clientName)
         }
 
@@ -512,6 +517,7 @@ extension BedrockDataAutomationClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: BedrockDataAutomationClient.clientName)
         }
 
@@ -688,6 +694,7 @@ extension BedrockDataAutomationClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CopyBlueprintStageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CopyBlueprintStageInput, CopyBlueprintStageOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CopyBlueprintStageInput, CopyBlueprintStageOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CopyBlueprintStageInput, CopyBlueprintStageOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock Data Automation"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CopyBlueprintStageInput, CopyBlueprintStageOutput>(serviceID: serviceName, version: BedrockDataAutomationClient.version, config: config))
@@ -763,6 +770,7 @@ extension BedrockDataAutomationClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateBlueprintOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateBlueprintInput, CreateBlueprintOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateBlueprintInput, CreateBlueprintOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateBlueprintInput, CreateBlueprintOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock Data Automation"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateBlueprintInput, CreateBlueprintOutput>(serviceID: serviceName, version: BedrockDataAutomationClient.version, config: config))
@@ -838,6 +846,7 @@ extension BedrockDataAutomationClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateBlueprintVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateBlueprintVersionInput, CreateBlueprintVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateBlueprintVersionInput, CreateBlueprintVersionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateBlueprintVersionInput, CreateBlueprintVersionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock Data Automation"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateBlueprintVersionInput, CreateBlueprintVersionOutput>(serviceID: serviceName, version: BedrockDataAutomationClient.version, config: config))
@@ -913,6 +922,7 @@ extension BedrockDataAutomationClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateDataAutomationLibraryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateDataAutomationLibraryInput, CreateDataAutomationLibraryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateDataAutomationLibraryInput, CreateDataAutomationLibraryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateDataAutomationLibraryInput, CreateDataAutomationLibraryOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock Data Automation"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateDataAutomationLibraryInput, CreateDataAutomationLibraryOutput>(serviceID: serviceName, version: BedrockDataAutomationClient.version, config: config))
@@ -988,6 +998,7 @@ extension BedrockDataAutomationClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateDataAutomationProjectOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateDataAutomationProjectInput, CreateDataAutomationProjectOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateDataAutomationProjectInput, CreateDataAutomationProjectOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateDataAutomationProjectInput, CreateDataAutomationProjectOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock Data Automation"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateDataAutomationProjectInput, CreateDataAutomationProjectOutput>(serviceID: serviceName, version: BedrockDataAutomationClient.version, config: config))
@@ -1059,6 +1070,7 @@ extension BedrockDataAutomationClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteBlueprintOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteBlueprintInput, DeleteBlueprintOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteBlueprintInput, DeleteBlueprintOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteBlueprintInput, DeleteBlueprintOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock Data Automation"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteBlueprintInput, DeleteBlueprintOutput>(serviceID: serviceName, version: BedrockDataAutomationClient.version, config: config))
@@ -1130,6 +1142,7 @@ extension BedrockDataAutomationClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteDataAutomationLibraryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteDataAutomationLibraryInput, DeleteDataAutomationLibraryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteDataAutomationLibraryInput, DeleteDataAutomationLibraryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteDataAutomationLibraryInput, DeleteDataAutomationLibraryOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock Data Automation"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteDataAutomationLibraryInput, DeleteDataAutomationLibraryOutput>(serviceID: serviceName, version: BedrockDataAutomationClient.version, config: config))
@@ -1200,6 +1213,7 @@ extension BedrockDataAutomationClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteDataAutomationProjectOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteDataAutomationProjectInput, DeleteDataAutomationProjectOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteDataAutomationProjectInput, DeleteDataAutomationProjectOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteDataAutomationProjectInput, DeleteDataAutomationProjectOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock Data Automation"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteDataAutomationProjectInput, DeleteDataAutomationProjectOutput>(serviceID: serviceName, version: BedrockDataAutomationClient.version, config: config))
@@ -1273,6 +1287,7 @@ extension BedrockDataAutomationClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetBlueprintOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetBlueprintInput, GetBlueprintOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetBlueprintInput, GetBlueprintOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetBlueprintInput, GetBlueprintOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock Data Automation"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetBlueprintInput, GetBlueprintOutput>(serviceID: serviceName, version: BedrockDataAutomationClient.version, config: config))
@@ -1343,6 +1358,7 @@ extension BedrockDataAutomationClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetBlueprintOptimizationStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetBlueprintOptimizationStatusInput, GetBlueprintOptimizationStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetBlueprintOptimizationStatusInput, GetBlueprintOptimizationStatusOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetBlueprintOptimizationStatusInput, GetBlueprintOptimizationStatusOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock Data Automation"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetBlueprintOptimizationStatusInput, GetBlueprintOptimizationStatusOutput>(serviceID: serviceName, version: BedrockDataAutomationClient.version, config: config))
@@ -1413,6 +1429,7 @@ extension BedrockDataAutomationClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetDataAutomationLibraryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetDataAutomationLibraryInput, GetDataAutomationLibraryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetDataAutomationLibraryInput, GetDataAutomationLibraryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetDataAutomationLibraryInput, GetDataAutomationLibraryOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock Data Automation"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetDataAutomationLibraryInput, GetDataAutomationLibraryOutput>(serviceID: serviceName, version: BedrockDataAutomationClient.version, config: config))
@@ -1483,6 +1500,7 @@ extension BedrockDataAutomationClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetDataAutomationLibraryEntityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetDataAutomationLibraryEntityInput, GetDataAutomationLibraryEntityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetDataAutomationLibraryEntityInput, GetDataAutomationLibraryEntityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetDataAutomationLibraryEntityInput, GetDataAutomationLibraryEntityOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock Data Automation"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetDataAutomationLibraryEntityInput, GetDataAutomationLibraryEntityOutput>(serviceID: serviceName, version: BedrockDataAutomationClient.version, config: config))
@@ -1553,6 +1571,7 @@ extension BedrockDataAutomationClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetDataAutomationLibraryIngestionJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetDataAutomationLibraryIngestionJobInput, GetDataAutomationLibraryIngestionJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetDataAutomationLibraryIngestionJobInput, GetDataAutomationLibraryIngestionJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetDataAutomationLibraryIngestionJobInput, GetDataAutomationLibraryIngestionJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock Data Automation"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetDataAutomationLibraryIngestionJobInput, GetDataAutomationLibraryIngestionJobOutput>(serviceID: serviceName, version: BedrockDataAutomationClient.version, config: config))
@@ -1626,6 +1645,7 @@ extension BedrockDataAutomationClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetDataAutomationProjectOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetDataAutomationProjectInput, GetDataAutomationProjectOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetDataAutomationProjectInput, GetDataAutomationProjectOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetDataAutomationProjectInput, GetDataAutomationProjectOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock Data Automation"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetDataAutomationProjectInput, GetDataAutomationProjectOutput>(serviceID: serviceName, version: BedrockDataAutomationClient.version, config: config))
@@ -1700,6 +1720,7 @@ extension BedrockDataAutomationClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<InvokeBlueprintOptimizationAsyncOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<InvokeBlueprintOptimizationAsyncInput, InvokeBlueprintOptimizationAsyncOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<InvokeBlueprintOptimizationAsyncInput, InvokeBlueprintOptimizationAsyncOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<InvokeBlueprintOptimizationAsyncInput, InvokeBlueprintOptimizationAsyncOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock Data Automation"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<InvokeBlueprintOptimizationAsyncInput, InvokeBlueprintOptimizationAsyncOutput>(serviceID: serviceName, version: BedrockDataAutomationClient.version, config: config))
@@ -1776,6 +1797,7 @@ extension BedrockDataAutomationClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<InvokeDataAutomationLibraryIngestionJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<InvokeDataAutomationLibraryIngestionJobInput, InvokeDataAutomationLibraryIngestionJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<InvokeDataAutomationLibraryIngestionJobInput, InvokeDataAutomationLibraryIngestionJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<InvokeDataAutomationLibraryIngestionJobInput, InvokeDataAutomationLibraryIngestionJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock Data Automation"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<InvokeDataAutomationLibraryIngestionJobInput, InvokeDataAutomationLibraryIngestionJobOutput>(serviceID: serviceName, version: BedrockDataAutomationClient.version, config: config))
@@ -1849,6 +1871,7 @@ extension BedrockDataAutomationClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListBlueprintsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListBlueprintsInput, ListBlueprintsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListBlueprintsInput, ListBlueprintsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListBlueprintsInput, ListBlueprintsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock Data Automation"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListBlueprintsInput, ListBlueprintsOutput>(serviceID: serviceName, version: BedrockDataAutomationClient.version, config: config))
@@ -1921,6 +1944,7 @@ extension BedrockDataAutomationClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListDataAutomationLibrariesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListDataAutomationLibrariesInput, ListDataAutomationLibrariesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListDataAutomationLibrariesInput, ListDataAutomationLibrariesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListDataAutomationLibrariesInput, ListDataAutomationLibrariesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock Data Automation"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListDataAutomationLibrariesInput, ListDataAutomationLibrariesOutput>(serviceID: serviceName, version: BedrockDataAutomationClient.version, config: config))
@@ -1994,6 +2018,7 @@ extension BedrockDataAutomationClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListDataAutomationLibraryEntitiesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListDataAutomationLibraryEntitiesInput, ListDataAutomationLibraryEntitiesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListDataAutomationLibraryEntitiesInput, ListDataAutomationLibraryEntitiesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListDataAutomationLibraryEntitiesInput, ListDataAutomationLibraryEntitiesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock Data Automation"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListDataAutomationLibraryEntitiesInput, ListDataAutomationLibraryEntitiesOutput>(serviceID: serviceName, version: BedrockDataAutomationClient.version, config: config))
@@ -2067,6 +2092,7 @@ extension BedrockDataAutomationClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListDataAutomationLibraryIngestionJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListDataAutomationLibraryIngestionJobsInput, ListDataAutomationLibraryIngestionJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListDataAutomationLibraryIngestionJobsInput, ListDataAutomationLibraryIngestionJobsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListDataAutomationLibraryIngestionJobsInput, ListDataAutomationLibraryIngestionJobsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock Data Automation"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListDataAutomationLibraryIngestionJobsInput, ListDataAutomationLibraryIngestionJobsOutput>(serviceID: serviceName, version: BedrockDataAutomationClient.version, config: config))
@@ -2140,6 +2166,7 @@ extension BedrockDataAutomationClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListDataAutomationProjectsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListDataAutomationProjectsInput, ListDataAutomationProjectsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListDataAutomationProjectsInput, ListDataAutomationProjectsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListDataAutomationProjectsInput, ListDataAutomationProjectsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock Data Automation"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListDataAutomationProjectsInput, ListDataAutomationProjectsOutput>(serviceID: serviceName, version: BedrockDataAutomationClient.version, config: config))
@@ -2213,6 +2240,7 @@ extension BedrockDataAutomationClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTagsForResourceInput, ListTagsForResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock Data Automation"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(serviceID: serviceName, version: BedrockDataAutomationClient.version, config: config))
@@ -2287,6 +2315,7 @@ extension BedrockDataAutomationClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<TagResourceInput, TagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock Data Automation"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagResourceInput, TagResourceOutput>(serviceID: serviceName, version: BedrockDataAutomationClient.version, config: config))
@@ -2360,6 +2389,7 @@ extension BedrockDataAutomationClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UntagResourceInput, UntagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock Data Automation"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagResourceInput, UntagResourceOutput>(serviceID: serviceName, version: BedrockDataAutomationClient.version, config: config))
@@ -2434,6 +2464,7 @@ extension BedrockDataAutomationClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateBlueprintOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateBlueprintInput, UpdateBlueprintOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateBlueprintInput, UpdateBlueprintOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateBlueprintInput, UpdateBlueprintOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock Data Automation"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateBlueprintInput, UpdateBlueprintOutput>(serviceID: serviceName, version: BedrockDataAutomationClient.version, config: config))
@@ -2509,6 +2540,7 @@ extension BedrockDataAutomationClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateDataAutomationLibraryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateDataAutomationLibraryInput, UpdateDataAutomationLibraryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateDataAutomationLibraryInput, UpdateDataAutomationLibraryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateDataAutomationLibraryInput, UpdateDataAutomationLibraryOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock Data Automation"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateDataAutomationLibraryInput, UpdateDataAutomationLibraryOutput>(serviceID: serviceName, version: BedrockDataAutomationClient.version, config: config))
@@ -2584,6 +2616,7 @@ extension BedrockDataAutomationClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateDataAutomationProjectOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateDataAutomationProjectInput, UpdateDataAutomationProjectOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateDataAutomationProjectInput, UpdateDataAutomationProjectOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateDataAutomationProjectInput, UpdateDataAutomationProjectOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Bedrock Data Automation"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateDataAutomationProjectInput, UpdateDataAutomationProjectOutput>(serviceID: serviceName, version: BedrockDataAutomationClient.version, config: config))

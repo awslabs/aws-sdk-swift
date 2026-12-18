@@ -416,6 +416,7 @@ extension Route53ClientTypes {
         case meSouth1
         case mxCentral1
         case saEast1
+        case saWest1
         case usEast1
         case usEast2
         case usGovEast1
@@ -466,6 +467,7 @@ extension Route53ClientTypes {
                 .meSouth1,
                 .mxCentral1,
                 .saEast1,
+                .saWest1,
                 .usEast1,
                 .usEast2,
                 .usGovEast1,
@@ -522,6 +524,7 @@ extension Route53ClientTypes {
             case .meSouth1: return "me-south-1"
             case .mxCentral1: return "mx-central-1"
             case .saEast1: return "sa-east-1"
+            case .saWest1: return "sa-west-1"
             case .usEast1: return "us-east-1"
             case .usEast2: return "us-east-2"
             case .usGovEast1: return "us-gov-east-1"
@@ -894,6 +897,7 @@ extension Route53ClientTypes {
         case meSouth1
         case mxCentral1
         case saEast1
+        case saWest1
         case usEast1
         case usEast2
         case usGovEast1
@@ -944,6 +948,7 @@ extension Route53ClientTypes {
                 .meSouth1,
                 .mxCentral1,
                 .saEast1,
+                .saWest1,
                 .usEast1,
                 .usEast2,
                 .usGovEast1,
@@ -1000,6 +1005,7 @@ extension Route53ClientTypes {
             case .meSouth1: return "me-south-1"
             case .mxCentral1: return "mx-central-1"
             case .saEast1: return "sa-east-1"
+            case .saWest1: return "sa-west-1"
             case .usEast1: return "us-east-1"
             case .usEast2: return "us-east-2"
             case .usGovEast1: return "us-gov-east-1"
@@ -1574,6 +1580,7 @@ extension Route53ClientTypes {
         case meSouth1
         case mxCentral1
         case saEast1
+        case saWest1
         case usEast1
         case usEast2
         case usGovEast1
@@ -1617,6 +1624,7 @@ extension Route53ClientTypes {
                 .meSouth1,
                 .mxCentral1,
                 .saEast1,
+                .saWest1,
                 .usEast1,
                 .usEast2,
                 .usGovEast1,
@@ -1666,6 +1674,7 @@ extension Route53ClientTypes {
             case .meSouth1: return "me-south-1"
             case .mxCentral1: return "mx-central-1"
             case .saEast1: return "sa-east-1"
+            case .saWest1: return "sa-west-1"
             case .usEast1: return "us-east-1"
             case .usEast2: return "us-east-2"
             case .usGovEast1: return "us-gov-east-1"

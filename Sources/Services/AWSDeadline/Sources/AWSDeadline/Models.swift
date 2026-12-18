@@ -104,7 +104,7 @@ extension DeadlineClientTypes {
         /// * grid:r580 - [NVIDIA vGPU software 19](https://docs.nvidia.com/vgpu/19.0/index.html)
         ///
         ///
-        /// If you don't specify a runtime, Amazon Web Services Deadline Cloud uses latest as the default. However, if you have multiple accelerators and specify latest for some and leave others blank, Amazon Web Services Deadline Cloud raises an exception. All accelerator types support grid:r595 and grid:r580. All accelerators in a fleet must use the same runtime version. You cannot mix different runtime versions within a single fleet. When you specify latest, it resolves to grid:r595 for all currently supported accelerators.
+        /// If you don't specify a runtime, Amazon Web Services Deadline Cloud uses latest as the default. However, if you have multiple accelerators and specify latest for some and leave others blank, Amazon Web Services Deadline Cloud raises an exception. Most accelerator types support grid:r595 and grid:r580. The rtx-pro-4500 accelerator requires the latest runtime and does not support setting grid:r595 or grid:r580 directly. All accelerators in a fleet must use the same runtime version. You cannot mix different runtime versions within a single fleet. When you specify latest, it resolves to grid:r595 for all currently supported accelerators.
         public var runtime: Swift.String?
 
         public init(
@@ -246,6 +246,22 @@ extension DeadlineClientTypes {
         ) {
             self.count = count
             self.limitId = limitId
+        }
+    }
+}
+
+extension DeadlineClientTypes {
+
+    /// Identifies an Amazon Web Services Region in which a multi-Region fleet can launch workers.
+    public struct RegionConfiguration: Swift.Sendable {
+        /// The Amazon Web Services Region (for example, us-west-2) in which the fleet can launch workers.
+        /// This member is required.
+        public var region: Swift.String?
+
+        public init(
+            region: Swift.String? = nil
+        ) {
+            self.region = region
         }
     }
 }
@@ -2613,17 +2629,21 @@ extension DeadlineClientTypes {
         public var hostName: Swift.String?
         /// The IP address of the host.
         public var ipAddresses: DeadlineClientTypes.IpAddresses?
+        /// The Amazon Web Services Region (for example, us-west-2) in which the host is running. For a worker in a multi-Region fleet, this can differ from the Region of the fleet's farm.
+        public var region: Swift.String?
 
         public init(
             ec2InstanceArn: Swift.String? = nil,
             ec2InstanceType: Swift.String? = nil,
             hostName: Swift.String? = nil,
-            ipAddresses: DeadlineClientTypes.IpAddresses? = nil
+            ipAddresses: DeadlineClientTypes.IpAddresses? = nil,
+            region: Swift.String? = nil
         ) {
             self.ec2InstanceArn = ec2InstanceArn
             self.ec2InstanceType = ec2InstanceType
             self.hostName = hostName
             self.ipAddresses = ipAddresses
+            self.region = region
         }
     }
 }
@@ -5825,6 +5845,32 @@ extension DeadlineClientTypes {
 
 extension DeadlineClientTypes {
 
+    /// Configures multi-Region selection using an explicit list of additional Amazon Web Services Regions, beyond the Region of the fleet's farm.
+    public struct RegionSelectionConfiguration: Swift.Sendable {
+        /// The list of additional Amazon Web Services Regions in which the fleet can launch workers. Each entry identifies one Region. To make the fleet single-Region, omit multiRegionConfiguration.
+        /// This member is required.
+        public var regions: [DeadlineClientTypes.RegionConfiguration]?
+
+        public init(
+            regions: [DeadlineClientTypes.RegionConfiguration]? = nil
+        ) {
+            self.regions = regions
+        }
+    }
+}
+
+extension DeadlineClientTypes {
+
+    /// Defines how a multi-Region service managed Amazon EC2 fleet selects the Amazon Web Services Regions in which it launches workers.
+    public enum MultiRegionConfiguration: Swift.Sendable {
+        /// Specifies the Amazon Web Services Regions in which the fleet can launch workers in addition to the Region of the fleet's farm.
+        case regionselection(DeadlineClientTypes.RegionSelectionConfiguration)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension DeadlineClientTypes {
+
     /// Specifies the persistent EBS volume configuration for workers in a service managed fleet.
     public struct PersistentVolumeConfiguration: Swift.Sendable {
         /// The IOPS per persistent volume. The default is 3000.
@@ -5882,6 +5928,8 @@ extension DeadlineClientTypes {
         /// The instance market options for the service managed EC2 fleet.
         /// This member is required.
         public var instanceMarketOptions: DeadlineClientTypes.ServiceManagedEc2InstanceMarketOptions?
+        /// The multi-Region configuration for the service managed Amazon EC2 fleet, which controls the Amazon Web Services Regions in which the fleet can launch workers.
+        public var multiRegionConfiguration: DeadlineClientTypes.MultiRegionConfiguration?
         /// The persistent volume configuration for the service managed EC2 fleet.
         public var persistentVolumeConfiguration: DeadlineClientTypes.PersistentVolumeConfiguration?
         /// The storage profile ID for the service managed EC2 fleet.
@@ -5893,6 +5941,7 @@ extension DeadlineClientTypes {
             autoScalingConfiguration: DeadlineClientTypes.ServiceManagedEc2AutoScalingConfiguration? = nil,
             instanceCapabilities: DeadlineClientTypes.ServiceManagedEc2InstanceCapabilities? = nil,
             instanceMarketOptions: DeadlineClientTypes.ServiceManagedEc2InstanceMarketOptions? = nil,
+            multiRegionConfiguration: DeadlineClientTypes.MultiRegionConfiguration? = nil,
             persistentVolumeConfiguration: DeadlineClientTypes.PersistentVolumeConfiguration? = nil,
             storageProfileId: Swift.String? = nil,
             vpcConfiguration: DeadlineClientTypes.VpcConfiguration? = nil
@@ -5900,6 +5949,7 @@ extension DeadlineClientTypes {
             self.autoScalingConfiguration = autoScalingConfiguration
             self.instanceCapabilities = instanceCapabilities
             self.instanceMarketOptions = instanceMarketOptions
+            self.multiRegionConfiguration = multiRegionConfiguration
             self.persistentVolumeConfiguration = persistentVolumeConfiguration
             self.storageProfileId = storageProfileId
             self.vpcConfiguration = vpcConfiguration
@@ -6301,8 +6351,52 @@ extension DeadlineClientTypes {
 
 extension DeadlineClientTypes {
 
+    /// The job attachments storage settings for a single additional Amazon Web Services Region, including the Amazon S3 bucket name and an optional Amazon S3 prefix.
+    public struct RegionalJobAttachmentSetting: Swift.Sendable {
+        /// The Amazon Web Services Region (for example, us-west-2) that these job attachments storage settings apply to.
+        /// This member is required.
+        public var region: Swift.String?
+        /// The root prefix for job attachments storage in this Region.
+        /// This member is required.
+        public var rootPrefix: Swift.String?
+        /// The Amazon S3 bucket name for job attachments storage in this Region.
+        /// This member is required.
+        public var s3BucketName: Swift.String?
+
+        public init(
+            region: Swift.String? = nil,
+            rootPrefix: Swift.String? = nil,
+            s3BucketName: Swift.String? = nil
+        ) {
+            self.region = region
+            self.rootPrefix = rootPrefix
+            self.s3BucketName = s3BucketName
+        }
+    }
+}
+
+extension DeadlineClientTypes {
+
+    /// Describes where a queue's job attachments data is stored across additional Amazon Web Services Regions for use with a multi-Region fleet.
+    public struct MultiRegionJobAttachmentSettings: Swift.Sendable {
+        /// The per-Region job attachment storage settings. When the queue is associated with a multi-Region fleet, every additional Region of the fleet must have an entry.
+        /// This member is required.
+        public var regions: [DeadlineClientTypes.RegionalJobAttachmentSetting]?
+
+        public init(
+            regions: [DeadlineClientTypes.RegionalJobAttachmentSetting]? = nil
+        ) {
+            self.regions = regions
+        }
+    }
+}
+
+extension DeadlineClientTypes {
+
     /// The job attachment settings. These are the Amazon S3 bucket name and the Amazon S3 prefix.
     public struct JobAttachmentSettings: Swift.Sendable {
+        /// The job attachment storage for additional Amazon Web Services Regions when the queue is associated with a multi-Region fleet. Workers in each additional Region read job attachments data from the bucket configured for that Region instead of accessing the home Region's bucket. If not provided, the queue has no additional-Region job attachment storage and can't be associated with a multi-Region fleet.
+        public var multiRegionSettings: DeadlineClientTypes.MultiRegionJobAttachmentSettings?
         /// The root prefix.
         /// This member is required.
         public var rootPrefix: Swift.String?
@@ -6311,9 +6405,11 @@ extension DeadlineClientTypes {
         public var s3BucketName: Swift.String?
 
         public init(
+            multiRegionSettings: DeadlineClientTypes.MultiRegionJobAttachmentSettings? = nil,
             rootPrefix: Swift.String? = nil,
             s3BucketName: Swift.String? = nil
         ) {
+            self.multiRegionSettings = multiRegionSettings
             self.rootPrefix = rootPrefix
             self.s3BucketName = s3BucketName
         }
@@ -11696,6 +11792,7 @@ extension DeadlineClientTypes {
 
     public enum UsageType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case compute
+        case computeIdle
         case license
         case persistentVolume
         case sdkUnknown(Swift.String)
@@ -11703,6 +11800,7 @@ extension DeadlineClientTypes {
         public static var allCases: [UsageType] {
             return [
                 .compute,
+                .computeIdle,
                 .license,
                 .persistentVolume
             ]
@@ -11716,6 +11814,7 @@ extension DeadlineClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .compute: return "COMPUTE"
+            case .computeIdle: return "COMPUTE_IDLE"
             case .license: return "LICENSE"
             case .persistentVolume: return "PERSISTENT_VOLUME"
             case let .sdkUnknown(s): return s
@@ -11750,6 +11849,8 @@ extension DeadlineClientTypes {
         public var licenseProduct: Swift.String?
         /// The queue ID.
         public var queueId: Swift.String?
+        /// The Amazon Web Services Region (for example, us-west-2) in which the usage occurred.
+        public var region: Swift.String?
         /// The total aggregated runtime.
         /// This member is required.
         public var runtimeInSeconds: DeadlineClientTypes.Stats?
@@ -11769,6 +11870,7 @@ extension DeadlineClientTypes {
             jobName: Swift.String? = nil,
             licenseProduct: Swift.String? = nil,
             queueId: Swift.String? = nil,
+            region: Swift.String? = nil,
             runtimeInSeconds: DeadlineClientTypes.Stats? = nil,
             usageType: DeadlineClientTypes.UsageType? = nil,
             userId: Swift.String? = nil
@@ -11783,6 +11885,7 @@ extension DeadlineClientTypes {
             self.jobName = jobName
             self.licenseProduct = licenseProduct
             self.queueId = queueId
+            self.region = region
             self.runtimeInSeconds = runtimeInSeconds
             self.usageType = usageType
             self.userId = userId
@@ -13405,6 +13508,7 @@ extension DeadlineClientTypes {
         case jobId
         case licenseProduct
         case queueId
+        case region
         case usageType
         case userId
         case sdkUnknown(Swift.String)
@@ -13416,6 +13520,7 @@ extension DeadlineClientTypes {
                 .jobId,
                 .licenseProduct,
                 .queueId,
+                .region,
                 .usageType,
                 .userId
             ]
@@ -13433,6 +13538,7 @@ extension DeadlineClientTypes {
             case .jobId: return "JOB_ID"
             case .licenseProduct: return "LICENSE_PRODUCT"
             case .queueId: return "QUEUE_ID"
+            case .region: return "REGION"
             case .usageType: return "USAGE_TYPE"
             case .userId: return "USER_ID"
             case let .sdkUnknown(s): return s

@@ -1796,6 +1796,8 @@ public struct CreateServiceInput: Swift.Sendable {
     public var customDomainName: Swift.String?
     /// The amount of time, in seconds, that a connection can remain idle (no data sent) before VPC Lattice closes it. The valid range is 60 to 600 seconds. If you don't specify a value, the default is 60 seconds. This setting does not change the maximum connection duration of 10 minutes; connections are still closed when they reach that limit.
     public var idleTimeoutSeconds: Swift.Int?
+    /// The maximum amount of time, in seconds, that a request to the service can take, including a streamed response, before VPC Lattice ends it. The valid range is 60 to 1800 seconds (1 to 30 minutes). If you don't specify a value, the default is 900 seconds (15 minutes). This setting applies to HTTP and HTTPS listeners and has no effect on TLS passthrough listeners.
+    public var maxRequestDurationSeconds: Swift.Int?
     /// The name of the service. The name must be unique within the account. The valid characters are a-z, 0-9, and hyphens (-). You can't use a hyphen as the first or last character, or immediately after another hyphen.
     /// This member is required.
     public var name: Swift.String?
@@ -1808,6 +1810,7 @@ public struct CreateServiceInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         customDomainName: Swift.String? = nil,
         idleTimeoutSeconds: Swift.Int? = nil,
+        maxRequestDurationSeconds: Swift.Int? = nil,
         name: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
     ) {
@@ -1816,6 +1819,7 @@ public struct CreateServiceInput: Swift.Sendable {
         self.clientToken = clientToken
         self.customDomainName = customDomainName
         self.idleTimeoutSeconds = idleTimeoutSeconds
+        self.maxRequestDurationSeconds = maxRequestDurationSeconds
         self.name = name
         self.tags = tags
     }
@@ -1898,6 +1902,8 @@ public struct CreateServiceOutput: Swift.Sendable {
     public var id: Swift.String?
     /// The amount of time, in seconds, that a connection can remain idle before VPC Lattice closes it.
     public var idleTimeoutSeconds: Swift.Int?
+    /// The maximum amount of time, in seconds, that a request to the service can take before VPC Lattice ends it.
+    public var maxRequestDurationSeconds: Swift.Int?
     /// The name of the service.
     public var name: Swift.String?
     /// The status. If the status is CREATE_FAILED, you must delete and recreate the service.
@@ -1911,6 +1917,7 @@ public struct CreateServiceOutput: Swift.Sendable {
         dnsEntry: VPCLatticeClientTypes.DnsEntry? = nil,
         id: Swift.String? = nil,
         idleTimeoutSeconds: Swift.Int? = nil,
+        maxRequestDurationSeconds: Swift.Int? = nil,
         name: Swift.String? = nil,
         status: VPCLatticeClientTypes.ServiceStatus? = nil
     ) {
@@ -1921,6 +1928,7 @@ public struct CreateServiceOutput: Swift.Sendable {
         self.dnsEntry = dnsEntry
         self.id = id
         self.idleTimeoutSeconds = idleTimeoutSeconds
+        self.maxRequestDurationSeconds = maxRequestDurationSeconds
         self.name = name
         self.status = status
     }
@@ -3883,6 +3891,8 @@ public struct GetServiceOutput: Swift.Sendable {
     public var idleTimeoutSeconds: Swift.Int?
     /// The date and time that the service was last updated, in ISO-8601 format.
     public var lastUpdatedAt: Foundation.Date?
+    /// The maximum amount of time, in seconds, that a request to the service can take before VPC Lattice ends it.
+    public var maxRequestDurationSeconds: Swift.Int?
     /// The name of the service.
     public var name: Swift.String?
     /// The status of the service.
@@ -3900,6 +3910,7 @@ public struct GetServiceOutput: Swift.Sendable {
         id: Swift.String? = nil,
         idleTimeoutSeconds: Swift.Int? = nil,
         lastUpdatedAt: Foundation.Date? = nil,
+        maxRequestDurationSeconds: Swift.Int? = nil,
         name: Swift.String? = nil,
         status: VPCLatticeClientTypes.ServiceStatus? = nil
     ) {
@@ -3914,6 +3925,7 @@ public struct GetServiceOutput: Swift.Sendable {
         self.id = id
         self.idleTimeoutSeconds = idleTimeoutSeconds
         self.lastUpdatedAt = lastUpdatedAt
+        self.maxRequestDurationSeconds = maxRequestDurationSeconds
         self.name = name
         self.status = status
     }
@@ -5968,6 +5980,8 @@ public struct UpdateServiceInput: Swift.Sendable {
     public var certificateArn: Swift.String?
     /// The amount of time, in seconds, that a connection can remain idle (no data sent) before VPC Lattice closes it. The valid range is 60 to 600 seconds. If you don't specify a value, the default is 60 seconds. This setting does not change the maximum connection duration of 10 minutes; connections are still closed when they reach that limit.
     public var idleTimeoutSeconds: Swift.Int?
+    /// The maximum amount of time, in seconds, that a request to the service can take, including a streamed response, before VPC Lattice ends it. The valid range is 60 to 1800 seconds (1 to 30 minutes). If you don't specify a value, the default is 900 seconds (15 minutes). This setting applies to HTTP and HTTPS listeners and has no effect on TLS passthrough listeners.
+    public var maxRequestDurationSeconds: Swift.Int?
     /// The ID or ARN of the service.
     /// This member is required.
     public var serviceIdentifier: Swift.String?
@@ -5976,11 +5990,13 @@ public struct UpdateServiceInput: Swift.Sendable {
         authType: VPCLatticeClientTypes.AuthType? = nil,
         certificateArn: Swift.String? = nil,
         idleTimeoutSeconds: Swift.Int? = nil,
+        maxRequestDurationSeconds: Swift.Int? = nil,
         serviceIdentifier: Swift.String? = nil
     ) {
         self.authType = authType
         self.certificateArn = certificateArn
         self.idleTimeoutSeconds = idleTimeoutSeconds
+        self.maxRequestDurationSeconds = maxRequestDurationSeconds
         self.serviceIdentifier = serviceIdentifier
     }
 }
@@ -5998,6 +6014,8 @@ public struct UpdateServiceOutput: Swift.Sendable {
     public var id: Swift.String?
     /// The amount of time, in seconds, that a connection can remain idle before VPC Lattice closes it.
     public var idleTimeoutSeconds: Swift.Int?
+    /// The maximum amount of time, in seconds, that a request to the service can take before VPC Lattice ends it.
+    public var maxRequestDurationSeconds: Swift.Int?
     /// The name of the service.
     public var name: Swift.String?
 
@@ -6008,6 +6026,7 @@ public struct UpdateServiceOutput: Swift.Sendable {
         customDomainName: Swift.String? = nil,
         id: Swift.String? = nil,
         idleTimeoutSeconds: Swift.Int? = nil,
+        maxRequestDurationSeconds: Swift.Int? = nil,
         name: Swift.String? = nil
     ) {
         self.arn = arn
@@ -6016,6 +6035,7 @@ public struct UpdateServiceOutput: Swift.Sendable {
         self.customDomainName = customDomainName
         self.id = id
         self.idleTimeoutSeconds = idleTimeoutSeconds
+        self.maxRequestDurationSeconds = maxRequestDurationSeconds
         self.name = name
     }
 }

@@ -29,6 +29,7 @@ import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -50,6 +51,7 @@ import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
 import struct ClientRuntime.ContentTypeMiddleware
@@ -62,7 +64,6 @@ import struct ClientRuntime.SignerMiddleware
 import struct ClientRuntime.URLHostMiddleware
 import struct Smithy.Attributes
 @_spi(SchemaBasedSerde) import struct SmithyAWSJSON.HTTPClientProtocol
-@_spi(SchemaBasedSerde) import struct SmithyAWSJSON.Plugin
 import struct SmithyIdentity.BearerTokenIdentity
 @_spi(StaticBearerTokenIdentityResolver) import struct SmithyIdentity.StaticBearerTokenIdentityResolver
 import struct SmithyRetries.DefaultRetryStrategy
@@ -216,6 +217,7 @@ extension PartnerCentralSellingClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: PartnerCentralSellingClient.clientName)
         }
 
@@ -273,6 +275,7 @@ extension PartnerCentralSellingClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: PartnerCentralSellingClient.clientName)
         }
 
@@ -454,6 +457,7 @@ extension PartnerCentralSellingClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: PartnerCentralSellingClient.clientName)
         }
 
@@ -511,6 +515,7 @@ extension PartnerCentralSellingClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: PartnerCentralSellingClient.clientName)
         }
 
@@ -650,7 +655,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func acceptEngagementInvitation(input: AcceptEngagementInvitationInput) async throws -> AcceptEngagementInvitationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -693,6 +698,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AcceptEngagementInvitationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AcceptEngagementInvitationInput, AcceptEngagementInvitationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AcceptEngagementInvitationInput, AcceptEngagementInvitationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AcceptEngagementInvitationInput, AcceptEngagementInvitationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AcceptEngagementInvitationInput, AcceptEngagementInvitationOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -729,7 +735,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func assignOpportunity(input: AssignOpportunityInput) async throws -> AssignOpportunityOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -772,6 +778,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AssignOpportunityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AssignOpportunityInput, AssignOpportunityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AssignOpportunityInput, AssignOpportunityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AssignOpportunityInput, AssignOpportunityOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AssignOpportunityInput, AssignOpportunityOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -823,7 +830,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func associateOpportunity(input: AssociateOpportunityInput) async throws -> AssociateOpportunityOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -866,6 +873,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AssociateOpportunityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AssociateOpportunityInput, AssociateOpportunityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AssociateOpportunityInput, AssociateOpportunityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AssociateOpportunityInput, AssociateOpportunityOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AssociateOpportunityInput, AssociateOpportunityOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -903,7 +911,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func createCustomerAccount(input: CreateCustomerAccountInput) async throws -> CreateCustomerAccountOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -947,6 +955,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateCustomerAccountOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateCustomerAccountInput, CreateCustomerAccountOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateCustomerAccountInput, CreateCustomerAccountOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateCustomerAccountInput, CreateCustomerAccountOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateCustomerAccountInput, CreateCustomerAccountOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -985,7 +994,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func createEngagement(input: CreateEngagementInput) async throws -> CreateEngagementOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1029,6 +1038,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateEngagementOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateEngagementInput, CreateEngagementOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateEngagementInput, CreateEngagementOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateEngagementInput, CreateEngagementOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateEngagementInput, CreateEngagementOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -1067,7 +1077,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func createEngagementContext(input: CreateEngagementContextInput) async throws -> CreateEngagementContextOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1111,6 +1121,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateEngagementContextOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateEngagementContextInput, CreateEngagementContextOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateEngagementContextInput, CreateEngagementContextOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateEngagementContextInput, CreateEngagementContextOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateEngagementContextInput, CreateEngagementContextOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -1149,7 +1160,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func createEngagementInvitation(input: CreateEngagementInvitationInput) async throws -> CreateEngagementInvitationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1193,6 +1204,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateEngagementInvitationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateEngagementInvitationInput, CreateEngagementInvitationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateEngagementInvitationInput, CreateEngagementInvitationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateEngagementInvitationInput, CreateEngagementInvitationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateEngagementInvitationInput, CreateEngagementInvitationOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -1239,7 +1251,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func createOpportunity(input: CreateOpportunityInput) async throws -> CreateOpportunityOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1283,6 +1295,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateOpportunityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateOpportunityInput, CreateOpportunityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateOpportunityInput, CreateOpportunityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateOpportunityInput, CreateOpportunityOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateOpportunityInput, CreateOpportunityOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -1321,7 +1334,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func createResourceSnapshot(input: CreateResourceSnapshotInput) async throws -> CreateResourceSnapshotOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1365,6 +1378,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateResourceSnapshotOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateResourceSnapshotInput, CreateResourceSnapshotOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateResourceSnapshotInput, CreateResourceSnapshotOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateResourceSnapshotInput, CreateResourceSnapshotOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateResourceSnapshotInput, CreateResourceSnapshotOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -1403,7 +1417,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func createResourceSnapshotJob(input: CreateResourceSnapshotJobInput) async throws -> CreateResourceSnapshotJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1447,6 +1461,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateResourceSnapshotJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateResourceSnapshotJobInput, CreateResourceSnapshotJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateResourceSnapshotJobInput, CreateResourceSnapshotJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateResourceSnapshotJobInput, CreateResourceSnapshotJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateResourceSnapshotJobInput, CreateResourceSnapshotJobOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -1482,7 +1497,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func deleteCustomerAccount(input: DeleteCustomerAccountInput) async throws -> DeleteCustomerAccountOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1525,6 +1540,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteCustomerAccountOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteCustomerAccountInput, DeleteCustomerAccountOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteCustomerAccountInput, DeleteCustomerAccountOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteCustomerAccountInput, DeleteCustomerAccountOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteCustomerAccountInput, DeleteCustomerAccountOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -1562,7 +1578,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func deleteResourceSnapshotJob(input: DeleteResourceSnapshotJobInput) async throws -> DeleteResourceSnapshotJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1605,6 +1621,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteResourceSnapshotJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteResourceSnapshotJobInput, DeleteResourceSnapshotJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteResourceSnapshotJobInput, DeleteResourceSnapshotJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteResourceSnapshotJobInput, DeleteResourceSnapshotJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteResourceSnapshotJobInput, DeleteResourceSnapshotJobOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -1641,7 +1658,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func disassociateOpportunity(input: DisassociateOpportunityInput) async throws -> DisassociateOpportunityOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1684,6 +1701,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DisassociateOpportunityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DisassociateOpportunityInput, DisassociateOpportunityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisassociateOpportunityInput, DisassociateOpportunityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DisassociateOpportunityInput, DisassociateOpportunityOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DisassociateOpportunityInput, DisassociateOpportunityOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -1720,7 +1738,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func getAwsOpportunitySummary(input: GetAwsOpportunitySummaryInput) async throws -> GetAwsOpportunitySummaryOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1763,6 +1781,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAwsOpportunitySummaryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAwsOpportunitySummaryInput, GetAwsOpportunitySummaryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAwsOpportunitySummaryInput, GetAwsOpportunitySummaryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetAwsOpportunitySummaryInput, GetAwsOpportunitySummaryOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAwsOpportunitySummaryInput, GetAwsOpportunitySummaryOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -1799,7 +1818,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func getCustomerAccount(input: GetCustomerAccountInput) async throws -> GetCustomerAccountOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1842,6 +1861,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetCustomerAccountOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetCustomerAccountInput, GetCustomerAccountOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCustomerAccountInput, GetCustomerAccountOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetCustomerAccountInput, GetCustomerAccountOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetCustomerAccountInput, GetCustomerAccountOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -1878,7 +1898,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func getCustomerAccountBulkJob(input: GetCustomerAccountBulkJobInput) async throws -> GetCustomerAccountBulkJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1921,6 +1941,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetCustomerAccountBulkJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetCustomerAccountBulkJobInput, GetCustomerAccountBulkJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCustomerAccountBulkJobInput, GetCustomerAccountBulkJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetCustomerAccountBulkJobInput, GetCustomerAccountBulkJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetCustomerAccountBulkJobInput, GetCustomerAccountBulkJobOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -1958,7 +1979,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func getCustomerAccountBulkJobReportUrl(input: GetCustomerAccountBulkJobReportUrlInput) async throws -> GetCustomerAccountBulkJobReportUrlOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2001,6 +2022,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetCustomerAccountBulkJobReportUrlOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetCustomerAccountBulkJobReportUrlInput, GetCustomerAccountBulkJobReportUrlOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCustomerAccountBulkJobReportUrlInput, GetCustomerAccountBulkJobReportUrlOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetCustomerAccountBulkJobReportUrlInput, GetCustomerAccountBulkJobReportUrlOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetCustomerAccountBulkJobReportUrlInput, GetCustomerAccountBulkJobReportUrlOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -2036,7 +2058,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func getCustomerAccountStatistics(input: GetCustomerAccountStatisticsInput) async throws -> GetCustomerAccountStatisticsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2079,6 +2101,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetCustomerAccountStatisticsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetCustomerAccountStatisticsInput, GetCustomerAccountStatisticsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCustomerAccountStatisticsInput, GetCustomerAccountStatisticsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetCustomerAccountStatisticsInput, GetCustomerAccountStatisticsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetCustomerAccountStatisticsInput, GetCustomerAccountStatisticsOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -2115,7 +2138,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func getEngagement(input: GetEngagementInput) async throws -> GetEngagementOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2158,6 +2181,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetEngagementOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetEngagementInput, GetEngagementOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetEngagementInput, GetEngagementOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetEngagementInput, GetEngagementOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetEngagementInput, GetEngagementOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -2194,7 +2218,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func getEngagementInvitation(input: GetEngagementInvitationInput) async throws -> GetEngagementInvitationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2237,6 +2261,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetEngagementInvitationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetEngagementInvitationInput, GetEngagementInvitationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetEngagementInvitationInput, GetEngagementInvitationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetEngagementInvitationInput, GetEngagementInvitationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetEngagementInvitationInput, GetEngagementInvitationOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -2273,7 +2298,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func getOpportunity(input: GetOpportunityInput) async throws -> GetOpportunityOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2316,6 +2341,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetOpportunityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetOpportunityInput, GetOpportunityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetOpportunityInput, GetOpportunityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetOpportunityInput, GetOpportunityOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetOpportunityInput, GetOpportunityOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -2353,7 +2379,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func getOpportunityBulkJobReportUrl(input: GetOpportunityBulkJobReportUrlInput) async throws -> GetOpportunityBulkJobReportUrlOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2396,6 +2422,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetOpportunityBulkJobReportUrlOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetOpportunityBulkJobReportUrlInput, GetOpportunityBulkJobReportUrlOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetOpportunityBulkJobReportUrlInput, GetOpportunityBulkJobReportUrlOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetOpportunityBulkJobReportUrlInput, GetOpportunityBulkJobReportUrlOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetOpportunityBulkJobReportUrlInput, GetOpportunityBulkJobReportUrlOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -2432,7 +2459,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func getProspectingFromEngagementTask(input: GetProspectingFromEngagementTaskInput) async throws -> GetProspectingFromEngagementTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2475,6 +2502,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetProspectingFromEngagementTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetProspectingFromEngagementTaskInput, GetProspectingFromEngagementTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetProspectingFromEngagementTaskInput, GetProspectingFromEngagementTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetProspectingFromEngagementTaskInput, GetProspectingFromEngagementTaskOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetProspectingFromEngagementTaskInput, GetProspectingFromEngagementTaskOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -2511,7 +2539,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func getResourceSnapshot(input: GetResourceSnapshotInput) async throws -> GetResourceSnapshotOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2554,6 +2582,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetResourceSnapshotOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetResourceSnapshotInput, GetResourceSnapshotOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetResourceSnapshotInput, GetResourceSnapshotOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetResourceSnapshotInput, GetResourceSnapshotOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetResourceSnapshotInput, GetResourceSnapshotOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -2590,7 +2619,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func getResourceSnapshotJob(input: GetResourceSnapshotJobInput) async throws -> GetResourceSnapshotJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2633,6 +2662,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetResourceSnapshotJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetResourceSnapshotJobInput, GetResourceSnapshotJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetResourceSnapshotJobInput, GetResourceSnapshotJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetResourceSnapshotJobInput, GetResourceSnapshotJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetResourceSnapshotJobInput, GetResourceSnapshotJobOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -2669,7 +2699,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func getSellingSystemSettings(input: GetSellingSystemSettingsInput) async throws -> GetSellingSystemSettingsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2712,6 +2742,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetSellingSystemSettingsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetSellingSystemSettingsInput, GetSellingSystemSettingsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetSellingSystemSettingsInput, GetSellingSystemSettingsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetSellingSystemSettingsInput, GetSellingSystemSettingsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetSellingSystemSettingsInput, GetSellingSystemSettingsOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -2748,7 +2779,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func listCustomerAccountBulkJobResults(input: ListCustomerAccountBulkJobResultsInput) async throws -> ListCustomerAccountBulkJobResultsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2791,6 +2822,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListCustomerAccountBulkJobResultsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListCustomerAccountBulkJobResultsInput, ListCustomerAccountBulkJobResultsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListCustomerAccountBulkJobResultsInput, ListCustomerAccountBulkJobResultsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListCustomerAccountBulkJobResultsInput, ListCustomerAccountBulkJobResultsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListCustomerAccountBulkJobResultsInput, ListCustomerAccountBulkJobResultsOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -2826,7 +2858,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func listCustomerAccountBulkJobs(input: ListCustomerAccountBulkJobsInput) async throws -> ListCustomerAccountBulkJobsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2869,6 +2901,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListCustomerAccountBulkJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListCustomerAccountBulkJobsInput, ListCustomerAccountBulkJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListCustomerAccountBulkJobsInput, ListCustomerAccountBulkJobsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListCustomerAccountBulkJobsInput, ListCustomerAccountBulkJobsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListCustomerAccountBulkJobsInput, ListCustomerAccountBulkJobsOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -2905,7 +2938,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func listEngagementByAcceptingInvitationTasks(input: ListEngagementByAcceptingInvitationTasksInput) async throws -> ListEngagementByAcceptingInvitationTasksOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2948,6 +2981,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListEngagementByAcceptingInvitationTasksOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListEngagementByAcceptingInvitationTasksInput, ListEngagementByAcceptingInvitationTasksOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListEngagementByAcceptingInvitationTasksInput, ListEngagementByAcceptingInvitationTasksOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListEngagementByAcceptingInvitationTasksInput, ListEngagementByAcceptingInvitationTasksOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListEngagementByAcceptingInvitationTasksInput, ListEngagementByAcceptingInvitationTasksOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -2984,7 +3018,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func listEngagementFromOpportunityTasks(input: ListEngagementFromOpportunityTasksInput) async throws -> ListEngagementFromOpportunityTasksOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3027,6 +3061,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListEngagementFromOpportunityTasksOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListEngagementFromOpportunityTasksInput, ListEngagementFromOpportunityTasksOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListEngagementFromOpportunityTasksInput, ListEngagementFromOpportunityTasksOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListEngagementFromOpportunityTasksInput, ListEngagementFromOpportunityTasksOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListEngagementFromOpportunityTasksInput, ListEngagementFromOpportunityTasksOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -3062,7 +3097,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func listEngagementGroups(input: ListEngagementGroupsInput) async throws -> ListEngagementGroupsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3105,6 +3140,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListEngagementGroupsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListEngagementGroupsInput, ListEngagementGroupsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListEngagementGroupsInput, ListEngagementGroupsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListEngagementGroupsInput, ListEngagementGroupsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListEngagementGroupsInput, ListEngagementGroupsOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -3141,7 +3177,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func listEngagementInvitations(input: ListEngagementInvitationsInput) async throws -> ListEngagementInvitationsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3184,6 +3220,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListEngagementInvitationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListEngagementInvitationsInput, ListEngagementInvitationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListEngagementInvitationsInput, ListEngagementInvitationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListEngagementInvitationsInput, ListEngagementInvitationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListEngagementInvitationsInput, ListEngagementInvitationsOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -3220,7 +3257,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func listEngagementMembers(input: ListEngagementMembersInput) async throws -> ListEngagementMembersOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3263,6 +3300,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListEngagementMembersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListEngagementMembersInput, ListEngagementMembersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListEngagementMembersInput, ListEngagementMembersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListEngagementMembersInput, ListEngagementMembersOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListEngagementMembersInput, ListEngagementMembersOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -3299,7 +3337,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func listEngagementResourceAssociations(input: ListEngagementResourceAssociationsInput) async throws -> ListEngagementResourceAssociationsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3342,6 +3380,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListEngagementResourceAssociationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListEngagementResourceAssociationsInput, ListEngagementResourceAssociationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListEngagementResourceAssociationsInput, ListEngagementResourceAssociationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListEngagementResourceAssociationsInput, ListEngagementResourceAssociationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListEngagementResourceAssociationsInput, ListEngagementResourceAssociationsOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -3378,7 +3417,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func listEngagements(input: ListEngagementsInput) async throws -> ListEngagementsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3421,6 +3460,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListEngagementsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListEngagementsInput, ListEngagementsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListEngagementsInput, ListEngagementsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListEngagementsInput, ListEngagementsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListEngagementsInput, ListEngagementsOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -3463,7 +3503,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func listOpportunities(input: ListOpportunitiesInput) async throws -> ListOpportunitiesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3506,6 +3546,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListOpportunitiesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListOpportunitiesInput, ListOpportunitiesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListOpportunitiesInput, ListOpportunitiesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListOpportunitiesInput, ListOpportunitiesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListOpportunitiesInput, ListOpportunitiesOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -3542,7 +3583,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func listOpportunityBulkJobResults(input: ListOpportunityBulkJobResultsInput) async throws -> ListOpportunityBulkJobResultsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3585,6 +3626,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListOpportunityBulkJobResultsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListOpportunityBulkJobResultsInput, ListOpportunityBulkJobResultsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListOpportunityBulkJobResultsInput, ListOpportunityBulkJobResultsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListOpportunityBulkJobResultsInput, ListOpportunityBulkJobResultsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListOpportunityBulkJobResultsInput, ListOpportunityBulkJobResultsOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -3621,7 +3663,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func listOpportunityBulkJobs(input: ListOpportunityBulkJobsInput) async throws -> ListOpportunityBulkJobsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3664,6 +3706,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListOpportunityBulkJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListOpportunityBulkJobsInput, ListOpportunityBulkJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListOpportunityBulkJobsInput, ListOpportunityBulkJobsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListOpportunityBulkJobsInput, ListOpportunityBulkJobsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListOpportunityBulkJobsInput, ListOpportunityBulkJobsOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -3700,7 +3743,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func listOpportunityFromEngagementTasks(input: ListOpportunityFromEngagementTasksInput) async throws -> ListOpportunityFromEngagementTasksOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3743,6 +3786,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListOpportunityFromEngagementTasksOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListOpportunityFromEngagementTasksInput, ListOpportunityFromEngagementTasksOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListOpportunityFromEngagementTasksInput, ListOpportunityFromEngagementTasksOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListOpportunityFromEngagementTasksInput, ListOpportunityFromEngagementTasksOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListOpportunityFromEngagementTasksInput, ListOpportunityFromEngagementTasksOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -3778,7 +3822,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func listProspectingFromEngagementTasks(input: ListProspectingFromEngagementTasksInput) async throws -> ListProspectingFromEngagementTasksOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3821,6 +3865,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListProspectingFromEngagementTasksOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListProspectingFromEngagementTasksInput, ListProspectingFromEngagementTasksOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListProspectingFromEngagementTasksInput, ListProspectingFromEngagementTasksOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListProspectingFromEngagementTasksInput, ListProspectingFromEngagementTasksOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListProspectingFromEngagementTasksInput, ListProspectingFromEngagementTasksOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -3857,7 +3902,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func listResourceSnapshotJobs(input: ListResourceSnapshotJobsInput) async throws -> ListResourceSnapshotJobsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3900,6 +3945,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListResourceSnapshotJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListResourceSnapshotJobsInput, ListResourceSnapshotJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListResourceSnapshotJobsInput, ListResourceSnapshotJobsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListResourceSnapshotJobsInput, ListResourceSnapshotJobsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListResourceSnapshotJobsInput, ListResourceSnapshotJobsOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -3946,7 +3992,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func listResourceSnapshots(input: ListResourceSnapshotsInput) async throws -> ListResourceSnapshotsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3989,6 +4035,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListResourceSnapshotsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListResourceSnapshotsInput, ListResourceSnapshotsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListResourceSnapshotsInput, ListResourceSnapshotsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListResourceSnapshotsInput, ListResourceSnapshotsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListResourceSnapshotsInput, ListResourceSnapshotsOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -4025,7 +4072,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func listSolutions(input: ListSolutionsInput) async throws -> ListSolutionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4068,6 +4115,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListSolutionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListSolutionsInput, ListSolutionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListSolutionsInput, ListSolutionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListSolutionsInput, ListSolutionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListSolutionsInput, ListSolutionsOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -4104,7 +4152,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func listTagsForResource(input: ListTagsForResourceInput) async throws -> ListTagsForResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4147,6 +4195,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTagsForResourceInput, ListTagsForResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -4183,7 +4232,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func putSellingSystemSettings(input: PutSellingSystemSettingsInput) async throws -> PutSellingSystemSettingsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4226,6 +4275,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutSellingSystemSettingsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutSellingSystemSettingsInput, PutSellingSystemSettingsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutSellingSystemSettingsInput, PutSellingSystemSettingsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<PutSellingSystemSettingsInput, PutSellingSystemSettingsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutSellingSystemSettingsInput, PutSellingSystemSettingsOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -4263,7 +4313,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func rejectEngagementInvitation(input: RejectEngagementInvitationInput) async throws -> RejectEngagementInvitationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4306,6 +4356,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<RejectEngagementInvitationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<RejectEngagementInvitationInput, RejectEngagementInvitationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RejectEngagementInvitationInput, RejectEngagementInvitationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<RejectEngagementInvitationInput, RejectEngagementInvitationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<RejectEngagementInvitationInput, RejectEngagementInvitationOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -4341,7 +4392,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func searchCustomerAccounts(input: SearchCustomerAccountsInput) async throws -> SearchCustomerAccountsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4384,6 +4435,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SearchCustomerAccountsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SearchCustomerAccountsInput, SearchCustomerAccountsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SearchCustomerAccountsInput, SearchCustomerAccountsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SearchCustomerAccountsInput, SearchCustomerAccountsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SearchCustomerAccountsInput, SearchCustomerAccountsOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -4419,7 +4471,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func searchEngagements(input: SearchEngagementsInput) async throws -> SearchEngagementsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4462,6 +4514,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SearchEngagementsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SearchEngagementsInput, SearchEngagementsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SearchEngagementsInput, SearchEngagementsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SearchEngagementsInput, SearchEngagementsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SearchEngagementsInput, SearchEngagementsOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -4498,7 +4551,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func searchOpportunities(input: SearchOpportunitiesInput) async throws -> SearchOpportunitiesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4541,6 +4594,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SearchOpportunitiesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SearchOpportunitiesInput, SearchOpportunitiesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SearchOpportunitiesInput, SearchOpportunitiesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SearchOpportunitiesInput, SearchOpportunitiesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SearchOpportunitiesInput, SearchOpportunitiesOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -4578,7 +4632,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func startCustomerAccountBulkJob(input: StartCustomerAccountBulkJobInput) async throws -> StartCustomerAccountBulkJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4622,6 +4676,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartCustomerAccountBulkJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartCustomerAccountBulkJobInput, StartCustomerAccountBulkJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartCustomerAccountBulkJobInput, StartCustomerAccountBulkJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartCustomerAccountBulkJobInput, StartCustomerAccountBulkJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartCustomerAccountBulkJobInput, StartCustomerAccountBulkJobOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -4660,7 +4715,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func startEngagementByAcceptingInvitationTask(input: StartEngagementByAcceptingInvitationTaskInput) async throws -> StartEngagementByAcceptingInvitationTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4704,6 +4759,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartEngagementByAcceptingInvitationTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartEngagementByAcceptingInvitationTaskInput, StartEngagementByAcceptingInvitationTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartEngagementByAcceptingInvitationTaskInput, StartEngagementByAcceptingInvitationTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartEngagementByAcceptingInvitationTaskInput, StartEngagementByAcceptingInvitationTaskOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartEngagementByAcceptingInvitationTaskInput, StartEngagementByAcceptingInvitationTaskOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -4742,7 +4798,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func startEngagementFromOpportunityTask(input: StartEngagementFromOpportunityTaskInput) async throws -> StartEngagementFromOpportunityTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4786,6 +4842,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartEngagementFromOpportunityTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartEngagementFromOpportunityTaskInput, StartEngagementFromOpportunityTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartEngagementFromOpportunityTaskInput, StartEngagementFromOpportunityTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartEngagementFromOpportunityTaskInput, StartEngagementFromOpportunityTaskOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartEngagementFromOpportunityTaskInput, StartEngagementFromOpportunityTaskOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -4823,7 +4880,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func startOpportunityBulkJob(input: StartOpportunityBulkJobInput) async throws -> StartOpportunityBulkJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4867,6 +4924,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartOpportunityBulkJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartOpportunityBulkJobInput, StartOpportunityBulkJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartOpportunityBulkJobInput, StartOpportunityBulkJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartOpportunityBulkJobInput, StartOpportunityBulkJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartOpportunityBulkJobInput, StartOpportunityBulkJobOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -4905,7 +4963,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func startOpportunityFromEngagementTask(input: StartOpportunityFromEngagementTaskInput) async throws -> StartOpportunityFromEngagementTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4949,6 +5007,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartOpportunityFromEngagementTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartOpportunityFromEngagementTaskInput, StartOpportunityFromEngagementTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartOpportunityFromEngagementTaskInput, StartOpportunityFromEngagementTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartOpportunityFromEngagementTaskInput, StartOpportunityFromEngagementTaskOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartOpportunityFromEngagementTaskInput, StartOpportunityFromEngagementTaskOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -4986,7 +5045,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func startProspectingFromEngagementTask(input: StartProspectingFromEngagementTaskInput) async throws -> StartProspectingFromEngagementTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5030,6 +5089,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartProspectingFromEngagementTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartProspectingFromEngagementTaskInput, StartProspectingFromEngagementTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartProspectingFromEngagementTaskInput, StartProspectingFromEngagementTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartProspectingFromEngagementTaskInput, StartProspectingFromEngagementTaskOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartProspectingFromEngagementTaskInput, StartProspectingFromEngagementTaskOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -5066,7 +5126,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func startResourceSnapshotJob(input: StartResourceSnapshotJobInput) async throws -> StartResourceSnapshotJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5109,6 +5169,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartResourceSnapshotJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartResourceSnapshotJobInput, StartResourceSnapshotJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartResourceSnapshotJobInput, StartResourceSnapshotJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartResourceSnapshotJobInput, StartResourceSnapshotJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartResourceSnapshotJobInput, StartResourceSnapshotJobOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -5145,7 +5206,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func stopResourceSnapshotJob(input: StopResourceSnapshotJobInput) async throws -> StopResourceSnapshotJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5188,6 +5249,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopResourceSnapshotJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopResourceSnapshotJobInput, StopResourceSnapshotJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopResourceSnapshotJobInput, StopResourceSnapshotJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StopResourceSnapshotJobInput, StopResourceSnapshotJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopResourceSnapshotJobInput, StopResourceSnapshotJobOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -5224,7 +5286,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func submitOpportunity(input: SubmitOpportunityInput) async throws -> SubmitOpportunityOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5267,6 +5329,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SubmitOpportunityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SubmitOpportunityInput, SubmitOpportunityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SubmitOpportunityInput, SubmitOpportunityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SubmitOpportunityInput, SubmitOpportunityOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SubmitOpportunityInput, SubmitOpportunityOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -5304,7 +5367,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func tagResource(input: TagResourceInput) async throws -> TagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5347,6 +5410,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<TagResourceInput, TagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagResourceInput, TagResourceOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -5384,7 +5448,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func untagResource(input: UntagResourceInput) async throws -> UntagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5427,6 +5491,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UntagResourceInput, UntagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagResourceInput, UntagResourceOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -5464,7 +5529,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func updateCustomerAccount(input: UpdateCustomerAccountInput) async throws -> UpdateCustomerAccountOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5507,6 +5572,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateCustomerAccountOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateCustomerAccountInput, UpdateCustomerAccountOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateCustomerAccountInput, UpdateCustomerAccountOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateCustomerAccountInput, UpdateCustomerAccountOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateCustomerAccountInput, UpdateCustomerAccountOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -5545,7 +5611,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func updateEngagementContext(input: UpdateEngagementContextInput) async throws -> UpdateEngagementContextOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5588,6 +5654,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateEngagementContextOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateEngagementContextInput, UpdateEngagementContextOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateEngagementContextInput, UpdateEngagementContextOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateEngagementContextInput, UpdateEngagementContextOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateEngagementContextInput, UpdateEngagementContextOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -5625,7 +5692,7 @@ extension PartnerCentralSellingClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     public func updateOpportunity(input: UpdateOpportunityInput) async throws -> UpdateOpportunityOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5668,6 +5735,7 @@ extension PartnerCentralSellingClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateOpportunityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateOpportunityInput, UpdateOpportunityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateOpportunityInput, UpdateOpportunityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateOpportunityInput, UpdateOpportunityOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateOpportunityInput, UpdateOpportunityOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))

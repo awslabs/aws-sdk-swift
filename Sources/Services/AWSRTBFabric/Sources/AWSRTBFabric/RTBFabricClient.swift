@@ -31,6 +31,7 @@ import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -51,6 +52,7 @@ import protocol SmithyIdentity.BearerTokenIdentityResolver
 import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 @_spi(SmithyReadWrite) import struct ClientRuntime.BodyMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
@@ -218,6 +220,7 @@ extension RTBFabricClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: RTBFabricClient.clientName)
         }
 
@@ -275,6 +278,7 @@ extension RTBFabricClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: RTBFabricClient.clientName)
         }
 
@@ -456,6 +460,7 @@ extension RTBFabricClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: RTBFabricClient.clientName)
         }
 
@@ -513,6 +518,7 @@ extension RTBFabricClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: RTBFabricClient.clientName)
         }
 
@@ -689,6 +695,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AcceptLinkOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AcceptLinkInput, AcceptLinkOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AcceptLinkInput, AcceptLinkOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AcceptLinkInput, AcceptLinkOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AcceptLinkInput, AcceptLinkOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -765,6 +772,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AssociateCertificateOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AssociateCertificateInput, AssociateCertificateOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AssociateCertificateInput, AssociateCertificateOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AssociateCertificateInput, AssociateCertificateOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AssociateCertificateInput, AssociateCertificateOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -841,6 +849,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateInboundExternalLinkOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateInboundExternalLinkInput, CreateInboundExternalLinkOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateInboundExternalLinkInput, CreateInboundExternalLinkOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateInboundExternalLinkInput, CreateInboundExternalLinkOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateInboundExternalLinkInput, CreateInboundExternalLinkOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -916,6 +925,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateLinkOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateLinkInput, CreateLinkOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateLinkInput, CreateLinkOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateLinkInput, CreateLinkOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateLinkInput, CreateLinkOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -992,6 +1002,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateLinkRoutingRuleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateLinkRoutingRuleInput, CreateLinkRoutingRuleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateLinkRoutingRuleInput, CreateLinkRoutingRuleOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateLinkRoutingRuleInput, CreateLinkRoutingRuleOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateLinkRoutingRuleInput, CreateLinkRoutingRuleOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -1068,6 +1079,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateOutboundExternalLinkOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateOutboundExternalLinkInput, CreateOutboundExternalLinkOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateOutboundExternalLinkInput, CreateOutboundExternalLinkOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateOutboundExternalLinkInput, CreateOutboundExternalLinkOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateOutboundExternalLinkInput, CreateOutboundExternalLinkOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -1143,6 +1155,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateRequesterGatewayOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateRequesterGatewayInput, CreateRequesterGatewayOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateRequesterGatewayInput, CreateRequesterGatewayOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateRequesterGatewayInput, CreateRequesterGatewayOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateRequesterGatewayInput, CreateRequesterGatewayOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -1218,6 +1231,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateResponderGatewayOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateResponderGatewayInput, CreateResponderGatewayOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateResponderGatewayInput, CreateResponderGatewayOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateResponderGatewayInput, CreateResponderGatewayOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateResponderGatewayInput, CreateResponderGatewayOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -1289,6 +1303,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteInboundExternalLinkOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteInboundExternalLinkInput, DeleteInboundExternalLinkOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteInboundExternalLinkInput, DeleteInboundExternalLinkOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteInboundExternalLinkInput, DeleteInboundExternalLinkOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteInboundExternalLinkInput, DeleteInboundExternalLinkOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -1360,6 +1375,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteLinkOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteLinkInput, DeleteLinkOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteLinkInput, DeleteLinkOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteLinkInput, DeleteLinkOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteLinkInput, DeleteLinkOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -1431,6 +1447,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteLinkRoutingRuleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteLinkRoutingRuleInput, DeleteLinkRoutingRuleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteLinkRoutingRuleInput, DeleteLinkRoutingRuleOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteLinkRoutingRuleInput, DeleteLinkRoutingRuleOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteLinkRoutingRuleInput, DeleteLinkRoutingRuleOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -1502,6 +1519,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteOutboundExternalLinkOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteOutboundExternalLinkInput, DeleteOutboundExternalLinkOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteOutboundExternalLinkInput, DeleteOutboundExternalLinkOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteOutboundExternalLinkInput, DeleteOutboundExternalLinkOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteOutboundExternalLinkInput, DeleteOutboundExternalLinkOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -1573,6 +1591,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteRequesterGatewayOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteRequesterGatewayInput, DeleteRequesterGatewayOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteRequesterGatewayInput, DeleteRequesterGatewayOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteRequesterGatewayInput, DeleteRequesterGatewayOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteRequesterGatewayInput, DeleteRequesterGatewayOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -1644,6 +1663,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteResponderGatewayOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteResponderGatewayInput, DeleteResponderGatewayOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteResponderGatewayInput, DeleteResponderGatewayOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteResponderGatewayInput, DeleteResponderGatewayOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteResponderGatewayInput, DeleteResponderGatewayOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -1717,6 +1737,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DisassociateCertificateOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DisassociateCertificateInput, DisassociateCertificateOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisassociateCertificateInput, DisassociateCertificateOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DisassociateCertificateInput, DisassociateCertificateOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DisassociateCertificateInput, DisassociateCertificateOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -1787,6 +1808,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAvailableModuleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAvailableModuleInput, GetAvailableModuleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAvailableModuleInput, GetAvailableModuleOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetAvailableModuleInput, GetAvailableModuleOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAvailableModuleInput, GetAvailableModuleOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -1857,6 +1879,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAvailableModuleVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAvailableModuleVersionInput, GetAvailableModuleVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAvailableModuleVersionInput, GetAvailableModuleVersionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetAvailableModuleVersionInput, GetAvailableModuleVersionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAvailableModuleVersionInput, GetAvailableModuleVersionOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -1928,6 +1951,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetCertificateAssociationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetCertificateAssociationInput, GetCertificateAssociationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCertificateAssociationInput, GetCertificateAssociationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetCertificateAssociationInput, GetCertificateAssociationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetCertificateAssociationInput, GetCertificateAssociationOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -1998,6 +2022,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetInboundExternalLinkOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetInboundExternalLinkInput, GetInboundExternalLinkOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetInboundExternalLinkInput, GetInboundExternalLinkOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetInboundExternalLinkInput, GetInboundExternalLinkOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetInboundExternalLinkInput, GetInboundExternalLinkOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -2069,6 +2094,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetLinkOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetLinkInput, GetLinkOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetLinkInput, GetLinkOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetLinkInput, GetLinkOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetLinkInput, GetLinkOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -2139,6 +2165,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetLinkRoutingRuleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetLinkRoutingRuleInput, GetLinkRoutingRuleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetLinkRoutingRuleInput, GetLinkRoutingRuleOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetLinkRoutingRuleInput, GetLinkRoutingRuleOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetLinkRoutingRuleInput, GetLinkRoutingRuleOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -2209,6 +2236,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetOutboundExternalLinkOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetOutboundExternalLinkInput, GetOutboundExternalLinkOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetOutboundExternalLinkInput, GetOutboundExternalLinkOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetOutboundExternalLinkInput, GetOutboundExternalLinkOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetOutboundExternalLinkInput, GetOutboundExternalLinkOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -2279,6 +2307,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetRequesterGatewayOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetRequesterGatewayInput, GetRequesterGatewayOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetRequesterGatewayInput, GetRequesterGatewayOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetRequesterGatewayInput, GetRequesterGatewayOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetRequesterGatewayInput, GetRequesterGatewayOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -2349,6 +2378,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetResponderGatewayOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetResponderGatewayInput, GetResponderGatewayOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetResponderGatewayInput, GetResponderGatewayOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetResponderGatewayInput, GetResponderGatewayOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetResponderGatewayInput, GetResponderGatewayOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -2419,6 +2449,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetUpdateOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetUpdateInput, GetUpdateOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetUpdateInput, GetUpdateOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetUpdateInput, GetUpdateOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetUpdateInput, GetUpdateOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -2490,6 +2521,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAvailableModuleVersionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAvailableModuleVersionsInput, ListAvailableModuleVersionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAvailableModuleVersionsInput, ListAvailableModuleVersionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAvailableModuleVersionsInput, ListAvailableModuleVersionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAvailableModuleVersionsInput, ListAvailableModuleVersionsOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -2560,6 +2592,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAvailableModulesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAvailableModulesInput, ListAvailableModulesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAvailableModulesInput, ListAvailableModulesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListAvailableModulesInput, ListAvailableModulesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAvailableModulesInput, ListAvailableModulesOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -2631,6 +2664,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListCertificateAssociationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListCertificateAssociationsInput, ListCertificateAssociationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListCertificateAssociationsInput, ListCertificateAssociationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListCertificateAssociationsInput, ListCertificateAssociationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListCertificateAssociationsInput, ListCertificateAssociationsOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -2702,6 +2736,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListLinkRoutingRulesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListLinkRoutingRulesInput, ListLinkRoutingRulesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListLinkRoutingRulesInput, ListLinkRoutingRulesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListLinkRoutingRulesInput, ListLinkRoutingRulesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListLinkRoutingRulesInput, ListLinkRoutingRulesOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -2773,6 +2808,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListLinksOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListLinksInput, ListLinksOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListLinksInput, ListLinksOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListLinksInput, ListLinksOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListLinksInput, ListLinksOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -2841,6 +2877,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListRequesterGatewaysOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListRequesterGatewaysInput, ListRequesterGatewaysOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListRequesterGatewaysInput, ListRequesterGatewaysOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListRequesterGatewaysInput, ListRequesterGatewaysOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListRequesterGatewaysInput, ListRequesterGatewaysOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -2909,6 +2946,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListResponderGatewaysOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListResponderGatewaysInput, ListResponderGatewaysOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListResponderGatewaysInput, ListResponderGatewaysOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListResponderGatewaysInput, ListResponderGatewaysOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListResponderGatewaysInput, ListResponderGatewaysOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -2979,6 +3017,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTagsForResourceInput, ListTagsForResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -3050,6 +3089,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListUpdatesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListUpdatesInput, ListUpdatesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListUpdatesInput, ListUpdatesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListUpdatesInput, ListUpdatesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListUpdatesInput, ListUpdatesOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -3126,6 +3166,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutLinkFlowsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutLinkFlowsInput, PutLinkFlowsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutLinkFlowsInput, PutLinkFlowsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<PutLinkFlowsInput, PutLinkFlowsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutLinkFlowsInput, PutLinkFlowsOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -3197,6 +3238,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<RejectLinkOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<RejectLinkInput, RejectLinkOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RejectLinkInput, RejectLinkOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<RejectLinkInput, RejectLinkOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<RejectLinkInput, RejectLinkOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -3270,6 +3312,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<TagResourceInput, TagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagResourceInput, TagResourceOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -3341,6 +3384,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UntagResourceInput, UntagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagResourceInput, UntagResourceOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -3416,6 +3460,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateLinkOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateLinkInput, UpdateLinkOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateLinkInput, UpdateLinkOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateLinkInput, UpdateLinkOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateLinkInput, UpdateLinkOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -3492,6 +3537,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateLinkModuleFlowOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateLinkModuleFlowInput, UpdateLinkModuleFlowOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateLinkModuleFlowInput, UpdateLinkModuleFlowOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateLinkModuleFlowInput, UpdateLinkModuleFlowOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateLinkModuleFlowInput, UpdateLinkModuleFlowOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -3567,6 +3613,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateLinkRoutingRuleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateLinkRoutingRuleInput, UpdateLinkRoutingRuleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateLinkRoutingRuleInput, UpdateLinkRoutingRuleOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateLinkRoutingRuleInput, UpdateLinkRoutingRuleOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateLinkRoutingRuleInput, UpdateLinkRoutingRuleOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -3642,6 +3689,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateRequesterGatewayOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateRequesterGatewayInput, UpdateRequesterGatewayOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateRequesterGatewayInput, UpdateRequesterGatewayOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateRequesterGatewayInput, UpdateRequesterGatewayOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateRequesterGatewayInput, UpdateRequesterGatewayOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))
@@ -3717,6 +3765,7 @@ extension RTBFabricClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateResponderGatewayOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateResponderGatewayInput, UpdateResponderGatewayOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateResponderGatewayInput, UpdateResponderGatewayOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateResponderGatewayInput, UpdateResponderGatewayOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "RTBFabric"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateResponderGatewayInput, UpdateResponderGatewayOutput>(serviceID: serviceName, version: RTBFabricClient.version, config: config))

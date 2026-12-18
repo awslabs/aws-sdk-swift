@@ -885,7 +885,7 @@ public struct AssociateOriginationIdentityInput: Swift.Sendable {
     public var clientToken: Swift.String?
     /// The new two-character code, in ISO 3166-1 alpha-2 format, for the country or region of the origination identity. This field is optional and is not required for origination identity types that are not country-specific, such as RCS agents.
     public var isoCountryCode: Swift.String?
-    /// The origination identity to use, such as PhoneNumberId, PhoneNumberArn, SenderId, or SenderIdArn. You can use [DescribePhoneNumbers] to find the values for PhoneNumberId and PhoneNumberArn, while [DescribeSenderIds] can be used to get the values for SenderId and SenderIdArn. If you are using a shared End User Messaging SMS resource then you must use the full Amazon Resource Name(ARN).
+    /// The origination identity to use, such as PhoneNumberId, PhoneNumberArn, SenderId, SenderIdArn, or an Amazon Web Services RCS Agent ARN. You can use [DescribePhoneNumbers] to find the values for PhoneNumberId and PhoneNumberArn, [DescribeSenderIds] to get the values for SenderId and SenderIdArn, and [DescribeRcsAgents] to get the Amazon Web Services RCS Agent ARN. If you are using a shared End User Messaging SMS resource then you must use the full Amazon Resource Name(ARN).
     /// This member is required.
     public var originationIdentity: Swift.String?
     /// The pool to update with the new Identity. This value can be either the PoolId or PoolArn, and you can find these values using [DescribePools](https://docs.aws.amazon.com/pinpoint/latest/apireference_smsvoicev2/API_DescribePools.html). If you are using a shared End User Messaging SMS; resource then you must use the full Amazon Resource Name(ARN).
@@ -2676,6 +2676,7 @@ public struct CreateRegistrationInput: Swift.Sendable {
 extension PinpointSMSVoiceV2ClientTypes {
 
     public enum RegistrationStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case archived
         case awsReviewing
         case closed
         case complete
@@ -2690,6 +2691,7 @@ extension PinpointSMSVoiceV2ClientTypes {
 
         public static var allCases: [RegistrationStatus] {
             return [
+                .archived,
                 .awsReviewing,
                 .closed,
                 .complete,
@@ -2710,6 +2712,7 @@ extension PinpointSMSVoiceV2ClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .archived: return "ARCHIVED"
             case .awsReviewing: return "AWS_REVIEWING"
             case .closed: return "CLOSED"
             case .complete: return "COMPLETE"
@@ -2934,6 +2937,7 @@ extension PinpointSMSVoiceV2ClientTypes {
         case denied
         case discarded
         case draft
+        case partiallyApproved
         case requiresAuthentication
         case requiresOfflineReview
         case reviewing
@@ -2949,6 +2953,7 @@ extension PinpointSMSVoiceV2ClientTypes {
                 .denied,
                 .discarded,
                 .draft,
+                .partiallyApproved,
                 .requiresAuthentication,
                 .requiresOfflineReview,
                 .reviewing,
@@ -2970,6 +2975,7 @@ extension PinpointSMSVoiceV2ClientTypes {
             case .denied: return "DENIED"
             case .discarded: return "DISCARDED"
             case .draft: return "DRAFT"
+            case .partiallyApproved: return "PARTIALLY_APPROVED"
             case .requiresAuthentication: return "REQUIRES_AUTHENTICATION"
             case .requiresOfflineReview: return "REQUIRES_OFFLINE_REVIEW"
             case .reviewing: return "REVIEWING"

@@ -29,6 +29,7 @@ import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -51,6 +52,7 @@ import struct AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AAuthScheme
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 import struct ClientRuntime.CborValidateResponseHeaderMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
@@ -66,7 +68,6 @@ import struct Smithy.Attributes
 import struct SmithyIdentity.BearerTokenIdentity
 @_spi(StaticBearerTokenIdentityResolver) import struct SmithyIdentity.StaticBearerTokenIdentityResolver
 @_spi(SchemaBasedSerde) import struct SmithyRPCv2CBOR.HTTPClientProtocol
-@_spi(SchemaBasedSerde) import struct SmithyRPCv2CBOR.Plugin
 import struct SmithyRetries.DefaultRetryStrategy
 import struct SmithyRetriesAPI.RetryStrategyOptions
 import typealias SmithyHTTPAuthAPI.AuthSchemes
@@ -221,6 +222,7 @@ extension PartnerCentralRevenueMeasurementClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: PartnerCentralRevenueMeasurementClient.clientName)
         }
 
@@ -280,6 +282,7 @@ extension PartnerCentralRevenueMeasurementClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: PartnerCentralRevenueMeasurementClient.clientName)
         }
 
@@ -466,6 +469,7 @@ extension PartnerCentralRevenueMeasurementClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: PartnerCentralRevenueMeasurementClient.clientName)
         }
 
@@ -525,6 +529,7 @@ extension PartnerCentralRevenueMeasurementClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: PartnerCentralRevenueMeasurementClient.clientName)
         }
 
@@ -668,7 +673,7 @@ extension PartnerCentralRevenueMeasurementClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func createMarketplaceRevenueShare(input: CreateMarketplaceRevenueShareInput) async throws -> CreateMarketplaceRevenueShareOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -716,6 +721,7 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateMarketplaceRevenueShareOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateMarketplaceRevenueShareInput, CreateMarketplaceRevenueShareOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateMarketplaceRevenueShareInput, CreateMarketplaceRevenueShareOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateMarketplaceRevenueShareInput, CreateMarketplaceRevenueShareOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Revenue Measurement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateMarketplaceRevenueShareInput, CreateMarketplaceRevenueShareOutput>(serviceID: serviceName, version: PartnerCentralRevenueMeasurementClient.version, config: config))
@@ -754,7 +760,7 @@ extension PartnerCentralRevenueMeasurementClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func createMarketplaceRevenueShareAllocation(input: CreateMarketplaceRevenueShareAllocationInput) async throws -> CreateMarketplaceRevenueShareAllocationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -802,6 +808,7 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateMarketplaceRevenueShareAllocationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateMarketplaceRevenueShareAllocationInput, CreateMarketplaceRevenueShareAllocationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateMarketplaceRevenueShareAllocationInput, CreateMarketplaceRevenueShareAllocationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateMarketplaceRevenueShareAllocationInput, CreateMarketplaceRevenueShareAllocationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Revenue Measurement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateMarketplaceRevenueShareAllocationInput, CreateMarketplaceRevenueShareAllocationOutput>(serviceID: serviceName, version: PartnerCentralRevenueMeasurementClient.version, config: config))
@@ -840,7 +847,7 @@ extension PartnerCentralRevenueMeasurementClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func createRevenueAttribution(input: CreateRevenueAttributionInput) async throws -> CreateRevenueAttributionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -888,6 +895,7 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateRevenueAttributionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateRevenueAttributionInput, CreateRevenueAttributionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateRevenueAttributionInput, CreateRevenueAttributionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateRevenueAttributionInput, CreateRevenueAttributionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Revenue Measurement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateRevenueAttributionInput, CreateRevenueAttributionOutput>(serviceID: serviceName, version: PartnerCentralRevenueMeasurementClient.version, config: config))
@@ -925,7 +933,7 @@ extension PartnerCentralRevenueMeasurementClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func getMarketplaceRevenueShare(input: GetMarketplaceRevenueShareInput) async throws -> GetMarketplaceRevenueShareOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -972,6 +980,7 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetMarketplaceRevenueShareOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetMarketplaceRevenueShareInput, GetMarketplaceRevenueShareOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetMarketplaceRevenueShareInput, GetMarketplaceRevenueShareOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetMarketplaceRevenueShareInput, GetMarketplaceRevenueShareOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Revenue Measurement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetMarketplaceRevenueShareInput, GetMarketplaceRevenueShareOutput>(serviceID: serviceName, version: PartnerCentralRevenueMeasurementClient.version, config: config))
@@ -1008,7 +1017,7 @@ extension PartnerCentralRevenueMeasurementClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func getMarketplaceRevenueShareAllocation(input: GetMarketplaceRevenueShareAllocationInput) async throws -> GetMarketplaceRevenueShareAllocationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1055,6 +1064,7 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetMarketplaceRevenueShareAllocationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetMarketplaceRevenueShareAllocationInput, GetMarketplaceRevenueShareAllocationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetMarketplaceRevenueShareAllocationInput, GetMarketplaceRevenueShareAllocationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetMarketplaceRevenueShareAllocationInput, GetMarketplaceRevenueShareAllocationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Revenue Measurement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetMarketplaceRevenueShareAllocationInput, GetMarketplaceRevenueShareAllocationOutput>(serviceID: serviceName, version: PartnerCentralRevenueMeasurementClient.version, config: config))
@@ -1091,7 +1101,7 @@ extension PartnerCentralRevenueMeasurementClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func getRevenueAttribution(input: GetRevenueAttributionInput) async throws -> GetRevenueAttributionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1138,6 +1148,7 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetRevenueAttributionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetRevenueAttributionInput, GetRevenueAttributionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetRevenueAttributionInput, GetRevenueAttributionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetRevenueAttributionInput, GetRevenueAttributionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Revenue Measurement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetRevenueAttributionInput, GetRevenueAttributionOutput>(serviceID: serviceName, version: PartnerCentralRevenueMeasurementClient.version, config: config))
@@ -1174,7 +1185,7 @@ extension PartnerCentralRevenueMeasurementClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func getRevenueAttributionAllocation(input: GetRevenueAttributionAllocationInput) async throws -> GetRevenueAttributionAllocationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1221,6 +1232,7 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetRevenueAttributionAllocationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetRevenueAttributionAllocationInput, GetRevenueAttributionAllocationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetRevenueAttributionAllocationInput, GetRevenueAttributionAllocationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetRevenueAttributionAllocationInput, GetRevenueAttributionAllocationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Revenue Measurement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetRevenueAttributionAllocationInput, GetRevenueAttributionAllocationOutput>(serviceID: serviceName, version: PartnerCentralRevenueMeasurementClient.version, config: config))
@@ -1257,7 +1269,7 @@ extension PartnerCentralRevenueMeasurementClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func getRevenueAttributionAllocationsTask(input: GetRevenueAttributionAllocationsTaskInput) async throws -> GetRevenueAttributionAllocationsTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1304,6 +1316,7 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetRevenueAttributionAllocationsTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetRevenueAttributionAllocationsTaskInput, GetRevenueAttributionAllocationsTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetRevenueAttributionAllocationsTaskInput, GetRevenueAttributionAllocationsTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetRevenueAttributionAllocationsTaskInput, GetRevenueAttributionAllocationsTaskOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Revenue Measurement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetRevenueAttributionAllocationsTaskInput, GetRevenueAttributionAllocationsTaskOutput>(serviceID: serviceName, version: PartnerCentralRevenueMeasurementClient.version, config: config))
@@ -1340,7 +1353,7 @@ extension PartnerCentralRevenueMeasurementClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func listMarketplaceRevenueShareAllocations(input: ListMarketplaceRevenueShareAllocationsInput) async throws -> ListMarketplaceRevenueShareAllocationsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1387,6 +1400,7 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListMarketplaceRevenueShareAllocationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListMarketplaceRevenueShareAllocationsInput, ListMarketplaceRevenueShareAllocationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListMarketplaceRevenueShareAllocationsInput, ListMarketplaceRevenueShareAllocationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListMarketplaceRevenueShareAllocationsInput, ListMarketplaceRevenueShareAllocationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Revenue Measurement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListMarketplaceRevenueShareAllocationsInput, ListMarketplaceRevenueShareAllocationsOutput>(serviceID: serviceName, version: PartnerCentralRevenueMeasurementClient.version, config: config))
@@ -1423,7 +1437,7 @@ extension PartnerCentralRevenueMeasurementClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func listMarketplaceRevenueShares(input: ListMarketplaceRevenueSharesInput) async throws -> ListMarketplaceRevenueSharesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1470,6 +1484,7 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListMarketplaceRevenueSharesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListMarketplaceRevenueSharesInput, ListMarketplaceRevenueSharesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListMarketplaceRevenueSharesInput, ListMarketplaceRevenueSharesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListMarketplaceRevenueSharesInput, ListMarketplaceRevenueSharesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Revenue Measurement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListMarketplaceRevenueSharesInput, ListMarketplaceRevenueSharesOutput>(serviceID: serviceName, version: PartnerCentralRevenueMeasurementClient.version, config: config))
@@ -1506,7 +1521,7 @@ extension PartnerCentralRevenueMeasurementClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func listRevenueAttributionAllocations(input: ListRevenueAttributionAllocationsInput) async throws -> ListRevenueAttributionAllocationsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1553,6 +1568,7 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListRevenueAttributionAllocationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListRevenueAttributionAllocationsInput, ListRevenueAttributionAllocationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListRevenueAttributionAllocationsInput, ListRevenueAttributionAllocationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListRevenueAttributionAllocationsInput, ListRevenueAttributionAllocationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Revenue Measurement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListRevenueAttributionAllocationsInput, ListRevenueAttributionAllocationsOutput>(serviceID: serviceName, version: PartnerCentralRevenueMeasurementClient.version, config: config))
@@ -1589,7 +1605,7 @@ extension PartnerCentralRevenueMeasurementClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func listRevenueAttributions(input: ListRevenueAttributionsInput) async throws -> ListRevenueAttributionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1636,6 +1652,7 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListRevenueAttributionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListRevenueAttributionsInput, ListRevenueAttributionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListRevenueAttributionsInput, ListRevenueAttributionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListRevenueAttributionsInput, ListRevenueAttributionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Revenue Measurement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListRevenueAttributionsInput, ListRevenueAttributionsOutput>(serviceID: serviceName, version: PartnerCentralRevenueMeasurementClient.version, config: config))
@@ -1672,7 +1689,7 @@ extension PartnerCentralRevenueMeasurementClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func listTagsForResource(input: ListTagsForResourceInput) async throws -> ListTagsForResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1719,6 +1736,7 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTagsForResourceInput, ListTagsForResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Revenue Measurement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(serviceID: serviceName, version: PartnerCentralRevenueMeasurementClient.version, config: config))
@@ -1756,7 +1774,7 @@ extension PartnerCentralRevenueMeasurementClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func startRevenueAttributionAllocationsTask(input: StartRevenueAttributionAllocationsTaskInput) async throws -> StartRevenueAttributionAllocationsTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1804,6 +1822,7 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartRevenueAttributionAllocationsTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartRevenueAttributionAllocationsTaskInput, StartRevenueAttributionAllocationsTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartRevenueAttributionAllocationsTaskInput, StartRevenueAttributionAllocationsTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartRevenueAttributionAllocationsTaskInput, StartRevenueAttributionAllocationsTaskOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Revenue Measurement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartRevenueAttributionAllocationsTaskInput, StartRevenueAttributionAllocationsTaskOutput>(serviceID: serviceName, version: PartnerCentralRevenueMeasurementClient.version, config: config))
@@ -1841,7 +1860,7 @@ extension PartnerCentralRevenueMeasurementClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func tagResource(input: TagResourceInput) async throws -> TagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1888,6 +1907,7 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<TagResourceInput, TagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Revenue Measurement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagResourceInput, TagResourceOutput>(serviceID: serviceName, version: PartnerCentralRevenueMeasurementClient.version, config: config))
@@ -1925,7 +1945,7 @@ extension PartnerCentralRevenueMeasurementClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func untagResource(input: UntagResourceInput) async throws -> UntagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1972,6 +1992,7 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UntagResourceInput, UntagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Revenue Measurement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagResourceInput, UntagResourceOutput>(serviceID: serviceName, version: PartnerCentralRevenueMeasurementClient.version, config: config))
@@ -2010,7 +2031,7 @@ extension PartnerCentralRevenueMeasurementClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func updateMarketplaceRevenueShare(input: UpdateMarketplaceRevenueShareInput) async throws -> UpdateMarketplaceRevenueShareOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2058,6 +2079,7 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateMarketplaceRevenueShareOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateMarketplaceRevenueShareInput, UpdateMarketplaceRevenueShareOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateMarketplaceRevenueShareInput, UpdateMarketplaceRevenueShareOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateMarketplaceRevenueShareInput, UpdateMarketplaceRevenueShareOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Revenue Measurement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateMarketplaceRevenueShareInput, UpdateMarketplaceRevenueShareOutput>(serviceID: serviceName, version: PartnerCentralRevenueMeasurementClient.version, config: config))
@@ -2095,7 +2117,7 @@ extension PartnerCentralRevenueMeasurementClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func updateMarketplaceRevenueShareAllocation(input: UpdateMarketplaceRevenueShareAllocationInput) async throws -> UpdateMarketplaceRevenueShareAllocationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2143,6 +2165,7 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateMarketplaceRevenueShareAllocationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateMarketplaceRevenueShareAllocationInput, UpdateMarketplaceRevenueShareAllocationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateMarketplaceRevenueShareAllocationInput, UpdateMarketplaceRevenueShareAllocationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateMarketplaceRevenueShareAllocationInput, UpdateMarketplaceRevenueShareAllocationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Revenue Measurement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateMarketplaceRevenueShareAllocationInput, UpdateMarketplaceRevenueShareAllocationOutput>(serviceID: serviceName, version: PartnerCentralRevenueMeasurementClient.version, config: config))
@@ -2180,7 +2203,7 @@ extension PartnerCentralRevenueMeasurementClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func updateRevenueAttribution(input: UpdateRevenueAttributionInput) async throws -> UpdateRevenueAttributionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2228,6 +2251,7 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateRevenueAttributionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateRevenueAttributionInput, UpdateRevenueAttributionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateRevenueAttributionInput, UpdateRevenueAttributionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateRevenueAttributionInput, UpdateRevenueAttributionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Revenue Measurement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateRevenueAttributionInput, UpdateRevenueAttributionOutput>(serviceID: serviceName, version: PartnerCentralRevenueMeasurementClient.version, config: config))

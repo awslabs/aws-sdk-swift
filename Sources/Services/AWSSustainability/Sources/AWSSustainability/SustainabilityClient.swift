@@ -30,6 +30,7 @@ import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -51,6 +52,7 @@ import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AAuthScheme
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 @_spi(SmithyReadWrite) import struct ClientRuntime.BodyMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
@@ -219,6 +221,7 @@ extension SustainabilityClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: SustainabilityClient.clientName)
         }
 
@@ -278,6 +281,7 @@ extension SustainabilityClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: SustainabilityClient.clientName)
         }
 
@@ -464,6 +468,7 @@ extension SustainabilityClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: SustainabilityClient.clientName)
         }
 
@@ -523,6 +528,7 @@ extension SustainabilityClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: SustainabilityClient.clientName)
         }
 
@@ -701,6 +707,7 @@ extension SustainabilityClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetEstimatedCarbonEmissionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetEstimatedCarbonEmissionsInput, GetEstimatedCarbonEmissionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetEstimatedCarbonEmissionsInput, GetEstimatedCarbonEmissionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetEstimatedCarbonEmissionsInput, GetEstimatedCarbonEmissionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Sustainability"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetEstimatedCarbonEmissionsInput, GetEstimatedCarbonEmissionsOutput>(serviceID: serviceName, version: SustainabilityClient.version, config: config))
@@ -774,6 +781,7 @@ extension SustainabilityClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetEstimatedCarbonEmissionsDimensionValuesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetEstimatedCarbonEmissionsDimensionValuesInput, GetEstimatedCarbonEmissionsDimensionValuesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetEstimatedCarbonEmissionsDimensionValuesInput, GetEstimatedCarbonEmissionsDimensionValuesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetEstimatedCarbonEmissionsDimensionValuesInput, GetEstimatedCarbonEmissionsDimensionValuesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Sustainability"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetEstimatedCarbonEmissionsDimensionValuesInput, GetEstimatedCarbonEmissionsDimensionValuesOutput>(serviceID: serviceName, version: SustainabilityClient.version, config: config))
@@ -847,6 +855,7 @@ extension SustainabilityClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetEstimatedWaterAllocationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetEstimatedWaterAllocationInput, GetEstimatedWaterAllocationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetEstimatedWaterAllocationInput, GetEstimatedWaterAllocationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetEstimatedWaterAllocationInput, GetEstimatedWaterAllocationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Sustainability"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetEstimatedWaterAllocationInput, GetEstimatedWaterAllocationOutput>(serviceID: serviceName, version: SustainabilityClient.version, config: config))
@@ -920,6 +929,7 @@ extension SustainabilityClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetEstimatedWaterAllocationDimensionValuesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetEstimatedWaterAllocationDimensionValuesInput, GetEstimatedWaterAllocationDimensionValuesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetEstimatedWaterAllocationDimensionValuesInput, GetEstimatedWaterAllocationDimensionValuesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetEstimatedWaterAllocationDimensionValuesInput, GetEstimatedWaterAllocationDimensionValuesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Sustainability"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetEstimatedWaterAllocationDimensionValuesInput, GetEstimatedWaterAllocationDimensionValuesOutput>(serviceID: serviceName, version: SustainabilityClient.version, config: config))

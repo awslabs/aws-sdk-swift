@@ -29,6 +29,7 @@ import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -50,6 +51,7 @@ import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
 import struct ClientRuntime.ContentTypeMiddleware
@@ -63,7 +65,6 @@ import struct ClientRuntime.URLHostMiddleware
 import struct Smithy.Attributes
 import struct Smithy.Document
 @_spi(SchemaBasedSerde) import struct SmithyAWSJSON.HTTPClientProtocol
-@_spi(SchemaBasedSerde) import struct SmithyAWSJSON.Plugin
 import struct SmithyIdentity.BearerTokenIdentity
 @_spi(StaticBearerTokenIdentityResolver) import struct SmithyIdentity.StaticBearerTokenIdentityResolver
 import struct SmithyRetries.DefaultRetryStrategy
@@ -217,6 +218,7 @@ extension PartnerCentralAccountClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: PartnerCentralAccountClient.clientName)
         }
 
@@ -274,6 +276,7 @@ extension PartnerCentralAccountClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: PartnerCentralAccountClient.clientName)
         }
 
@@ -455,6 +458,7 @@ extension PartnerCentralAccountClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: PartnerCentralAccountClient.clientName)
         }
 
@@ -512,6 +516,7 @@ extension PartnerCentralAccountClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: PartnerCentralAccountClient.clientName)
         }
 
@@ -652,7 +657,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func acceptConnectionInvitation(input: AcceptConnectionInvitationInput) async throws -> AcceptConnectionInvitationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -696,6 +701,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AcceptConnectionInvitationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AcceptConnectionInvitationInput, AcceptConnectionInvitationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AcceptConnectionInvitationInput, AcceptConnectionInvitationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AcceptConnectionInvitationInput, AcceptConnectionInvitationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AcceptConnectionInvitationInput, AcceptConnectionInvitationOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -733,7 +739,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func associateAwsTrainingCertificationEmailDomain(input: AssociateAwsTrainingCertificationEmailDomainInput) async throws -> AssociateAwsTrainingCertificationEmailDomainOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -777,6 +783,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AssociateAwsTrainingCertificationEmailDomainOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AssociateAwsTrainingCertificationEmailDomainInput, AssociateAwsTrainingCertificationEmailDomainOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AssociateAwsTrainingCertificationEmailDomainInput, AssociateAwsTrainingCertificationEmailDomainOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AssociateAwsTrainingCertificationEmailDomainInput, AssociateAwsTrainingCertificationEmailDomainOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AssociateAwsTrainingCertificationEmailDomainInput, AssociateAwsTrainingCertificationEmailDomainOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -813,7 +820,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func associateBusinessPlan(input: AssociateBusinessPlanInput) async throws -> AssociateBusinessPlanOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -856,6 +863,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AssociateBusinessPlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AssociateBusinessPlanInput, AssociateBusinessPlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AssociateBusinessPlanInput, AssociateBusinessPlanOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<AssociateBusinessPlanInput, AssociateBusinessPlanOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AssociateBusinessPlanInput, AssociateBusinessPlanOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -893,7 +901,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func cancelBusinessPlan(input: CancelBusinessPlanInput) async throws -> CancelBusinessPlanOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -937,6 +945,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CancelBusinessPlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CancelBusinessPlanInput, CancelBusinessPlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CancelBusinessPlanInput, CancelBusinessPlanOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CancelBusinessPlanInput, CancelBusinessPlanOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CancelBusinessPlanInput, CancelBusinessPlanOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -974,7 +983,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func cancelBusinessPlanSubmissionTask(input: CancelBusinessPlanSubmissionTaskInput) async throws -> CancelBusinessPlanSubmissionTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1018,6 +1027,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CancelBusinessPlanSubmissionTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CancelBusinessPlanSubmissionTaskInput, CancelBusinessPlanSubmissionTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CancelBusinessPlanSubmissionTaskInput, CancelBusinessPlanSubmissionTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CancelBusinessPlanSubmissionTaskInput, CancelBusinessPlanSubmissionTaskOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CancelBusinessPlanSubmissionTaskInput, CancelBusinessPlanSubmissionTaskOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -1055,7 +1065,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func cancelConnection(input: CancelConnectionInput) async throws -> CancelConnectionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1099,6 +1109,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CancelConnectionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CancelConnectionInput, CancelConnectionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CancelConnectionInput, CancelConnectionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CancelConnectionInput, CancelConnectionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CancelConnectionInput, CancelConnectionOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -1136,7 +1147,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func cancelConnectionInvitation(input: CancelConnectionInvitationInput) async throws -> CancelConnectionInvitationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1180,6 +1191,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CancelConnectionInvitationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CancelConnectionInvitationInput, CancelConnectionInvitationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CancelConnectionInvitationInput, CancelConnectionInvitationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CancelConnectionInvitationInput, CancelConnectionInvitationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CancelConnectionInvitationInput, CancelConnectionInvitationOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -1217,7 +1229,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func cancelProfileUpdateTask(input: CancelProfileUpdateTaskInput) async throws -> CancelProfileUpdateTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1261,6 +1273,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CancelProfileUpdateTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CancelProfileUpdateTaskInput, CancelProfileUpdateTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CancelProfileUpdateTaskInput, CancelProfileUpdateTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CancelProfileUpdateTaskInput, CancelProfileUpdateTaskOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CancelProfileUpdateTaskInput, CancelProfileUpdateTaskOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -1298,7 +1311,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func createBusinessPlan(input: CreateBusinessPlanInput) async throws -> CreateBusinessPlanOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1342,6 +1355,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateBusinessPlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateBusinessPlanInput, CreateBusinessPlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateBusinessPlanInput, CreateBusinessPlanOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateBusinessPlanInput, CreateBusinessPlanOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateBusinessPlanInput, CreateBusinessPlanOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -1380,7 +1394,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func createBusinessPlanItem(input: CreateBusinessPlanItemInput) async throws -> CreateBusinessPlanItemOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1424,6 +1438,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateBusinessPlanItemOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateBusinessPlanItemInput, CreateBusinessPlanItemOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateBusinessPlanItemInput, CreateBusinessPlanItemOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateBusinessPlanItemInput, CreateBusinessPlanItemOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateBusinessPlanItemInput, CreateBusinessPlanItemOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -1462,7 +1477,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func createConnectionInvitation(input: CreateConnectionInvitationInput) async throws -> CreateConnectionInvitationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1506,6 +1521,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateConnectionInvitationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateConnectionInvitationInput, CreateConnectionInvitationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateConnectionInvitationInput, CreateConnectionInvitationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateConnectionInvitationInput, CreateConnectionInvitationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateConnectionInvitationInput, CreateConnectionInvitationOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -1542,7 +1558,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func createPartner(input: CreatePartnerInput) async throws -> CreatePartnerOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1586,6 +1602,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreatePartnerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreatePartnerInput, CreatePartnerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreatePartnerInput, CreatePartnerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreatePartnerInput, CreatePartnerOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreatePartnerInput, CreatePartnerOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -1623,7 +1640,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func deleteBusinessPlanAttachment(input: DeleteBusinessPlanAttachmentInput) async throws -> DeleteBusinessPlanAttachmentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1667,6 +1684,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteBusinessPlanAttachmentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteBusinessPlanAttachmentInput, DeleteBusinessPlanAttachmentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteBusinessPlanAttachmentInput, DeleteBusinessPlanAttachmentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteBusinessPlanAttachmentInput, DeleteBusinessPlanAttachmentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteBusinessPlanAttachmentInput, DeleteBusinessPlanAttachmentOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -1704,7 +1722,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func deleteBusinessPlanItem(input: DeleteBusinessPlanItemInput) async throws -> DeleteBusinessPlanItemOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1747,6 +1765,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteBusinessPlanItemOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteBusinessPlanItemInput, DeleteBusinessPlanItemOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteBusinessPlanItemInput, DeleteBusinessPlanItemOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteBusinessPlanItemInput, DeleteBusinessPlanItemOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteBusinessPlanItemInput, DeleteBusinessPlanItemOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -1783,7 +1802,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func disassociateAwsTrainingCertificationEmailDomain(input: DisassociateAwsTrainingCertificationEmailDomainInput) async throws -> DisassociateAwsTrainingCertificationEmailDomainOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1827,6 +1846,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DisassociateAwsTrainingCertificationEmailDomainOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DisassociateAwsTrainingCertificationEmailDomainInput, DisassociateAwsTrainingCertificationEmailDomainOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisassociateAwsTrainingCertificationEmailDomainInput, DisassociateAwsTrainingCertificationEmailDomainOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DisassociateAwsTrainingCertificationEmailDomainInput, DisassociateAwsTrainingCertificationEmailDomainOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DisassociateAwsTrainingCertificationEmailDomainInput, DisassociateAwsTrainingCertificationEmailDomainOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -1863,7 +1883,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func disassociateBusinessPlan(input: DisassociateBusinessPlanInput) async throws -> DisassociateBusinessPlanOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1906,6 +1926,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DisassociateBusinessPlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DisassociateBusinessPlanInput, DisassociateBusinessPlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisassociateBusinessPlanInput, DisassociateBusinessPlanOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DisassociateBusinessPlanInput, DisassociateBusinessPlanOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DisassociateBusinessPlanInput, DisassociateBusinessPlanOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -1942,7 +1963,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getAllianceLeadContact(input: GetAllianceLeadContactInput) async throws -> GetAllianceLeadContactOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1985,6 +2006,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAllianceLeadContactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAllianceLeadContactInput, GetAllianceLeadContactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAllianceLeadContactInput, GetAllianceLeadContactOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetAllianceLeadContactInput, GetAllianceLeadContactOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAllianceLeadContactInput, GetAllianceLeadContactOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -2021,7 +2043,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getBusinessPlan(input: GetBusinessPlanInput) async throws -> GetBusinessPlanOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2064,6 +2086,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetBusinessPlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetBusinessPlanInput, GetBusinessPlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetBusinessPlanInput, GetBusinessPlanOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetBusinessPlanInput, GetBusinessPlanOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetBusinessPlanInput, GetBusinessPlanOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -2100,7 +2123,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getBusinessPlanAttachment(input: GetBusinessPlanAttachmentInput) async throws -> GetBusinessPlanAttachmentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2143,6 +2166,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetBusinessPlanAttachmentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetBusinessPlanAttachmentInput, GetBusinessPlanAttachmentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetBusinessPlanAttachmentInput, GetBusinessPlanAttachmentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetBusinessPlanAttachmentInput, GetBusinessPlanAttachmentOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetBusinessPlanAttachmentInput, GetBusinessPlanAttachmentOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -2179,7 +2203,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getBusinessPlanAttachmentImportTask(input: GetBusinessPlanAttachmentImportTaskInput) async throws -> GetBusinessPlanAttachmentImportTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2222,6 +2246,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetBusinessPlanAttachmentImportTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetBusinessPlanAttachmentImportTaskInput, GetBusinessPlanAttachmentImportTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetBusinessPlanAttachmentImportTaskInput, GetBusinessPlanAttachmentImportTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetBusinessPlanAttachmentImportTaskInput, GetBusinessPlanAttachmentImportTaskOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetBusinessPlanAttachmentImportTaskInput, GetBusinessPlanAttachmentImportTaskOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -2258,7 +2283,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getBusinessPlanItem(input: GetBusinessPlanItemInput) async throws -> GetBusinessPlanItemOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2301,6 +2326,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetBusinessPlanItemOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetBusinessPlanItemInput, GetBusinessPlanItemOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetBusinessPlanItemInput, GetBusinessPlanItemOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetBusinessPlanItemInput, GetBusinessPlanItemOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetBusinessPlanItemInput, GetBusinessPlanItemOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -2337,7 +2363,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getBusinessPlanItemSchema(input: GetBusinessPlanItemSchemaInput) async throws -> GetBusinessPlanItemSchemaOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2380,6 +2406,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetBusinessPlanItemSchemaOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetBusinessPlanItemSchemaInput, GetBusinessPlanItemSchemaOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetBusinessPlanItemSchemaInput, GetBusinessPlanItemSchemaOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetBusinessPlanItemSchemaInput, GetBusinessPlanItemSchemaOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetBusinessPlanItemSchemaInput, GetBusinessPlanItemSchemaOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -2415,7 +2442,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getBusinessPlanSettings(input: GetBusinessPlanSettingsInput) async throws -> GetBusinessPlanSettingsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2458,6 +2485,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetBusinessPlanSettingsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetBusinessPlanSettingsInput, GetBusinessPlanSettingsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetBusinessPlanSettingsInput, GetBusinessPlanSettingsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetBusinessPlanSettingsInput, GetBusinessPlanSettingsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetBusinessPlanSettingsInput, GetBusinessPlanSettingsOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -2494,7 +2522,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getBusinessPlanSubmissionTask(input: GetBusinessPlanSubmissionTaskInput) async throws -> GetBusinessPlanSubmissionTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2537,6 +2565,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetBusinessPlanSubmissionTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetBusinessPlanSubmissionTaskInput, GetBusinessPlanSubmissionTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetBusinessPlanSubmissionTaskInput, GetBusinessPlanSubmissionTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetBusinessPlanSubmissionTaskInput, GetBusinessPlanSubmissionTaskOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetBusinessPlanSubmissionTaskInput, GetBusinessPlanSubmissionTaskOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -2573,7 +2602,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getConnection(input: GetConnectionInput) async throws -> GetConnectionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2616,6 +2645,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetConnectionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetConnectionInput, GetConnectionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetConnectionInput, GetConnectionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetConnectionInput, GetConnectionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetConnectionInput, GetConnectionOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -2652,7 +2682,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getConnectionInvitation(input: GetConnectionInvitationInput) async throws -> GetConnectionInvitationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2695,6 +2725,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetConnectionInvitationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetConnectionInvitationInput, GetConnectionInvitationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetConnectionInvitationInput, GetConnectionInvitationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetConnectionInvitationInput, GetConnectionInvitationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetConnectionInvitationInput, GetConnectionInvitationOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -2730,7 +2761,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getConnectionPreferences(input: GetConnectionPreferencesInput) async throws -> GetConnectionPreferencesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2773,6 +2804,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetConnectionPreferencesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetConnectionPreferencesInput, GetConnectionPreferencesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetConnectionPreferencesInput, GetConnectionPreferencesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetConnectionPreferencesInput, GetConnectionPreferencesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetConnectionPreferencesInput, GetConnectionPreferencesOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -2809,7 +2841,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getPartner(input: GetPartnerInput) async throws -> GetPartnerOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2852,6 +2884,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetPartnerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetPartnerInput, GetPartnerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetPartnerInput, GetPartnerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetPartnerInput, GetPartnerOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetPartnerInput, GetPartnerOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -2888,7 +2921,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getProfileUpdateTask(input: GetProfileUpdateTaskInput) async throws -> GetProfileUpdateTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2931,6 +2964,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetProfileUpdateTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetProfileUpdateTaskInput, GetProfileUpdateTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetProfileUpdateTaskInput, GetProfileUpdateTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetProfileUpdateTaskInput, GetProfileUpdateTaskOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetProfileUpdateTaskInput, GetProfileUpdateTaskOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -2967,7 +3001,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getProfileVisibility(input: GetProfileVisibilityInput) async throws -> GetProfileVisibilityOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3010,6 +3044,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetProfileVisibilityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetProfileVisibilityInput, GetProfileVisibilityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetProfileVisibilityInput, GetProfileVisibilityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetProfileVisibilityInput, GetProfileVisibilityOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetProfileVisibilityInput, GetProfileVisibilityOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -3046,7 +3081,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getQualificationsAssociationDetails(input: GetQualificationsAssociationDetailsInput) async throws -> GetQualificationsAssociationDetailsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3089,6 +3124,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetQualificationsAssociationDetailsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetQualificationsAssociationDetailsInput, GetQualificationsAssociationDetailsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetQualificationsAssociationDetailsInput, GetQualificationsAssociationDetailsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetQualificationsAssociationDetailsInput, GetQualificationsAssociationDetailsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetQualificationsAssociationDetailsInput, GetQualificationsAssociationDetailsOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -3125,7 +3161,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getQualificationsAssociationTask(input: GetQualificationsAssociationTaskInput) async throws -> GetQualificationsAssociationTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3168,6 +3204,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetQualificationsAssociationTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetQualificationsAssociationTaskInput, GetQualificationsAssociationTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetQualificationsAssociationTaskInput, GetQualificationsAssociationTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetQualificationsAssociationTaskInput, GetQualificationsAssociationTaskOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetQualificationsAssociationTaskInput, GetQualificationsAssociationTaskOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -3204,7 +3241,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getQualificationsDisassociationTask(input: GetQualificationsDisassociationTaskInput) async throws -> GetQualificationsDisassociationTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3247,6 +3284,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetQualificationsDisassociationTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetQualificationsDisassociationTaskInput, GetQualificationsDisassociationTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetQualificationsDisassociationTaskInput, GetQualificationsDisassociationTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetQualificationsDisassociationTaskInput, GetQualificationsDisassociationTaskOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetQualificationsDisassociationTaskInput, GetQualificationsDisassociationTaskOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -3283,7 +3321,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getVerification(input: GetVerificationInput) async throws -> GetVerificationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3326,6 +3364,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetVerificationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetVerificationInput, GetVerificationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetVerificationInput, GetVerificationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetVerificationInput, GetVerificationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetVerificationInput, GetVerificationOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -3361,7 +3400,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func listBusinessPlanAssociations(input: ListBusinessPlanAssociationsInput) async throws -> ListBusinessPlanAssociationsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3404,6 +3443,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListBusinessPlanAssociationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListBusinessPlanAssociationsInput, ListBusinessPlanAssociationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListBusinessPlanAssociationsInput, ListBusinessPlanAssociationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListBusinessPlanAssociationsInput, ListBusinessPlanAssociationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListBusinessPlanAssociationsInput, ListBusinessPlanAssociationsOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -3440,7 +3480,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func listBusinessPlanAttachmentImportTasks(input: ListBusinessPlanAttachmentImportTasksInput) async throws -> ListBusinessPlanAttachmentImportTasksOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3483,6 +3523,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListBusinessPlanAttachmentImportTasksOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListBusinessPlanAttachmentImportTasksInput, ListBusinessPlanAttachmentImportTasksOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListBusinessPlanAttachmentImportTasksInput, ListBusinessPlanAttachmentImportTasksOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListBusinessPlanAttachmentImportTasksInput, ListBusinessPlanAttachmentImportTasksOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListBusinessPlanAttachmentImportTasksInput, ListBusinessPlanAttachmentImportTasksOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -3519,7 +3560,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func listBusinessPlanAttachments(input: ListBusinessPlanAttachmentsInput) async throws -> ListBusinessPlanAttachmentsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3562,6 +3603,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListBusinessPlanAttachmentsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListBusinessPlanAttachmentsInput, ListBusinessPlanAttachmentsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListBusinessPlanAttachmentsInput, ListBusinessPlanAttachmentsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListBusinessPlanAttachmentsInput, ListBusinessPlanAttachmentsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListBusinessPlanAttachmentsInput, ListBusinessPlanAttachmentsOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -3598,7 +3640,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func listBusinessPlanHistory(input: ListBusinessPlanHistoryInput) async throws -> ListBusinessPlanHistoryOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3641,6 +3683,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListBusinessPlanHistoryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListBusinessPlanHistoryInput, ListBusinessPlanHistoryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListBusinessPlanHistoryInput, ListBusinessPlanHistoryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListBusinessPlanHistoryInput, ListBusinessPlanHistoryOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListBusinessPlanHistoryInput, ListBusinessPlanHistoryOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -3676,7 +3719,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func listBusinessPlanItems(input: ListBusinessPlanItemsInput) async throws -> ListBusinessPlanItemsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3719,6 +3762,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListBusinessPlanItemsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListBusinessPlanItemsInput, ListBusinessPlanItemsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListBusinessPlanItemsInput, ListBusinessPlanItemsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListBusinessPlanItemsInput, ListBusinessPlanItemsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListBusinessPlanItemsInput, ListBusinessPlanItemsOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -3755,7 +3799,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func listBusinessPlanSubmissionTasks(input: ListBusinessPlanSubmissionTasksInput) async throws -> ListBusinessPlanSubmissionTasksOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3798,6 +3842,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListBusinessPlanSubmissionTasksOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListBusinessPlanSubmissionTasksInput, ListBusinessPlanSubmissionTasksOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListBusinessPlanSubmissionTasksInput, ListBusinessPlanSubmissionTasksOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListBusinessPlanSubmissionTasksInput, ListBusinessPlanSubmissionTasksOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListBusinessPlanSubmissionTasksInput, ListBusinessPlanSubmissionTasksOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -3833,7 +3878,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func listBusinessPlans(input: ListBusinessPlansInput) async throws -> ListBusinessPlansOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3876,6 +3921,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListBusinessPlansOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListBusinessPlansInput, ListBusinessPlansOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListBusinessPlansInput, ListBusinessPlansOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListBusinessPlansInput, ListBusinessPlansOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListBusinessPlansInput, ListBusinessPlansOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -3911,7 +3957,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func listConnectionInvitations(input: ListConnectionInvitationsInput) async throws -> ListConnectionInvitationsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3954,6 +4000,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListConnectionInvitationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListConnectionInvitationsInput, ListConnectionInvitationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListConnectionInvitationsInput, ListConnectionInvitationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListConnectionInvitationsInput, ListConnectionInvitationsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListConnectionInvitationsInput, ListConnectionInvitationsOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -3989,7 +4036,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func listConnections(input: ListConnectionsInput) async throws -> ListConnectionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4032,6 +4079,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListConnectionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListConnectionsInput, ListConnectionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListConnectionsInput, ListConnectionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListConnectionsInput, ListConnectionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListConnectionsInput, ListConnectionsOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -4067,7 +4115,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func listPartners(input: ListPartnersInput) async throws -> ListPartnersOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4110,6 +4158,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListPartnersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListPartnersInput, ListPartnersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListPartnersInput, ListPartnersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListPartnersInput, ListPartnersOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListPartnersInput, ListPartnersOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -4146,7 +4195,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func listTagsForResource(input: ListTagsForResourceInput) async throws -> ListTagsForResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4189,6 +4238,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTagsForResourceInput, ListTagsForResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -4225,7 +4275,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func putAllianceLeadContact(input: PutAllianceLeadContactInput) async throws -> PutAllianceLeadContactOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4268,6 +4318,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutAllianceLeadContactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutAllianceLeadContactInput, PutAllianceLeadContactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutAllianceLeadContactInput, PutAllianceLeadContactOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<PutAllianceLeadContactInput, PutAllianceLeadContactOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutAllianceLeadContactInput, PutAllianceLeadContactOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -4304,7 +4355,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func putBusinessPlanSettings(input: PutBusinessPlanSettingsInput) async throws -> PutBusinessPlanSettingsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4348,6 +4399,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutBusinessPlanSettingsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutBusinessPlanSettingsInput, PutBusinessPlanSettingsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutBusinessPlanSettingsInput, PutBusinessPlanSettingsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<PutBusinessPlanSettingsInput, PutBusinessPlanSettingsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutBusinessPlanSettingsInput, PutBusinessPlanSettingsOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -4385,7 +4437,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func putProfileVisibility(input: PutProfileVisibilityInput) async throws -> PutProfileVisibilityOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4428,6 +4480,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutProfileVisibilityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutProfileVisibilityInput, PutProfileVisibilityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutProfileVisibilityInput, PutProfileVisibilityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<PutProfileVisibilityInput, PutProfileVisibilityOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutProfileVisibilityInput, PutProfileVisibilityOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -4465,7 +4518,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func rejectConnectionInvitation(input: RejectConnectionInvitationInput) async throws -> RejectConnectionInvitationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4509,6 +4562,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<RejectConnectionInvitationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<RejectConnectionInvitationInput, RejectConnectionInvitationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RejectConnectionInvitationInput, RejectConnectionInvitationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<RejectConnectionInvitationInput, RejectConnectionInvitationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<RejectConnectionInvitationInput, RejectConnectionInvitationOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -4545,7 +4599,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func sendEmailVerificationCode(input: SendEmailVerificationCodeInput) async throws -> SendEmailVerificationCodeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4588,6 +4642,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SendEmailVerificationCodeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SendEmailVerificationCodeInput, SendEmailVerificationCodeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SendEmailVerificationCodeInput, SendEmailVerificationCodeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SendEmailVerificationCodeInput, SendEmailVerificationCodeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SendEmailVerificationCodeInput, SendEmailVerificationCodeOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -4626,7 +4681,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func startBusinessPlanAttachmentImportTask(input: StartBusinessPlanAttachmentImportTaskInput) async throws -> StartBusinessPlanAttachmentImportTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4670,6 +4725,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartBusinessPlanAttachmentImportTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartBusinessPlanAttachmentImportTaskInput, StartBusinessPlanAttachmentImportTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartBusinessPlanAttachmentImportTaskInput, StartBusinessPlanAttachmentImportTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartBusinessPlanAttachmentImportTaskInput, StartBusinessPlanAttachmentImportTaskOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartBusinessPlanAttachmentImportTaskInput, StartBusinessPlanAttachmentImportTaskOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -4707,7 +4763,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func startBusinessPlanSubmissionTask(input: StartBusinessPlanSubmissionTaskInput) async throws -> StartBusinessPlanSubmissionTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4751,6 +4807,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartBusinessPlanSubmissionTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartBusinessPlanSubmissionTaskInput, StartBusinessPlanSubmissionTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartBusinessPlanSubmissionTaskInput, StartBusinessPlanSubmissionTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartBusinessPlanSubmissionTaskInput, StartBusinessPlanSubmissionTaskOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartBusinessPlanSubmissionTaskInput, StartBusinessPlanSubmissionTaskOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -4789,7 +4846,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func startProfileUpdateTask(input: StartProfileUpdateTaskInput) async throws -> StartProfileUpdateTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4833,6 +4890,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartProfileUpdateTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartProfileUpdateTaskInput, StartProfileUpdateTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartProfileUpdateTaskInput, StartProfileUpdateTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartProfileUpdateTaskInput, StartProfileUpdateTaskOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartProfileUpdateTaskInput, StartProfileUpdateTaskOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -4870,7 +4928,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func startQualificationsAssociationTask(input: StartQualificationsAssociationTaskInput) async throws -> StartQualificationsAssociationTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4914,6 +4972,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartQualificationsAssociationTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartQualificationsAssociationTaskInput, StartQualificationsAssociationTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartQualificationsAssociationTaskInput, StartQualificationsAssociationTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartQualificationsAssociationTaskInput, StartQualificationsAssociationTaskOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartQualificationsAssociationTaskInput, StartQualificationsAssociationTaskOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -4951,7 +5010,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func startQualificationsDisassociationTask(input: StartQualificationsDisassociationTaskInput) async throws -> StartQualificationsDisassociationTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4995,6 +5054,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartQualificationsDisassociationTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartQualificationsDisassociationTaskInput, StartQualificationsDisassociationTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartQualificationsDisassociationTaskInput, StartQualificationsDisassociationTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartQualificationsDisassociationTaskInput, StartQualificationsDisassociationTaskOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartQualificationsDisassociationTaskInput, StartQualificationsDisassociationTaskOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -5032,7 +5092,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func startVerification(input: StartVerificationInput) async throws -> StartVerificationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5076,6 +5136,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartVerificationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartVerificationInput, StartVerificationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartVerificationInput, StartVerificationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartVerificationInput, StartVerificationOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartVerificationInput, StartVerificationOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -5113,7 +5174,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func tagResource(input: TagResourceInput) async throws -> TagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5156,6 +5217,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<TagResourceInput, TagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagResourceInput, TagResourceOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -5193,7 +5255,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func untagResource(input: UntagResourceInput) async throws -> UntagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5236,6 +5298,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UntagResourceInput, UntagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagResourceInput, UntagResourceOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -5273,7 +5336,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func updateBusinessPlan(input: UpdateBusinessPlanInput) async throws -> UpdateBusinessPlanOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5316,6 +5379,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateBusinessPlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateBusinessPlanInput, UpdateBusinessPlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateBusinessPlanInput, UpdateBusinessPlanOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateBusinessPlanInput, UpdateBusinessPlanOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateBusinessPlanInput, UpdateBusinessPlanOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -5353,7 +5417,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func updateBusinessPlanItem(input: UpdateBusinessPlanItemInput) async throws -> UpdateBusinessPlanItemOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5396,6 +5460,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateBusinessPlanItemOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateBusinessPlanItemInput, UpdateBusinessPlanItemOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateBusinessPlanItemInput, UpdateBusinessPlanItemOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateBusinessPlanItemInput, UpdateBusinessPlanItemOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateBusinessPlanItemInput, UpdateBusinessPlanItemOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -5432,7 +5497,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func updateConnectionPreferences(input: UpdateConnectionPreferencesInput) async throws -> UpdateConnectionPreferencesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5475,6 +5540,7 @@ extension PartnerCentralAccountClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateConnectionPreferencesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateConnectionPreferencesInput, UpdateConnectionPreferencesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateConnectionPreferencesInput, UpdateConnectionPreferencesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateConnectionPreferencesInput, UpdateConnectionPreferencesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateConnectionPreferencesInput, UpdateConnectionPreferencesOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))

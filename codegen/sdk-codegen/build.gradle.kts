@@ -454,8 +454,8 @@ val w02_awsQuery = listOf( // 7 svcs
 val schemaBasedRestJson1Services: List<String> = buildList {
     addAll(w01_restJson1)
     addAll(w02_restJson1)
-    // addAll(w03_restJson1)
-    // addAll(w04_restJson1)
+    addAll(w03_restJson1)
+    addAll(w04_restJson1)
     // addAll(w05_restJson1)
     // addAll(w06_restJson1)
     // addAll(w07_restJson1)
@@ -463,6 +463,10 @@ val schemaBasedRestJson1Services: List<String> = buildList {
     // addAll(w09_restJson1)
     // addAll(w10_restJson1)
     // addAll(w11_restJson1)
+
+    // Opted in ahead of its wave (w09) so that presigned URLs for restJson1 services
+    // only need to be supported with schema-based serde.
+    add("com.amazonaws.polly#")
 }
 
 // awsQuery services that are code-generated with schema-based serde.

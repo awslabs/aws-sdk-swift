@@ -29,6 +29,7 @@ import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -50,6 +51,7 @@ import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 import struct ClientRuntime.CborValidateResponseHeaderMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
@@ -65,7 +67,6 @@ import struct Smithy.Attributes
 import struct SmithyIdentity.BearerTokenIdentity
 @_spi(StaticBearerTokenIdentityResolver) import struct SmithyIdentity.StaticBearerTokenIdentityResolver
 @_spi(SchemaBasedSerde) import struct SmithyRPCv2CBOR.HTTPClientProtocol
-@_spi(SchemaBasedSerde) import struct SmithyRPCv2CBOR.Plugin
 import struct SmithyRetries.DefaultRetryStrategy
 import struct SmithyRetriesAPI.RetryStrategyOptions
 import typealias SmithyHTTPAuthAPI.AuthSchemes
@@ -217,6 +218,7 @@ extension ARCRegionswitchClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: ARCRegionswitchClient.clientName)
         }
 
@@ -274,6 +276,7 @@ extension ARCRegionswitchClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: ARCRegionswitchClient.clientName)
         }
 
@@ -455,6 +458,7 @@ extension ARCRegionswitchClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: ARCRegionswitchClient.clientName)
         }
 
@@ -512,6 +516,7 @@ extension ARCRegionswitchClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: ARCRegionswitchClient.clientName)
         }
 
@@ -647,7 +652,7 @@ extension ARCRegionswitchClient {
     /// - `ResourceNotFoundException` : The specified resource was not found. HTTP Status Code: 404
     public func approvePlanExecutionStep(input: ApprovePlanExecutionStepInput) async throws -> ApprovePlanExecutionStepOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -693,6 +698,7 @@ extension ARCRegionswitchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ApprovePlanExecutionStepOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ApprovePlanExecutionStepInput, ApprovePlanExecutionStepOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ApprovePlanExecutionStepInput, ApprovePlanExecutionStepOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ApprovePlanExecutionStepInput, ApprovePlanExecutionStepOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ARC Region switch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ApprovePlanExecutionStepInput, ApprovePlanExecutionStepOutput>(serviceID: serviceName, version: ARCRegionswitchClient.version, config: config))
@@ -726,7 +732,7 @@ extension ARCRegionswitchClient {
     /// - `ResourceNotFoundException` : The specified resource was not found. HTTP Status Code: 404
     public func cancelPlanExecution(input: CancelPlanExecutionInput) async throws -> CancelPlanExecutionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -772,6 +778,7 @@ extension ARCRegionswitchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CancelPlanExecutionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CancelPlanExecutionInput, CancelPlanExecutionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CancelPlanExecutionInput, CancelPlanExecutionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CancelPlanExecutionInput, CancelPlanExecutionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ARC Region switch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CancelPlanExecutionInput, CancelPlanExecutionOutput>(serviceID: serviceName, version: ARCRegionswitchClient.version, config: config))
@@ -799,7 +806,7 @@ extension ARCRegionswitchClient {
     /// - Returns: [no documentation found] (Type: `CreatePlanOutput`)
     public func createPlan(input: CreatePlanInput) async throws -> CreatePlanOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -845,6 +852,7 @@ extension ARCRegionswitchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreatePlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreatePlanInput, CreatePlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreatePlanInput, CreatePlanOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreatePlanInput, CreatePlanOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ARC Region switch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreatePlanInput, CreatePlanOutput>(serviceID: serviceName, version: ARCRegionswitchClient.version, config: config))
@@ -878,7 +886,7 @@ extension ARCRegionswitchClient {
     /// - `ResourceNotFoundException` : The specified resource was not found. HTTP Status Code: 404
     public func deletePlan(input: DeletePlanInput) async throws -> DeletePlanOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -924,6 +932,7 @@ extension ARCRegionswitchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeletePlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeletePlanInput, DeletePlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeletePlanInput, DeletePlanOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeletePlanInput, DeletePlanOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ARC Region switch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeletePlanInput, DeletePlanOutput>(serviceID: serviceName, version: ARCRegionswitchClient.version, config: config))
@@ -956,7 +965,7 @@ extension ARCRegionswitchClient {
     /// - `ResourceNotFoundException` : The specified resource was not found. HTTP Status Code: 404
     public func getPlan(input: GetPlanInput) async throws -> GetPlanOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1002,6 +1011,7 @@ extension ARCRegionswitchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetPlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetPlanInput, GetPlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetPlanInput, GetPlanOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetPlanInput, GetPlanOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ARC Region switch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetPlanInput, GetPlanOutput>(serviceID: serviceName, version: ARCRegionswitchClient.version, config: config))
@@ -1035,7 +1045,7 @@ extension ARCRegionswitchClient {
     /// - `ResourceNotFoundException` : The specified resource was not found. HTTP Status Code: 404
     public func getPlanEvaluationStatus(input: GetPlanEvaluationStatusInput) async throws -> GetPlanEvaluationStatusOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1081,6 +1091,7 @@ extension ARCRegionswitchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetPlanEvaluationStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetPlanEvaluationStatusInput, GetPlanEvaluationStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetPlanEvaluationStatusInput, GetPlanEvaluationStatusOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetPlanEvaluationStatusInput, GetPlanEvaluationStatusOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ARC Region switch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetPlanEvaluationStatusInput, GetPlanEvaluationStatusOutput>(serviceID: serviceName, version: ARCRegionswitchClient.version, config: config))
@@ -1114,7 +1125,7 @@ extension ARCRegionswitchClient {
     /// - `ResourceNotFoundException` : The specified resource was not found. HTTP Status Code: 404
     public func getPlanExecution(input: GetPlanExecutionInput) async throws -> GetPlanExecutionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1160,6 +1171,7 @@ extension ARCRegionswitchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetPlanExecutionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetPlanExecutionInput, GetPlanExecutionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetPlanExecutionInput, GetPlanExecutionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetPlanExecutionInput, GetPlanExecutionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ARC Region switch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetPlanExecutionInput, GetPlanExecutionOutput>(serviceID: serviceName, version: ARCRegionswitchClient.version, config: config))
@@ -1193,7 +1205,7 @@ extension ARCRegionswitchClient {
     /// - `ResourceNotFoundException` : The specified resource was not found. HTTP Status Code: 404
     public func getPlanInRegion(input: GetPlanInRegionInput) async throws -> GetPlanInRegionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1239,6 +1251,7 @@ extension ARCRegionswitchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetPlanInRegionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetPlanInRegionInput, GetPlanInRegionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetPlanInRegionInput, GetPlanInRegionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetPlanInRegionInput, GetPlanInRegionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ARC Region switch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetPlanInRegionInput, GetPlanInRegionOutput>(serviceID: serviceName, version: ARCRegionswitchClient.version, config: config))
@@ -1272,7 +1285,7 @@ extension ARCRegionswitchClient {
     /// - `ResourceNotFoundException` : The specified resource was not found. HTTP Status Code: 404
     public func listPlanExecutionEvents(input: ListPlanExecutionEventsInput) async throws -> ListPlanExecutionEventsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1318,6 +1331,7 @@ extension ARCRegionswitchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListPlanExecutionEventsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListPlanExecutionEventsInput, ListPlanExecutionEventsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListPlanExecutionEventsInput, ListPlanExecutionEventsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListPlanExecutionEventsInput, ListPlanExecutionEventsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ARC Region switch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListPlanExecutionEventsInput, ListPlanExecutionEventsOutput>(serviceID: serviceName, version: ARCRegionswitchClient.version, config: config))
@@ -1351,7 +1365,7 @@ extension ARCRegionswitchClient {
     /// - `ResourceNotFoundException` : The specified resource was not found. HTTP Status Code: 404
     public func listPlanExecutions(input: ListPlanExecutionsInput) async throws -> ListPlanExecutionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1397,6 +1411,7 @@ extension ARCRegionswitchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListPlanExecutionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListPlanExecutionsInput, ListPlanExecutionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListPlanExecutionsInput, ListPlanExecutionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListPlanExecutionsInput, ListPlanExecutionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ARC Region switch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListPlanExecutionsInput, ListPlanExecutionsOutput>(serviceID: serviceName, version: ARCRegionswitchClient.version, config: config))
@@ -1424,7 +1439,7 @@ extension ARCRegionswitchClient {
     /// - Returns: [no documentation found] (Type: `ListPlansOutput`)
     public func listPlans(input: ListPlansInput) async throws -> ListPlansOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1470,6 +1485,7 @@ extension ARCRegionswitchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListPlansOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListPlansInput, ListPlansOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListPlansInput, ListPlansOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListPlansInput, ListPlansOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ARC Region switch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListPlansInput, ListPlansOutput>(serviceID: serviceName, version: ARCRegionswitchClient.version, config: config))
@@ -1502,7 +1518,7 @@ extension ARCRegionswitchClient {
     /// - `AccessDeniedException` : You do not have sufficient access to perform this action. HTTP Status Code: 403
     public func listPlansInRegion(input: ListPlansInRegionInput) async throws -> ListPlansInRegionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1548,6 +1564,7 @@ extension ARCRegionswitchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListPlansInRegionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListPlansInRegionInput, ListPlansInRegionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListPlansInRegionInput, ListPlansInRegionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListPlansInRegionInput, ListPlansInRegionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ARC Region switch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListPlansInRegionInput, ListPlansInRegionOutput>(serviceID: serviceName, version: ARCRegionswitchClient.version, config: config))
@@ -1583,7 +1600,7 @@ extension ARCRegionswitchClient {
     /// - `ResourceNotFoundException` : The specified resource was not found. HTTP Status Code: 404
     public func listRoute53HealthChecks(input: ListRoute53HealthChecksInput) async throws -> ListRoute53HealthChecksOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1629,6 +1646,7 @@ extension ARCRegionswitchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListRoute53HealthChecksOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListRoute53HealthChecksInput, ListRoute53HealthChecksOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListRoute53HealthChecksInput, ListRoute53HealthChecksOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListRoute53HealthChecksInput, ListRoute53HealthChecksOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ARC Region switch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListRoute53HealthChecksInput, ListRoute53HealthChecksOutput>(serviceID: serviceName, version: ARCRegionswitchClient.version, config: config))
@@ -1664,7 +1682,7 @@ extension ARCRegionswitchClient {
     /// - `ResourceNotFoundException` : The specified resource was not found. HTTP Status Code: 404
     public func listRoute53HealthChecksInRegion(input: ListRoute53HealthChecksInRegionInput) async throws -> ListRoute53HealthChecksInRegionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1710,6 +1728,7 @@ extension ARCRegionswitchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListRoute53HealthChecksInRegionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListRoute53HealthChecksInRegionInput, ListRoute53HealthChecksInRegionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListRoute53HealthChecksInRegionInput, ListRoute53HealthChecksInRegionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListRoute53HealthChecksInRegionInput, ListRoute53HealthChecksInRegionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ARC Region switch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListRoute53HealthChecksInRegionInput, ListRoute53HealthChecksInRegionOutput>(serviceID: serviceName, version: ARCRegionswitchClient.version, config: config))
@@ -1743,7 +1762,7 @@ extension ARCRegionswitchClient {
     /// - `InternalServerException` : The request processing has failed because of an unknown error, exception, or failure. HTTP Status Code: 500
     public func listServiceQuotaWarnings(input: ListServiceQuotaWarningsInput) async throws -> ListServiceQuotaWarningsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1789,6 +1808,7 @@ extension ARCRegionswitchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListServiceQuotaWarningsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListServiceQuotaWarningsInput, ListServiceQuotaWarningsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListServiceQuotaWarningsInput, ListServiceQuotaWarningsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListServiceQuotaWarningsInput, ListServiceQuotaWarningsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ARC Region switch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListServiceQuotaWarningsInput, ListServiceQuotaWarningsOutput>(serviceID: serviceName, version: ARCRegionswitchClient.version, config: config))
@@ -1822,7 +1842,7 @@ extension ARCRegionswitchClient {
     /// - `ResourceNotFoundException` : The specified resource was not found. HTTP Status Code: 404
     public func listTagsForResource(input: ListTagsForResourceInput) async throws -> ListTagsForResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1868,6 +1888,7 @@ extension ARCRegionswitchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTagsForResourceInput, ListTagsForResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ARC Region switch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(serviceID: serviceName, version: ARCRegionswitchClient.version, config: config))
@@ -1904,7 +1925,7 @@ extension ARCRegionswitchClient {
     /// - `ResourceNotFoundException` : The specified resource was not found. HTTP Status Code: 404
     public func startPlanExecution(input: StartPlanExecutionInput) async throws -> StartPlanExecutionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1951,6 +1972,7 @@ extension ARCRegionswitchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartPlanExecutionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartPlanExecutionInput, StartPlanExecutionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartPlanExecutionInput, StartPlanExecutionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<StartPlanExecutionInput, StartPlanExecutionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ARC Region switch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartPlanExecutionInput, StartPlanExecutionOutput>(serviceID: serviceName, version: ARCRegionswitchClient.version, config: config))
@@ -1984,7 +2006,7 @@ extension ARCRegionswitchClient {
     /// - `ResourceNotFoundException` : The specified resource was not found. HTTP Status Code: 404
     public func tagResource(input: TagResourceInput) async throws -> TagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2030,6 +2052,7 @@ extension ARCRegionswitchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<TagResourceInput, TagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ARC Region switch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagResourceInput, TagResourceOutput>(serviceID: serviceName, version: ARCRegionswitchClient.version, config: config))
@@ -2063,7 +2086,7 @@ extension ARCRegionswitchClient {
     /// - `ResourceNotFoundException` : The specified resource was not found. HTTP Status Code: 404
     public func untagResource(input: UntagResourceInput) async throws -> UntagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2109,6 +2132,7 @@ extension ARCRegionswitchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UntagResourceInput, UntagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ARC Region switch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagResourceInput, UntagResourceOutput>(serviceID: serviceName, version: ARCRegionswitchClient.version, config: config))
@@ -2142,7 +2166,7 @@ extension ARCRegionswitchClient {
     /// - `RetryableConflictException` : The request conflicted with a concurrent modification of the same resource and did not take effect.
     public func updatePlan(input: UpdatePlanInput) async throws -> UpdatePlanOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2188,6 +2212,7 @@ extension ARCRegionswitchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdatePlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdatePlanInput, UpdatePlanOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdatePlanInput, UpdatePlanOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdatePlanInput, UpdatePlanOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ARC Region switch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdatePlanInput, UpdatePlanOutput>(serviceID: serviceName, version: ARCRegionswitchClient.version, config: config))
@@ -2222,7 +2247,7 @@ extension ARCRegionswitchClient {
     /// - `ResourceNotFoundException` : The specified resource was not found. HTTP Status Code: 404
     public func updatePlanExecution(input: UpdatePlanExecutionInput) async throws -> UpdatePlanExecutionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2268,6 +2293,7 @@ extension ARCRegionswitchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdatePlanExecutionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdatePlanExecutionInput, UpdatePlanExecutionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdatePlanExecutionInput, UpdatePlanExecutionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdatePlanExecutionInput, UpdatePlanExecutionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ARC Region switch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdatePlanExecutionInput, UpdatePlanExecutionOutput>(serviceID: serviceName, version: ARCRegionswitchClient.version, config: config))
@@ -2301,7 +2327,7 @@ extension ARCRegionswitchClient {
     /// - `ResourceNotFoundException` : The specified resource was not found. HTTP Status Code: 404
     public func updatePlanExecutionStep(input: UpdatePlanExecutionStepInput) async throws -> UpdatePlanExecutionStepOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2347,6 +2373,7 @@ extension ARCRegionswitchClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdatePlanExecutionStepOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdatePlanExecutionStepInput, UpdatePlanExecutionStepOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdatePlanExecutionStepInput, UpdatePlanExecutionStepOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdatePlanExecutionStepInput, UpdatePlanExecutionStepOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "ARC Region switch"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdatePlanExecutionStepInput, UpdatePlanExecutionStepOutput>(serviceID: serviceName, version: ARCRegionswitchClient.version, config: config))

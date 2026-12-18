@@ -27,6 +27,8 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 
 [SmithyChecksumsAPI](/sdk-for-swift/latest/api/smithychecksumsapi/documentation/smithychecksumsapi)
 
+[SmithyEC2Query](/sdk-for-swift/latest/api/smithyec2query/documentation/smithyec2query)
+
 [SmithyEventStreams](/sdk-for-swift/latest/api/smithyeventstreams/documentation/smithyeventstreams)
 
 [SmithyEventStreamsAPI](/sdk-for-swift/latest/api/smithyeventstreamsapi/documentation/smithyeventstreamsapi)
@@ -56,6 +58,8 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 [SmithyReadWrite](/sdk-for-swift/latest/api/smithyreadwrite/documentation/smithyreadwrite)
 
 [SmithyRestJSON1](/sdk-for-swift/latest/api/smithyrestjson1/documentation/smithyrestjson1)
+
+[SmithyRestXML](/sdk-for-swift/latest/api/smithyrestxml/documentation/smithyrestxml)
 
 [SmithyRetries](/sdk-for-swift/latest/api/smithyretries/documentation/smithyretries)
 
@@ -228,6 +232,10 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 [AWSBraket](/sdk-for-swift/latest/api/awsbraket/documentation/awsbraket)
 
 [AWSBudgets](/sdk-for-swift/latest/api/awsbudgets/documentation/awsbudgets)
+
+[AWSCODA](/sdk-for-swift/latest/api/awscoda/documentation/awscoda)
+
+[AWSCODAAccess](/sdk-for-swift/latest/api/awscodaaccess/documentation/awscodaaccess)
 
 [AWSChatbot](/sdk-for-swift/latest/api/awschatbot/documentation/awschatbot)
 
@@ -603,8 +611,6 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 
 [AWSLocation](/sdk-for-swift/latest/api/awslocation/documentation/awslocation)
 
-[AWSLookoutEquipment](/sdk-for-swift/latest/api/awslookoutequipment/documentation/awslookoutequipment)
-
 [AWSM2](/sdk-for-swift/latest/api/awsm2/documentation/awsm2)
 
 [AWSMPA](/sdk-for-swift/latest/api/awsmpa/documentation/awsmpa)
@@ -768,8 +774,6 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 [AWSPricing](/sdk-for-swift/latest/api/awspricing/documentation/awspricing)
 
 [AWSPricingPlanManager](/sdk-for-swift/latest/api/awspricingplanmanager/documentation/awspricingplanmanager)
-
-[AWSProton](/sdk-for-swift/latest/api/awsproton/documentation/awsproton)
 
 [AWSQApps](/sdk-for-swift/latest/api/awsqapps/documentation/awsqapps)
 

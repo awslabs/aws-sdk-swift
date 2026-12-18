@@ -28,6 +28,7 @@ import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(ClientConfigDefaultIdentityResolver) import func AWSSDKIdentity.wrapCredentialIdentityResolver
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -49,6 +50,7 @@ import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
+import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
 import struct ClientRuntime.ContentTypeMiddleware
@@ -60,7 +62,6 @@ import struct ClientRuntime.SignerMiddleware
 import struct ClientRuntime.URLHostMiddleware
 import struct Smithy.Attributes
 @_spi(SchemaBasedSerde) import struct SmithyAWSJSON.HTTPClientProtocol
-@_spi(SchemaBasedSerde) import struct SmithyAWSJSON.Plugin
 import struct SmithyIdentity.BearerTokenIdentity
 @_spi(StaticBearerTokenIdentityResolver) import struct SmithyIdentity.StaticBearerTokenIdentityResolver
 import struct SmithyRetries.DefaultRetryStrategy
@@ -214,6 +215,7 @@ extension FraudDetectorClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: FraudDetectorClient.clientName)
         }
 
@@ -271,6 +273,7 @@ extension FraudDetectorClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: FraudDetectorClient.clientName)
         }
 
@@ -452,6 +455,7 @@ extension FraudDetectorClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: FraudDetectorClient.clientName)
         }
 
@@ -509,6 +513,7 @@ extension FraudDetectorClient {
             self.bearerTokenIdentityResolver = bearerTokenIdentityResolver ?? SmithyIdentity.StaticBearerTokenIdentityResolver(token: SmithyIdentity.BearerTokenIdentity(token: ""))
             self._interceptorProviders = (interceptorProviders ?? []).map { ClientRuntime.SendableInterceptorProviderBox($0) }
             self._httpInterceptorProviders = (httpInterceptorProviders ?? []).map { ClientRuntime.SendableHttpInterceptorProviderBox($0) }
+            self.awsCredentialIdentityResolver = AWSSDKIdentity.wrapCredentialIdentityResolver(self.awsCredentialIdentityResolver)
             self.logger = (telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider).loggerProvider.getLogger(name: FraudDetectorClient.clientName)
         }
 
@@ -646,7 +651,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func batchCreateVariable(input: BatchCreateVariableInput) async throws -> BatchCreateVariableOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -689,6 +694,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<BatchCreateVariableOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<BatchCreateVariableInput, BatchCreateVariableOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<BatchCreateVariableInput, BatchCreateVariableOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<BatchCreateVariableInput, BatchCreateVariableOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<BatchCreateVariableInput, BatchCreateVariableOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -724,7 +730,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func batchGetVariable(input: BatchGetVariableInput) async throws -> BatchGetVariableOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -767,6 +773,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<BatchGetVariableOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<BatchGetVariableInput, BatchGetVariableOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<BatchGetVariableInput, BatchGetVariableOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<BatchGetVariableInput, BatchGetVariableOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<BatchGetVariableInput, BatchGetVariableOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -803,7 +810,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func cancelBatchImportJob(input: CancelBatchImportJobInput) async throws -> CancelBatchImportJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -846,6 +853,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CancelBatchImportJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CancelBatchImportJobInput, CancelBatchImportJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CancelBatchImportJobInput, CancelBatchImportJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CancelBatchImportJobInput, CancelBatchImportJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CancelBatchImportJobInput, CancelBatchImportJobOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -882,7 +890,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func cancelBatchPredictionJob(input: CancelBatchPredictionJobInput) async throws -> CancelBatchPredictionJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -925,6 +933,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CancelBatchPredictionJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CancelBatchPredictionJobInput, CancelBatchPredictionJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CancelBatchPredictionJobInput, CancelBatchPredictionJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CancelBatchPredictionJobInput, CancelBatchPredictionJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CancelBatchPredictionJobInput, CancelBatchPredictionJobOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -961,7 +970,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func createBatchImportJob(input: CreateBatchImportJobInput) async throws -> CreateBatchImportJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1004,6 +1013,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateBatchImportJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateBatchImportJobInput, CreateBatchImportJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateBatchImportJobInput, CreateBatchImportJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateBatchImportJobInput, CreateBatchImportJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateBatchImportJobInput, CreateBatchImportJobOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -1040,7 +1050,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func createBatchPredictionJob(input: CreateBatchPredictionJobInput) async throws -> CreateBatchPredictionJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1083,6 +1093,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateBatchPredictionJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateBatchPredictionJobInput, CreateBatchPredictionJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateBatchPredictionJobInput, CreateBatchPredictionJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateBatchPredictionJobInput, CreateBatchPredictionJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateBatchPredictionJobInput, CreateBatchPredictionJobOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -1119,7 +1130,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func createDetectorVersion(input: CreateDetectorVersionInput) async throws -> CreateDetectorVersionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1162,6 +1173,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateDetectorVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateDetectorVersionInput, CreateDetectorVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateDetectorVersionInput, CreateDetectorVersionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateDetectorVersionInput, CreateDetectorVersionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateDetectorVersionInput, CreateDetectorVersionOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -1197,7 +1209,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func createList(input: CreateListInput) async throws -> CreateListOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1240,6 +1252,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateListOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateListInput, CreateListOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateListInput, CreateListOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateListInput, CreateListOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateListInput, CreateListOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -1275,7 +1288,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func createModel(input: CreateModelInput) async throws -> CreateModelOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1318,6 +1331,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateModelOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateModelInput, CreateModelOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateModelInput, CreateModelOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateModelInput, CreateModelOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateModelInput, CreateModelOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -1354,7 +1368,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func createModelVersion(input: CreateModelVersionInput) async throws -> CreateModelVersionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1397,6 +1411,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateModelVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateModelVersionInput, CreateModelVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateModelVersionInput, CreateModelVersionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateModelVersionInput, CreateModelVersionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateModelVersionInput, CreateModelVersionOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -1432,7 +1447,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func createRule(input: CreateRuleInput) async throws -> CreateRuleOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1475,6 +1490,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateRuleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateRuleInput, CreateRuleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateRuleInput, CreateRuleOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateRuleInput, CreateRuleOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateRuleInput, CreateRuleOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -1510,7 +1526,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func createVariable(input: CreateVariableInput) async throws -> CreateVariableOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1553,6 +1569,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateVariableOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateVariableInput, CreateVariableOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateVariableInput, CreateVariableOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<CreateVariableInput, CreateVariableOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateVariableInput, CreateVariableOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -1588,7 +1605,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func deleteBatchImportJob(input: DeleteBatchImportJobInput) async throws -> DeleteBatchImportJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1631,6 +1648,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteBatchImportJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteBatchImportJobInput, DeleteBatchImportJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteBatchImportJobInput, DeleteBatchImportJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteBatchImportJobInput, DeleteBatchImportJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteBatchImportJobInput, DeleteBatchImportJobOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -1666,7 +1684,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func deleteBatchPredictionJob(input: DeleteBatchPredictionJobInput) async throws -> DeleteBatchPredictionJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1709,6 +1727,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteBatchPredictionJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteBatchPredictionJobInput, DeleteBatchPredictionJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteBatchPredictionJobInput, DeleteBatchPredictionJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteBatchPredictionJobInput, DeleteBatchPredictionJobOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteBatchPredictionJobInput, DeleteBatchPredictionJobOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -1745,7 +1764,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func deleteDetector(input: DeleteDetectorInput) async throws -> DeleteDetectorOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1788,6 +1807,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteDetectorOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteDetectorInput, DeleteDetectorOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteDetectorInput, DeleteDetectorOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteDetectorInput, DeleteDetectorOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteDetectorInput, DeleteDetectorOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -1825,7 +1845,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func deleteDetectorVersion(input: DeleteDetectorVersionInput) async throws -> DeleteDetectorVersionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1868,6 +1888,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteDetectorVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteDetectorVersionInput, DeleteDetectorVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteDetectorVersionInput, DeleteDetectorVersionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteDetectorVersionInput, DeleteDetectorVersionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteDetectorVersionInput, DeleteDetectorVersionOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -1904,7 +1925,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func deleteEntityType(input: DeleteEntityTypeInput) async throws -> DeleteEntityTypeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1947,6 +1968,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteEntityTypeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteEntityTypeInput, DeleteEntityTypeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteEntityTypeInput, DeleteEntityTypeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteEntityTypeInput, DeleteEntityTypeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteEntityTypeInput, DeleteEntityTypeOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -1982,7 +2004,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func deleteEvent(input: DeleteEventInput) async throws -> DeleteEventOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2025,6 +2047,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteEventOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteEventInput, DeleteEventOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteEventInput, DeleteEventOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteEventInput, DeleteEventOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteEventInput, DeleteEventOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -2061,7 +2084,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func deleteEventType(input: DeleteEventTypeInput) async throws -> DeleteEventTypeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2104,6 +2127,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteEventTypeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteEventTypeInput, DeleteEventTypeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteEventTypeInput, DeleteEventTypeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteEventTypeInput, DeleteEventTypeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteEventTypeInput, DeleteEventTypeOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -2141,7 +2165,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func deleteEventsByEventType(input: DeleteEventsByEventTypeInput) async throws -> DeleteEventsByEventTypeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2184,6 +2208,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteEventsByEventTypeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteEventsByEventTypeInput, DeleteEventsByEventTypeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteEventsByEventTypeInput, DeleteEventsByEventTypeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteEventsByEventTypeInput, DeleteEventsByEventTypeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteEventsByEventTypeInput, DeleteEventsByEventTypeOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -2220,7 +2245,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func deleteExternalModel(input: DeleteExternalModelInput) async throws -> DeleteExternalModelOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2263,6 +2288,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteExternalModelOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteExternalModelInput, DeleteExternalModelOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteExternalModelInput, DeleteExternalModelOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteExternalModelInput, DeleteExternalModelOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteExternalModelInput, DeleteExternalModelOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -2298,7 +2324,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func deleteLabel(input: DeleteLabelInput) async throws -> DeleteLabelOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2341,6 +2367,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteLabelOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteLabelInput, DeleteLabelOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteLabelInput, DeleteLabelOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteLabelInput, DeleteLabelOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteLabelInput, DeleteLabelOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -2377,7 +2404,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func deleteList(input: DeleteListInput) async throws -> DeleteListOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2420,6 +2447,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteListOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteListInput, DeleteListOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteListInput, DeleteListOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteListInput, DeleteListOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteListInput, DeleteListOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -2456,7 +2484,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func deleteModel(input: DeleteModelInput) async throws -> DeleteModelOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2499,6 +2527,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteModelOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteModelInput, DeleteModelOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteModelInput, DeleteModelOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteModelInput, DeleteModelOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteModelInput, DeleteModelOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -2535,7 +2564,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func deleteModelVersion(input: DeleteModelVersionInput) async throws -> DeleteModelVersionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2578,6 +2607,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteModelVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteModelVersionInput, DeleteModelVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteModelVersionInput, DeleteModelVersionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteModelVersionInput, DeleteModelVersionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteModelVersionInput, DeleteModelVersionOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -2614,7 +2644,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func deleteOutcome(input: DeleteOutcomeInput) async throws -> DeleteOutcomeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2657,6 +2687,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteOutcomeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteOutcomeInput, DeleteOutcomeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteOutcomeInput, DeleteOutcomeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteOutcomeInput, DeleteOutcomeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteOutcomeInput, DeleteOutcomeOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -2693,7 +2724,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func deleteRule(input: DeleteRuleInput) async throws -> DeleteRuleOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2736,6 +2767,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteRuleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteRuleInput, DeleteRuleOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteRuleInput, DeleteRuleOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteRuleInput, DeleteRuleOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteRuleInput, DeleteRuleOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -2772,7 +2804,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func deleteVariable(input: DeleteVariableInput) async throws -> DeleteVariableOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2815,6 +2847,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteVariableOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteVariableInput, DeleteVariableOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteVariableInput, DeleteVariableOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteVariableInput, DeleteVariableOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteVariableInput, DeleteVariableOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -2851,7 +2884,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func describeDetector(input: DescribeDetectorInput) async throws -> DescribeDetectorOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2894,6 +2927,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeDetectorOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeDetectorInput, DescribeDetectorOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeDetectorInput, DescribeDetectorOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeDetectorInput, DescribeDetectorOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeDetectorInput, DescribeDetectorOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -2930,7 +2964,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func describeModelVersions(input: DescribeModelVersionsInput) async throws -> DescribeModelVersionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2973,6 +3007,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeModelVersionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeModelVersionsInput, DescribeModelVersionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeModelVersionsInput, DescribeModelVersionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DescribeModelVersionsInput, DescribeModelVersionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeModelVersionsInput, DescribeModelVersionsOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -3009,7 +3044,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func getBatchImportJobs(input: GetBatchImportJobsInput) async throws -> GetBatchImportJobsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3052,6 +3087,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetBatchImportJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetBatchImportJobsInput, GetBatchImportJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetBatchImportJobsInput, GetBatchImportJobsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetBatchImportJobsInput, GetBatchImportJobsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetBatchImportJobsInput, GetBatchImportJobsOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -3088,7 +3124,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func getBatchPredictionJobs(input: GetBatchPredictionJobsInput) async throws -> GetBatchPredictionJobsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3131,6 +3167,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetBatchPredictionJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetBatchPredictionJobsInput, GetBatchPredictionJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetBatchPredictionJobsInput, GetBatchPredictionJobsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetBatchPredictionJobsInput, GetBatchPredictionJobsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetBatchPredictionJobsInput, GetBatchPredictionJobsOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -3167,7 +3204,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func getDeleteEventsByEventTypeStatus(input: GetDeleteEventsByEventTypeStatusInput) async throws -> GetDeleteEventsByEventTypeStatusOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3210,6 +3247,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetDeleteEventsByEventTypeStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetDeleteEventsByEventTypeStatusInput, GetDeleteEventsByEventTypeStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetDeleteEventsByEventTypeStatusInput, GetDeleteEventsByEventTypeStatusOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetDeleteEventsByEventTypeStatusInput, GetDeleteEventsByEventTypeStatusOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetDeleteEventsByEventTypeStatusInput, GetDeleteEventsByEventTypeStatusOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -3246,7 +3284,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func getDetectorVersion(input: GetDetectorVersionInput) async throws -> GetDetectorVersionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3289,6 +3327,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetDetectorVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetDetectorVersionInput, GetDetectorVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetDetectorVersionInput, GetDetectorVersionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetDetectorVersionInput, GetDetectorVersionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetDetectorVersionInput, GetDetectorVersionOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -3325,7 +3364,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func getDetectors(input: GetDetectorsInput) async throws -> GetDetectorsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3368,6 +3407,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetDetectorsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetDetectorsInput, GetDetectorsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetDetectorsInput, GetDetectorsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetDetectorsInput, GetDetectorsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetDetectorsInput, GetDetectorsOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -3404,7 +3444,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func getEntityTypes(input: GetEntityTypesInput) async throws -> GetEntityTypesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3447,6 +3487,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetEntityTypesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetEntityTypesInput, GetEntityTypesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetEntityTypesInput, GetEntityTypesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetEntityTypesInput, GetEntityTypesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetEntityTypesInput, GetEntityTypesOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -3483,7 +3524,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func getEvent(input: GetEventInput) async throws -> GetEventOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3526,6 +3567,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetEventOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetEventInput, GetEventOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetEventInput, GetEventOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetEventInput, GetEventOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetEventInput, GetEventOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -3564,7 +3606,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func getEventPrediction(input: GetEventPredictionInput) async throws -> GetEventPredictionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3607,6 +3649,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetEventPredictionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetEventPredictionInput, GetEventPredictionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetEventPredictionInput, GetEventPredictionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetEventPredictionInput, GetEventPredictionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetEventPredictionInput, GetEventPredictionOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -3643,7 +3686,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func getEventPredictionMetadata(input: GetEventPredictionMetadataInput) async throws -> GetEventPredictionMetadataOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3686,6 +3729,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetEventPredictionMetadataOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetEventPredictionMetadataInput, GetEventPredictionMetadataOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetEventPredictionMetadataInput, GetEventPredictionMetadataOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetEventPredictionMetadataInput, GetEventPredictionMetadataOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetEventPredictionMetadataInput, GetEventPredictionMetadataOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -3722,7 +3766,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func getEventTypes(input: GetEventTypesInput) async throws -> GetEventTypesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3765,6 +3809,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetEventTypesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetEventTypesInput, GetEventTypesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetEventTypesInput, GetEventTypesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetEventTypesInput, GetEventTypesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetEventTypesInput, GetEventTypesOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -3801,7 +3846,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func getExternalModels(input: GetExternalModelsInput) async throws -> GetExternalModelsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3844,6 +3889,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetExternalModelsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetExternalModelsInput, GetExternalModelsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetExternalModelsInput, GetExternalModelsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetExternalModelsInput, GetExternalModelsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetExternalModelsInput, GetExternalModelsOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -3879,7 +3925,7 @@ extension FraudDetectorClient {
     /// - `ThrottlingException` : An exception indicating a throttling error.
     public func getKMSEncryptionKey(input: GetKMSEncryptionKeyInput) async throws -> GetKMSEncryptionKeyOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3922,6 +3968,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetKMSEncryptionKeyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetKMSEncryptionKeyInput, GetKMSEncryptionKeyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetKMSEncryptionKeyInput, GetKMSEncryptionKeyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetKMSEncryptionKeyInput, GetKMSEncryptionKeyOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetKMSEncryptionKeyInput, GetKMSEncryptionKeyOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -3958,7 +4005,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func getLabels(input: GetLabelsInput) async throws -> GetLabelsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4001,6 +4048,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetLabelsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetLabelsInput, GetLabelsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetLabelsInput, GetLabelsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetLabelsInput, GetLabelsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetLabelsInput, GetLabelsOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -4037,7 +4085,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func getListElements(input: GetListElementsInput) async throws -> GetListElementsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4080,6 +4128,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetListElementsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetListElementsInput, GetListElementsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetListElementsInput, GetListElementsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetListElementsInput, GetListElementsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetListElementsInput, GetListElementsOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -4116,7 +4165,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func getListsMetadata(input: GetListsMetadataInput) async throws -> GetListsMetadataOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4159,6 +4208,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetListsMetadataOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetListsMetadataInput, GetListsMetadataOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetListsMetadataInput, GetListsMetadataOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetListsMetadataInput, GetListsMetadataOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetListsMetadataInput, GetListsMetadataOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -4195,7 +4245,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func getModelVersion(input: GetModelVersionInput) async throws -> GetModelVersionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4238,6 +4288,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetModelVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetModelVersionInput, GetModelVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetModelVersionInput, GetModelVersionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetModelVersionInput, GetModelVersionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetModelVersionInput, GetModelVersionOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -4274,7 +4325,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func getModels(input: GetModelsInput) async throws -> GetModelsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4317,6 +4368,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetModelsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetModelsInput, GetModelsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetModelsInput, GetModelsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetModelsInput, GetModelsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetModelsInput, GetModelsOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -4353,7 +4405,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func getOutcomes(input: GetOutcomesInput) async throws -> GetOutcomesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4396,6 +4448,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetOutcomesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetOutcomesInput, GetOutcomesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetOutcomesInput, GetOutcomesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetOutcomesInput, GetOutcomesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetOutcomesInput, GetOutcomesOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -4432,7 +4485,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func getRules(input: GetRulesInput) async throws -> GetRulesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4475,6 +4528,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetRulesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetRulesInput, GetRulesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetRulesInput, GetRulesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetRulesInput, GetRulesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetRulesInput, GetRulesOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -4511,7 +4565,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func getVariables(input: GetVariablesInput) async throws -> GetVariablesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4554,6 +4608,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetVariablesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetVariablesInput, GetVariablesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetVariablesInput, GetVariablesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetVariablesInput, GetVariablesOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetVariablesInput, GetVariablesOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -4589,7 +4644,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func listEventPredictions(input: ListEventPredictionsInput) async throws -> ListEventPredictionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4632,6 +4687,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListEventPredictionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListEventPredictionsInput, ListEventPredictionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListEventPredictionsInput, ListEventPredictionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListEventPredictionsInput, ListEventPredictionsOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListEventPredictionsInput, ListEventPredictionsOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -4667,7 +4723,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func listTagsForResource(input: ListTagsForResourceInput) async throws -> ListTagsForResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4710,6 +4766,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ListTagsForResourceInput, ListTagsForResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -4746,7 +4803,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func putDetector(input: PutDetectorInput) async throws -> PutDetectorOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4789,6 +4846,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutDetectorOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutDetectorInput, PutDetectorOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutDetectorInput, PutDetectorOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<PutDetectorInput, PutDetectorOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutDetectorInput, PutDetectorOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -4825,7 +4883,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func putEntityType(input: PutEntityTypeInput) async throws -> PutEntityTypeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4868,6 +4926,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutEntityTypeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutEntityTypeInput, PutEntityTypeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutEntityTypeInput, PutEntityTypeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<PutEntityTypeInput, PutEntityTypeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutEntityTypeInput, PutEntityTypeOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -4904,7 +4963,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func putEventType(input: PutEventTypeInput) async throws -> PutEventTypeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4947,6 +5006,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutEventTypeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutEventTypeInput, PutEventTypeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutEventTypeInput, PutEventTypeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<PutEventTypeInput, PutEventTypeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutEventTypeInput, PutEventTypeOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -4983,7 +5043,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func putExternalModel(input: PutExternalModelInput) async throws -> PutExternalModelOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5026,6 +5086,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutExternalModelOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutExternalModelInput, PutExternalModelOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutExternalModelInput, PutExternalModelOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<PutExternalModelInput, PutExternalModelOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutExternalModelInput, PutExternalModelOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -5063,7 +5124,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func putKMSEncryptionKey(input: PutKMSEncryptionKeyInput) async throws -> PutKMSEncryptionKeyOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5106,6 +5167,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutKMSEncryptionKeyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutKMSEncryptionKeyInput, PutKMSEncryptionKeyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutKMSEncryptionKeyInput, PutKMSEncryptionKeyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<PutKMSEncryptionKeyInput, PutKMSEncryptionKeyOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutKMSEncryptionKeyInput, PutKMSEncryptionKeyOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -5142,7 +5204,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func putLabel(input: PutLabelInput) async throws -> PutLabelOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5185,6 +5247,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutLabelOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutLabelInput, PutLabelOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutLabelInput, PutLabelOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<PutLabelInput, PutLabelOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutLabelInput, PutLabelOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -5221,7 +5284,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func putOutcome(input: PutOutcomeInput) async throws -> PutOutcomeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5264,6 +5327,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutOutcomeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutOutcomeInput, PutOutcomeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutOutcomeInput, PutOutcomeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<PutOutcomeInput, PutOutcomeOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutOutcomeInput, PutOutcomeOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -5301,7 +5365,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func sendEvent(input: SendEventInput) async throws -> SendEventOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5344,6 +5408,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SendEventOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SendEventInput, SendEventOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SendEventInput, SendEventOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SendEventInput, SendEventOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SendEventInput, SendEventOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -5379,7 +5444,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func tagResource(input: TagResourceInput) async throws -> TagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5422,6 +5487,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<TagResourceInput, TagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagResourceInput, TagResourceOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -5457,7 +5523,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func untagResource(input: UntagResourceInput) async throws -> UntagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5500,6 +5566,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UntagResourceInput, UntagResourceOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagResourceInput, UntagResourceOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -5537,7 +5604,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func updateDetectorVersion(input: UpdateDetectorVersionInput) async throws -> UpdateDetectorVersionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5580,6 +5647,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateDetectorVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateDetectorVersionInput, UpdateDetectorVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateDetectorVersionInput, UpdateDetectorVersionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateDetectorVersionInput, UpdateDetectorVersionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateDetectorVersionInput, UpdateDetectorVersionOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -5616,7 +5684,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func updateDetectorVersionMetadata(input: UpdateDetectorVersionMetadataInput) async throws -> UpdateDetectorVersionMetadataOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5659,6 +5727,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateDetectorVersionMetadataOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateDetectorVersionMetadataInput, UpdateDetectorVersionMetadataOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateDetectorVersionMetadataInput, UpdateDetectorVersionMetadataOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateDetectorVersionMetadataInput, UpdateDetectorVersionMetadataOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateDetectorVersionMetadataInput, UpdateDetectorVersionMetadataOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -5696,7 +5765,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func updateDetectorVersionStatus(input: UpdateDetectorVersionStatusInput) async throws -> UpdateDetectorVersionStatusOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5739,6 +5808,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateDetectorVersionStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateDetectorVersionStatusInput, UpdateDetectorVersionStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateDetectorVersionStatusInput, UpdateDetectorVersionStatusOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateDetectorVersionStatusInput, UpdateDetectorVersionStatusOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateDetectorVersionStatusInput, UpdateDetectorVersionStatusOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -5776,7 +5846,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func updateEventLabel(input: UpdateEventLabelInput) async throws -> UpdateEventLabelOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5819,6 +5889,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateEventLabelOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateEventLabelInput, UpdateEventLabelOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateEventLabelInput, UpdateEventLabelOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateEventLabelInput, UpdateEventLabelOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateEventLabelInput, UpdateEventLabelOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -5856,7 +5927,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func updateList(input: UpdateListInput) async throws -> UpdateListOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5899,6 +5970,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateListOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateListInput, UpdateListOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateListInput, UpdateListOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateListInput, UpdateListOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateListInput, UpdateListOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -5936,7 +6008,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func updateModel(input: UpdateModelInput) async throws -> UpdateModelOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5979,6 +6051,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateModelOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateModelInput, UpdateModelOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateModelInput, UpdateModelOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateModelInput, UpdateModelOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateModelInput, UpdateModelOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -6016,7 +6089,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func updateModelVersion(input: UpdateModelVersionInput) async throws -> UpdateModelVersionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6059,6 +6132,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateModelVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateModelVersionInput, UpdateModelVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateModelVersionInput, UpdateModelVersionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateModelVersionInput, UpdateModelVersionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateModelVersionInput, UpdateModelVersionOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -6102,7 +6176,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func updateModelVersionStatus(input: UpdateModelVersionStatusInput) async throws -> UpdateModelVersionStatusOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6145,6 +6219,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateModelVersionStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateModelVersionStatusInput, UpdateModelVersionStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateModelVersionStatusInput, UpdateModelVersionStatusOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateModelVersionStatusInput, UpdateModelVersionStatusOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateModelVersionStatusInput, UpdateModelVersionStatusOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -6182,7 +6257,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func updateRuleMetadata(input: UpdateRuleMetadataInput) async throws -> UpdateRuleMetadataOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6225,6 +6300,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateRuleMetadataOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateRuleMetadataInput, UpdateRuleMetadataOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateRuleMetadataInput, UpdateRuleMetadataOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateRuleMetadataInput, UpdateRuleMetadataOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateRuleMetadataInput, UpdateRuleMetadataOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -6262,7 +6338,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func updateRuleVersion(input: UpdateRuleVersionInput) async throws -> UpdateRuleVersionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6305,6 +6381,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateRuleVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateRuleVersionInput, UpdateRuleVersionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateRuleVersionInput, UpdateRuleVersionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateRuleVersionInput, UpdateRuleVersionOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateRuleVersionInput, UpdateRuleVersionOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
@@ -6342,7 +6419,7 @@ extension FraudDetectorClient {
     /// - `ValidationException` : An exception indicating a specified value is not allowed.
     public func updateVariable(input: UpdateVariableInput) async throws -> UpdateVariableOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6385,6 +6462,7 @@ extension FraudDetectorClient {
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateVariableOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateVariableInput, UpdateVariableOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateVariableInput, UpdateVariableOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<UpdateVariableInput, UpdateVariableOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "FraudDetector"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateVariableInput, UpdateVariableOutput>(serviceID: serviceName, version: FraudDetectorClient.version, config: config))
