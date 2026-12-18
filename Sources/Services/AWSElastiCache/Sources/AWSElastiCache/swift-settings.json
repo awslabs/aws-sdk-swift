@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.elasticache#AmazonElastiCacheV9",
+    "modelPath": "codegen/sdk-codegen/aws-models/elasticache.json"
+}

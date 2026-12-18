@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.apigatewaymanagementapi#ApiGatewayManagementApi",
+    "modelPath": "codegen/sdk-codegen/aws-models/apigatewaymanagementapi.json"
+}

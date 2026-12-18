@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.eks#AWSWesleyFrontend",
+    "modelPath": "codegen/sdk-codegen/aws-models/eks.json"
+}

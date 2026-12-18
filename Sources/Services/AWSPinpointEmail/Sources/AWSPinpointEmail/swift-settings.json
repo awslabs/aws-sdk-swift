@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.pinpointemail#AmazonPinpointEmailService",
+    "modelPath": "codegen/sdk-codegen/aws-models/pinpoint-email.json"
+}

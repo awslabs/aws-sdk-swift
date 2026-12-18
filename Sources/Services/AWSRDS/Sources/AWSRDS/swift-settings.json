@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.rds#AmazonRDSv19",
+    "modelPath": "codegen/sdk-codegen/aws-models/rds.json"
+}
