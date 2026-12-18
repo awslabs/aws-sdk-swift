@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.applicationcostprofiler#AWSApplicationCostProfiler",
+    "modelPath": "codegen/sdk-codegen/aws-models/applicationcostprofiler.json"
+}

@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.sagemakerfeaturestoreruntime#AmazonSageMakerFeatureStoreRuntime",
+    "modelPath": "codegen/sdk-codegen/aws-models/sagemaker-featurestore-runtime.json"
+}
