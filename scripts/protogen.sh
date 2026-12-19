@@ -23,7 +23,9 @@ rm -f codegen/protocol-test-codegen/build/smithyprojections/protocol-test-codege
 rm -f codegen/protocol-test-codegen/build/smithyprojections/protocol-test-codegen/AWSJson10TestSDK/swift-codegen/AWSJson10TestSDK/Package.swift
 rm -f codegen/protocol-test-codegen/build/smithyprojections/protocol-test-codegen/AWSJson11TestSDK/swift-codegen/AWSJson11TestSDK/Package.swift
 rm -f codegen/protocol-test-codegen/build/smithyprojections/protocol-test-codegen/RestXmlTestSDK/swift-codegen/RestXmlTestSDK/Package.swift
+rm -f codegen/protocol-test-codegen/build/smithyprojections/protocol-test-codegen/RestXmlTestSDKSchemaBased/swift-codegen/RestXmlTestSDKSchemaBased/Package.swift
 rm -f codegen/protocol-test-codegen/build/smithyprojections/protocol-test-codegen/RestXmlWithNamespaceTestSDK/swift-codegen/RestXmlWithNamespaceTestSDK/Package.swift
+rm -f codegen/protocol-test-codegen/build/smithyprojections/protocol-test-codegen/RestXmlWithNamespaceTestSDKSchemaBased/swift-codegen/RestXmlWithNamespaceTestSDKSchemaBased/Package.swift
 rm -f codegen/protocol-test-codegen/build/smithyprojections/protocol-test-codegen/Ec2QueryTestSDK/swift-codegen/Ec2QueryTestSDK/Package.swift
 rm -f codegen/protocol-test-codegen/build/smithyprojections/protocol-test-codegen/AWSQueryTestSDK/swift-codegen/AWSQueryTestSDK/Package.swift
 rm -f codegen/protocol-test-codegen/build/smithyprojections/protocol-test-codegen/AWSQueryTestSDKSchemaBased/swift-codegen/AWSQueryTestSDKSchemaBased/Package.swift
@@ -33,6 +35,7 @@ rm -f codegen/protocol-test-codegen/build/smithyprojections/protocol-test-codege
 rm -f codegen/protocol-test-codegen/build/smithyprojections/protocol-test-codegen/GlacierTestSDKSchemaBased/swift-codegen/GlacierTestSDKSchemaBased/Package.swift
 rm -f codegen/protocol-test-codegen/build/smithyprojections/protocol-test-codegen/MachineLearningTestSDK/swift-codegen/MachineLearningTestSDK/Package.swift
 rm -f codegen/protocol-test-codegen/build/smithyprojections/protocol-test-codegen/S3TestSDK/swift-codegen/S3TestSDK/Package.swift
+rm -f codegen/protocol-test-codegen/build/smithyprojections/protocol-test-codegen/S3TestSDKSchemaBased/swift-codegen/S3TestSDKSchemaBased/Package.swift
 rm -f codegen/protocol-test-codegen/build/smithyprojections/protocol-test-codegen/RPCV2CBORTestSDK/swift-codegen/RPCV2CBORTestSDK/Package.swift
 rm -f codegen/protocol-test-codegen/build/smithyprojections/protocol-test-codegen/RPCV2CBORTestNonQueryCompatSDK/swift-codegen/RPCV2CBORTestNonQueryCompatSDK/Package.swift
 rm -f codegen/protocol-test-codegen/build/smithyprojections/protocol-test-codegen/RPCV2CBORTestQueryCompatSDK/swift-codegen/RPCV2CBORTestQueryCompatSDK/Package.swift
