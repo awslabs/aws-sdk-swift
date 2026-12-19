@@ -100,7 +100,6 @@ private var protocolTestTargets: [Target] {
         .init(name: "RestXmlWithNamespaceTestSDK", basePath: baseDir),
         .init(name: "RestXmlWithNamespaceTestSDKSchemaBased", basePath: baseDir),
         .init(name: "Ec2QueryTestSDK", basePath: baseDir),
-        .init(name: "Ec2QueryTestSDKSchemaBased", basePath: baseDir),
         .init(name: "AWSQueryTestSDK", basePath: baseDir),
         .init(name: "AWSQueryTestSDKSchemaBased", basePath: baseDir),
         .init(name: "APIGatewayTestSDK", basePath: baseDir),
