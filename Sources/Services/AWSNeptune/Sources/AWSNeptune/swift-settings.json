@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.neptune#AmazonRDSv19",
+    "modelPath": "codegen/sdk-codegen/aws-models/neptune.json"
+}

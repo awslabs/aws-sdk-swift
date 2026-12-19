@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.arczonalshift#PercDataPlane",
+    "modelPath": "codegen/sdk-codegen/aws-models/arc-zonal-shift.json"
+}

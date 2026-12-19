@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.sagemakeredge#AmazonSageMakerEdge",
+    "modelPath": "codegen/sdk-codegen/aws-models/sagemaker-edge.json"
+}

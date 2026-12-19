@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.opensearch#AmazonOpenSearchService",
+    "modelPath": "codegen/sdk-codegen/aws-models/opensearch.json"
+}
