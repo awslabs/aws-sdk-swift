@@ -1553,6 +1553,40 @@ extension SecurityHubClientTypes {
 
 extension SecurityHubClientTypes {
 
+    /// Specifies whether a provider deployment starts automatically. Valid values are as follows:
+    ///
+    /// * ENABLED – Security Hub starts the deployment after the provider completes the provisioning.
+    ///
+    /// * DISABLED – You start the deployment with StartProviderDeployment.
+    public enum AutoDeploymentMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AutoDeploymentMode] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SecurityHubClientTypes {
+
     public enum AutoEnableStandards: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case `default`
         case `none`
@@ -25688,6 +25722,505 @@ public struct CreateMembersOutput: Swift.Sendable {
 
 extension SecurityHubClientTypes {
 
+    /// A key-value pair for a parameter of a capability template.
+    public struct DeploymentParameter: Swift.Sendable {
+        /// The name of the parameter. The capability template declares the parameter names. For the parameters of each capability, see [Tenant data and deployment parameters](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-setup.html#securityhub-v2-extended-plan-deployment-prereqs-provider-keys) in the Security Hub User Guide.
+        /// This member is required.
+        public var key: Swift.String?
+        /// The value of the parameter.
+        /// This member is required.
+        public var value: Swift.String?
+
+        public init(
+            key: Swift.String? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.key = key
+            self.value = value
+        }
+    }
+}
+
+extension SecurityHubClientTypes {
+
+    /// The type of target of a provider deployment. Valid values are as follows:
+    ///
+    /// * ALL_ACCOUNTS – The deployment targets all accounts in the organization.
+    ///
+    /// * ORGANIZATIONAL_UNITS – The deployment targets the accounts in the specified organizational units (OUs).
+    public enum DeploymentTargetType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case allAccounts
+        case organizationalUnits
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DeploymentTargetType] {
+            return [
+                .allAccounts,
+                .organizationalUnits
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .allAccounts: return "ALL_ACCOUNTS"
+            case .organizationalUnits: return "ORGANIZATIONAL_UNITS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SecurityHubClientTypes {
+
+    /// The organizational units (OUs) or the organization root that a provider deployment targets.
+    public struct DeploymentTargets: Swift.Sendable {
+        /// The IDs of the target OUs, or the ID of the organization root. If TargetType is ALL_ACCOUNTS, specify only the ID of the organization root (r-*). If TargetType is ORGANIZATIONAL_UNITS, specify 1–50 OU IDs.
+        /// This member is required.
+        public var organizationalUnitIds: [Swift.String]?
+        /// The type of target. If the value is ALL_ACCOUNTS, the deployment targets all accounts in the organization. If the value is ORGANIZATIONAL_UNITS, the deployment targets the accounts in the OUs that you specify.
+        /// This member is required.
+        public var targetType: SecurityHubClientTypes.DeploymentTargetType?
+
+        public init(
+            organizationalUnitIds: [Swift.String]? = nil,
+            targetType: SecurityHubClientTypes.DeploymentTargetType? = nil
+        ) {
+            self.organizationalUnitIds = organizationalUnitIds
+            self.targetType = targetType
+        }
+    }
+}
+
+public struct CreateProviderDeploymentInput: Swift.Sendable {
+    /// Specifies whether Security Hub starts the deployment automatically. If the value is ENABLED, Security Hub starts the deployment after the provider completes the provisioning. If the value is DISABLED, you start the deployment with StartProviderDeployment.
+    public var autoDeploymentMode: SecurityHubClientTypes.AutoDeploymentMode?
+    /// The identifier of the capability to include in the provider deployment. The capability must belong to the product of the tenant that you specify in TenantId. For the capabilities of each product, see [Supported products](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment.html#securityhub-v2-extended-plan-deployment-supported-products) in the Security Hub User Guide.
+    /// This member is required.
+    public var capabilityId: Swift.String?
+    /// A unique, case-sensitive identifier that you provide to make sure that the operation completes no more than one time. If this token matches a previous request, Security Hub returns the result of the first request and doesn't perform the operation again.
+    public var clientToken: Swift.String?
+    /// The ARN of a role in the management account of your organization. Security Hub assumes this role by chaining from the deployment invoker role. If the capability deploys from the management account, you must specify this parameter. Otherwise, don't specify it. For the account that each capability deploys from, see [Supported products](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment.html#securityhub-v2-extended-plan-deployment-supported-products) in the Security Hub User Guide.
+    public var crossAccountRoleArns: [Swift.String]?
+    /// Values for the parameters of the capability template, as key-value pairs. You can specify up to 100 parameters. Security Hub validates the parameters against the capability template. For the parameters of each capability, see [Tenant data and deployment parameters](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-setup.html#securityhub-v2-extended-plan-deployment-prereqs-provider-keys) in the Security Hub User Guide.
+    public var deploymentParameters: [SecurityHubClientTypes.DeploymentParameter]?
+    /// The organizational units (OUs) or the organization root to deploy to.
+    /// This member is required.
+    public var deploymentTargets: SecurityHubClientTypes.DeploymentTargets?
+    /// The ARN of the deployment invoker role. The principal that calls this operation must have iam:PassRole permission on this role. For more information, see [Prerequisites for auto deployment of Extended plan products](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-prereqs.html) in the Security Hub User Guide.
+    /// This member is required.
+    public var invokerRoleArn: Swift.String?
+    /// The tags to add to the provider deployment.
+    public var tags: [Swift.String: Swift.String]?
+    /// The Amazon Web Services Regions to deploy to. If the capability supports multiple Regions, specify 1–50 unique Regions. Otherwise, specify only the Region of the endpoint that you call.
+    /// This member is required.
+    public var targetRegions: [Swift.String]?
+    /// The identifier of the provider tenant to create the deployment for. The tenant must be in your account.
+    /// This member is required.
+    public var tenantId: Swift.String?
+
+    public init(
+        autoDeploymentMode: SecurityHubClientTypes.AutoDeploymentMode? = nil,
+        capabilityId: Swift.String? = nil,
+        clientToken: Swift.String? = nil,
+        crossAccountRoleArns: [Swift.String]? = nil,
+        deploymentParameters: [SecurityHubClientTypes.DeploymentParameter]? = nil,
+        deploymentTargets: SecurityHubClientTypes.DeploymentTargets? = nil,
+        invokerRoleArn: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        targetRegions: [Swift.String]? = nil,
+        tenantId: Swift.String? = nil
+    ) {
+        self.autoDeploymentMode = autoDeploymentMode
+        self.capabilityId = capabilityId
+        self.clientToken = clientToken
+        self.crossAccountRoleArns = crossAccountRoleArns
+        self.deploymentParameters = deploymentParameters
+        self.deploymentTargets = deploymentTargets
+        self.invokerRoleArn = invokerRoleArn
+        self.tags = tags
+        self.targetRegions = targetRegions
+        self.tenantId = tenantId
+    }
+}
+
+extension SecurityHubClientTypes {
+
+    /// The status of a provider deployment. Valid values are as follows:
+    ///
+    /// * CAPABILITY_PROVISIONING_IN_PROGRESS – The provider is provisioning the capability.
+    ///
+    /// * CAPABILITY_PROVISIONING_COMPLETED – The provider completed the provisioning of the capability. Security Hub waits until the tenant is ready and the provider sends the required provider parameters. You can't start the deployment in this status.
+    ///
+    /// * CAPABILITY_PROVISIONING_FAILED – The provisioning of the capability failed. DeploymentStatusReason describes the cause.
+    ///
+    /// * PENDING_DEPLOYMENT – The tenant is ready and the provider sent the required provider parameters. You can start the deployment. If AutoDeploymentMode is ENABLED, Security Hub starts it for you.
+    ///
+    /// * DEPLOYING – CloudFormation creates or updates the stack and the stack set.
+    ///
+    /// * DEPLOYED – CloudFormation completed the stack, and no stack instance failed or was cancelled in the stack operations of the latest deployment attempt. A stack instance that a later operation repaired doesn't count as failed.
+    ///
+    /// * DEPLOY_FAILED – The stack operation failed, or at least one stack instance failed or was cancelled. DeploymentStatusReason describes the cause, for example, UPDATE_STACK SUCCEEDED, but 2 FAILED of 10 stack instances in StackSet followed by the stack set name.
+    ///
+    /// * DELETING – CloudFormation deletes the stack and the stack set.
+    ///
+    /// * DELETE_FAILED – The deletion failed. You can delete the deployment again.
+    ///
+    /// * DELETED – Security Hub deleted the deployment.
+    public enum DeploymentStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case capabilityProvisioningCompleted
+        case capabilityProvisioningFailed
+        case capabilityProvisioningInProgress
+        case deleted
+        case deleteFailed
+        case deleting
+        case deployed
+        case deploying
+        case deployFailed
+        case pendingDeployment
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DeploymentStatus] {
+            return [
+                .capabilityProvisioningCompleted,
+                .capabilityProvisioningFailed,
+                .capabilityProvisioningInProgress,
+                .deleted,
+                .deleteFailed,
+                .deleting,
+                .deployed,
+                .deploying,
+                .deployFailed,
+                .pendingDeployment
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .capabilityProvisioningCompleted: return "CAPABILITY_PROVISIONING_COMPLETED"
+            case .capabilityProvisioningFailed: return "CAPABILITY_PROVISIONING_FAILED"
+            case .capabilityProvisioningInProgress: return "CAPABILITY_PROVISIONING_IN_PROGRESS"
+            case .deleted: return "DELETED"
+            case .deleteFailed: return "DELETE_FAILED"
+            case .deleting: return "DELETING"
+            case .deployed: return "DEPLOYED"
+            case .deploying: return "DEPLOYING"
+            case .deployFailed: return "DEPLOY_FAILED"
+            case .pendingDeployment: return "PENDING_DEPLOYMENT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct CreateProviderDeploymentOutput: Swift.Sendable {
+    /// Shows whether Security Hub starts the deployment automatically after the provider completes the provisioning.
+    /// This member is required.
+    public var autoDeploymentMode: SecurityHubClientTypes.AutoDeploymentMode?
+    /// The identifier of the capability that the deployment deploys.
+    /// This member is required.
+    public var capabilityId: Swift.String?
+    /// The version of the capability template that the deployment uses.
+    /// This member is required.
+    public var capabilityVersion: Swift.String?
+    /// The date and time when the deployment was created. For more information about the validation and formatting of timestamp fields in Security Hub, see [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The ARN of the management account role. This parameter is present only if the deployment uses a management account role.
+    public var crossAccountRoleArns: [Swift.String]?
+    /// The Amazon Resource Name (ARN) of the provider deployment.
+    /// This member is required.
+    public var deploymentArn: Swift.String?
+    /// The unique identifier of the provider deployment.
+    /// This member is required.
+    public var deploymentId: Swift.String?
+    /// The values that you specified for the parameters of the capability template.
+    /// This member is required.
+    public var deploymentParameters: [SecurityHubClientTypes.DeploymentParameter]?
+    /// The ClientRequestToken that Security Hub passed to CloudFormation when it last started the deployment. Use this token to find the matching CloudFormation stack operation.
+    public var deploymentRequestToken: Swift.String?
+    /// The ARN of the CloudFormation stack that the deployment creates. This parameter is present only after the deployment starts for the first time.
+    public var deploymentResourceArn: Swift.String?
+    /// The status of the deployment. For the meaning of each status, see [Deployment statuses](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-monitor.html#securityhub-v2-extended-plan-deployment-status) in the Security Hub User Guide.
+    /// This member is required.
+    public var deploymentStatus: SecurityHubClientTypes.DeploymentStatus?
+    /// Describes why the deployment is in a failed status. This parameter is present when DeploymentStatus is CAPABILITY_PROVISIONING_FAILED, DEPLOY_FAILED, or DELETE_FAILED.
+    public var deploymentStatusReason: Swift.String?
+    /// The organizational units (OUs) or the organization root that the deployment targets.
+    /// This member is required.
+    public var deploymentTargets: SecurityHubClientTypes.DeploymentTargets?
+    /// The ARN of the deployment invoker role.
+    /// This member is required.
+    public var invokerRoleArn: Swift.String?
+    /// The identifier of the Extended plan product that the deployment is for.
+    /// This member is required.
+    public var productId: Swift.String?
+    /// The date and time when the most recent deployment started. For more information about the validation and formatting of timestamp fields in Security Hub, see [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    public var startedAt: Foundation.Date?
+    /// The Amazon Web Services Regions that the deployment targets.
+    /// This member is required.
+    public var targetRegions: [Swift.String]?
+    /// The identifier of the provider tenant that the deployment is for.
+    /// This member is required.
+    public var tenantId: Swift.String?
+    /// The date and time when the deployment was last updated. For more information about the validation and formatting of timestamp fields in Security Hub, see [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    /// This member is required.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        autoDeploymentMode: SecurityHubClientTypes.AutoDeploymentMode? = nil,
+        capabilityId: Swift.String? = nil,
+        capabilityVersion: Swift.String? = nil,
+        createdAt: Foundation.Date? = nil,
+        crossAccountRoleArns: [Swift.String]? = nil,
+        deploymentArn: Swift.String? = nil,
+        deploymentId: Swift.String? = nil,
+        deploymentParameters: [SecurityHubClientTypes.DeploymentParameter]? = nil,
+        deploymentRequestToken: Swift.String? = nil,
+        deploymentResourceArn: Swift.String? = nil,
+        deploymentStatus: SecurityHubClientTypes.DeploymentStatus? = nil,
+        deploymentStatusReason: Swift.String? = nil,
+        deploymentTargets: SecurityHubClientTypes.DeploymentTargets? = nil,
+        invokerRoleArn: Swift.String? = nil,
+        productId: Swift.String? = nil,
+        startedAt: Foundation.Date? = nil,
+        targetRegions: [Swift.String]? = nil,
+        tenantId: Swift.String? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.autoDeploymentMode = autoDeploymentMode
+        self.capabilityId = capabilityId
+        self.capabilityVersion = capabilityVersion
+        self.createdAt = createdAt
+        self.crossAccountRoleArns = crossAccountRoleArns
+        self.deploymentArn = deploymentArn
+        self.deploymentId = deploymentId
+        self.deploymentParameters = deploymentParameters
+        self.deploymentRequestToken = deploymentRequestToken
+        self.deploymentResourceArn = deploymentResourceArn
+        self.deploymentStatus = deploymentStatus
+        self.deploymentStatusReason = deploymentStatusReason
+        self.deploymentTargets = deploymentTargets
+        self.invokerRoleArn = invokerRoleArn
+        self.productId = productId
+        self.startedAt = startedAt
+        self.targetRegions = targetRegions
+        self.tenantId = tenantId
+        self.updatedAt = updatedAt
+    }
+}
+
+extension SecurityHubClientTypes {
+
+    /// The type of key that Security Hub uses to encrypt the tenant data. Valid values are as follows:
+    ///
+    /// * AWS_OWNED_KEY – Security Hub uses an Amazon Web Services owned key. This is the default value.
+    ///
+    /// * CUSTOMER_MANAGED_KEY – Security Hub uses the customer managed key in Key Management Service (KMS) that you specify in KmsEncryptionKeyId.
+    public enum EncryptionKeyType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case awsOwnedKey
+        case customerManagedKey
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [EncryptionKeyType] {
+            return [
+                .awsOwnedKey,
+                .customerManagedKey
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .awsOwnedKey: return "AWS_OWNED_KEY"
+            case .customerManagedKey: return "CUSTOMER_MANAGED_KEY"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SecurityHubClientTypes {
+
+    /// A key-value pair of tenant data.
+    public struct TenantDataItem: Swift.Sendable {
+        /// The key of the tenant data item. The product sets the keys that it requires. For the keys that each product requires, see [Tenant data and deployment parameters](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-setup.html#securityhub-v2-extended-plan-deployment-prereqs-provider-keys) in the Security Hub User Guide.
+        /// This member is required.
+        public var key: Swift.String?
+        /// The value of the tenant data item. The product can set a format for the value.
+        /// This member is required.
+        public var value: Swift.String?
+
+        public init(
+            key: Swift.String? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.key = key
+            self.value = value
+        }
+    }
+}
+
+public struct CreateProviderTenantInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to make sure that the operation completes no more than one time. If this token matches a previous request, Security Hub returns the result of the first request and doesn't perform the operation again.
+    public var clientToken: Swift.String?
+    /// The type of key that Security Hub uses to encrypt the tenant data. If you specify CUSTOMER_MANAGED_KEY, you must also specify KmsEncryptionKeyId. If you specify AWS_OWNED_KEY, don't specify KmsEncryptionKeyId. If you don't specify this parameter and you specify KmsEncryptionKeyId, Security Hub uses CUSTOMER_MANAGED_KEY. If you specify neither parameter, Security Hub uses AWS_OWNED_KEY.
+    public var encryptionKeyType: SecurityHubClientTypes.EncryptionKeyType?
+    /// The customer managed key in Key Management Service (KMS) that Security Hub uses to encrypt the tenant data. Specify one of the following:
+    ///
+    /// * The key ID, for example 1234abcd-12ab-34cd-56ef-1234567890ab
+    ///
+    /// * The key ARN, for example arn:aws:kms:aa-example-1:111122223333:key/1234abcd-12ab-34cd-56ef-1234567890ab
+    ///
+    /// * The alias name, for example alias/ExampleAlias
+    ///
+    /// * The alias ARN, for example arn:aws:kms:aa-example-1:111122223333:alias/ExampleAlias
+    ///
+    ///
+    /// The key must be in the same Amazon Web Services Region where you call the operation. It must be an enabled symmetric encryption key (SYMMETRIC_DEFAULT) with the key usage ENCRYPT_DECRYPT. If you specify this parameter, you must also specify TenantData. For more information, see [Key requirements](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-key-policy.html#securityhub-v2-extended-plan-deployment-key-policy-requirements) in the Security Hub User Guide.
+    public var kmsEncryptionKeyId: Swift.String?
+    /// The identifier of the Extended plan product. Your account must be subscribed to the product.
+    /// This member is required.
+    public var productId: Swift.String?
+    /// The tags to add to the provider tenant.
+    public var tags: [Swift.String: Swift.String]?
+    /// The provider sign-up information, as a list of key-value pairs. The product sets the keys that it requires and the format of each value. You can specify up to 20 items. You can't change the tenant data after you create the tenant. For the keys that each product requires, see [Tenant data and deployment parameters](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-setup.html#securityhub-v2-extended-plan-deployment-prereqs-provider-keys) in the Security Hub User Guide.
+    public var tenantData: [SecurityHubClientTypes.TenantDataItem]?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        encryptionKeyType: SecurityHubClientTypes.EncryptionKeyType? = nil,
+        kmsEncryptionKeyId: Swift.String? = nil,
+        productId: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        tenantData: [SecurityHubClientTypes.TenantDataItem]? = nil
+    ) {
+        self.clientToken = clientToken
+        self.encryptionKeyType = encryptionKeyType
+        self.kmsEncryptionKeyId = kmsEncryptionKeyId
+        self.productId = productId
+        self.tags = tags
+        self.tenantData = tenantData
+    }
+}
+
+extension SecurityHubClientTypes {
+
+    /// The status of a provider tenant. Valid values are as follows:
+    ///
+    /// * PROVIDER_PROVISIONING_IN_PROGRESS – The provider is provisioning your tenant.
+    ///
+    /// * PROVIDER_PROVISIONING_COMPLETED – The provider completed the provisioning of your tenant.
+    ///
+    /// * PROVIDER_PROVISIONING_FAILED – The provisioning of your tenant failed. TenantStatusReason describes the cause.
+    ///
+    /// * DELETED – You deleted the tenant.
+    ///
+    ///
+    /// For the meaning of each status, see [Tenant statuses](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-monitor.html#securityhub-v2-extended-plan-deployment-tenant-status) in the Security Hub User Guide.
+    public enum TenantStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case deleted
+        case providerProvisioningCompleted
+        case providerProvisioningFailed
+        case providerProvisioningInProgress
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TenantStatus] {
+            return [
+                .deleted,
+                .providerProvisioningCompleted,
+                .providerProvisioningFailed,
+                .providerProvisioningInProgress
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .deleted: return "DELETED"
+            case .providerProvisioningCompleted: return "PROVIDER_PROVISIONING_COMPLETED"
+            case .providerProvisioningFailed: return "PROVIDER_PROVISIONING_FAILED"
+            case .providerProvisioningInProgress: return "PROVIDER_PROVISIONING_IN_PROGRESS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct CreateProviderTenantOutput: Swift.Sendable {
+    /// The date and time when the tenant was created. For more information about the validation and formatting of timestamp fields in Security Hub, see [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The type of key that Security Hub uses to encrypt the tenant data.
+    /// This member is required.
+    public var encryptionKeyType: SecurityHubClientTypes.EncryptionKeyType?
+    /// The ARN of the customer managed key that encrypts your tenant data. The response includes this parameter only if EncryptionKeyType is CUSTOMER_MANAGED_KEY.
+    public var kmsEncryptionKeyArn: Swift.String?
+    /// The identifier of the Extended plan product that the tenant is for.
+    /// This member is required.
+    public var productId: Swift.String?
+    /// The Amazon Resource Name (ARN) of the provider tenant.
+    /// This member is required.
+    public var tenantArn: Swift.String?
+    /// The tenant data, as a list of key-value pairs. The provider uses this information to provision your tenant.
+    /// This member is required.
+    public var tenantData: [SecurityHubClientTypes.TenantDataItem]?
+    /// The unique identifier of the provider tenant.
+    /// This member is required.
+    public var tenantId: Swift.String?
+    /// The status of the tenant. For the meaning of each status, see [Tenant statuses](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-monitor.html#securityhub-v2-extended-plan-deployment-tenant-status) in the Security Hub User Guide.
+    /// This member is required.
+    public var tenantStatus: SecurityHubClientTypes.TenantStatus?
+    /// Describes why the tenant is in a failed status. This parameter is present when TenantStatus is PROVIDER_PROVISIONING_FAILED.
+    public var tenantStatusReason: Swift.String?
+    /// The date and time when the tenant was last updated. For more information about the validation and formatting of timestamp fields in Security Hub, see [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    /// This member is required.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        createdAt: Foundation.Date? = nil,
+        encryptionKeyType: SecurityHubClientTypes.EncryptionKeyType? = nil,
+        kmsEncryptionKeyArn: Swift.String? = nil,
+        productId: Swift.String? = nil,
+        tenantArn: Swift.String? = nil,
+        tenantData: [SecurityHubClientTypes.TenantDataItem]? = nil,
+        tenantId: Swift.String? = nil,
+        tenantStatus: SecurityHubClientTypes.TenantStatus? = nil,
+        tenantStatusReason: Swift.String? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.createdAt = createdAt
+        self.encryptionKeyType = encryptionKeyType
+        self.kmsEncryptionKeyArn = kmsEncryptionKeyArn
+        self.productId = productId
+        self.tenantArn = tenantArn
+        self.tenantData = tenantData
+        self.tenantId = tenantId
+        self.tenantStatus = tenantStatus
+        self.tenantStatusReason = tenantStatusReason
+        self.updatedAt = updatedAt
+    }
+}
+
+extension SecurityHubClientTypes {
+
     /// The mode for creating a ticket.
     public enum TicketCreationMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case dryrun
@@ -26303,6 +26836,90 @@ public struct DeleteMembersOutput: Swift.Sendable {
         unprocessedAccounts: [SecurityHubClientTypes.Result]? = nil
     ) {
         self.unprocessedAccounts = unprocessedAccounts
+    }
+}
+
+public struct DeleteProviderDeploymentInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to make sure that the operation completes no more than one time. If this token matches a previous request, Security Hub returns the result of the first request and doesn't perform the operation again.
+    public var clientToken: Swift.String?
+    /// The identifier of the provider deployment to delete.
+    /// This member is required.
+    public var deploymentId: Swift.String?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        deploymentId: Swift.String? = nil
+    ) {
+        self.clientToken = clientToken
+        self.deploymentId = deploymentId
+    }
+}
+
+public struct DeleteProviderDeploymentOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the provider deployment.
+    /// This member is required.
+    public var deploymentArn: Swift.String?
+    /// The unique identifier of the provider deployment.
+    /// This member is required.
+    public var deploymentId: Swift.String?
+    /// The status of the deployment after the delete request. For a new request, the value is DELETING if you started the deployment before, or DELETED if you didn't. For a repeated request with the same ClientToken, the value is the current status.
+    /// This member is required.
+    public var deploymentStatus: SecurityHubClientTypes.DeploymentStatus?
+    /// Describes why the deletion failed. This parameter is present when DeploymentStatus is DELETE_FAILED.
+    public var deploymentStatusReason: Swift.String?
+
+    public init(
+        deploymentArn: Swift.String? = nil,
+        deploymentId: Swift.String? = nil,
+        deploymentStatus: SecurityHubClientTypes.DeploymentStatus? = nil,
+        deploymentStatusReason: Swift.String? = nil
+    ) {
+        self.deploymentArn = deploymentArn
+        self.deploymentId = deploymentId
+        self.deploymentStatus = deploymentStatus
+        self.deploymentStatusReason = deploymentStatusReason
+    }
+}
+
+public struct DeleteProviderTenantInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to make sure that the operation completes no more than one time. If this token matches a previous request, Security Hub returns the result of the first request and doesn't perform the operation again.
+    public var clientToken: Swift.String?
+    /// The identifier of the provider tenant to delete.
+    /// This member is required.
+    public var tenantId: Swift.String?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        tenantId: Swift.String? = nil
+    ) {
+        self.clientToken = clientToken
+        self.tenantId = tenantId
+    }
+}
+
+public struct DeleteProviderTenantOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the provider tenant.
+    /// This member is required.
+    public var tenantArn: Swift.String?
+    /// The unique identifier of the provider tenant.
+    /// This member is required.
+    public var tenantId: Swift.String?
+    /// The status of the tenant after the delete request. The value is DELETED.
+    /// This member is required.
+    public var tenantStatus: SecurityHubClientTypes.TenantStatus?
+    /// The cause of the current status, if one is available.
+    public var tenantStatusReason: Swift.String?
+
+    public init(
+        tenantArn: Swift.String? = nil,
+        tenantId: Swift.String? = nil,
+        tenantStatus: SecurityHubClientTypes.TenantStatus? = nil,
+        tenantStatusReason: Swift.String? = nil
+    ) {
+        self.tenantArn = tenantArn
+        self.tenantId = tenantId
+        self.tenantStatus = tenantStatus
+        self.tenantStatusReason = tenantStatusReason
     }
 }
 
@@ -29511,6 +30128,182 @@ public struct GetMembersOutput: Swift.Sendable {
     }
 }
 
+public struct GetProviderDeploymentInput: Swift.Sendable {
+    /// The identifier of the provider deployment to retrieve.
+    /// This member is required.
+    public var deploymentId: Swift.String?
+
+    public init(
+        deploymentId: Swift.String? = nil
+    ) {
+        self.deploymentId = deploymentId
+    }
+}
+
+public struct GetProviderDeploymentOutput: Swift.Sendable {
+    /// Shows whether Security Hub starts the deployment automatically after the provider completes the provisioning.
+    /// This member is required.
+    public var autoDeploymentMode: SecurityHubClientTypes.AutoDeploymentMode?
+    /// The identifier of the capability that the deployment deploys.
+    /// This member is required.
+    public var capabilityId: Swift.String?
+    /// The version of the capability template that the deployment uses.
+    /// This member is required.
+    public var capabilityVersion: Swift.String?
+    /// The date and time when the deployment was created. For more information about the validation and formatting of timestamp fields in Security Hub, see [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The ARN of the management account role. This parameter is present only if the deployment uses a management account role.
+    public var crossAccountRoleArns: [Swift.String]?
+    /// The Amazon Resource Name (ARN) of the provider deployment.
+    /// This member is required.
+    public var deploymentArn: Swift.String?
+    /// The unique identifier of the provider deployment.
+    /// This member is required.
+    public var deploymentId: Swift.String?
+    /// The values that you specified for the parameters of the capability template.
+    /// This member is required.
+    public var deploymentParameters: [SecurityHubClientTypes.DeploymentParameter]?
+    /// The ClientRequestToken that Security Hub passed to CloudFormation when it last started the deployment. Use this token to find the matching CloudFormation stack operation.
+    public var deploymentRequestToken: Swift.String?
+    /// The ARN of the CloudFormation stack that the deployment creates. This parameter is present only after the deployment starts for the first time.
+    public var deploymentResourceArn: Swift.String?
+    /// The status of the deployment. For the meaning of each status, see [Deployment statuses](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-monitor.html#securityhub-v2-extended-plan-deployment-status) in the Security Hub User Guide.
+    /// This member is required.
+    public var deploymentStatus: SecurityHubClientTypes.DeploymentStatus?
+    /// Describes why the deployment is in a failed status. This parameter is present when DeploymentStatus is CAPABILITY_PROVISIONING_FAILED, DEPLOY_FAILED, or DELETE_FAILED.
+    public var deploymentStatusReason: Swift.String?
+    /// The organizational units (OUs) or the organization root that the deployment targets.
+    /// This member is required.
+    public var deploymentTargets: SecurityHubClientTypes.DeploymentTargets?
+    /// The ARN of the deployment invoker role.
+    /// This member is required.
+    public var invokerRoleArn: Swift.String?
+    /// The identifier of the Extended plan product that the deployment is for.
+    /// This member is required.
+    public var productId: Swift.String?
+    /// The date and time when the most recent deployment started. For more information about the validation and formatting of timestamp fields in Security Hub, see [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    public var startedAt: Foundation.Date?
+    /// The Amazon Web Services Regions that the deployment targets.
+    /// This member is required.
+    public var targetRegions: [Swift.String]?
+    /// The identifier of the provider tenant that the deployment is for.
+    /// This member is required.
+    public var tenantId: Swift.String?
+    /// The date and time when the deployment was last updated. For more information about the validation and formatting of timestamp fields in Security Hub, see [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    /// This member is required.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        autoDeploymentMode: SecurityHubClientTypes.AutoDeploymentMode? = nil,
+        capabilityId: Swift.String? = nil,
+        capabilityVersion: Swift.String? = nil,
+        createdAt: Foundation.Date? = nil,
+        crossAccountRoleArns: [Swift.String]? = nil,
+        deploymentArn: Swift.String? = nil,
+        deploymentId: Swift.String? = nil,
+        deploymentParameters: [SecurityHubClientTypes.DeploymentParameter]? = nil,
+        deploymentRequestToken: Swift.String? = nil,
+        deploymentResourceArn: Swift.String? = nil,
+        deploymentStatus: SecurityHubClientTypes.DeploymentStatus? = nil,
+        deploymentStatusReason: Swift.String? = nil,
+        deploymentTargets: SecurityHubClientTypes.DeploymentTargets? = nil,
+        invokerRoleArn: Swift.String? = nil,
+        productId: Swift.String? = nil,
+        startedAt: Foundation.Date? = nil,
+        targetRegions: [Swift.String]? = nil,
+        tenantId: Swift.String? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.autoDeploymentMode = autoDeploymentMode
+        self.capabilityId = capabilityId
+        self.capabilityVersion = capabilityVersion
+        self.createdAt = createdAt
+        self.crossAccountRoleArns = crossAccountRoleArns
+        self.deploymentArn = deploymentArn
+        self.deploymentId = deploymentId
+        self.deploymentParameters = deploymentParameters
+        self.deploymentRequestToken = deploymentRequestToken
+        self.deploymentResourceArn = deploymentResourceArn
+        self.deploymentStatus = deploymentStatus
+        self.deploymentStatusReason = deploymentStatusReason
+        self.deploymentTargets = deploymentTargets
+        self.invokerRoleArn = invokerRoleArn
+        self.productId = productId
+        self.startedAt = startedAt
+        self.targetRegions = targetRegions
+        self.tenantId = tenantId
+        self.updatedAt = updatedAt
+    }
+}
+
+public struct GetProviderTenantInput: Swift.Sendable {
+    /// The identifier of the provider tenant to retrieve.
+    /// This member is required.
+    public var tenantId: Swift.String?
+
+    public init(
+        tenantId: Swift.String? = nil
+    ) {
+        self.tenantId = tenantId
+    }
+}
+
+public struct GetProviderTenantOutput: Swift.Sendable {
+    /// The date and time when the tenant was created. For more information about the validation and formatting of timestamp fields in Security Hub, see [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The type of key that Security Hub uses to encrypt the tenant data.
+    /// This member is required.
+    public var encryptionKeyType: SecurityHubClientTypes.EncryptionKeyType?
+    /// The ARN of the customer managed key that encrypts your tenant data. The response includes this parameter only if EncryptionKeyType is CUSTOMER_MANAGED_KEY and you call the operation from the delegated administrator account. The response to the provider doesn't include this parameter.
+    public var kmsEncryptionKeyArn: Swift.String?
+    /// The identifier of the Extended plan product that the tenant is for.
+    /// This member is required.
+    public var productId: Swift.String?
+    /// The Amazon Resource Name (ARN) of the provider tenant.
+    /// This member is required.
+    public var tenantArn: Swift.String?
+    /// The tenant data, as a list of key-value pairs. The provider uses this information to provision your tenant.
+    /// This member is required.
+    public var tenantData: [SecurityHubClientTypes.TenantDataItem]?
+    /// The unique identifier of the provider tenant.
+    /// This member is required.
+    public var tenantId: Swift.String?
+    /// The status of the tenant. For the meaning of each status, see [Tenant statuses](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-monitor.html#securityhub-v2-extended-plan-deployment-tenant-status) in the Security Hub User Guide.
+    /// This member is required.
+    public var tenantStatus: SecurityHubClientTypes.TenantStatus?
+    /// Describes why the tenant is in a failed status. This parameter is present when TenantStatus is PROVIDER_PROVISIONING_FAILED.
+    public var tenantStatusReason: Swift.String?
+    /// The date and time when the tenant was last updated. For more information about the validation and formatting of timestamp fields in Security Hub, see [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    /// This member is required.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        createdAt: Foundation.Date? = nil,
+        encryptionKeyType: SecurityHubClientTypes.EncryptionKeyType? = nil,
+        kmsEncryptionKeyArn: Swift.String? = nil,
+        productId: Swift.String? = nil,
+        tenantArn: Swift.String? = nil,
+        tenantData: [SecurityHubClientTypes.TenantDataItem]? = nil,
+        tenantId: Swift.String? = nil,
+        tenantStatus: SecurityHubClientTypes.TenantStatus? = nil,
+        tenantStatusReason: Swift.String? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.createdAt = createdAt
+        self.encryptionKeyType = encryptionKeyType
+        self.kmsEncryptionKeyArn = kmsEncryptionKeyArn
+        self.productId = productId
+        self.tenantArn = tenantArn
+        self.tenantData = tenantData
+        self.tenantId = tenantId
+        self.tenantStatus = tenantStatus
+        self.tenantStatusReason = tenantStatusReason
+        self.updatedAt = updatedAt
+    }
+}
+
 public struct GetRecommendedPolicyV2Input: Swift.Sendable {
     /// The maximum number of recommendation steps to return.
     public var maxResults: Swift.Int?
@@ -32032,6 +32825,186 @@ public struct ListOrganizationAdminAccountsOutput: Swift.Sendable {
     }
 }
 
+public struct ListProviderDeploymentsInput: Swift.Sendable {
+    /// The maximum number of results to return in a single call. Valid range is 1–100. The default value is 25.
+    public var maxResults: Swift.Int?
+    /// The token required for pagination. On your first call, set the value of this parameter to NULL. For subsequent calls, to continue listing data, set the value of this parameter to the value returned in the previous response. If you don't specify this parameter, the operation returns the first page of results.
+    public var nextToken: Swift.String?
+    /// Filters the results to deployments for the specified provider tenant.
+    public var tenantId: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        tenantId: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.tenantId = tenantId
+    }
+}
+
+extension SecurityHubClientTypes {
+
+    /// A summary of a provider deployment, as returned by ListProviderDeployments.
+    public struct ProviderDeploymentSummary: Swift.Sendable {
+        /// Shows whether Security Hub starts the deployment automatically after the provider completes the provisioning.
+        /// This member is required.
+        public var autoDeploymentMode: SecurityHubClientTypes.AutoDeploymentMode?
+        /// The identifier of the capability that the deployment deploys.
+        /// This member is required.
+        public var capabilityId: Swift.String?
+        /// The version of the capability template that the deployment uses.
+        /// This member is required.
+        public var capabilityVersion: Swift.String?
+        /// The date and time when the deployment was created. For more information about the validation and formatting of timestamp fields in Security Hub, see [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The Amazon Resource Name (ARN) of the provider deployment.
+        /// This member is required.
+        public var deploymentArn: Swift.String?
+        /// The unique identifier of the provider deployment.
+        /// This member is required.
+        public var deploymentId: Swift.String?
+        /// The status of the deployment. For the meaning of each status, see [Deployment statuses](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-monitor.html#securityhub-v2-extended-plan-deployment-status) in the Security Hub User Guide.
+        /// This member is required.
+        public var deploymentStatus: SecurityHubClientTypes.DeploymentStatus?
+        /// The identifier of the Extended plan product that the deployment is for.
+        /// This member is required.
+        public var productId: Swift.String?
+        /// The date and time when the most recent deployment started. For more information about the validation and formatting of timestamp fields in Security Hub, see [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+        public var startedAt: Foundation.Date?
+        /// The identifier of the provider tenant that the deployment is for.
+        /// This member is required.
+        public var tenantId: Swift.String?
+        /// The date and time when the deployment was last updated. For more information about the validation and formatting of timestamp fields in Security Hub, see [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+        /// This member is required.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            autoDeploymentMode: SecurityHubClientTypes.AutoDeploymentMode? = nil,
+            capabilityId: Swift.String? = nil,
+            capabilityVersion: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            deploymentArn: Swift.String? = nil,
+            deploymentId: Swift.String? = nil,
+            deploymentStatus: SecurityHubClientTypes.DeploymentStatus? = nil,
+            productId: Swift.String? = nil,
+            startedAt: Foundation.Date? = nil,
+            tenantId: Swift.String? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.autoDeploymentMode = autoDeploymentMode
+            self.capabilityId = capabilityId
+            self.capabilityVersion = capabilityVersion
+            self.createdAt = createdAt
+            self.deploymentArn = deploymentArn
+            self.deploymentId = deploymentId
+            self.deploymentStatus = deploymentStatus
+            self.productId = productId
+            self.startedAt = startedAt
+            self.tenantId = tenantId
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+public struct ListProviderDeploymentsOutput: Swift.Sendable {
+    /// The pagination token to use to request the next page of results. Otherwise, this parameter is null.
+    public var nextToken: Swift.String?
+    /// The provider deployments in your account, as ProviderDeploymentSummary objects.
+    /// This member is required.
+    public var providerDeployments: [SecurityHubClientTypes.ProviderDeploymentSummary]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        providerDeployments: [SecurityHubClientTypes.ProviderDeploymentSummary]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.providerDeployments = providerDeployments
+    }
+}
+
+public struct ListProviderTenantsInput: Swift.Sendable {
+    /// The maximum number of results to return in a single call. Valid range is 1–100. The default value is 25.
+    public var maxResults: Swift.Int?
+    /// The token required for pagination. On your first call, set the value of this parameter to NULL. For subsequent calls, to continue listing data, set the value of this parameter to the value returned in the previous response. If you don't specify this parameter, the operation returns the first page of results.
+    public var nextToken: Swift.String?
+    /// Filters the results to tenants for the specified product.
+    public var productId: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        productId: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.productId = productId
+    }
+}
+
+extension SecurityHubClientTypes {
+
+    /// A summary of a provider tenant, as returned by ListProviderTenants. The summary doesn't include the tenant data or the encryption settings.
+    public struct ProviderTenantSummary: Swift.Sendable {
+        /// The date and time when the tenant was created. For more information about the validation and formatting of timestamp fields in Security Hub, see [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The identifier of the Extended plan product that the tenant is for.
+        /// This member is required.
+        public var productId: Swift.String?
+        /// The Amazon Resource Name (ARN) of the provider tenant.
+        /// This member is required.
+        public var tenantArn: Swift.String?
+        /// The unique identifier of the provider tenant.
+        /// This member is required.
+        public var tenantId: Swift.String?
+        /// The status of the tenant. For the meaning of each status, see [Tenant statuses](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-monitor.html#securityhub-v2-extended-plan-deployment-tenant-status) in the Security Hub User Guide.
+        /// This member is required.
+        public var tenantStatus: SecurityHubClientTypes.TenantStatus?
+        /// Describes why the tenant is in a failed status. This parameter is present when TenantStatus is PROVIDER_PROVISIONING_FAILED.
+        public var tenantStatusReason: Swift.String?
+        /// The date and time when the tenant was last updated. For more information about the validation and formatting of timestamp fields in Security Hub, see [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+        /// This member is required.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            createdAt: Foundation.Date? = nil,
+            productId: Swift.String? = nil,
+            tenantArn: Swift.String? = nil,
+            tenantId: Swift.String? = nil,
+            tenantStatus: SecurityHubClientTypes.TenantStatus? = nil,
+            tenantStatusReason: Swift.String? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.createdAt = createdAt
+            self.productId = productId
+            self.tenantArn = tenantArn
+            self.tenantId = tenantId
+            self.tenantStatus = tenantStatus
+            self.tenantStatusReason = tenantStatusReason
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+public struct ListProviderTenantsOutput: Swift.Sendable {
+    /// The pagination token to use to request the next page of results. Otherwise, this parameter is null.
+    public var nextToken: Swift.String?
+    /// The provider tenants in your account, as ProviderTenantSummary objects.
+    /// This member is required.
+    public var providerTenants: [SecurityHubClientTypes.ProviderTenantSummary]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        providerTenants: [SecurityHubClientTypes.ProviderTenantSummary]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.providerTenants = providerTenants
+    }
+}
+
 public struct ListSecurityControlDefinitionsInput: Swift.Sendable {
     /// An optional parameter that limits the total results of the API response to the specified number. If this parameter isn't provided in the request, the results include the first 25 security controls that apply to the specified standard. The results also include a NextToken parameter that you can use in a subsequent API call to get the next 25 controls. This repeats until all controls for the standard are returned.
     public var maxResults: Swift.Int?
@@ -32183,6 +33156,27 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
 extension SecurityHubClientTypes {
 
+    /// A key-value pair for a provider parameter that the provider sends with PutProviderParameters.
+    public struct ProviderParameter: Swift.Sendable {
+        /// The name of the provider parameter. The capability template declares the parameter names.
+        /// This member is required.
+        public var key: Swift.String?
+        /// The value of the provider parameter.
+        /// This member is required.
+        public var value: Swift.String?
+
+        public init(
+            key: Swift.String? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.key = key
+            self.value = value
+        }
+    }
+}
+
+extension SecurityHubClientTypes {
+
     /// The parameters used to modify an existing ServiceNow integration.
     public struct ServiceNowUpdateConfiguration: Swift.Sendable {
         /// The Amazon Resource Name (ARN) of the Amazon Web Services Secrets Manager secret that contains the ServiceNow credentials.
@@ -32209,6 +33203,100 @@ extension SecurityHubClientTypes {
         /// The parameters required to update the configuration for a Google Cloud Platform (GCP) CSPM integration.
         case gcp(SecurityHubClientTypes.GcpUpdateConfiguration)
         case sdkUnknown(Swift.String)
+    }
+}
+
+extension SecurityHubClientTypes {
+
+    /// The provisioning status that a provider sends. Valid values are as follows:
+    ///
+    /// * ACKNOWLEDGED – The provider received the provisioning request.
+    ///
+    /// * IN_PROGRESS – The provider provisions the tenant or the capability. The provider can send this status more than one time to update the provider parameters.
+    ///
+    /// * COMPLETED – The provider completed the provisioning.
+    ///
+    /// * FAILED – The provisioning failed. FailedReason describes the cause.
+    public enum ProvisioningStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case acknowledged
+        case completed
+        case failed
+        case inProgress
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ProvisioningStatus] {
+            return [
+                .acknowledged,
+                .completed,
+                .failed,
+                .inProgress
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .acknowledged: return "ACKNOWLEDGED"
+            case .completed: return "COMPLETED"
+            case .failed: return "FAILED"
+            case .inProgress: return "IN_PROGRESS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct PutProviderParametersInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to make sure that the operation completes no more than one time. If this token matches a previous request, Security Hub returns the result of the first request and doesn't perform the operation again.
+    public var clientToken: Swift.String?
+    /// The Amazon Web Services account ID of the customer that the provisioning request is for. The value must match the account in the provisioning request.
+    /// This member is required.
+    public var customerAccountId: Swift.String?
+    /// The reason that the provisioning failed. Specify this parameter only if ProvisioningStatus is FAILED. Your customer can see this value. The value can be up to 1,024 characters. It can't contain control characters, for example, tabs or line breaks.
+    public var failedReason: Swift.String?
+    /// The identifier of the provisioning request that Security Hub sent to the provider. Use the value from the provisioning request.
+    /// This member is required.
+    public var messageId: Swift.String?
+    /// The values of the provider parameters that the capability template declares, as key-value pairs. You can specify up to 100 parameters. Security Hub doesn't store a key that the template doesn't declare. If you specify such a key, the response includes Error, which names the key.
+    public var providerParameters: [SecurityHubClientTypes.ProviderParameter]?
+    /// The status of the provisioning. Send ACKNOWLEDGED first, then IN_PROGRESS zero or more times, and then COMPLETED or FAILED. COMPLETED and FAILED are final, and you can't change one to the other. If you send any other status that doesn't follow the current status, Security Hub ignores the request and returns a successful response.
+    /// This member is required.
+    public var provisioningStatus: SecurityHubClientTypes.ProvisioningStatus?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        customerAccountId: Swift.String? = nil,
+        failedReason: Swift.String? = nil,
+        messageId: Swift.String? = nil,
+        providerParameters: [SecurityHubClientTypes.ProviderParameter]? = nil,
+        provisioningStatus: SecurityHubClientTypes.ProvisioningStatus? = nil
+    ) {
+        self.clientToken = clientToken
+        self.customerAccountId = customerAccountId
+        self.failedReason = failedReason
+        self.messageId = messageId
+        self.providerParameters = providerParameters
+        self.provisioningStatus = provisioningStatus
+    }
+}
+
+public struct PutProviderParametersOutput: Swift.Sendable {
+    /// A message that names the keys in ProviderParameters that the capability template doesn't declare. Security Hub doesn't store these keys, and stores the other provider parameters. The response includes this parameter only if the request contains a key that the template doesn't declare. If Security Hub ignores the request, or if the request repeats the ClientToken of a previous request, the response doesn't include this parameter.
+    public var error: Swift.String?
+    /// The identifier of the provisioning request.
+    /// This member is required.
+    public var messageId: Swift.String?
+
+    public init(
+        error: Swift.String? = nil,
+        messageId: Swift.String? = nil
+    ) {
+        self.error = error
+        self.messageId = messageId
     }
 }
 
@@ -32361,6 +33449,119 @@ public struct StartExportJobV2Output: Swift.Sendable {
         exportJobId: Swift.String? = nil
     ) {
         self.exportJobId = exportJobId
+    }
+}
+
+public struct StartProviderDeploymentInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to make sure that the operation completes no more than one time. If this token matches a previous request, Security Hub returns the result of the first request and doesn't perform the operation again.
+    public var clientToken: Swift.String?
+    /// The identifier of the provider deployment to start.
+    /// This member is required.
+    public var deploymentId: Swift.String?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        deploymentId: Swift.String? = nil
+    ) {
+        self.clientToken = clientToken
+        self.deploymentId = deploymentId
+    }
+}
+
+public struct StartProviderDeploymentOutput: Swift.Sendable {
+    /// Shows whether Security Hub starts the deployment automatically after the provider completes the provisioning.
+    /// This member is required.
+    public var autoDeploymentMode: SecurityHubClientTypes.AutoDeploymentMode?
+    /// The identifier of the capability that the deployment deploys.
+    /// This member is required.
+    public var capabilityId: Swift.String?
+    /// The version of the capability template that the deployment uses.
+    /// This member is required.
+    public var capabilityVersion: Swift.String?
+    /// The date and time when the deployment was created. For more information about the validation and formatting of timestamp fields in Security Hub, see [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The ARN of the management account role. This parameter is present only if the deployment uses a management account role.
+    public var crossAccountRoleArns: [Swift.String]?
+    /// The Amazon Resource Name (ARN) of the provider deployment.
+    /// This member is required.
+    public var deploymentArn: Swift.String?
+    /// The unique identifier of the provider deployment.
+    /// This member is required.
+    public var deploymentId: Swift.String?
+    /// The values that you specified for the parameters of the capability template.
+    /// This member is required.
+    public var deploymentParameters: [SecurityHubClientTypes.DeploymentParameter]?
+    /// The ClientRequestToken that Security Hub passed to CloudFormation when it last started the deployment. Use this token to find the matching CloudFormation stack operation.
+    public var deploymentRequestToken: Swift.String?
+    /// The ARN of the CloudFormation stack that the deployment creates. This parameter is present only after the deployment starts for the first time.
+    public var deploymentResourceArn: Swift.String?
+    /// The status of the deployment. For the meaning of each status, see [Deployment statuses](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-monitor.html#securityhub-v2-extended-plan-deployment-status) in the Security Hub User Guide.
+    /// This member is required.
+    public var deploymentStatus: SecurityHubClientTypes.DeploymentStatus?
+    /// Describes why the deployment is in a failed status. This parameter is present when DeploymentStatus is CAPABILITY_PROVISIONING_FAILED, DEPLOY_FAILED, or DELETE_FAILED.
+    public var deploymentStatusReason: Swift.String?
+    /// The organizational units (OUs) or the organization root that the deployment targets.
+    /// This member is required.
+    public var deploymentTargets: SecurityHubClientTypes.DeploymentTargets?
+    /// The ARN of the deployment invoker role.
+    /// This member is required.
+    public var invokerRoleArn: Swift.String?
+    /// The identifier of the Extended plan product that the deployment is for.
+    /// This member is required.
+    public var productId: Swift.String?
+    /// The date and time when the most recent deployment started. For more information about the validation and formatting of timestamp fields in Security Hub, see [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    public var startedAt: Foundation.Date?
+    /// The Amazon Web Services Regions that the deployment targets.
+    /// This member is required.
+    public var targetRegions: [Swift.String]?
+    /// The identifier of the provider tenant that the deployment is for.
+    /// This member is required.
+    public var tenantId: Swift.String?
+    /// The date and time when the deployment was last updated. For more information about the validation and formatting of timestamp fields in Security Hub, see [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    /// This member is required.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        autoDeploymentMode: SecurityHubClientTypes.AutoDeploymentMode? = nil,
+        capabilityId: Swift.String? = nil,
+        capabilityVersion: Swift.String? = nil,
+        createdAt: Foundation.Date? = nil,
+        crossAccountRoleArns: [Swift.String]? = nil,
+        deploymentArn: Swift.String? = nil,
+        deploymentId: Swift.String? = nil,
+        deploymentParameters: [SecurityHubClientTypes.DeploymentParameter]? = nil,
+        deploymentRequestToken: Swift.String? = nil,
+        deploymentResourceArn: Swift.String? = nil,
+        deploymentStatus: SecurityHubClientTypes.DeploymentStatus? = nil,
+        deploymentStatusReason: Swift.String? = nil,
+        deploymentTargets: SecurityHubClientTypes.DeploymentTargets? = nil,
+        invokerRoleArn: Swift.String? = nil,
+        productId: Swift.String? = nil,
+        startedAt: Foundation.Date? = nil,
+        targetRegions: [Swift.String]? = nil,
+        tenantId: Swift.String? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.autoDeploymentMode = autoDeploymentMode
+        self.capabilityId = capabilityId
+        self.capabilityVersion = capabilityVersion
+        self.createdAt = createdAt
+        self.crossAccountRoleArns = crossAccountRoleArns
+        self.deploymentArn = deploymentArn
+        self.deploymentId = deploymentId
+        self.deploymentParameters = deploymentParameters
+        self.deploymentRequestToken = deploymentRequestToken
+        self.deploymentResourceArn = deploymentResourceArn
+        self.deploymentStatus = deploymentStatus
+        self.deploymentStatusReason = deploymentStatusReason
+        self.deploymentTargets = deploymentTargets
+        self.invokerRoleArn = invokerRoleArn
+        self.productId = productId
+        self.startedAt = startedAt
+        self.targetRegions = targetRegions
+        self.tenantId = tenantId
+        self.updatedAt = updatedAt
     }
 }
 
@@ -32744,6 +33945,233 @@ public struct UpdateOrganizationConfigurationInput: Swift.Sendable {
 public struct UpdateOrganizationConfigurationOutput: Swift.Sendable {
 
     public init() { }
+}
+
+public struct UpdateProviderDeploymentInput: Swift.Sendable {
+    /// Specifies whether Security Hub starts the deployment automatically after the provider completes the provisioning. If you don't specify this parameter, the current mode doesn't change.
+    public var autoDeploymentMode: SecurityHubClientTypes.AutoDeploymentMode?
+    /// A unique, case-sensitive identifier that you provide to make sure that the operation completes no more than one time. If this token matches a previous request, Security Hub returns the result of the first request and doesn't perform the operation again.
+    public var clientToken: Swift.String?
+    /// The ARN of a role in the management account of your organization. Security Hub assumes this role by chaining from the deployment invoker role. If you don't specify this parameter, the current role doesn't change. If you specify it and the capability deploys from the management account, the list must contain one ARN in the management account of your organization. If the capability doesn't deploy from the management account, don't specify an ARN. For the account that each capability deploys from, see [Supported products](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment.html#securityhub-v2-extended-plan-deployment-supported-products) in the Security Hub User Guide.
+    public var crossAccountRoleArns: [Swift.String]?
+    /// The identifier of the provider deployment to update.
+    /// This member is required.
+    public var deploymentId: Swift.String?
+    /// Values for the parameters of the capability template, as key-value pairs. You can specify up to 100 parameters. Security Hub validates the parameters against the capability template version of the deployment. This list replaces all current deployment parameters. Include each parameter that you want to keep. If you don't specify this parameter, the current deployment parameters don't change. For the parameters of each capability, see [Tenant data and deployment parameters](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-setup.html#securityhub-v2-extended-plan-deployment-prereqs-provider-keys) in the Security Hub User Guide.
+    public var deploymentParameters: [SecurityHubClientTypes.DeploymentParameter]?
+    /// The organizational units (OUs) or the organization root to deploy to. This value replaces the current targets. If you don't specify this parameter, the current targets don't change.
+    public var deploymentTargets: SecurityHubClientTypes.DeploymentTargets?
+    /// The ARN of the deployment invoker role. The principal that calls this operation must have iam:PassRole permission on this role. If you don't specify this parameter, the current role doesn't change. For more information, see [Prerequisites for auto deployment of Extended plan products](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-prereqs.html) in the Security Hub User Guide.
+    public var invokerRoleArn: Swift.String?
+    /// The Amazon Web Services Regions to deploy to. If the capability supports multiple Regions, specify 1–50 unique Regions. Otherwise, specify only the Region of the endpoint that you call. This list replaces the current Regions. If you don't specify this parameter, the current Regions don't change.
+    public var targetRegions: [Swift.String]?
+
+    public init(
+        autoDeploymentMode: SecurityHubClientTypes.AutoDeploymentMode? = nil,
+        clientToken: Swift.String? = nil,
+        crossAccountRoleArns: [Swift.String]? = nil,
+        deploymentId: Swift.String? = nil,
+        deploymentParameters: [SecurityHubClientTypes.DeploymentParameter]? = nil,
+        deploymentTargets: SecurityHubClientTypes.DeploymentTargets? = nil,
+        invokerRoleArn: Swift.String? = nil,
+        targetRegions: [Swift.String]? = nil
+    ) {
+        self.autoDeploymentMode = autoDeploymentMode
+        self.clientToken = clientToken
+        self.crossAccountRoleArns = crossAccountRoleArns
+        self.deploymentId = deploymentId
+        self.deploymentParameters = deploymentParameters
+        self.deploymentTargets = deploymentTargets
+        self.invokerRoleArn = invokerRoleArn
+        self.targetRegions = targetRegions
+    }
+}
+
+public struct UpdateProviderDeploymentOutput: Swift.Sendable {
+    /// Shows whether Security Hub starts the deployment automatically after the provider completes the provisioning.
+    /// This member is required.
+    public var autoDeploymentMode: SecurityHubClientTypes.AutoDeploymentMode?
+    /// The identifier of the capability that the deployment deploys.
+    /// This member is required.
+    public var capabilityId: Swift.String?
+    /// The version of the capability template that the deployment uses.
+    /// This member is required.
+    public var capabilityVersion: Swift.String?
+    /// The date and time when the deployment was created. For more information about the validation and formatting of timestamp fields in Security Hub, see [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The ARN of the management account role. This parameter is present only if the deployment uses a management account role.
+    public var crossAccountRoleArns: [Swift.String]?
+    /// The Amazon Resource Name (ARN) of the provider deployment.
+    /// This member is required.
+    public var deploymentArn: Swift.String?
+    /// The unique identifier of the provider deployment.
+    /// This member is required.
+    public var deploymentId: Swift.String?
+    /// The values that you specified for the parameters of the capability template.
+    /// This member is required.
+    public var deploymentParameters: [SecurityHubClientTypes.DeploymentParameter]?
+    /// The ClientRequestToken that Security Hub passed to CloudFormation when it last started the deployment. Use this token to find the matching CloudFormation stack operation.
+    public var deploymentRequestToken: Swift.String?
+    /// The ARN of the CloudFormation stack that the deployment creates. This parameter is present only after the deployment starts for the first time.
+    public var deploymentResourceArn: Swift.String?
+    /// The status of the deployment. For the meaning of each status, see [Deployment statuses](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-monitor.html#securityhub-v2-extended-plan-deployment-status) in the Security Hub User Guide.
+    /// This member is required.
+    public var deploymentStatus: SecurityHubClientTypes.DeploymentStatus?
+    /// Describes why the deployment is in a failed status. This parameter is present when DeploymentStatus is CAPABILITY_PROVISIONING_FAILED, DEPLOY_FAILED, or DELETE_FAILED.
+    public var deploymentStatusReason: Swift.String?
+    /// The organizational units (OUs) or the organization root that the deployment targets.
+    /// This member is required.
+    public var deploymentTargets: SecurityHubClientTypes.DeploymentTargets?
+    /// The ARN of the deployment invoker role.
+    /// This member is required.
+    public var invokerRoleArn: Swift.String?
+    /// The identifier of the Extended plan product that the deployment is for.
+    /// This member is required.
+    public var productId: Swift.String?
+    /// The date and time when the most recent deployment started. For more information about the validation and formatting of timestamp fields in Security Hub, see [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    public var startedAt: Foundation.Date?
+    /// The Amazon Web Services Regions that the deployment targets.
+    /// This member is required.
+    public var targetRegions: [Swift.String]?
+    /// The identifier of the provider tenant that the deployment is for.
+    /// This member is required.
+    public var tenantId: Swift.String?
+    /// The date and time when the deployment was last updated. For more information about the validation and formatting of timestamp fields in Security Hub, see [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    /// This member is required.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        autoDeploymentMode: SecurityHubClientTypes.AutoDeploymentMode? = nil,
+        capabilityId: Swift.String? = nil,
+        capabilityVersion: Swift.String? = nil,
+        createdAt: Foundation.Date? = nil,
+        crossAccountRoleArns: [Swift.String]? = nil,
+        deploymentArn: Swift.String? = nil,
+        deploymentId: Swift.String? = nil,
+        deploymentParameters: [SecurityHubClientTypes.DeploymentParameter]? = nil,
+        deploymentRequestToken: Swift.String? = nil,
+        deploymentResourceArn: Swift.String? = nil,
+        deploymentStatus: SecurityHubClientTypes.DeploymentStatus? = nil,
+        deploymentStatusReason: Swift.String? = nil,
+        deploymentTargets: SecurityHubClientTypes.DeploymentTargets? = nil,
+        invokerRoleArn: Swift.String? = nil,
+        productId: Swift.String? = nil,
+        startedAt: Foundation.Date? = nil,
+        targetRegions: [Swift.String]? = nil,
+        tenantId: Swift.String? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.autoDeploymentMode = autoDeploymentMode
+        self.capabilityId = capabilityId
+        self.capabilityVersion = capabilityVersion
+        self.createdAt = createdAt
+        self.crossAccountRoleArns = crossAccountRoleArns
+        self.deploymentArn = deploymentArn
+        self.deploymentId = deploymentId
+        self.deploymentParameters = deploymentParameters
+        self.deploymentRequestToken = deploymentRequestToken
+        self.deploymentResourceArn = deploymentResourceArn
+        self.deploymentStatus = deploymentStatus
+        self.deploymentStatusReason = deploymentStatusReason
+        self.deploymentTargets = deploymentTargets
+        self.invokerRoleArn = invokerRoleArn
+        self.productId = productId
+        self.startedAt = startedAt
+        self.targetRegions = targetRegions
+        self.tenantId = tenantId
+        self.updatedAt = updatedAt
+    }
+}
+
+public struct UpdateProviderTenantInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to make sure that the operation completes no more than one time. If this token matches a previous request, Security Hub returns the result of the first request and doesn't perform the operation again.
+    public var clientToken: Swift.String?
+    /// The type of key that Security Hub uses to encrypt the tenant data. To change to an Amazon Web Services owned key, specify AWS_OWNED_KEY and don't specify KmsEncryptionKeyId. To change to a customer managed key, specify CUSTOMER_MANAGED_KEY and KmsEncryptionKeyId. If you specify neither this parameter nor KmsEncryptionKeyId, the encryption settings don't change.
+    public var encryptionKeyType: SecurityHubClientTypes.EncryptionKeyType?
+    /// The customer managed key in Key Management Service (KMS) that Security Hub uses to encrypt the tenant data. Specify one of the following:
+    ///
+    /// * The key ID, for example 1234abcd-12ab-34cd-56ef-1234567890ab
+    ///
+    /// * The key ARN, for example arn:aws:kms:aa-example-1:111122223333:key/1234abcd-12ab-34cd-56ef-1234567890ab
+    ///
+    /// * The alias name, for example alias/ExampleAlias
+    ///
+    /// * The alias ARN, for example arn:aws:kms:aa-example-1:111122223333:alias/ExampleAlias
+    ///
+    ///
+    /// The key must be in the same Amazon Web Services Region where you call the operation. It must be an enabled symmetric encryption key (SYMMETRIC_DEFAULT) with the key usage ENCRYPT_DECRYPT. To change from an Amazon Web Services owned key to a customer managed key, you must also set EncryptionKeyType to CUSTOMER_MANAGED_KEY. If you specify neither this parameter nor EncryptionKeyType, the encryption settings don't change.
+    public var kmsEncryptionKeyId: Swift.String?
+    /// The identifier of the provider tenant to update.
+    /// This member is required.
+    public var tenantId: Swift.String?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        encryptionKeyType: SecurityHubClientTypes.EncryptionKeyType? = nil,
+        kmsEncryptionKeyId: Swift.String? = nil,
+        tenantId: Swift.String? = nil
+    ) {
+        self.clientToken = clientToken
+        self.encryptionKeyType = encryptionKeyType
+        self.kmsEncryptionKeyId = kmsEncryptionKeyId
+        self.tenantId = tenantId
+    }
+}
+
+public struct UpdateProviderTenantOutput: Swift.Sendable {
+    /// The date and time when the tenant was created. For more information about the validation and formatting of timestamp fields in Security Hub, see [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The type of key that Security Hub uses to encrypt the tenant data.
+    /// This member is required.
+    public var encryptionKeyType: SecurityHubClientTypes.EncryptionKeyType?
+    /// The ARN of the customer managed key that encrypts your tenant data. The response includes this parameter only if EncryptionKeyType is CUSTOMER_MANAGED_KEY.
+    public var kmsEncryptionKeyArn: Swift.String?
+    /// The identifier of the Extended plan product that the tenant is for.
+    /// This member is required.
+    public var productId: Swift.String?
+    /// The Amazon Resource Name (ARN) of the provider tenant.
+    /// This member is required.
+    public var tenantArn: Swift.String?
+    /// The tenant data, as a list of key-value pairs. The provider uses this information to provision your tenant.
+    /// This member is required.
+    public var tenantData: [SecurityHubClientTypes.TenantDataItem]?
+    /// The unique identifier of the provider tenant.
+    /// This member is required.
+    public var tenantId: Swift.String?
+    /// The status of the tenant. For the meaning of each status, see [Tenant statuses](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-monitor.html#securityhub-v2-extended-plan-deployment-tenant-status) in the Security Hub User Guide.
+    /// This member is required.
+    public var tenantStatus: SecurityHubClientTypes.TenantStatus?
+    /// Describes why the tenant is in a failed status. This parameter is present when TenantStatus is PROVIDER_PROVISIONING_FAILED.
+    public var tenantStatusReason: Swift.String?
+    /// The date and time when the tenant was last updated. For more information about the validation and formatting of timestamp fields in Security Hub, see [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    /// This member is required.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        createdAt: Foundation.Date? = nil,
+        encryptionKeyType: SecurityHubClientTypes.EncryptionKeyType? = nil,
+        kmsEncryptionKeyArn: Swift.String? = nil,
+        productId: Swift.String? = nil,
+        tenantArn: Swift.String? = nil,
+        tenantData: [SecurityHubClientTypes.TenantDataItem]? = nil,
+        tenantId: Swift.String? = nil,
+        tenantStatus: SecurityHubClientTypes.TenantStatus? = nil,
+        tenantStatusReason: Swift.String? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.createdAt = createdAt
+        self.encryptionKeyType = encryptionKeyType
+        self.kmsEncryptionKeyArn = kmsEncryptionKeyArn
+        self.productId = productId
+        self.tenantArn = tenantArn
+        self.tenantData = tenantData
+        self.tenantId = tenantId
+        self.tenantStatus = tenantStatus
+        self.tenantStatusReason = tenantStatusReason
+        self.updatedAt = updatedAt
+    }
 }
 
 public struct UpdateSecurityControlInput: Swift.Sendable {

@@ -228,6 +228,15 @@ public struct ActivateSubscriptionOutput: Swift.Sendable {
 
 extension ConnectHealthClientTypes {
 
+    /// An empty structure. Set allSections to this structure to keep every standard section of the base template without listing the sections by name.
+    public struct AllBaseSections: Swift.Sendable {
+
+        public init() { }
+    }
+}
+
+extension ConnectHealthClientTypes {
+
     public enum PostStreamArtifactGenerationStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case completed
         case failed
@@ -284,6 +293,98 @@ extension ConnectHealthClientTypes {
             self.outputLocation = outputLocation
             self.status = status
         }
+    }
+}
+
+extension ConnectHealthClientTypes {
+
+    public enum BaseSectionName: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case assessment
+        case behavior
+        case chiefComplaint
+        case data
+        case diagnosticTesting
+        case goal
+        case historyOfPresentIllness
+        case intervention
+        case objective
+        case pastFamilyHistory
+        case pastMedicalHistory
+        case pastSocialHistory
+        case physicalExamination
+        case plan
+        case progress
+        case response
+        case reviewOfSystems
+        case situation
+        case subjective
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [BaseSectionName] {
+            return [
+                .assessment,
+                .behavior,
+                .chiefComplaint,
+                .data,
+                .diagnosticTesting,
+                .goal,
+                .historyOfPresentIllness,
+                .intervention,
+                .objective,
+                .pastFamilyHistory,
+                .pastMedicalHistory,
+                .pastSocialHistory,
+                .physicalExamination,
+                .plan,
+                .progress,
+                .response,
+                .reviewOfSystems,
+                .situation,
+                .subjective
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .assessment: return "ASSESSMENT"
+            case .behavior: return "BEHAVIOR"
+            case .chiefComplaint: return "CHIEF_COMPLAINT"
+            case .data: return "DATA"
+            case .diagnosticTesting: return "DIAGNOSTIC_TESTING"
+            case .goal: return "GOAL"
+            case .historyOfPresentIllness: return "HISTORY_OF_PRESENT_ILLNESS"
+            case .intervention: return "INTERVENTION"
+            case .objective: return "OBJECTIVE"
+            case .pastFamilyHistory: return "PAST_FAMILY_HISTORY"
+            case .pastMedicalHistory: return "PAST_MEDICAL_HISTORY"
+            case .pastSocialHistory: return "PAST_SOCIAL_HISTORY"
+            case .physicalExamination: return "PHYSICAL_EXAMINATION"
+            case .plan: return "PLAN"
+            case .progress: return "PROGRESS"
+            case .response: return "RESPONSE"
+            case .reviewOfSystems: return "REVIEW_OF_SYSTEMS"
+            case .situation: return "SITUATION"
+            case .subjective: return "SUBJECTIVE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ConnectHealthClientTypes {
+
+    /// The standard sections of the base template to keep in the note. Specify exactly one of allSections or sectionNames. Neither member has a default. If you omit baseSectionsToInclude, the note contains only the sections that templateInstructions define.
+    public enum BaseSectionSelection: Swift.Sendable {
+        /// Specifies that the note keeps every standard section of the base template.
+        case allsections(ConnectHealthClientTypes.AllBaseSections)
+        /// The standard sections of the base template to keep in the note. The note leaves out the standard sections that you don't list. Specify 1 to 50 names, with no duplicates. Names are case sensitive. Each name must be a standard section of HISTORY_AND_PHYSICAL: CHIEF_COMPLAINT, HISTORY_OF_PRESENT_ILLNESS, REVIEW_OF_SYSTEMS, PAST_MEDICAL_HISTORY, PAST_FAMILY_HISTORY, PAST_SOCIAL_HISTORY, PHYSICAL_EXAMINATION, DIAGNOSTIC_TESTING, ASSESSMENT, or PLAN.
+        case sectionnames([ConnectHealthClientTypes.BaseSectionName])
+        case sdkUnknown(Swift.String)
     }
 }
 
@@ -459,17 +560,20 @@ extension ConnectHealthClientTypes {
 
     /// Configuration for using a custom note template with specific instructions
     public struct CustomTemplate: Swift.Sendable {
-        /// Custom instructions for each section of the template
-        /// This member is required.
+        /// Additive template customization is in preview release for Amazon Connect Health and is subject to change. To request access to this feature, contact your AWS account team. The standard sections of the base template (templateType) to keep in the note. The service generates the sections that you keep as it does for the base template, so you only need to provide instructions for the sections that you add or rewrite. You can use this only when templateType is HISTORY_AND_PHYSICAL.
+        public var baseSectionsToInclude: ConnectHealthClientTypes.BaseSectionSelection?
+        /// Custom instructions for each section of the template. If you provide instructions, specify 1 to 20. If you omit them, you must set baseSectionsToInclude, and the note contains only the standard sections that you keep. Without baseSectionsToInclude, the note contains exactly the sections that these instructions define. With baseSectionsToInclude, an instruction whose sectionHeader is the name of a standard section that you keep rewrites that section. An instruction with any other header adds a section to the note. The service rejects a header that names a standard section that you don't keep. It also rejects a header that matches a standard section name except for case or underscores, for example plan or HistoryOfPresentIllness. Section headers must be unique.
         public var templateInstructions: [ConnectHealthClientTypes.TemplateSectionInstruction]?
         /// The base template type to customize
         /// This member is required.
         public var templateType: ConnectHealthClientTypes.CustomTemplateBase?
 
         public init(
-            templateInstructions: [ConnectHealthClientTypes.TemplateSectionInstruction]? = nil,
+            baseSectionsToInclude: ConnectHealthClientTypes.BaseSectionSelection? = nil,
+            templateInstructions: [ConnectHealthClientTypes.TemplateSectionInstruction]? = [],
             templateType: ConnectHealthClientTypes.CustomTemplateBase? = nil
         ) {
+            self.baseSectionsToInclude = baseSectionsToInclude
             self.templateInstructions = templateInstructions
             self.templateType = templateType
         }

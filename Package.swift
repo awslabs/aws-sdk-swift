@@ -15,7 +15,7 @@ import PackageDescription
 
 // MARK: - Dynamic Content
 
-let clientRuntimeVersion: Version = "0.277.0"
+let clientRuntimeVersion: Version = "0.278.0"
 let crtVersion: Version = "0.64.3"
 
 let excludeRuntimeUnitTests = false
