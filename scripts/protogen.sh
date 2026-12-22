@@ -38,6 +38,8 @@ rm -f codegen/protocol-test-codegen/build/smithyprojections/protocol-test-codege
 rm -f codegen/protocol-test-codegen/build/smithyprojections/protocol-test-codegen/RPCV2CBORTestQueryCompatSDK/swift-codegen/RPCV2CBORTestQueryCompatSDK/Package.swift
 rm -f codegen/protocol-test-codegen/build/smithyprojections/protocol-test-codegen/AWSJson10TestQueryCompatSDK/swift-codegen/AWSJson10TestQueryCompatSDK/Package.swift
 rm -f codegen/protocol-test-codegen/build/smithyprojections/protocol-test-codegen/RPCV2CBORCorpusTestSDK/swift-codegen/RPCV2CBORCorpusTestSDK/Package.swift
+rm -f codegen/protocol-test-codegen/build/smithyprojections/protocol-test-codegen/RPCV2JSONTestSDK/swift-codegen/RPCV2JSONTestSDK/Package.swift
+rm -f codegen/protocol-test-codegen/build/smithyprojections/protocol-test-codegen/RPCV2JSONCorpusTestSDK/swift-codegen/RPCV2JSONCorpusTestSDK/Package.swift
 
 # Now do the same for local protocol tests
 rm -f codegen/protocol-test-codegen-local/build/smithyprojections/protocol-test-codegen-local/RestJsonExtras/swift-codegen/RestJsonExtras/Package.swift

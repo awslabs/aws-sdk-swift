@@ -56,11 +56,17 @@ val enabledProtocols = listOf(
     ProtocolTest("AWSJson10TestQueryCompatSDK", "aws.protocoltests.json10#QueryCompatibleJsonRpc10"),
     ProtocolTest("RPCV2CBORTestQueryCompatSDK", "aws.protocoltests.rpcv2cbor#QueryCompatibleRpcV2Protocol"),
     ProtocolTest("RPCV2CBORTestNonQueryCompatSDK", "aws.protocoltests.rpcv2cbor#NonQueryCompatibleRpcV2Protocol"),
-    // The corpus shapes also carry rpcv2Json event stream tests, which name the smithy.protocols#rpcv2Json
-    // trait; removeUnusedShapes would strip that trait's definition and fail validation.
+    // The corpus shapes carry the event stream tests of both rpcv2 protocols, and each names its protocol's
+    // trait; removeUnusedShapes would strip the other protocol's trait definition and fail validation.
     ProtocolTest(
         "RPCV2CBORCorpusTestSDK",
         "smithy.protocoltests.corpus#RpcV2CborCorpusTests",
+        removeUnusedShapes = false,
+    ),
+    ProtocolTest("RPCV2JSONTestSDK", "smithy.protocoltests.rpcv2Json#RpcV2JsonProtocol"),
+    ProtocolTest(
+        "RPCV2JSONCorpusTestSDK",
+        "smithy.protocoltests.corpus#RpcV2JsonCorpusTests",
         removeUnusedShapes = false,
     ),
 

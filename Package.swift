@@ -2365,6 +2365,7 @@ extension Target.Dependency {
     static var SmithyAWSQuery: Self { .product(name: "SmithyAWSQuery", package: "smithy-swift") }
     static var SmithyEC2Query: Self { .product(name: "SmithyEC2Query", package: "smithy-swift") }
     static var SmithyRPCv2CBOR: Self { .product(name: "SmithyRPCv2CBOR", package: "smithy-swift") }
+    static var SmithyRPCv2JSON: Self { .product(name: "SmithyRPCv2JSON", package: "smithy-swift") }
     static var SmithyRestJSON1: Self { .product(name: "SmithyRestJSON1", package: "smithy-swift") }
     static var SmithyCBOR: Self { .product(name: "SmithyCBOR", package: "smithy-swift") }
     static var SmithyChecksumsAPI: Self { .product(name: "SmithyChecksumsAPI", package: "smithy-swift") }
