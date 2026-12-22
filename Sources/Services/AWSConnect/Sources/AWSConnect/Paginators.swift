@@ -173,6 +173,70 @@ extension PaginatorSequence where OperationStackInput == ListAgentStatusesInput,
     }
 }
 extension ConnectClient {
+    /// Paginate over `[ListAnalyticsDashboardsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListAnalyticsDashboardsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListAnalyticsDashboardsOutput`
+    public func listAnalyticsDashboardsPaginated(input: ListAnalyticsDashboardsInput) -> ClientRuntime.PaginatorSequence<ListAnalyticsDashboardsInput, ListAnalyticsDashboardsOutput> {
+        return ClientRuntime.PaginatorSequence<ListAnalyticsDashboardsInput, ListAnalyticsDashboardsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listAnalyticsDashboards(input:))
+    }
+}
+
+extension ListAnalyticsDashboardsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListAnalyticsDashboardsInput {
+        return ListAnalyticsDashboardsInput(
+            instanceId: self.instanceId,
+            maxResults: self.maxResults,
+            nextToken: token,
+            type: self.type
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListAnalyticsDashboardsInput, OperationStackOutput == ListAnalyticsDashboardsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listAnalyticsDashboardsPaginated`
+    /// to access the nested member `[ConnectClientTypes.AnalyticsDashboardSummary]`
+    /// - Returns: `[ConnectClientTypes.AnalyticsDashboardSummary]`
+    public func dashboardSummaryList() async throws -> [ConnectClientTypes.AnalyticsDashboardSummary] {
+        return try await self.asyncCompactMap { item in item.dashboardSummaryList }
+    }
+}
+extension ConnectClient {
+    /// Paginate over `[ListAnalyticsWidgetsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListAnalyticsWidgetsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListAnalyticsWidgetsOutput`
+    public func listAnalyticsWidgetsPaginated(input: ListAnalyticsWidgetsInput) -> ClientRuntime.PaginatorSequence<ListAnalyticsWidgetsInput, ListAnalyticsWidgetsOutput> {
+        return ClientRuntime.PaginatorSequence<ListAnalyticsWidgetsInput, ListAnalyticsWidgetsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listAnalyticsWidgets(input:))
+    }
+}
+
+extension ListAnalyticsWidgetsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListAnalyticsWidgetsInput {
+        return ListAnalyticsWidgetsInput(
+            instanceId: self.instanceId,
+            maxResults: self.maxResults,
+            nextToken: token,
+            type: self.type
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListAnalyticsWidgetsInput, OperationStackOutput == ListAnalyticsWidgetsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listAnalyticsWidgetsPaginated`
+    /// to access the nested member `[ConnectClientTypes.AnalyticsWidgetSummary]`
+    /// - Returns: `[ConnectClientTypes.AnalyticsWidgetSummary]`
+    public func widgetSummaryList() async throws -> [ConnectClientTypes.AnalyticsWidgetSummary] {
+        return try await self.asyncCompactMap { item in item.widgetSummaryList }
+    }
+}
+extension ConnectClient {
     /// Paginate over `[ListApprovedOriginsOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -2234,6 +2298,72 @@ extension PaginatorSequence where OperationStackInput == SearchAgentStatusesInpu
     /// - Returns: `[ConnectClientTypes.AgentStatus]`
     public func agentStatuses() async throws -> [ConnectClientTypes.AgentStatus] {
         return try await self.asyncCompactMap { item in item.agentStatuses }
+    }
+}
+extension ConnectClient {
+    /// Paginate over `[SearchAnalyticsDashboardsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[SearchAnalyticsDashboardsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `SearchAnalyticsDashboardsOutput`
+    public func searchAnalyticsDashboardsPaginated(input: SearchAnalyticsDashboardsInput) -> ClientRuntime.PaginatorSequence<SearchAnalyticsDashboardsInput, SearchAnalyticsDashboardsOutput> {
+        return ClientRuntime.PaginatorSequence<SearchAnalyticsDashboardsInput, SearchAnalyticsDashboardsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.searchAnalyticsDashboards(input:))
+    }
+}
+
+extension SearchAnalyticsDashboardsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> SearchAnalyticsDashboardsInput {
+        return SearchAnalyticsDashboardsInput(
+            instanceId: self.instanceId,
+            maxResults: self.maxResults,
+            nextToken: token,
+            searchCriteria: self.searchCriteria,
+            searchFilter: self.searchFilter
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == SearchAnalyticsDashboardsInput, OperationStackOutput == SearchAnalyticsDashboardsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `searchAnalyticsDashboardsPaginated`
+    /// to access the nested member `[ConnectClientTypes.AnalyticsDashboardDefinition]`
+    /// - Returns: `[ConnectClientTypes.AnalyticsDashboardDefinition]`
+    public func dashboards() async throws -> [ConnectClientTypes.AnalyticsDashboardDefinition] {
+        return try await self.asyncCompactMap { item in item.dashboards }
+    }
+}
+extension ConnectClient {
+    /// Paginate over `[SearchAnalyticsWidgetsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[SearchAnalyticsWidgetsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `SearchAnalyticsWidgetsOutput`
+    public func searchAnalyticsWidgetsPaginated(input: SearchAnalyticsWidgetsInput) -> ClientRuntime.PaginatorSequence<SearchAnalyticsWidgetsInput, SearchAnalyticsWidgetsOutput> {
+        return ClientRuntime.PaginatorSequence<SearchAnalyticsWidgetsInput, SearchAnalyticsWidgetsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.searchAnalyticsWidgets(input:))
+    }
+}
+
+extension SearchAnalyticsWidgetsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> SearchAnalyticsWidgetsInput {
+        return SearchAnalyticsWidgetsInput(
+            instanceId: self.instanceId,
+            maxResults: self.maxResults,
+            nextToken: token,
+            searchCriteria: self.searchCriteria,
+            searchFilter: self.searchFilter
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == SearchAnalyticsWidgetsInput, OperationStackOutput == SearchAnalyticsWidgetsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `searchAnalyticsWidgetsPaginated`
+    /// to access the nested member `[ConnectClientTypes.AnalyticsWidgetDefinition]`
+    /// - Returns: `[ConnectClientTypes.AnalyticsWidgetDefinition]`
+    public func widgets() async throws -> [ConnectClientTypes.AnalyticsWidgetDefinition] {
+        return try await self.asyncCompactMap { item in item.widgets }
     }
 }
 extension ConnectClient {

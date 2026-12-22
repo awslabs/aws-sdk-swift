@@ -43358,7 +43358,7 @@ extension EC2ClientTypes {
     public struct VpnTunnelOptionsSpecification: Swift.Sendable {
         /// The action to take after DPD timeout occurs. Specify restart to restart the IKE initiation. Specify clear to end the IKE session. Valid Values: clear | none | restart Default: clear
         public var dpdTimeoutAction: Swift.String?
-        /// The number of seconds after which a DPD timeout occurs. Constraints: A value greater than or equal to 30. Default: 30
+        /// The number of seconds after which a DPD timeout occurs. Constraints: A value greater than or equal to 30. Default: 40
         public var dpdTimeoutSeconds: Swift.Int?
         /// Turn on or off tunnel endpoint lifecycle control feature.
         public var enableTunnelLifecycleControl: Swift.Bool?
@@ -70067,6 +70067,8 @@ public struct DescribeTransitGatewayAttachmentsInput: Swift.Sendable {
     ///
     /// * association.transit-gateway-route-table-id - The ID of the route table for the transit gateway.
     ///
+    /// * association.transit-gateway-policy-table-id - The ID of the policy table for the transit gateway.
+    ///
     /// * resource-id - The ID of the resource.
     ///
     /// * resource-owner-id - The ID of the Amazon Web Services account that owns the resource.
@@ -82093,6 +82095,7 @@ extension EC2ClientTypes {
         case eip
         case igwFirewall
         case lambdaNetworkConnector
+        case nlb
         case rds
         case rnat
         case sdkUnknown(Swift.String)
@@ -82103,6 +82106,7 @@ extension EC2ClientTypes {
                 .eip,
                 .igwFirewall,
                 .lambdaNetworkConnector,
+                .nlb,
                 .rds,
                 .rnat
             ]
@@ -82119,6 +82123,7 @@ extension EC2ClientTypes {
             case .eip: return "eip"
             case .igwFirewall: return "igw-firewall"
             case .lambdaNetworkConnector: return "lambda-network-connector"
+            case .nlb: return "nlb"
             case .rds: return "rds"
             case .rnat: return "rnat"
             case let .sdkUnknown(s): return s
@@ -82146,6 +82151,8 @@ public struct GetIpamPolicyAllocationRulesInput: Swift.Sendable {
     /// * Elastic IP addresses
     ///
     /// * Application Load Balancers
+    ///
+    /// * Network Load Balancers
     ///
     /// * Amazon RDS
     ///
@@ -82205,6 +82212,8 @@ extension EC2ClientTypes {
         /// * Elastic IP addresses
         ///
         /// * Application Load Balancers
+        ///
+        /// * Network Load Balancers
         ///
         /// * Amazon RDS
         ///
@@ -88517,6 +88526,8 @@ public struct ModifyIpamPolicyAllocationRulesInput: Swift.Sendable {
     /// * Elastic IP addresses
     ///
     /// * Application Load Balancers
+    ///
+    /// * Network Load Balancers
     ///
     /// * Amazon RDS
     ///
@@ -95578,7 +95589,7 @@ public struct RunInstancesInput: Swift.Sendable {
     public var hibernationOptions: EC2ClientTypes.HibernationOptionsRequest?
     /// The name or Amazon Resource Name (ARN) of an IAM instance profile.
     public var iamInstanceProfile: EC2ClientTypes.IamInstanceProfileSpecification?
-    /// The ID of the AMI. An AMI ID is required to launch an instance and must be specified here or in a launch template.
+    /// The ID of the AMI. An AMI ID is required to launch an instance and must be specified here or in a launch template. You can no longer use an Amazon S3-backed AMI to launch an instance, whether specified directly here or through a launch template. Use an Amazon EBS-backed AMI instead.
     public var imageId: Swift.String?
     /// Indicates whether an instance stops or terminates when you initiate shutdown from the instance (using the operating system command for system shutdown). Default: stop
     public var instanceInitiatedShutdownBehavior: EC2ClientTypes.ShutdownBehavior?
@@ -95641,6 +95652,8 @@ public struct RunInstancesInput: Swift.Sendable {
     /// * Spot Instance requests
     ///
     /// * Network interfaces
+    ///
+    /// * Secondary interfaces
     ///
     ///
     /// To tag a resource after it has been created, see [CreateTags](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateTags.html).

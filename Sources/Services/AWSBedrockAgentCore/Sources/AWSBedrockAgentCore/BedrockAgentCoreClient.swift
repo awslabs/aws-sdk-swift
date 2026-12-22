@@ -6049,6 +6049,7 @@ extension BedrockAgentCoreClient {
     /// Performs the `SearchRegistryRecords` operation on the `BedrockAgentCore` service.
     ///
     /// Searches for registry records using semantic, lexical, or hybrid queries. Returns metadata for matching records ordered by relevance within the specified registry.
+    @available(*, deprecated, message: "Legacy Amazon Bedrock AgentCore Registry reached end of support on 2026-10-30. Use AWS Agent Registry instead. API deprecated since 2026-10-30")
     ///
     /// - Parameter input: [no documentation found] (Type: `SearchRegistryRecordsInput`)
     ///

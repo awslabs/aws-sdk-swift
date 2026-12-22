@@ -17471,7 +17471,7 @@ extension BedrockAgentCoreControlClientTypes {
 
     /// Configuration for access token refresh.
     public struct TokenRefreshConfigType: Swift.Sendable {
-        /// The number of seconds before the access token expires at which AgentCore Identity attempts to obtain a new access token. When the remaining lifetime of a stored access token is at or below this value, AgentCore Identity no longer returns the stored access token from the token vault. Instead, AgentCore Identity will attempt to obtain a new access token. Valid values are 0 to 3600.
+        /// The number of seconds before the access token expires at which AgentCore Identity attempts to obtain a new access token. When the remaining lifetime of a stored access token is at or below this value, AgentCore Identity no longer returns the stored access token from the token vault. Instead, AgentCore Identity attempts to obtain a new access token. Valid values are 0 to 3600.
         /// This member is required.
         public var refreshBeforeExpirySeconds: Swift.Int?
 
@@ -17510,7 +17510,7 @@ extension BedrockAgentCoreControlClientTypes {
         public var privateEndpointOverrides: [BedrockAgentCoreControlClientTypes.PrivateEndpointOverride]?
         /// The private_key_jwt client authentication configuration for this credential provider. When specified, the credential provider uses JWT client assertions to authenticate with the token endpoint.
         public var privateKeyJwtConfig: BedrockAgentCoreControlClientTypes.PrivateKeyJwtConfig?
-        /// The configuration for access token refresh. This controls how long before an access token expires AgentCore Identity will attempt to obtain a new access token.
+        /// The configuration for access token refresh. This controls how long before an access token expires, AgentCore Identity attempts to obtain a new access token.
         public var tokenRefreshConfig: BedrockAgentCoreControlClientTypes.TokenRefreshConfigType?
 
         public init(
@@ -17848,7 +17848,7 @@ extension BedrockAgentCoreControlClientTypes {
         public var privateEndpointOverrides: [BedrockAgentCoreControlClientTypes.PrivateEndpointOverride]?
         /// The configuration for private_key_jwt client authentication used by this OAuth2 credential provider.
         public var privateKeyJwtConfig: BedrockAgentCoreControlClientTypes.PrivateKeyJwtConfig?
-        /// The configuration for access token refresh. This controls how long before an access token expires AgentCore Identity will attempt to obtain a new access token.
+        /// The configuration for access token refresh. This controls how long before an access token expires, AgentCore Identity attempts to obtain a new access token.
         public var tokenRefreshConfig: BedrockAgentCoreControlClientTypes.TokenRefreshConfigType?
 
         public init(
