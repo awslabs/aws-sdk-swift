@@ -73,7 +73,15 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     }
 }
 
-/// The request could not be processed because of a conflict in the current status of the resource. For example, this happens if you try to enable a Region that is currently being disabled (in a status of DISABLING) or if you try to change an account’s root user email to an email address which is already in use.
+/// The request could not be processed because of a conflict in the current status of the resource. This happens in cases such as the following:
+///
+/// * You try to enable a Region that is currently being disabled (in a status of DISABLING).
+///
+/// * You try to change an account’s root user email to an email address that is already in use.
+///
+/// * The primary contact phone number changes after you call SendPhoneNumberVerification and before you call VerifyPhoneNumber.
+///
+/// * You call PutMpaConfiguration or DeleteMpaConfiguration while the account has a pending multi-party approval configuration request.
 public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
@@ -274,8 +282,7 @@ extension ValidationException: Swift.CustomDebugStringConvertible {
 }
 
 public struct AcceptPrimaryEmailUpdateInput: Swift.Sendable {
-    /// Specifies the 12-digit account ID number of the Amazon Web Services account that you want to access or modify with this operation. To use this parameter, the caller must be an identity in the [organization's management account](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#account) or a delegated administrator account. The specified account ID must be a member account in the same organization. The organization must have [all features enabled](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_org_support-all-features.html), and the organization must have [trusted access](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_integrate_services.html) enabled for the Account Management service, and optionally a [delegated admin](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#delegated-admin) account assigned. This operation can only be called from the management account or the delegated administrator account of an organization for a member account. The management account can't specify its own AccountId.
-    /// This member is required.
+    /// Specifies the 12-digit account ID number of the Amazon Web Services account that you want to access or modify with this operation. To use this parameter, the caller must be an identity in the [organization's management account](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#account) or a delegated administrator account. The specified account ID must be a member account in the same organization. The organization must have [all features enabled](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_org_support-all-features.html), and the organization must have [trusted access](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_integrate_services.html) enabled for the Account Management service, and optionally a [delegated admin](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#delegated-admin) account assigned. This operation can only be called from the management account or the delegated administrator account of an organization for a member account. The AccountId is optional. If you omit it, the operation applies to the calling account. Omitting AccountId is supported when the caller is the management account of an organization that has multi-party approval enabled. The management account can't specify its own AccountId.
     public var accountId: Swift.String?
     /// The OTP code sent to the PrimaryEmail specified on the StartPrimaryEmailUpdate API call.
     /// This member is required.
@@ -283,15 +290,19 @@ public struct AcceptPrimaryEmailUpdateInput: Swift.Sendable {
     /// The new primary email address for use with the specified account. This must match the PrimaryEmail from the StartPrimaryEmailUpdate API call.
     /// This member is required.
     public var primaryEmail: Swift.String?
+    /// An optional comment, up to 200 characters. When multi-party approval protects the account, accepting the update starts an approval session for the associated team, and the approvers see this comment with the approval request.
+    public var requesterComment: Swift.String?
 
     public init(
         accountId: Swift.String? = nil,
         otp: Swift.String? = nil,
-        primaryEmail: Swift.String? = nil
+        primaryEmail: Swift.String? = nil,
+        requesterComment: Swift.String? = nil
     ) {
         self.accountId = accountId
         self.otp = otp
         self.primaryEmail = primaryEmail
+        self.requesterComment = requesterComment
     }
 }
 
@@ -302,6 +313,7 @@ extension AccountClientTypes {
         case completed
         case failed
         case pending
+        case pendingApproval
         case sdkUnknown(Swift.String)
 
         public static var allCases: [PrimaryEmailUpdateStatus] {
@@ -309,7 +321,8 @@ extension AccountClientTypes {
                 .accepted,
                 .completed,
                 .failed,
-                .pending
+                .pending,
+                .pendingApproval
             ]
         }
 
@@ -324,6 +337,7 @@ extension AccountClientTypes {
             case .completed: return "COMPLETED"
             case .failed: return "FAILED"
             case .pending: return "PENDING"
+            case .pendingApproval: return "PENDING_APPROVAL"
             case let .sdkUnknown(s): return s
             }
         }
@@ -331,12 +345,16 @@ extension AccountClientTypes {
 }
 
 public struct AcceptPrimaryEmailUpdateOutput: Swift.Sendable {
-    /// Retrieves the status of the accepted primary email update request.
+    /// The Amazon Resource Name (ARN) of the approval session started for the associated team. This member is present only when the update requires approval. When the update requires approval, the Status is PENDING_APPROVAL and the primary email address changes only after the session is approved.
+    public var mpaSessionArn: Swift.String?
+    /// Retrieves the status of the accepted primary email update request. When the account is protected by multi-party approval, accepting the update starts an approval session and the status is PENDING_APPROVAL, which means the update is waiting for approval from the account's multi-party approval team. The primary email address changes only after the approval session is approved.
     public var status: AccountClientTypes.PrimaryEmailUpdateStatus?
 
     public init(
+        mpaSessionArn: Swift.String? = nil,
         status: AccountClientTypes.PrimaryEmailUpdateStatus? = nil
     ) {
+        self.mpaSessionArn = mpaSessionArn
         self.status = status
     }
 }
@@ -394,7 +412,7 @@ public struct GetAccountInformationOutput: Swift.Sendable {
     public var accountId: Swift.String?
     /// The name of the account.
     public var accountName: Swift.String?
-    /// The state of the account. Each account state represents a specific phase in the account lifecycle. Use this information to manage account access, automate workflows, or trigger actions based on account state changes. Valid values: PENDING_ACTIVATION | ACTIVE | SUSPENDED | CLOSED
+    /// The state of the account. Each account state represents a specific phase in the account lifecycle. Use this information to manage account access, automate workflows, or trigger actions based on account state changes.
     public var accountState: AccountClientTypes.AccountState?
 
     public init(
@@ -737,6 +755,15 @@ extension AccountClientTypes {
 
 extension AccountClientTypes {
 
+    /// The status of phone number verification for an Amazon Web Services account's primary contact phone number. Valid values:
+    ///
+    /// * PENDING: A verification code has been sent and is awaiting entry. Returned by [SendPhoneNumberVerification].
+    ///
+    /// * VERIFIED: The phone number currently on file is verified.
+    ///
+    /// * UNVERIFIED: The phone number currently on file isn't verified.
+    ///
+    /// * NOT_SUPPORTED: Phone number verification isn't available for this account.
     public enum PhoneNumberVerificationStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case notSupported
         case pending
@@ -773,15 +800,16 @@ extension AccountClientTypes {
 public struct GetContactInformationOutput: Swift.Sendable {
     /// Contains the details of the primary contact information associated with an Amazon Web Services account.
     public var contactInformation: AccountClientTypes.ContactInformation?
-    /// The verification status of the phone number in the primary contact information associated with an Amazon Web Services account. Valid values:
+    /// The verification status of the primary contact phone number that is currently associated with the account. Valid values:
     ///
-    /// * PENDING – A one-time passcode has been sent and is waiting to be submitted.
+    /// * VERIFIED: The phone number currently on file is verified.
     ///
-    /// * VERIFIED – The phone number has been verified.
+    /// * UNVERIFIED: The phone number currently on file isn't verified. If you change the phone number, the status describes the new number.
     ///
-    /// * UNVERIFIED – The phone number has not been verified.
+    /// * NOT_SUPPORTED: Phone number verification isn't available for this account.
     ///
-    /// * NOT_SUPPORTED – Phone number verification isn't available for this account.
+    ///
+    /// This operation doesn't return PENDING. After you call [SendPhoneNumberVerification], the status remains UNVERIFIED until [VerifyPhoneNumber] succeeds. In partitions where phone number verification isn't offered, the response doesn't include this field.
     public var verificationStatus: AccountClientTypes.PhoneNumberVerificationStatus?
 
     public init(
@@ -809,6 +837,235 @@ public struct PutContactInformationInput: Swift.Sendable {
     }
 }
 
+public struct DeleteMpaConfigurationInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. If you retry a request with the same client token and the same parameters, the operation returns the result of the original request without an error and doesn't start a new approval session. If you use the same client token with different parameters, the operation returns a ConflictException. Amazon Web Services SDKs generate a client token for you if you don't specify one.
+    public var clientToken: Swift.String?
+    /// An optional comment, up to 200 characters, that the approvers see with the approval request. Use it to explain why you're removing multi-party approval.
+    public var requesterComment: Swift.String?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        requesterComment: Swift.String? = nil
+    ) {
+        self.clientToken = clientToken
+        self.requesterComment = requesterComment
+    }
+}
+
+public struct DeleteMpaConfigurationOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the approval session for the currently associated team.
+    public var mpaSessionArn: Swift.String?
+
+    public init(
+        mpaSessionArn: Swift.String? = nil
+    ) {
+        self.mpaSessionArn = mpaSessionArn
+    }
+}
+
+public struct GetMpaConfigurationInput: Swift.Sendable {
+
+    public init() { }
+}
+
+extension AccountClientTypes {
+
+    public enum Operation: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case deletempaconfiguration
+        case putmpaconfiguration
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [Operation] {
+            return [
+                .deletempaconfiguration,
+                .putmpaconfiguration
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .deletempaconfiguration: return "DeleteMpaConfiguration"
+            case .putmpaconfiguration: return "PutMpaConfiguration"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension AccountClientTypes {
+
+    public enum ProtectedActionsVersion: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case v1
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ProtectedActionsVersion] {
+            return [
+                .v1
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .v1: return "V1"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension AccountClientTypes {
+
+    public enum RequestStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case approved
+        case cancelled
+        case failed
+        case pending
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RequestStatus] {
+            return [
+                .approved,
+                .cancelled,
+                .failed,
+                .pending
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .approved: return "APPROVED"
+            case .cancelled: return "CANCELLED"
+            case .failed: return "FAILED"
+            case .pending: return "PENDING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension AccountClientTypes {
+
+    /// Describes a request to change the multi-party approval configuration of an account.
+    public struct ConfigurationRequestDetails: Swift.Sendable {
+        /// The date and time when the request ended, in ISO 8601 format. This member is omitted while the request is pending.
+        public var completedAt: Foundation.Date?
+        /// The Amazon Resource Name (ARN) of the approval session for the team that was associated with the account when the request started. This member is omitted when the request enables multi-party approval.
+        public var currentTeamSessionArn: Swift.String?
+        /// The Amazon Resource Name (ARN) of the approval session for the requested team. This member is omitted for DeleteMpaConfiguration.
+        public var newTeamSessionArn: Swift.String?
+        /// The operation that created the request, either PutMpaConfiguration or DeleteMpaConfiguration.
+        public var operation: AccountClientTypes.Operation?
+        /// For PutMpaConfiguration, the version of protected actions that the request applies.
+        public var requestedProtectedActionsVersion: AccountClientTypes.ProtectedActionsVersion?
+        /// For PutMpaConfiguration, the Amazon Resource Name (ARN) of the team that the request associates with the account. This member is omitted for DeleteMpaConfiguration.
+        public var requestedTeamArn: Swift.String?
+        /// The date and time when the request started, in ISO 8601 format.
+        public var startedAt: Foundation.Date?
+        /// The status of the configuration request. Valid values:
+        ///
+        /// * PENDING: The request is waiting for one or more approvals.
+        ///
+        /// * APPROVED: The request received every required approval, and the change took effect.
+        ///
+        /// * FAILED or CANCELLED: The request ended without the change taking effect.
+        public var status: AccountClientTypes.RequestStatus?
+
+        public init(
+            completedAt: Foundation.Date? = nil,
+            currentTeamSessionArn: Swift.String? = nil,
+            newTeamSessionArn: Swift.String? = nil,
+            operation: AccountClientTypes.Operation? = nil,
+            requestedProtectedActionsVersion: AccountClientTypes.ProtectedActionsVersion? = nil,
+            requestedTeamArn: Swift.String? = nil,
+            startedAt: Foundation.Date? = nil,
+            status: AccountClientTypes.RequestStatus? = nil
+        ) {
+            self.completedAt = completedAt
+            self.currentTeamSessionArn = currentTeamSessionArn
+            self.newTeamSessionArn = newTeamSessionArn
+            self.operation = operation
+            self.requestedProtectedActionsVersion = requestedProtectedActionsVersion
+            self.requestedTeamArn = requestedTeamArn
+            self.startedAt = startedAt
+            self.status = status
+        }
+    }
+}
+
+public struct GetMpaConfigurationOutput: Swift.Sendable {
+    /// The pending configuration request, if one exists. Otherwise, the most recent completed configuration request. This member is omitted if the account has never made a configuration request.
+    public var configurationRequest: AccountClientTypes.ConfigurationRequestDetails?
+    /// The Amazon Resource Name (ARN) of the multi-party approval team associated with the account. This member is omitted when multi-party approval isn't enabled.
+    public var mpaApprovalTeamArn: Swift.String?
+    /// The version of protected actions in effect for the account. This member is omitted when multi-party approval isn't enabled.
+    public var protectedActionsVersion: AccountClientTypes.ProtectedActionsVersion?
+
+    public init(
+        configurationRequest: AccountClientTypes.ConfigurationRequestDetails? = nil,
+        mpaApprovalTeamArn: Swift.String? = nil,
+        protectedActionsVersion: AccountClientTypes.ProtectedActionsVersion? = nil
+    ) {
+        self.configurationRequest = configurationRequest
+        self.mpaApprovalTeamArn = mpaApprovalTeamArn
+        self.protectedActionsVersion = protectedActionsVersion
+    }
+}
+
+public struct PutMpaConfigurationInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. If you retry a request with the same client token and the same parameters, the operation returns the result of the original request without an error and doesn't start new approval sessions. If you use the same client token with different parameters, the operation returns a ConflictException. Amazon Web Services SDKs generate a client token for you if you don't specify one.
+    public var clientToken: Swift.String?
+    /// The Amazon Resource Name (ARN) of the multi-party approval team to associate with the account. The team must be an AWS::MPA::ApprovalTeam in the calling account, must be active, and must not be pending deletion. It must be different from the team that is currently associated with the account.
+    /// This member is required.
+    public var mpaApprovalTeamArn: Swift.String?
+    /// The version of protected actions to apply to the account. When you enable multi-party approval, including when you re-enable it after removing it, you must specify the newest version (V1). When you change an existing configuration, you can keep the current version or move to a newer version. You can't move to an older version.
+    /// This member is required.
+    public var protectedActionsVersion: AccountClientTypes.ProtectedActionsVersion?
+    /// An optional comment, up to 200 characters, that the approvers see with the approval request. Use it to explain why you're making the change.
+    public var requesterComment: Swift.String?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        mpaApprovalTeamArn: Swift.String? = nil,
+        protectedActionsVersion: AccountClientTypes.ProtectedActionsVersion? = nil,
+        requesterComment: Swift.String? = nil
+    ) {
+        self.clientToken = clientToken
+        self.mpaApprovalTeamArn = mpaApprovalTeamArn
+        self.protectedActionsVersion = protectedActionsVersion
+        self.requesterComment = requesterComment
+    }
+}
+
+public struct PutMpaConfigurationOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the approval session for the currently associated team. This member is present only when you change an existing team.
+    public var currentTeamSessionArn: Swift.String?
+    /// The Amazon Resource Name (ARN) of the approval session for the new team.
+    public var newTeamSessionArn: Swift.String?
+
+    public init(
+        currentTeamSessionArn: Swift.String? = nil,
+        newTeamSessionArn: Swift.String? = nil
+    ) {
+        self.currentTeamSessionArn = currentTeamSessionArn
+        self.newTeamSessionArn = newTeamSessionArn
+    }
+}
+
 public struct SendPhoneNumberVerificationInput: Swift.Sendable {
     /// Specifies the 12 digit account ID number of the Amazon Web Services account that you want to access or modify with this operation. If you do not specify this parameter, it defaults to the Amazon Web Services account of the identity used to call the operation. To use this parameter, the caller must be an identity in the [organization's management account](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#account) or a delegated administrator account, and the specified account ID must be a member account in the same organization. The organization must have [all features enabled](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_org_support-all-features.html), and the organization must have [trusted access](https://docs.aws.amazon.com/organizations/latest/userguide/services-that-can-integrate-account.html) enabled for the Account Management service, and optionally a [delegated administrator](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#delegated-admin) account assigned. The management account can't specify its own AccountId; it must call the operation in standalone context by not including the AccountId parameter. To call this operation on an account that is not a member of an organization, then don't specify this parameter, and call the operation using an identity belonging to the account whose contacts you wish to retrieve or modify.
     public var accountId: Swift.String?
@@ -821,15 +1078,7 @@ public struct SendPhoneNumberVerificationInput: Swift.Sendable {
 }
 
 public struct SendPhoneNumberVerificationOutput: Swift.Sendable {
-    /// The verification status of the phone number in the primary contact information after the one-time passcode is sent. Valid values:
-    ///
-    /// * PENDING – A one-time passcode has been sent and is waiting to be submitted.
-    ///
-    /// * VERIFIED – The phone number has been verified.
-    ///
-    /// * UNVERIFIED – The phone number has not been verified.
-    ///
-    /// * NOT_SUPPORTED – Phone number verification isn't available for this account.
+    /// The verification status of the phone number. On a successful call, the value is PENDING: a verification code has been sent to the account's primary contact phone number and is awaiting entry through [VerifyPhoneNumber].
     public var status: AccountClientTypes.PhoneNumberVerificationStatus?
 
     public init(
@@ -842,7 +1091,7 @@ public struct SendPhoneNumberVerificationOutput: Swift.Sendable {
 public struct VerifyPhoneNumberInput: Swift.Sendable {
     /// Specifies the 12 digit account ID number of the Amazon Web Services account that you want to access or modify with this operation. If you do not specify this parameter, it defaults to the Amazon Web Services account of the identity used to call the operation. To use this parameter, the caller must be an identity in the [organization's management account](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#account) or a delegated administrator account, and the specified account ID must be a member account in the same organization. The organization must have [all features enabled](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_org_support-all-features.html), and the organization must have [trusted access](https://docs.aws.amazon.com/organizations/latest/userguide/services-that-can-integrate-account.html) enabled for the Account Management service, and optionally a [delegated administrator](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#delegated-admin) account assigned. The management account can't specify its own AccountId; it must call the operation in standalone context by not including the AccountId parameter. To call this operation on an account that is not a member of an organization, then don't specify this parameter, and call the operation using an identity belonging to the account whose contacts you wish to retrieve or modify.
     public var accountId: Swift.String?
-    /// The one-time passcode sent to the phone number in the primary contact information by the SendPhoneNumberVerification operation.
+    /// The one-time passcode (OTP) that was sent by SMS to the account's primary contact phone number by a call to [SendPhoneNumberVerification]. The code expires 5 minutes after it is sent. If you call [SendPhoneNumberVerification] again, codes that were sent earlier no longer work.
     /// This member is required.
     public var otp: Swift.String?
 
@@ -856,15 +1105,7 @@ public struct VerifyPhoneNumberInput: Swift.Sendable {
 }
 
 public struct VerifyPhoneNumberOutput: Swift.Sendable {
-    /// The verification status of the phone number in the primary contact information after the submitted one-time passcode is evaluated. Valid values:
-    ///
-    /// * PENDING – A one-time passcode has been sent and is waiting to be submitted.
-    ///
-    /// * VERIFIED – The phone number has been verified.
-    ///
-    /// * UNVERIFIED – The phone number has not been verified.
-    ///
-    /// * NOT_SUPPORTED – Phone number verification isn't available for this account.
+    /// The verification status of the phone number. On a successful call, the value is VERIFIED: the passcode matched and the account's primary contact phone number is now verified.
     public var status: AccountClientTypes.PhoneNumberVerificationStatus?
 
     public init(
@@ -875,8 +1116,7 @@ public struct VerifyPhoneNumberOutput: Swift.Sendable {
 }
 
 public struct GetPrimaryEmailInput: Swift.Sendable {
-    /// Specifies the 12-digit account ID number of the Amazon Web Services account that you want to access or modify with this operation. To use this parameter, the caller must be an identity in the [organization's management account](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#account) or a delegated administrator account. The specified account ID must be a member account in the same organization. The organization must have [all features enabled](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_org_support-all-features.html), and the organization must have [trusted access](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_integrate_services.html) enabled for the Account Management service, and optionally a [delegated admin](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#delegated-admin) account assigned. This operation can only be called from the management account or the delegated administrator account of an organization for a member account. The management account can't specify its own AccountId.
-    /// This member is required.
+    /// Specifies the 12-digit account ID number of the Amazon Web Services account that you want to access or modify with this operation. To use this parameter, the caller must be an identity in the [organization's management account](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#account) or a delegated administrator account. The specified account ID must be a member account in the same organization. The organization must have [all features enabled](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_org_support-all-features.html), and the organization must have [trusted access](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_integrate_services.html) enabled for the Account Management service, and optionally a [delegated admin](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#delegated-admin) account assigned. This operation can only be called from the management account or the delegated administrator account of an organization for a member account. The AccountId is optional. If you omit it, the operation returns the primary email address of the calling account. Omitting AccountId is supported when the caller is the management account of an organization that has multi-party approval enabled. The management account can't specify its own AccountId.
     public var accountId: Swift.String?
 
     public init(
@@ -898,7 +1138,7 @@ public struct GetPrimaryEmailOutput: Swift.Sendable {
 }
 
 public struct GetPrimaryEmailUpdateStatusInput: Swift.Sendable {
-    /// Specifies the 12-digit account ID number of the Amazon Web Services account that you want to access or modify with this operation. To use this parameter, the caller must be an identity in the [organization's management account](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#account) or a delegated administrator account. The specified account ID must be a member account in the same organization. The organization must have [all features enabled](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_org_support-all-features.html), and the organization must have [trusted access](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_integrate_services.html) enabled for the Account Management service, and optionally a [delegated admin](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#delegated-admin) account assigned. This operation can only be called from the management account or the delegated administrator account of an organization for a member account. The management account can't specify its own AccountId.
+    /// Specifies the 12-digit account ID number of the Amazon Web Services account that you want to access or modify with this operation. To use this parameter, the caller must be an identity in the [organization's management account](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#account) or a delegated administrator account. The specified account ID must be a member account in the same organization. The organization must have [all features enabled](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_org_support-all-features.html), and the organization must have [trusted access](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_integrate_services.html) enabled for the Account Management service, and optionally a [delegated admin](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#delegated-admin) account assigned. This operation can only be called from the management account or the delegated administrator account of an organization for a member account. The AccountId is optional. If you omit it, the operation returns the status of the most recent primary email update request for the calling account. The management account can't specify its own AccountId.
     public var accountId: Swift.String?
 
     public init(
@@ -908,25 +1148,90 @@ public struct GetPrimaryEmailUpdateStatusInput: Swift.Sendable {
     }
 }
 
+extension AccountClientTypes {
+
+    public enum PrimaryEmailMpaSessionStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case approved
+        case cancelled
+        case failed
+        case pendingApproval
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PrimaryEmailMpaSessionStatus] {
+            return [
+                .approved,
+                .cancelled,
+                .failed,
+                .pendingApproval
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .approved: return "APPROVED"
+            case .cancelled: return "CANCELLED"
+            case .failed: return "FAILED"
+            case .pendingApproval: return "PENDING_APPROVAL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension AccountClientTypes {
+
+    /// Describes the multi-party approval status of a primary email update. This structure is present only when the update required multi-party approval.
+    public struct PrimaryEmailMpaStatus: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the approval session.
+        public var sessionArn: Swift.String?
+        /// The status of the approval session. Valid values:
+        ///
+        /// * PENDING_APPROVAL: The approval session is waiting for a decision from the account's multi-party approval team.
+        ///
+        /// * APPROVED: The approval session ended with the team's approval.
+        ///
+        /// * CANCELLED: The approval session was canceled.
+        ///
+        /// * FAILED: The approval session failed.
+        public var status: AccountClientTypes.PrimaryEmailMpaSessionStatus?
+
+        public init(
+            sessionArn: Swift.String? = nil,
+            status: AccountClientTypes.PrimaryEmailMpaSessionStatus? = nil
+        ) {
+            self.sessionArn = sessionArn
+            self.status = status
+        }
+    }
+}
+
 public struct GetPrimaryEmailUpdateStatusOutput: Swift.Sendable {
-    /// The status of the most recent primary email update request.
+    /// The approval session for the primary email update, with its Amazon Resource Name (ARN) and status. This member is present only when the update required multi-party approval.
+    public var mpaStatus: AccountClientTypes.PrimaryEmailMpaStatus?
+    /// The status of the most recent primary email update request. A status of PENDING_APPROVAL means the update is waiting for approval from the account's multi-party approval team.
     /// This member is required.
     public var status: AccountClientTypes.PrimaryEmailUpdateStatus?
     /// The date and time that the most recent primary email update status was last changed.
     public var updatedAt: Foundation.Date?
 
     public init(
+        mpaStatus: AccountClientTypes.PrimaryEmailMpaStatus? = nil,
         status: AccountClientTypes.PrimaryEmailUpdateStatus? = nil,
         updatedAt: Foundation.Date? = nil
     ) {
+        self.mpaStatus = mpaStatus
         self.status = status
         self.updatedAt = updatedAt
     }
 }
 
 public struct StartPrimaryEmailUpdateInput: Swift.Sendable {
-    /// Specifies the 12-digit account ID number of the Amazon Web Services account that you want to access or modify with this operation. To use this parameter, the caller must be an identity in the [organization's management account](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#account) or a delegated administrator account. The specified account ID must be a member account in the same organization. The organization must have [all features enabled](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_org_support-all-features.html), and the organization must have [trusted access](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_integrate_services.html) enabled for the Account Management service, and optionally a [delegated admin](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#delegated-admin) account assigned. This operation can only be called from the management account or the delegated administrator account of an organization for a member account. The management account can't specify its own AccountId.
-    /// This member is required.
+    /// Specifies the 12-digit account ID number of the Amazon Web Services account that you want to access or modify with this operation. To use this parameter, the caller must be an identity in the [organization's management account](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#account) or a delegated administrator account. The specified account ID must be a member account in the same organization. The organization must have [all features enabled](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_org_support-all-features.html), and the organization must have [trusted access](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_integrate_services.html) enabled for the Account Management service, and optionally a [delegated admin](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#delegated-admin) account assigned. This operation can only be called from the management account or the delegated administrator account of an organization for a member account. The AccountId is optional. If you omit it, the operation applies to the calling account. Omitting AccountId is supported when the caller is the management account of an organization that has multi-party approval enabled. The management account can't specify its own AccountId.
     public var accountId: Swift.String?
     /// The new primary email address (also known as the root user email address) to use in the specified account.
     /// This member is required.

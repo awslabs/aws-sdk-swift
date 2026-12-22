@@ -620,6 +620,21 @@ extension MPAClientTypes {
 
 extension MPAClientTypes {
 
+    /// Contains details about a service that prevented an approval team from being deleted.
+    public struct DeletionFailureDetail: Swift.Sendable {
+        /// The name of the service that prevented the team from being deleted.
+        public var serviceName: Swift.String?
+
+        public init(
+            serviceName: Swift.String? = nil
+        ) {
+            self.serviceName = serviceName
+        }
+    }
+}
+
+extension MPAClientTypes {
+
     public enum ApprovalTeamStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case active
         case deleting
@@ -659,6 +674,7 @@ extension MPAClientTypes {
         case deleteFailedApproval
         case deleteFailedValidation
         case deletePendingApproval
+        case deletePendingLocking
         case failedActivation
         case failedValidation
         case pendingActivation
@@ -675,6 +691,7 @@ extension MPAClientTypes {
                 .deleteFailedApproval,
                 .deleteFailedValidation,
                 .deletePendingApproval,
+                .deletePendingLocking,
                 .failedActivation,
                 .failedValidation,
                 .pendingActivation,
@@ -697,6 +714,7 @@ extension MPAClientTypes {
             case .deleteFailedApproval: return "DELETE_FAILED_APPROVAL"
             case .deleteFailedValidation: return "DELETE_FAILED_VALIDATION"
             case .deletePendingApproval: return "DELETE_PENDING_APPROVAL"
+            case .deletePendingLocking: return "DELETE_PENDING_LOCKING"
             case .failedActivation: return "FAILED_ACTIVATION"
             case .failedValidation: return "FAILED_VALIDATION"
             case .pendingActivation: return "PENDING_ACTIVATION"
@@ -768,6 +786,8 @@ public struct GetApprovalTeamOutput: Swift.Sendable {
     public var arn: Swift.String?
     /// Timestamp when the team was created.
     public var creationTime: Foundation.Date?
+    /// An array of DeletionFailureDetail objects. Contains details about the services that prevented the team from being deleted. Returned only when the team's status code is DELETE_FAILED_VALIDATION.
+    public var deletionFailureDetails: [MPAClientTypes.DeletionFailureDetail]?
     /// Description for the team.
     public var description: Swift.String?
     /// Timestamp when the team was last updated.
@@ -796,6 +816,7 @@ public struct GetApprovalTeamOutput: Swift.Sendable {
         approvers: [MPAClientTypes.GetApprovalTeamResponseApprover]? = nil,
         arn: Swift.String? = nil,
         creationTime: Foundation.Date? = nil,
+        deletionFailureDetails: [MPAClientTypes.DeletionFailureDetail]? = nil,
         description: Swift.String? = nil,
         lastUpdateTime: Foundation.Date? = nil,
         name: Swift.String? = nil,
@@ -812,6 +833,7 @@ public struct GetApprovalTeamOutput: Swift.Sendable {
         self.approvers = approvers
         self.arn = arn
         self.creationTime = creationTime
+        self.deletionFailureDetails = deletionFailureDetails
         self.description = description
         self.lastUpdateTime = lastUpdateTime
         self.name = name

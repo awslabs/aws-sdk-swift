@@ -2906,6 +2906,7 @@ extension BedrockAgentCoreControlClient {
     /// Performs the `CreateRegistry` operation on the `BedrockAgentCoreControl` service.
     ///
     /// Creates a new registry in your Amazon Web Services account. A registry serves as a centralized catalog for organizing and managing registry records, including MCP servers, A2A agents, agent skills, and custom resource types. If you specify CUSTOM_JWT as the authorizerType, you must provide an authorizerConfiguration.
+    @available(*, deprecated, message: "Legacy Amazon Bedrock AgentCore Registry reached end of support on 2026-10-30. Use AWS Agent Registry instead. API deprecated since 2026-10-30")
     ///
     /// - Parameter input: [no documentation found] (Type: `CreateRegistryInput`)
     ///
@@ -2986,6 +2987,7 @@ extension BedrockAgentCoreControlClient {
     /// Performs the `CreateRegistryRecord` operation on the `BedrockAgentCoreControl` service.
     ///
     /// Creates a new registry record within the specified registry. A registry record represents an individual AI resource's metadata in the registry. This could be an MCP server (and associated tools), A2A agent, agent skill, or a custom resource with a custom schema. The record is processed asynchronously and returns HTTP 202 Accepted.
+    @available(*, deprecated, message: "Legacy Amazon Bedrock AgentCore Registry reached end of support on 2026-10-30. Use AWS Agent Registry instead. API deprecated since 2026-10-30")
     ///
     /// - Parameter input: [no documentation found] (Type: `CreateRegistryRecordInput`)
     ///
@@ -5193,6 +5195,7 @@ extension BedrockAgentCoreControlClient {
     /// Performs the `DeleteRegistry` operation on the `BedrockAgentCoreControl` service.
     ///
     /// Deletes a registry. The registry must contain zero records before it can be deleted. This operation initiates the deletion process asynchronously.
+    @available(*, deprecated, message: "Legacy Amazon Bedrock AgentCore Registry reached end of support on 2026-10-30. Use AWS Agent Registry instead. API deprecated since 2026-10-30")
     ///
     /// - Parameter input: [no documentation found] (Type: `DeleteRegistryInput`)
     ///
@@ -5271,6 +5274,7 @@ extension BedrockAgentCoreControlClient {
     /// Performs the `DeleteRegistryRecord` operation on the `BedrockAgentCoreControl` service.
     ///
     /// Deletes a registry record. The record's status transitions to DELETING and the record is removed asynchronously.
+    @available(*, deprecated, message: "Legacy Amazon Bedrock AgentCore Registry reached end of support on 2026-10-30. Use AWS Agent Registry instead. API deprecated since 2026-10-30")
     ///
     /// - Parameter input: [no documentation found] (Type: `DeleteRegistryRecordInput`)
     ///
@@ -7904,6 +7908,7 @@ extension BedrockAgentCoreControlClient {
     /// Performs the `GetRegistry` operation on the `BedrockAgentCoreControl` service.
     ///
     /// Retrieves information about a specific registry.
+    @available(*, deprecated, message: "Legacy Amazon Bedrock AgentCore Registry reached end of support on 2026-10-30. Use AWS Agent Registry instead. API deprecated since 2026-10-30")
     ///
     /// - Parameter input: [no documentation found] (Type: `GetRegistryInput`)
     ///
@@ -7981,6 +7986,7 @@ extension BedrockAgentCoreControlClient {
     /// Performs the `GetRegistryRecord` operation on the `BedrockAgentCoreControl` service.
     ///
     /// Retrieves information about a specific registry record.
+    @available(*, deprecated, message: "Legacy Amazon Bedrock AgentCore Registry reached end of support on 2026-10-30. Use AWS Agent Registry instead. API deprecated since 2026-10-30")
     ///
     /// - Parameter input: [no documentation found] (Type: `GetRegistryRecordInput`)
     ///
@@ -11139,6 +11145,7 @@ extension BedrockAgentCoreControlClient {
     /// Performs the `ListRegistries` operation on the `BedrockAgentCoreControl` service.
     ///
     /// Lists all registries in the account. You can optionally filter results by status using the status parameter, or by authorizer type using the authorizerType parameter.
+    @available(*, deprecated, message: "Legacy Amazon Bedrock AgentCore Registry reached end of support on 2026-10-30. Use AWS Agent Registry instead. API deprecated since 2026-10-30")
     ///
     /// - Parameter input: [no documentation found] (Type: `ListRegistriesInput`)
     ///
@@ -11215,6 +11222,7 @@ extension BedrockAgentCoreControlClient {
     /// Performs the `ListRegistryRecords` operation on the `BedrockAgentCoreControl` service.
     ///
     /// Lists registry records within a registry. You can optionally filter results using the name, status, and descriptorType parameters. When multiple filters are specified, they are combined using AND logic.
+    @available(*, deprecated, message: "Legacy Amazon Bedrock AgentCore Registry reached end of support on 2026-10-30. Use AWS Agent Registry instead. API deprecated since 2026-10-30")
     ///
     /// - Parameter input: [no documentation found] (Type: `ListRegistryRecordsInput`)
     ///
@@ -11849,6 +11857,7 @@ extension BedrockAgentCoreControlClient {
     /// Performs the `SubmitRegistryRecordForApproval` operation on the `BedrockAgentCoreControl` service.
     ///
     /// Submits a registry record for approval. This transitions the record from DRAFT status to PENDING_APPROVAL status. If the registry has auto-approval enabled, the record is automatically approved.
+    @available(*, deprecated, message: "Legacy Amazon Bedrock AgentCore Registry reached end of support on 2026-10-30. Use AWS Agent Registry instead. API deprecated since 2026-10-30")
     ///
     /// - Parameter input: [no documentation found] (Type: `SubmitRegistryRecordForApprovalInput`)
     ///
@@ -14103,6 +14112,7 @@ extension BedrockAgentCoreControlClient {
     /// Performs the `UpdateRegistry` operation on the `BedrockAgentCoreControl` service.
     ///
     /// Updates an existing registry. This operation uses PATCH semantics, so you only need to specify the fields you want to change.
+    @available(*, deprecated, message: "Legacy Amazon Bedrock AgentCore Registry reached end of support on 2026-10-30. Use AWS Agent Registry instead. API deprecated since 2026-10-30")
     ///
     /// - Parameter input: [no documentation found] (Type: `UpdateRegistryInput`)
     ///
@@ -14183,6 +14193,7 @@ extension BedrockAgentCoreControlClient {
     /// Performs the `UpdateRegistryRecord` operation on the `BedrockAgentCoreControl` service.
     ///
     /// Updates an existing registry record. This operation uses PATCH semantics, so you only need to specify the fields you want to change. The update is processed asynchronously and returns HTTP 202 Accepted.
+    @available(*, deprecated, message: "Legacy Amazon Bedrock AgentCore Registry reached end of support on 2026-10-30. Use AWS Agent Registry instead. API deprecated since 2026-10-30")
     ///
     /// - Parameter input: [no documentation found] (Type: `UpdateRegistryRecordInput`)
     ///
@@ -14262,6 +14273,7 @@ extension BedrockAgentCoreControlClient {
     /// Performs the `UpdateRegistryRecordStatus` operation on the `BedrockAgentCoreControl` service.
     ///
     /// Updates the status of a registry record. Use this operation to approve, reject, or deprecate a registry record.
+    @available(*, deprecated, message: "Legacy Amazon Bedrock AgentCore Registry reached end of support on 2026-10-30. Use AWS Agent Registry instead. API deprecated since 2026-10-30")
     ///
     /// - Parameter input: [no documentation found] (Type: `UpdateRegistryRecordStatusInput`)
     ///

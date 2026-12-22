@@ -4986,6 +4986,787 @@ public struct CreateAgentStatusOutput: Swift.Sendable {
     }
 }
 
+extension ConnectClientTypes {
+
+    /// The comparison operator of a boolean condition. Valid values: IS_TRUE | IS_FALSE.
+    public enum AnalyticsBooleanConditionComparison: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case isFalse
+        case isTrue
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AnalyticsBooleanConditionComparison] {
+            return [
+                .isFalse,
+                .isTrue
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .isFalse: return "IS_FALSE"
+            case .isTrue: return "IS_TRUE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// A condition on a boolean value.
+    public struct AnalyticsBooleanFilterCondition: Swift.Sendable {
+        /// The comparison operator. Valid values: IS_TRUE | IS_FALSE.
+        /// This member is required.
+        public var comparison: ConnectClientTypes.AnalyticsBooleanConditionComparison?
+        /// The filter key.
+        /// This member is required.
+        public var key: Swift.String?
+
+        public init(
+            comparison: ConnectClientTypes.AnalyticsBooleanConditionComparison? = nil,
+            key: Swift.String? = nil
+        ) {
+            self.comparison = comparison
+            self.key = key
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// The comparison operator of a metric condition. Valid values: LESSER | LESSER_OR_EQUAL | GREATER | GREATER_OR_EQUAL | EQUAL | NOT_APPLICABLE.
+    public enum AnalyticsMetricConditionComparison: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case equal
+        case greater
+        case greaterOrEqual
+        case lesser
+        case lesserOrEqual
+        case notApplicable
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AnalyticsMetricConditionComparison] {
+            return [
+                .equal,
+                .greater,
+                .greaterOrEqual,
+                .lesser,
+                .lesserOrEqual,
+                .notApplicable
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .equal: return "EQUAL"
+            case .greater: return "GREATER"
+            case .greaterOrEqual: return "GREATER_OR_EQUAL"
+            case .lesser: return "LESSER"
+            case .lesserOrEqual: return "LESSER_OR_EQUAL"
+            case .notApplicable: return "NOT_APPLICABLE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// A condition on a metric value.
+    public struct AnalyticsMetricFilterCondition: Swift.Sendable {
+        /// The comparison operator. Valid values: LESSER | LESSER_OR_EQUAL | GREATER | GREATER_OR_EQUAL | EQUAL | NOT_APPLICABLE.
+        /// This member is required.
+        public var comparison: ConnectClientTypes.AnalyticsMetricConditionComparison?
+        /// The alias of the metric.
+        /// This member is required.
+        public var metricAlias: Swift.String?
+        /// The values to compare against.
+        public var values: [Swift.Double]?
+
+        public init(
+            comparison: ConnectClientTypes.AnalyticsMetricConditionComparison? = nil,
+            metricAlias: Swift.String? = nil,
+            values: [Swift.Double]? = nil
+        ) {
+            self.comparison = comparison
+            self.metricAlias = metricAlias
+            self.values = values
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// The comparison operator of a number condition. Valid values: LESSER | LESSER_OR_EQUAL | GREATER | GREATER_OR_EQUAL | BETWEEN | EQUAL.
+    public enum AnalyticsNumberConditionComparison: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case between
+        case equal
+        case greater
+        case greaterOrEqual
+        case lesser
+        case lesserOrEqual
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AnalyticsNumberConditionComparison] {
+            return [
+                .between,
+                .equal,
+                .greater,
+                .greaterOrEqual,
+                .lesser,
+                .lesserOrEqual
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .between: return "BETWEEN"
+            case .equal: return "EQUAL"
+            case .greater: return "GREATER"
+            case .greaterOrEqual: return "GREATER_OR_EQUAL"
+            case .lesser: return "LESSER"
+            case .lesserOrEqual: return "LESSER_OR_EQUAL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// The unit of a value in a widget. Valid values: SECONDS | MINUTES | HOURS | DAYS.
+    public enum AnalyticsWidgetUnit: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case days
+        case hours
+        case minutes
+        case seconds
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AnalyticsWidgetUnit] {
+            return [
+                .days,
+                .hours,
+                .minutes,
+                .seconds
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .days: return "DAYS"
+            case .hours: return "HOURS"
+            case .minutes: return "MINUTES"
+            case .seconds: return "SECONDS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// A condition on a number value.
+    public struct AnalyticsNumberFilterCondition: Swift.Sendable {
+        /// The comparison operator. Valid values: LESSER | LESSER_OR_EQUAL | GREATER | GREATER_OR_EQUAL | BETWEEN | EQUAL.
+        /// This member is required.
+        public var comparison: ConnectClientTypes.AnalyticsNumberConditionComparison?
+        /// The type of the filter key.
+        public var filterKeyType: Swift.String?
+        /// The filter key.
+        /// This member is required.
+        public var key: Swift.String?
+        /// The unit of the values. Valid values: SECONDS | MINUTES | HOURS | DAYS.
+        public var unit: ConnectClientTypes.AnalyticsWidgetUnit?
+        /// The values to compare against.
+        /// This member is required.
+        public var values: [Swift.Double]?
+
+        public init(
+            comparison: ConnectClientTypes.AnalyticsNumberConditionComparison? = nil,
+            filterKeyType: Swift.String? = nil,
+            key: Swift.String? = nil,
+            unit: ConnectClientTypes.AnalyticsWidgetUnit? = nil,
+            values: [Swift.Double]? = nil
+        ) {
+            self.comparison = comparison
+            self.filterKeyType = filterKeyType
+            self.key = key
+            self.unit = unit
+            self.values = values
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// The comparison operator of a string condition. Valid values: MATCHES_ANY | NOT_EXISTS.
+    public enum AnalyticsStringConditionComparison: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case matchesAny
+        case notExists
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AnalyticsStringConditionComparison] {
+            return [
+                .matchesAny,
+                .notExists
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .matchesAny: return "MATCHES_ANY"
+            case .notExists: return "NOT_EXISTS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// A condition on a string value.
+    public struct AnalyticsStringFilterCondition: Swift.Sendable {
+        /// The comparison operator. Valid values: MATCHES_ANY | NOT_EXISTS.
+        /// This member is required.
+        public var comparison: ConnectClientTypes.AnalyticsStringConditionComparison?
+        /// The type of the filter key.
+        public var filterKeyType: Swift.String?
+        /// The filter key.
+        /// This member is required.
+        public var key: Swift.String?
+        /// The values to compare against.
+        public var values: [Swift.String]?
+
+        public init(
+            comparison: ConnectClientTypes.AnalyticsStringConditionComparison? = nil,
+            filterKeyType: Swift.String? = nil,
+            key: Swift.String? = nil,
+            values: [Swift.String]? = nil
+        ) {
+            self.comparison = comparison
+            self.filterKeyType = filterKeyType
+            self.key = key
+            self.values = values
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// A tag key and value.
+    public struct AnalyticsTagFilterValue: Swift.Sendable {
+        /// The tag key.
+        /// This member is required.
+        public var key: Swift.String?
+        /// The tag value.
+        /// This member is required.
+        public var value: Swift.String?
+
+        public init(
+            key: Swift.String? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.key = key
+            self.value = value
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// A condition on resource tags.
+    public struct AnalyticsTagFilterCondition: Swift.Sendable {
+        /// The resource type that the tags belong to.
+        /// This member is required.
+        public var resourceType: Swift.String?
+        /// The tags to match.
+        public var values: [ConnectClientTypes.AnalyticsTagFilterValue]?
+
+        public init(
+            resourceType: Swift.String? = nil,
+            values: [ConnectClientTypes.AnalyticsTagFilterValue]? = nil
+        ) {
+            self.resourceType = resourceType
+            self.values = values
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// The time range of a data segment.
+    public struct AnalyticsTimeRangeSegment: Swift.Sendable {
+        /// The end of the time range, for example now.
+        public var end: Swift.String?
+        /// The start of the time range, for example now-15m.
+        /// This member is required.
+        public var start: Swift.String?
+        /// The time zone of the time range, for example America/Los_Angeles.
+        public var timezone: Swift.String?
+
+        public init(
+            end: Swift.String? = nil,
+            start: Swift.String? = nil,
+            timezone: Swift.String? = nil
+        ) {
+            self.end = end
+            self.start = start
+            self.timezone = timezone
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// A filter that users viewing a dashboard or widget can change.
+    public struct AnalyticsFilterOption: Swift.Sendable {
+        /// The identifier of the filter.
+        public var id: Swift.String?
+
+        public init(
+            id: Swift.String? = nil
+        ) {
+            self.id = id
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// The status of an analytics dashboard. Valid values: PUBLISHED | SAVED.
+    public enum AnalyticsDashboardStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case published
+        case saved
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AnalyticsDashboardStatus] {
+            return [
+                .published,
+                .saved
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .published: return "PUBLISHED"
+            case .saved: return "SAVED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// A grouping of the widget data.
+    public struct AnalyticsWidgetGrouping: Swift.Sendable {
+        /// The display properties of the grouping, as a JSON string.
+        ///
+        /// * RenderForm: The way the grouping will be rendered. Valid values are: TEXT | LINK.
+        public var displayProperties: Swift.String?
+        /// The identifier of the grouping.
+        public var id: Swift.String?
+
+        public init(
+            displayProperties: Swift.String? = nil,
+            id: Swift.String? = nil
+        ) {
+            self.displayProperties = displayProperties
+            self.id = id
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// Contains information about the filter used when retrieving metrics. MetricFiltersV2 can be used on the following metrics: AVG_AGENT_CONNECTING_TIME, CONTACTS_CREATED, CONTACTS_HANDLED, SUM_CONTACTS_DISCONNECTED.
+    public struct MetricFilterV2: Swift.Sendable {
+        /// The key to use for filtering data. Valid metric filter keys:
+        ///
+        /// * ANSWERING_MACHINE_DETECTION_STATUS
+        ///
+        /// * CASE_STATUS
+        ///
+        /// * DISCONNECT_REASON
+        ///
+        /// * FLOWS_ACTION_IDENTIFIER
+        ///
+        /// * FLOWS_NEXT_ACTION_IDENTIFIER
+        ///
+        /// * FLOWS_OUTCOME_TYPE
+        ///
+        /// * FLOWS_RESOURCE_TYPE
+        ///
+        /// * INITIATION_METHOD
+        public var metricFilterKey: Swift.String?
+        /// The values to use for filtering data. Values for metric-level filters can be either a fixed set of values or a customized list, depending on the use case. For valid values of metric-level filters INITIATION_METHOD, DISCONNECT_REASON, and ANSWERING_MACHINE_DETECTION_STATUS, see [ContactTraceRecord](https://docs.aws.amazon.com/connect/latest/adminguide/ctr-data-model.html#ctr-ContactTraceRecord) in the Connect Customer Administrator Guide. For valid values of the metric-level filter FLOWS_OUTCOME_TYPE, see the description for the [Flow outcome](https://docs.aws.amazon.com/connect/latest/adminguide/metrics-definitions.html#flows-outcome) metric in the Connect Customer Administrator Guide. For valid values of the metric-level filter BOT_CONVERSATION_OUTCOME_TYPE, see the description for the [Bot conversations completed](https://docs.aws.amazon.com/connect/latest/adminguide/bot-metrics.html#bot-conversations-completed-metric) in the Connect Customer Administrator Guide. For valid values of the metric-level filter BOT_INTENT_OUTCOME_TYPE, see the description for the [Bot intents completed](https://docs.aws.amazon.com/connect/latest/adminguide/bot-metrics.html#bot-intents-completed-metric) metric in the Connect Customer Administrator Guide.
+        public var metricFilterValues: [Swift.String]?
+        /// If set to true, the API response contains results that filter out the results matched by the metric-level filters condition. By default, Negate is set to false.
+        public var negate: Swift.Bool
+
+        public init(
+            metricFilterKey: Swift.String? = nil,
+            metricFilterValues: [Swift.String]? = nil,
+            negate: Swift.Bool = false
+        ) {
+            self.metricFilterKey = metricFilterKey
+            self.metricFilterValues = metricFilterValues
+            self.negate = negate
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// The comparison operator of a metric threshold. Valid values: LESSER | LESSER_OR_EQUAL | GREATER.
+    public enum MetricThresholdComparison: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case greater
+        case lesser
+        case lesserOrEqual
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [MetricThresholdComparison] {
+            return [
+                .greater,
+                .lesser,
+                .lesserOrEqual
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .greater: return "GREATER"
+            case .lesser: return "LESSER"
+            case .lesserOrEqual: return "LESSER_OR_EQUAL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// A threshold on a metric.
+    public struct MetricThreshold: Swift.Sendable {
+        /// The comparison operator. Valid values: LESSER | LESSER_OR_EQUAL | GREATER.
+        /// This member is required.
+        public var comparison: ConnectClientTypes.MetricThresholdComparison?
+        /// The threshold value.
+        /// This member is required.
+        public var thresholdValue: Swift.Double?
+        /// The unit of the threshold value. Valid values: SECONDS | MINUTES | HOURS | DAYS.
+        public var unit: ConnectClientTypes.AnalyticsWidgetUnit?
+
+        public init(
+            comparison: ConnectClientTypes.MetricThresholdComparison? = nil,
+            thresholdValue: Swift.Double? = nil,
+            unit: ConnectClientTypes.AnalyticsWidgetUnit? = nil
+        ) {
+            self.comparison = comparison
+            self.thresholdValue = thresholdValue
+            self.unit = unit
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// A metric that is used inside a metric expression.
+    public struct AnalyticsMetricExpressionComponent: Swift.Sendable {
+        /// The alias that is used for the metric in the expression.
+        public var alias: Swift.String?
+        /// Specifies whether to drop the last grouping for this component.
+        public var dropLastGrouping: Swift.Bool?
+        /// The filters of the metric.
+        public var metricFilters: [ConnectClientTypes.MetricFilterV2]?
+        /// The identifier of the metric.
+        public var metricId: Swift.String?
+        /// The data segment that the metric reads.
+        public var segmentId: Swift.String?
+        /// The thresholds of the metric.
+        public var thresholds: [ConnectClientTypes.MetricThreshold]?
+
+        public init(
+            alias: Swift.String? = nil,
+            dropLastGrouping: Swift.Bool? = nil,
+            metricFilters: [ConnectClientTypes.MetricFilterV2]? = nil,
+            metricId: Swift.String? = nil,
+            segmentId: Swift.String? = nil,
+            thresholds: [ConnectClientTypes.MetricThreshold]? = nil
+        ) {
+            self.alias = alias
+            self.dropLastGrouping = dropLastGrouping
+            self.metricFilters = metricFilters
+            self.metricId = metricId
+            self.segmentId = segmentId
+            self.thresholds = thresholds
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// The metric to show, as a metric ID or a metric expression.
+    public struct AnalyticsMetricDefinition: Swift.Sendable {
+        /// The alias of the metric.
+        public var alias: Swift.String?
+        /// A metric expression that combines the metrics in MetricExpressionComponents, for example PERCENTAGE(m0, m1).
+        public var metricExpression: Swift.String?
+        /// The metrics that are used in the expression.
+        public var metricExpressionComponents: [ConnectClientTypes.AnalyticsMetricExpressionComponent]?
+        /// The filters of the metric.
+        public var metricFilters: [ConnectClientTypes.MetricFilterV2]?
+        /// The identifier of the metric.
+        public var metricId: Swift.String?
+        /// The data segment that the metric reads.
+        public var segmentId: Swift.String?
+        /// The thresholds of the metric.
+        public var thresholds: [ConnectClientTypes.MetricThreshold]?
+
+        public init(
+            alias: Swift.String? = nil,
+            metricExpression: Swift.String? = nil,
+            metricExpressionComponents: [ConnectClientTypes.AnalyticsMetricExpressionComponent]? = nil,
+            metricFilters: [ConnectClientTypes.MetricFilterV2]? = nil,
+            metricId: Swift.String? = nil,
+            segmentId: Swift.String? = nil,
+            thresholds: [ConnectClientTypes.MetricThreshold]? = nil
+        ) {
+            self.alias = alias
+            self.metricExpression = metricExpression
+            self.metricExpressionComponents = metricExpressionComponents
+            self.metricFilters = metricFilters
+            self.metricId = metricId
+            self.segmentId = segmentId
+            self.thresholds = thresholds
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// Overrides for a widget metric.
+    public struct AnalyticsWidgetMetricOverrides: Swift.Sendable {
+        /// The display name of the metric.
+        public var name: Swift.String?
+
+        public init(
+            name: Swift.String? = nil
+        ) {
+            self.name = name
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// A metric shown in a widget.
+    public struct AnalyticsWidgetMetric: Swift.Sendable {
+        /// The display properties of the metric, as a JSON string.
+        ///
+        /// * Mark: The mark applied to this metric. It applies to widget presentation type CHART. Valid values are: BAR | LINE.
+        ///
+        /// * CellType: The cell format for the specified metric, for a TABLE presentation type. Valid values are: MINI_BAR_CHART | MINI_PROGRESS_BAR.
+        ///
+        /// * Width: The width for the specified metric, for a TABLE presentation type.
+        ///
+        /// * ConditionalFormats: The conditional formats for the widget, defined as a list. Each list item includes the following:
+        ///
+        /// * Color: The color for the conditional format. Valid values are: RED | YELLOW | GREEN. Required: Yes
+        ///
+        /// * AndConditions: The list of conditions (defined by Condition below) to match in order to display the above color. Required: Yes if Condition is not defined
+        ///
+        /// * Condition: The condition to meet to display the above color. It includes the following:
+        ///
+        /// * MetricAlias: The point on the x-axis. Can be set to {now} for when LAST_UPDATE is set for the type.
+        ///
+        /// * MetricAlias: The alias for the metric set in Metrics. Required: Yes
+        ///
+        /// * Comparison: The comparison to use for the metric. Valid values are: MATCHES_ANY | LESSER | LESSER_OR_EQUAL | GREATER | GREATER_OR_EQUAL | BETWEEN. Required: Yes
+        ///
+        /// * Values: The value(s) set for comparison. It should include two values when using a comparison of BETWEEN. Required: Yes
+        ///
+        /// * Unit: The unit to use for comparison. Can be set to {now} for when LAST_UPDATE is set for the type. Required: No
+        ///
+        ///
+        /// Required: Yes if AndConditions is not defined
+        ///
+        ///
+        ///
+        ///
+        /// * Tooltip: The tooltip displayed next to the metric header. It includes the following:
+        ///
+        /// * Content: The content to be displayed in the tooltip.
+        public var displayProperties: Swift.String?
+        /// The metric to show, as a metric ID or a metric expression.
+        /// This member is required.
+        public var metricDefinition: ConnectClientTypes.AnalyticsMetricDefinition?
+        /// Overrides for the metric.
+        public var overrides: ConnectClientTypes.AnalyticsWidgetMetricOverrides?
+        /// The visibility of the metric.
+        public var visibility: Swift.String?
+
+        public init(
+            displayProperties: Swift.String? = nil,
+            metricDefinition: ConnectClientTypes.AnalyticsMetricDefinition? = nil,
+            overrides: ConnectClientTypes.AnalyticsWidgetMetricOverrides? = nil,
+            visibility: Swift.String? = nil
+        ) {
+            self.displayProperties = displayProperties
+            self.metricDefinition = metricDefinition
+            self.overrides = overrides
+            self.visibility = visibility
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// The sort direction of widget data. Valid values: ASC | DESC.
+    public enum AnalyticsWidgetSortDirection: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case asc
+        case desc
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AnalyticsWidgetSortDirection] {
+            return [
+                .asc,
+                .desc
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .asc: return "ASC"
+            case .desc: return "DESC"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// The sort order of the widget data.
+    public struct AnalyticsWidgetSortOrder: Swift.Sendable {
+        /// The sort direction. Valid values: ASC | DESC.
+        public var direction: ConnectClientTypes.AnalyticsWidgetSortDirection?
+        /// The alias of the metric to sort by.
+        public var metricAlias: Swift.String?
+
+        public init(
+            direction: ConnectClientTypes.AnalyticsWidgetSortDirection? = nil,
+            metricAlias: Swift.String? = nil
+        ) {
+            self.direction = direction
+            self.metricAlias = metricAlias
+        }
+    }
+}
+
+public struct CreateAnalyticsDashboardOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the dashboard.
+    /// This member is required.
+    public var dashboardArn: Swift.String?
+    /// The identifier of the dashboard.
+    /// This member is required.
+    public var dashboardId: Swift.String?
+
+    public init(
+        dashboardArn: Swift.String? = nil,
+        dashboardId: Swift.String? = nil
+    ) {
+        self.dashboardArn = dashboardArn
+        self.dashboardId = dashboardId
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// The status of an analytics widget. Valid values: PUBLISHED | SAVED.
+    public enum AnalyticsWidgetStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case published
+        case saved
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AnalyticsWidgetStatus] {
+            return [
+                .published,
+                .saved
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .published: return "PUBLISHED"
+            case .saved: return "SAVED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct CreateAnalyticsWidgetOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the widget.
+    /// This member is required.
+    public var widgetArn: Swift.String?
+    /// The identifier of the widget. Use it as the Id of a dashboard widget to link this widget from a dashboard.
+    /// This member is required.
+    public var widgetId: Swift.String?
+
+    public init(
+        widgetArn: Swift.String? = nil,
+        widgetId: Swift.String? = nil
+    ) {
+        self.widgetArn = widgetArn
+        self.widgetId = widgetId
+    }
+}
+
 public struct CreateAttachedFileInput: Swift.Sendable {
     /// The ARN of the completed voice contact to attach the file to. Only voice contacts with Telephony subtype are supported. This value must be a valid ARN.
     /// This member is required.
@@ -13765,6 +14546,50 @@ public struct DeleteAllEntitySessionsOutput: Swift.Sendable {
     public init() { }
 }
 
+public struct DeleteAnalyticsDashboardInput: Swift.Sendable {
+    /// The identifier of the dashboard to delete.
+    /// This member is required.
+    public var dashboardId: Swift.String?
+    /// The identifier of the Connect Customer instance. You can [find the instance ID](https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html) in the Amazon Resource Name (ARN) of the instance.
+    /// This member is required.
+    public var instanceId: Swift.String?
+
+    public init(
+        dashboardId: Swift.String? = nil,
+        instanceId: Swift.String? = nil
+    ) {
+        self.dashboardId = dashboardId
+        self.instanceId = instanceId
+    }
+}
+
+public struct DeleteAnalyticsDashboardOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteAnalyticsWidgetInput: Swift.Sendable {
+    /// The identifier of the Connect Customer instance. You can [find the instance ID](https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html) in the Amazon Resource Name (ARN) of the instance.
+    /// This member is required.
+    public var instanceId: Swift.String?
+    /// The identifier of the widget to delete.
+    /// This member is required.
+    public var widgetId: Swift.String?
+
+    public init(
+        instanceId: Swift.String? = nil,
+        widgetId: Swift.String? = nil
+    ) {
+        self.instanceId = instanceId
+        self.widgetId = widgetId
+    }
+}
+
+public struct DeleteAnalyticsWidgetOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 /// Request to DeleteAttachedFile API
 public struct DeleteAttachedFileInput: Swift.Sendable {
     /// The resource to which the attached file is (being) uploaded to. The supported resources are [Cases](https://docs.aws.amazon.com/connect/latest/adminguide/cases.html), [Email](https://docs.aws.amazon.com/connect/latest/adminguide/setup-email-channel.html), and [Task](https://docs.aws.amazon.com/connect/latest/adminguide/concepts-getting-started-tasks.html). This value must be a valid ARN.
@@ -14801,6 +15626,100 @@ public struct DescribeAgentStatusOutput: Swift.Sendable {
     }
 }
 
+public struct DescribeAnalyticsDashboardInput: Swift.Sendable {
+    /// The identifier of the dashboard.
+    /// This member is required.
+    public var dashboardId: Swift.String?
+    /// The identifier of the Connect Customer instance. You can [find the instance ID](https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html) in the Amazon Resource Name (ARN) of the instance.
+    /// This member is required.
+    public var instanceId: Swift.String?
+
+    public init(
+        dashboardId: Swift.String? = nil,
+        instanceId: Swift.String? = nil
+    ) {
+        self.dashboardId = dashboardId
+        self.instanceId = instanceId
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// The type of an analytics dashboard. Valid values: CUSTOMER_MANAGED | AWS_MANAGED.
+    public enum AnalyticsDashboardType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case awsManaged
+        case customerManaged
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AnalyticsDashboardType] {
+            return [
+                .awsManaged,
+                .customerManaged
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .awsManaged: return "AWS_MANAGED"
+            case .customerManaged: return "CUSTOMER_MANAGED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct DescribeAnalyticsWidgetInput: Swift.Sendable {
+    /// The identifier of the Connect Customer instance. You can [find the instance ID](https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html) in the Amazon Resource Name (ARN) of the instance.
+    /// This member is required.
+    public var instanceId: Swift.String?
+    /// The identifier of the widget.
+    /// This member is required.
+    public var widgetId: Swift.String?
+
+    public init(
+        instanceId: Swift.String? = nil,
+        widgetId: Swift.String? = nil
+    ) {
+        self.instanceId = instanceId
+        self.widgetId = widgetId
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// The type of an analytics widget. Valid values: CUSTOMER_MANAGED | AWS_MANAGED.
+    public enum AnalyticsWidgetType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case awsManaged
+        case customerManaged
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AnalyticsWidgetType] {
+            return [
+                .awsManaged,
+                .customerManaged
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .awsManaged: return "AWS_MANAGED"
+            case .customerManaged: return "CUSTOMER_MANAGED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
 extension ConnectClientTypes {
 
     /// The scope of the attachment. Valid values are:
@@ -14956,7 +15875,7 @@ extension ConnectClientTypes {
         public var description: Swift.String?
         /// A unique identifier for the authentication profile.
         public var id: Swift.String?
-        /// Shows whether the authentication profile is the default authentication profile for the Connect Customer instance. The default authentication profile applies to all agents in an Connect Customer instance, unless overridden by another authentication profile.
+        /// Shows whether the authentication profile is the default authentication profile for the Connect Customer instance. The default authentication profile applies to all agents in a Connect Customer instance, unless overridden by another authentication profile.
         public var isDefault: Swift.Bool
         /// The Amazon Web Services Region where the authentication profile was last modified.
         public var lastModifiedRegion: Swift.String?
@@ -18243,7 +19162,7 @@ extension ConnectClientTypes {
 public struct DescribeInstanceOutput: Swift.Sendable {
     /// The name of the instance.
     public var instance: ConnectClientTypes.Instance?
-    /// Status information about the replication process. This field is included only when you are using the [ReplicateInstance](https://docs.aws.amazon.com/connect/latest/APIReference/API_ReplicateInstance.html) API to replicate an Connect Customer instance across Amazon Web Services Regions. For information about replicating Connect Customer instances, see [Create a replica of your existing Connect Customer instance](https://docs.aws.amazon.com/connect/latest/adminguide/create-replica-connect-instance.html) in the Connect Customer Administrator Guide.
+    /// Status information about the replication process. This field is included only when you are using the [ReplicateInstance](https://docs.aws.amazon.com/connect/latest/APIReference/API_ReplicateInstance.html) API to replicate a Connect Customer instance across Amazon Web Services Regions. For information about replicating Connect Customer instances, see [Create a replica of your existing Connect Customer instance](https://docs.aws.amazon.com/connect/latest/adminguide/create-replica-connect-instance.html) in the Connect Customer Administrator Guide.
     public var replicationConfiguration: ConnectClientTypes.ReplicationConfiguration?
 
     public init(
@@ -20636,7 +21555,7 @@ public struct DescribeUserInput: Swift.Sendable {
 
 extension ConnectClientTypes {
 
-    /// Contains information about a user account for an Connect Customer instance.
+    /// Contains information about a user account for a Connect Customer instance.
     public struct User: Swift.Sendable {
         /// The list of after contact work (ACW) timeout configuration settings for each channel.
         public var afterContactWorkConfigs: [ConnectClientTypes.AfterContactWorkConfigPerChannel]?
@@ -23611,45 +24530,6 @@ extension ConnectClientTypes {
 
 extension ConnectClientTypes {
 
-    /// Contains information about the filter used when retrieving metrics. MetricFiltersV2 can be used on the following metrics: AVG_AGENT_CONNECTING_TIME, CONTACTS_CREATED, CONTACTS_HANDLED, SUM_CONTACTS_DISCONNECTED.
-    public struct MetricFilterV2: Swift.Sendable {
-        /// The key to use for filtering data. Valid metric filter keys:
-        ///
-        /// * ANSWERING_MACHINE_DETECTION_STATUS
-        ///
-        /// * CASE_STATUS
-        ///
-        /// * DISCONNECT_REASON
-        ///
-        /// * FLOWS_ACTION_IDENTIFIER
-        ///
-        /// * FLOWS_NEXT_ACTION_IDENTIFIER
-        ///
-        /// * FLOWS_OUTCOME_TYPE
-        ///
-        /// * FLOWS_RESOURCE_TYPE
-        ///
-        /// * INITIATION_METHOD
-        public var metricFilterKey: Swift.String?
-        /// The values to use for filtering data. Values for metric-level filters can be either a fixed set of values or a customized list, depending on the use case. For valid values of metric-level filters INITIATION_METHOD, DISCONNECT_REASON, and ANSWERING_MACHINE_DETECTION_STATUS, see [ContactTraceRecord](https://docs.aws.amazon.com/connect/latest/adminguide/ctr-data-model.html#ctr-ContactTraceRecord) in the Connect Customer Administrator Guide. For valid values of the metric-level filter FLOWS_OUTCOME_TYPE, see the description for the [Flow outcome](https://docs.aws.amazon.com/connect/latest/adminguide/metrics-definitions.html#flows-outcome) metric in the Connect Customer Administrator Guide. For valid values of the metric-level filter BOT_CONVERSATION_OUTCOME_TYPE, see the description for the [Bot conversations completed](https://docs.aws.amazon.com/connect/latest/adminguide/bot-metrics.html#bot-conversations-completed-metric) in the Connect Customer Administrator Guide. For valid values of the metric-level filter BOT_INTENT_OUTCOME_TYPE, see the description for the [Bot intents completed](https://docs.aws.amazon.com/connect/latest/adminguide/bot-metrics.html#bot-intents-completed-metric) metric in the Connect Customer Administrator Guide.
-        public var metricFilterValues: [Swift.String]?
-        /// If set to true, the API response contains results that filter out the results matched by the metric-level filters condition. By default, Negate is set to false.
-        public var negate: Swift.Bool
-
-        public init(
-            metricFilterKey: Swift.String? = nil,
-            metricFilterValues: [Swift.String]? = nil,
-            negate: Swift.Bool = false
-        ) {
-            self.metricFilterKey = metricFilterKey
-            self.metricFilterValues = metricFilterValues
-            self.negate = negate
-        }
-    }
-}
-
-extension ConnectClientTypes {
-
     /// Contains information about the threshold for service level metrics.
     public struct ThresholdV2: Swift.Sendable {
         /// The type of comparison. Currently, "less than" (LT), "less than equal" (LTE), and "greater than" (GT) comparisons are supported.
@@ -23768,7 +24648,7 @@ public struct GetMetricDataV2Input: Swift.Sendable {
     public var metrics: [ConnectClientTypes.MetricV2]?
     /// The token for the next set of results. Use the value returned in the previous response in the next request to retrieve the next set of results.
     public var nextToken: Swift.String?
-    /// The Amazon Resource Name (ARN) of the resource. This includes the instanceId an Connect Customer instance.
+    /// The Amazon Resource Name (ARN) of the resource. This includes the instanceId a Connect Customer instance.
     /// This member is required.
     public var resourceArn: Swift.String?
     /// The timestamp, in UNIX Epoch time format, at which to start the reporting interval for the retrieval of historical metrics data. The time must be before the end time timestamp. The start and end time depends on the IntervalPeriod selected. By default the time range between start and end time is 35 days. Historical metrics are available for 3 months.
@@ -24368,6 +25248,90 @@ public struct ListAgentStatusesOutput: Swift.Sendable {
     }
 }
 
+public struct ListAnalyticsDashboardsInput: Swift.Sendable {
+    /// The identifier of the Connect Customer instance. You can [find the instance ID](https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html) in the Amazon Resource Name (ARN) of the instance.
+    /// This member is required.
+    public var instanceId: Swift.String?
+    /// The maximum number of results to return per page.
+    public var maxResults: Swift.Int?
+    /// The token for the next set of results. Use the value returned in the previous response in the next request to retrieve the next set of results.
+    public var nextToken: Swift.String?
+    /// The type of dashboards to list. Valid values: CUSTOMER_MANAGED | AWS_MANAGED.
+    public var type: ConnectClientTypes.AnalyticsDashboardType?
+
+    public init(
+        instanceId: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        type: ConnectClientTypes.AnalyticsDashboardType? = nil
+    ) {
+        self.instanceId = instanceId
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.type = type
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// Contains summary information about an analytics dashboard.
+    public struct AnalyticsDashboardSummary: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the dashboard.
+        /// This member is required.
+        public var arn: Swift.String?
+        /// The identifier of the dashboard.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The Region where the dashboard was last modified.
+        public var lastModifiedRegion: Swift.String?
+        /// The timestamp of when the dashboard was last modified.
+        public var lastModifiedTime: Foundation.Date?
+        /// The name of the dashboard.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The status of the dashboard.
+        /// This member is required.
+        public var status: ConnectClientTypes.AnalyticsDashboardStatus?
+        /// The type of the dashboard.
+        /// This member is required.
+        public var type: ConnectClientTypes.AnalyticsDashboardType?
+
+        public init(
+            arn: Swift.String? = nil,
+            id: Swift.String? = nil,
+            lastModifiedRegion: Swift.String? = nil,
+            lastModifiedTime: Foundation.Date? = nil,
+            name: Swift.String? = nil,
+            status: ConnectClientTypes.AnalyticsDashboardStatus? = nil,
+            type: ConnectClientTypes.AnalyticsDashboardType? = nil
+        ) {
+            self.arn = arn
+            self.id = id
+            self.lastModifiedRegion = lastModifiedRegion
+            self.lastModifiedTime = lastModifiedTime
+            self.name = name
+            self.status = status
+            self.type = type
+        }
+    }
+}
+
+public struct ListAnalyticsDashboardsOutput: Swift.Sendable {
+    /// The list of dashboard summaries.
+    /// This member is required.
+    public var dashboardSummaryList: [ConnectClientTypes.AnalyticsDashboardSummary]?
+    /// If there are additional results, this is the token for the next set of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        dashboardSummaryList: [ConnectClientTypes.AnalyticsDashboardSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.dashboardSummaryList = dashboardSummaryList
+        self.nextToken = nextToken
+    }
+}
+
 public struct ListAnalyticsDataAssociationsInput: Swift.Sendable {
     /// The identifier of the dataset to get the association status.
     public var dataSetId: Swift.String?
@@ -24458,6 +25422,90 @@ public struct ListAnalyticsDataLakeDataSetsOutput: Swift.Sendable {
     ) {
         self.nextToken = nextToken
         self.results = results
+    }
+}
+
+public struct ListAnalyticsWidgetsInput: Swift.Sendable {
+    /// The identifier of the Connect Customer instance. You can [find the instance ID](https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html) in the Amazon Resource Name (ARN) of the instance.
+    /// This member is required.
+    public var instanceId: Swift.String?
+    /// The maximum number of results to return per page.
+    public var maxResults: Swift.Int?
+    /// The token for the next set of results. Use the value returned in the previous response in the next request to retrieve the next set of results.
+    public var nextToken: Swift.String?
+    /// The type of widgets to list. Valid values: CUSTOMER_MANAGED | AWS_MANAGED.
+    public var type: ConnectClientTypes.AnalyticsWidgetType?
+
+    public init(
+        instanceId: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        type: ConnectClientTypes.AnalyticsWidgetType? = nil
+    ) {
+        self.instanceId = instanceId
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.type = type
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// Contains summary information about an analytics widget.
+    public struct AnalyticsWidgetSummary: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the widget.
+        /// This member is required.
+        public var arn: Swift.String?
+        /// The identifier of the widget.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The Region where the widget was last modified.
+        public var lastModifiedRegion: Swift.String?
+        /// The timestamp of when the widget was last modified.
+        public var lastModifiedTime: Foundation.Date?
+        /// The name of the widget.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The status of the widget.
+        /// This member is required.
+        public var status: ConnectClientTypes.AnalyticsWidgetStatus?
+        /// The type of the widget.
+        /// This member is required.
+        public var type: ConnectClientTypes.AnalyticsWidgetType?
+
+        public init(
+            arn: Swift.String? = nil,
+            id: Swift.String? = nil,
+            lastModifiedRegion: Swift.String? = nil,
+            lastModifiedTime: Foundation.Date? = nil,
+            name: Swift.String? = nil,
+            status: ConnectClientTypes.AnalyticsWidgetStatus? = nil,
+            type: ConnectClientTypes.AnalyticsWidgetType? = nil
+        ) {
+            self.arn = arn
+            self.id = id
+            self.lastModifiedRegion = lastModifiedRegion
+            self.lastModifiedTime = lastModifiedTime
+            self.name = name
+            self.status = status
+            self.type = type
+        }
+    }
+}
+
+public struct ListAnalyticsWidgetsOutput: Swift.Sendable {
+    /// If there are additional results, this is the token for the next set of results.
+    public var nextToken: Swift.String?
+    /// The list of widget summaries.
+    /// This member is required.
+    public var widgetSummaryList: [ConnectClientTypes.AnalyticsWidgetSummary]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        widgetSummaryList: [ConnectClientTypes.AnalyticsWidgetSummary]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.widgetSummaryList = widgetSummaryList
     }
 }
 
@@ -24675,7 +25723,7 @@ extension ConnectClientTypes {
         public var arn: Swift.String?
         /// The unique identifier of the authentication profile.
         public var id: Swift.String?
-        /// Shows whether the authentication profile is the default authentication profile for the Connect Customer instance. The default authentication profile applies to all agents in an Connect Customer instance, unless overridden by another authentication profile.
+        /// Shows whether the authentication profile is the default authentication profile for the Connect Customer instance. The default authentication profile applies to all agents in a Connect Customer instance, unless overridden by another authentication profile.
         public var isDefault: Swift.Bool
         /// The Amazon Web Services Region when the authentication profile summary was last modified.
         public var lastModifiedRegion: Swift.String?
@@ -31014,6 +32062,139 @@ public struct SearchAgentStatusesOutput: Swift.Sendable {
     }
 }
 
+extension ConnectClientTypes {
+
+    public enum DateTimeComparisonType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case equalTo
+        case greaterThan
+        case greaterThanOrEqualTo
+        case lessThan
+        case lessThanOrEqualTo
+        case range
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DateTimeComparisonType] {
+            return [
+                .equalTo,
+                .greaterThan,
+                .greaterThanOrEqualTo,
+                .lessThan,
+                .lessThanOrEqualTo,
+                .range
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .equalTo: return "EQUAL_TO"
+            case .greaterThan: return "GREATER_THAN"
+            case .greaterThanOrEqualTo: return "GREATER_THAN_OR_EQUAL_TO"
+            case .lessThan: return "LESS_THAN"
+            case .lessThanOrEqualTo: return "LESS_THAN_OR_EQUAL_TO"
+            case .range: return "RANGE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// A datetime search condition for Search APIs.
+    public struct DateTimeCondition: Swift.Sendable {
+        /// Datetime property comparison type.
+        public var comparisonType: ConnectClientTypes.DateTimeComparisonType?
+        /// A name of the datetime property to be searched
+        public var fieldName: Swift.String?
+        /// A maximum value of the property.
+        public var maxValue: Swift.String?
+        /// A minimum value of the property.
+        public var minValue: Swift.String?
+
+        public init(
+            comparisonType: ConnectClientTypes.DateTimeComparisonType? = nil,
+            fieldName: Swift.String? = nil,
+            maxValue: Swift.String? = nil,
+            minValue: Swift.String? = nil
+        ) {
+            self.comparisonType = comparisonType
+            self.fieldName = fieldName
+            self.maxValue = maxValue
+            self.minValue = minValue
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// An object that can be used to specify Tag conditions inside the SearchFilter. This accepts an OR of AND (List of List) input where:
+    ///
+    /// * Top level list specifies conditions that need to be applied with OR operator
+    ///
+    /// * Inner list specifies conditions that need to be applied with AND operator.
+    public struct ControlPlaneTagFilter: Swift.Sendable {
+        /// A list of conditions which would be applied together with an AND condition.
+        public var andConditions: [ConnectClientTypes.TagCondition]?
+        /// A list of conditions which would be applied together with an OR condition.
+        public var orConditions: [[ConnectClientTypes.TagCondition]]?
+        /// A leaf node condition which can be used to specify a tag condition.
+        public var tagCondition: ConnectClientTypes.TagCondition?
+
+        public init(
+            andConditions: [ConnectClientTypes.TagCondition]? = nil,
+            orConditions: [[ConnectClientTypes.TagCondition]]? = nil,
+            tagCondition: ConnectClientTypes.TagCondition? = nil
+        ) {
+            self.andConditions = andConditions
+            self.orConditions = orConditions
+            self.tagCondition = tagCondition
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// Filters to apply when searching for analytics dashboards.
+    public struct AnalyticsDashboardSearchFilter: Swift.Sendable {
+        /// An object that can be used to specify tag conditions inside the SearchFilter. This accepts an OR of AND (List of List) input where:
+        ///
+        /// * The top level list specifies conditions that need to be applied with OR operator.
+        ///
+        /// * The inner list specifies conditions that need to be applied with AND operator.
+        public var tagFilter: ConnectClientTypes.ControlPlaneTagFilter?
+
+        public init(
+            tagFilter: ConnectClientTypes.ControlPlaneTagFilter? = nil
+        ) {
+            self.tagFilter = tagFilter
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// Filters to apply when searching for analytics widgets.
+    public struct AnalyticsWidgetSearchFilter: Swift.Sendable {
+        /// An object that can be used to specify tag conditions inside the SearchFilter. This accepts an OR of AND (List of List) input where:
+        ///
+        /// * The top level list specifies conditions that need to be applied with OR operator.
+        ///
+        /// * The inner list specifies conditions that need to be applied with AND operator.
+        public var tagFilter: ConnectClientTypes.ControlPlaneTagFilter?
+
+        public init(
+            tagFilter: ConnectClientTypes.ControlPlaneTagFilter? = nil
+        ) {
+            self.tagFilter = tagFilter
+        }
+    }
+}
+
 public struct SearchAvailablePhoneNumbersInput: Swift.Sendable {
     /// The identifier of the Connect Customer instance that phone numbers are claimed to. You can [find the instance ID](https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html) in the Amazon Resource Name (ARN) of the instance. You must enter InstanceId or TargetArn.
     public var instanceId: Swift.String?
@@ -31133,74 +32314,6 @@ extension ConnectClientTypes {
         ) {
             self.comparisonType = comparisonType
             self.fieldName = fieldName
-        }
-    }
-}
-
-extension ConnectClientTypes {
-
-    public enum DateTimeComparisonType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case equalTo
-        case greaterThan
-        case greaterThanOrEqualTo
-        case lessThan
-        case lessThanOrEqualTo
-        case range
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [DateTimeComparisonType] {
-            return [
-                .equalTo,
-                .greaterThan,
-                .greaterThanOrEqualTo,
-                .lessThan,
-                .lessThanOrEqualTo,
-                .range
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .equalTo: return "EQUAL_TO"
-            case .greaterThan: return "GREATER_THAN"
-            case .greaterThanOrEqualTo: return "GREATER_THAN_OR_EQUAL_TO"
-            case .lessThan: return "LESS_THAN"
-            case .lessThanOrEqualTo: return "LESS_THAN_OR_EQUAL_TO"
-            case .range: return "RANGE"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-extension ConnectClientTypes {
-
-    /// A datetime search condition for Search APIs.
-    public struct DateTimeCondition: Swift.Sendable {
-        /// Datetime property comparison type.
-        public var comparisonType: ConnectClientTypes.DateTimeComparisonType?
-        /// A name of the datetime property to be searched
-        public var fieldName: Swift.String?
-        /// A maximum value of the property.
-        public var maxValue: Swift.String?
-        /// A minimum value of the property.
-        public var minValue: Swift.String?
-
-        public init(
-            comparisonType: ConnectClientTypes.DateTimeComparisonType? = nil,
-            fieldName: Swift.String? = nil,
-            maxValue: Swift.String? = nil,
-            minValue: Swift.String? = nil
-        ) {
-            self.comparisonType = comparisonType
-            self.fieldName = fieldName
-            self.maxValue = maxValue
-            self.minValue = minValue
         }
     }
 }
@@ -31673,33 +32786,6 @@ public struct SearchContactEvaluationsOutput: Swift.Sendable {
         self.approximateTotalCount = approximateTotalCount
         self.evaluationSearchSummaryList = evaluationSearchSummaryList
         self.nextToken = nextToken
-    }
-}
-
-extension ConnectClientTypes {
-
-    /// An object that can be used to specify Tag conditions inside the SearchFilter. This accepts an OR of AND (List of List) input where:
-    ///
-    /// * Top level list specifies conditions that need to be applied with OR operator
-    ///
-    /// * Inner list specifies conditions that need to be applied with AND operator.
-    public struct ControlPlaneTagFilter: Swift.Sendable {
-        /// A list of conditions which would be applied together with an AND condition.
-        public var andConditions: [ConnectClientTypes.TagCondition]?
-        /// A list of conditions which would be applied together with an OR condition.
-        public var orConditions: [[ConnectClientTypes.TagCondition]]?
-        /// A leaf node condition which can be used to specify a tag condition.
-        public var tagCondition: ConnectClientTypes.TagCondition?
-
-        public init(
-            andConditions: [ConnectClientTypes.TagCondition]? = nil,
-            orConditions: [[ConnectClientTypes.TagCondition]]? = nil,
-            tagCondition: ConnectClientTypes.TagCondition? = nil
-        ) {
-            self.andConditions = andConditions
-            self.orConditions = orConditions
-            self.tagCondition = tagCondition
-        }
     }
 }
 
@@ -34867,7 +35953,7 @@ public struct StartAssistantContactInput: Swift.Sendable {
     public var participantDetails: ConnectClientTypes.ParticipantDetails?
     /// The configuration that enables persistent chat. For more information about persistent chat and its use cases, see [Enable persistent chat](https://docs.aws.amazon.com/connect/latest/adminguide/chat-persistence.html).
     public var persistentChat: ConnectClientTypes.PersistentChat?
-    /// The identifier of an Connect Customer contact related to the new assistant contact. You cannot provide both RelatedContactId and PersistentChat.
+    /// The identifier of a Connect Customer contact related to the new assistant contact. You cannot provide both RelatedContactId and PersistentChat.
     public var relatedContactId: Swift.String?
 
     public init(
@@ -36912,6 +37998,88 @@ public struct UpdateAgentStatusInput: Swift.Sendable {
         self.resetOrderNumber = resetOrderNumber
         self.state = state
     }
+}
+
+public struct UpdateAnalyticsDashboardContentOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct UpdateAnalyticsDashboardMetadataInput: Swift.Sendable {
+    /// The identifier of the dashboard to update.
+    /// This member is required.
+    public var dashboardId: Swift.String?
+    /// The updated description of the dashboard.
+    public var description: Swift.String?
+    /// The identifier of the Connect Customer instance. You can [find the instance ID](https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html) in the Amazon Resource Name (ARN) of the instance.
+    /// This member is required.
+    public var instanceId: Swift.String?
+    /// The updated name of the dashboard.
+    public var name: Swift.String?
+    /// The updated identifier of the owner of the dashboard.
+    public var ownerId: Swift.String?
+    /// The updated status of the dashboard. Valid values: PUBLISHED | SAVED.
+    public var status: ConnectClientTypes.AnalyticsDashboardStatus?
+
+    public init(
+        dashboardId: Swift.String? = nil,
+        description: Swift.String? = nil,
+        instanceId: Swift.String? = nil,
+        name: Swift.String? = nil,
+        ownerId: Swift.String? = nil,
+        status: ConnectClientTypes.AnalyticsDashboardStatus? = nil
+    ) {
+        self.dashboardId = dashboardId
+        self.description = description
+        self.instanceId = instanceId
+        self.name = name
+        self.ownerId = ownerId
+        self.status = status
+    }
+}
+
+public struct UpdateAnalyticsDashboardMetadataOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct UpdateAnalyticsWidgetContentOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct UpdateAnalyticsWidgetMetadataInput: Swift.Sendable {
+    /// The updated description of the widget.
+    public var description: Swift.String?
+    /// The identifier of the Connect Customer instance. You can [find the instance ID](https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html) in the Amazon Resource Name (ARN) of the instance.
+    /// This member is required.
+    public var instanceId: Swift.String?
+    /// The updated name of the widget.
+    public var name: Swift.String?
+    /// The updated status of the widget. Valid values: PUBLISHED | SAVED.
+    public var status: ConnectClientTypes.AnalyticsWidgetStatus?
+    /// The identifier of the widget to update.
+    /// This member is required.
+    public var widgetId: Swift.String?
+
+    public init(
+        description: Swift.String? = nil,
+        instanceId: Swift.String? = nil,
+        name: Swift.String? = nil,
+        status: ConnectClientTypes.AnalyticsWidgetStatus? = nil,
+        widgetId: Swift.String? = nil
+    ) {
+        self.description = description
+        self.instanceId = instanceId
+        self.name = name
+        self.status = status
+        self.widgetId = widgetId
+    }
+}
+
+public struct UpdateAnalyticsWidgetMetadataOutput: Swift.Sendable {
+
+    public init() { }
 }
 
 public struct UpdateAttachedFilesConfigurationInput: Swift.Sendable {
@@ -39542,6 +40710,99 @@ extension ConnectClientTypes {
 
 extension ConnectClientTypes {
 
+    /// The search criteria to be used to return analytics dashboards.
+    public struct AnalyticsDashboardSearchCriteria: Swift.Sendable {
+        /// A list of conditions which would be applied together with an AND condition.
+        public var andConditions: [ConnectClientTypes.AnalyticsDashboardSearchCriteria]?
+        /// A leaf node condition which can be used to specify a date and time condition.
+        public var dateTimeCondition: ConnectClientTypes.DateTimeCondition?
+        /// A list of conditions which would be applied together with an OR condition.
+        public var orConditions: [ConnectClientTypes.AnalyticsDashboardSearchCriteria]?
+        /// A leaf node condition which can be used to specify a string condition. The currently supported values for FieldName are name, description, status, type, createdUser, lastModifiedUser, and ownerId.
+        public var stringCondition: ConnectClientTypes.StringCondition?
+
+        public init(
+            andConditions: [ConnectClientTypes.AnalyticsDashboardSearchCriteria]? = nil,
+            dateTimeCondition: ConnectClientTypes.DateTimeCondition? = nil,
+            orConditions: [ConnectClientTypes.AnalyticsDashboardSearchCriteria]? = nil,
+            stringCondition: ConnectClientTypes.StringCondition? = nil
+        ) {
+            self.andConditions = andConditions
+            self.dateTimeCondition = dateTimeCondition
+            self.orConditions = orConditions
+            self.stringCondition = stringCondition
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// Filter criteria. Combine conditions with AndConditions and OrConditions. Set one condition type, or one combination, per criteria.
+    public struct AnalyticsFilterSearchCriteria: Swift.Sendable {
+        /// Criteria that must all match.
+        public var andConditions: [ConnectClientTypes.AnalyticsFilterSearchCriteria]?
+        /// A condition on a boolean value.
+        public var booleanCondition: ConnectClientTypes.AnalyticsBooleanFilterCondition?
+        /// A condition on a metric value.
+        public var metricCondition: ConnectClientTypes.AnalyticsMetricFilterCondition?
+        /// A condition on a number value.
+        public var numberCondition: ConnectClientTypes.AnalyticsNumberFilterCondition?
+        /// Criteria of which at least one must match.
+        public var orConditions: [ConnectClientTypes.AnalyticsFilterSearchCriteria]?
+        /// A condition on a string value.
+        public var stringCondition: ConnectClientTypes.AnalyticsStringFilterCondition?
+        /// A condition on resource tags.
+        public var tagCondition: ConnectClientTypes.AnalyticsTagFilterCondition?
+
+        public init(
+            andConditions: [ConnectClientTypes.AnalyticsFilterSearchCriteria]? = nil,
+            booleanCondition: ConnectClientTypes.AnalyticsBooleanFilterCondition? = nil,
+            metricCondition: ConnectClientTypes.AnalyticsMetricFilterCondition? = nil,
+            numberCondition: ConnectClientTypes.AnalyticsNumberFilterCondition? = nil,
+            orConditions: [ConnectClientTypes.AnalyticsFilterSearchCriteria]? = nil,
+            stringCondition: ConnectClientTypes.AnalyticsStringFilterCondition? = nil,
+            tagCondition: ConnectClientTypes.AnalyticsTagFilterCondition? = nil
+        ) {
+            self.andConditions = andConditions
+            self.booleanCondition = booleanCondition
+            self.metricCondition = metricCondition
+            self.numberCondition = numberCondition
+            self.orConditions = orConditions
+            self.stringCondition = stringCondition
+            self.tagCondition = tagCondition
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// The search criteria to be used to return analytics widgets.
+    public struct AnalyticsWidgetSearchCriteria: Swift.Sendable {
+        /// A list of conditions which would be applied together with an AND condition.
+        public var andConditions: [ConnectClientTypes.AnalyticsWidgetSearchCriteria]?
+        /// A leaf node condition which can be used to specify a date and time condition.
+        public var dateTimeCondition: ConnectClientTypes.DateTimeCondition?
+        /// A list of conditions which would be applied together with an OR condition.
+        public var orConditions: [ConnectClientTypes.AnalyticsWidgetSearchCriteria]?
+        /// A leaf node condition which can be used to specify a string condition. The currently supported values for FieldName are name, description, status, type, createdUser, and lastModifiedUser.
+        public var stringCondition: ConnectClientTypes.StringCondition?
+
+        public init(
+            andConditions: [ConnectClientTypes.AnalyticsWidgetSearchCriteria]? = nil,
+            dateTimeCondition: ConnectClientTypes.DateTimeCondition? = nil,
+            orConditions: [ConnectClientTypes.AnalyticsWidgetSearchCriteria]? = nil,
+            stringCondition: ConnectClientTypes.StringCondition? = nil
+        ) {
+            self.andConditions = andConditions
+            self.dateTimeCondition = dateTimeCondition
+            self.orConditions = orConditions
+            self.stringCondition = stringCondition
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
     /// The search criteria to be used to return flow modules.
     public struct ContactFlowModuleSearchCriteria: Swift.Sendable {
         /// A list of conditions which would be applied together with an AND condition.
@@ -40267,6 +41528,48 @@ extension ConnectClientTypes {
 
 extension ConnectClientTypes {
 
+    /// A data segment. A data segment has a time range or filters, which the metrics in a widget read from.
+    public struct AnalyticsDataSegment: Swift.Sendable {
+        /// The filters of the data segment.
+        public var filters: ConnectClientTypes.AnalyticsFilterSearchCriteria?
+        /// The identifier of the data segment. Valid values: Initial | Benchmark.
+        public var id: Swift.String?
+        /// The time range of the data segment.
+        public var timeRange: ConnectClientTypes.AnalyticsTimeRangeSegment?
+
+        public init(
+            filters: ConnectClientTypes.AnalyticsFilterSearchCriteria? = nil,
+            id: Swift.String? = nil,
+            timeRange: ConnectClientTypes.AnalyticsTimeRangeSegment? = nil
+        ) {
+            self.filters = filters
+            self.id = id
+            self.timeRange = timeRange
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// Overrides for the metric configuration of a linked saved widget.
+    public struct AnalyticsMetricConfigurationOverrides: Swift.Sendable {
+        /// The filters to use instead of the filters of the saved widget.
+        public var filters: ConnectClientTypes.AnalyticsFilterSearchCriteria?
+        /// The sort order to use instead of the sort order of the saved widget.
+        public var sortOrder: ConnectClientTypes.AnalyticsWidgetSortOrder?
+
+        public init(
+            filters: ConnectClientTypes.AnalyticsFilterSearchCriteria? = nil,
+            sortOrder: ConnectClientTypes.AnalyticsWidgetSortOrder? = nil
+        ) {
+            self.filters = filters
+            self.sortOrder = sortOrder
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
     /// Step defines the list of agents to be routed or route based on the agent requirements such as ProficiencyLevel, Name, or Value.
     public struct RoutingCriteriaInputStep: Swift.Sendable {
         /// An object to specify the expiration of a routing step.
@@ -40326,6 +41629,62 @@ public struct SearchAgentStatusesInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         searchCriteria: ConnectClientTypes.AgentStatusSearchCriteria? = nil,
         searchFilter: ConnectClientTypes.AgentStatusSearchFilter? = nil
+    ) {
+        self.instanceId = instanceId
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.searchCriteria = searchCriteria
+        self.searchFilter = searchFilter
+    }
+}
+
+public struct SearchAnalyticsDashboardsInput: Swift.Sendable {
+    /// The identifier of the Connect Customer instance. You can [find the instance ID](https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html) in the Amazon Resource Name (ARN) of the instance.
+    /// This member is required.
+    public var instanceId: Swift.String?
+    /// The maximum number of results to return per page.
+    public var maxResults: Swift.Int?
+    /// The token for the next set of results. Use the value returned in the previous response in the next request to retrieve the next set of results.
+    public var nextToken: Swift.String?
+    /// The search criteria to be used to return dashboards.
+    public var searchCriteria: ConnectClientTypes.AnalyticsDashboardSearchCriteria?
+    /// Filters to be applied to search results.
+    public var searchFilter: ConnectClientTypes.AnalyticsDashboardSearchFilter?
+
+    public init(
+        instanceId: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        searchCriteria: ConnectClientTypes.AnalyticsDashboardSearchCriteria? = nil,
+        searchFilter: ConnectClientTypes.AnalyticsDashboardSearchFilter? = nil
+    ) {
+        self.instanceId = instanceId
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.searchCriteria = searchCriteria
+        self.searchFilter = searchFilter
+    }
+}
+
+public struct SearchAnalyticsWidgetsInput: Swift.Sendable {
+    /// The identifier of the Connect Customer instance. You can [find the instance ID](https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html) in the Amazon Resource Name (ARN) of the instance.
+    /// This member is required.
+    public var instanceId: Swift.String?
+    /// The maximum number of results to return per page.
+    public var maxResults: Swift.Int?
+    /// The token for the next set of results. Use the value returned in the previous response in the next request to retrieve the next set of results.
+    public var nextToken: Swift.String?
+    /// The search criteria to be used to return widgets.
+    public var searchCriteria: ConnectClientTypes.AnalyticsWidgetSearchCriteria?
+    /// Filters to be applied to search results.
+    public var searchFilter: ConnectClientTypes.AnalyticsWidgetSearchFilter?
+
+    public init(
+        instanceId: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        searchCriteria: ConnectClientTypes.AnalyticsWidgetSearchCriteria? = nil,
+        searchFilter: ConnectClientTypes.AnalyticsWidgetSearchFilter? = nil
     ) {
         self.instanceId = instanceId
         self.maxResults = maxResults
@@ -41153,7 +42512,7 @@ public struct StartChatContactInput: Swift.Sendable {
     public var participantDetails: ConnectClientTypes.ParticipantDetails?
     /// Enable persistent chats. For more information about enabling persistent chat, and for example use cases and how to configure for them, see [Enable persistent chat](https://docs.aws.amazon.com/connect/latest/adminguide/chat-persistence.html).
     public var persistentChat: ConnectClientTypes.PersistentChat?
-    /// The unique identifier for an Connect Customer contact. This identifier is related to the chat starting. You cannot provide data for both RelatedContactId and PersistentChat.
+    /// The unique identifier for a Connect Customer contact. This identifier is related to the chat starting. You cannot provide data for both RelatedContactId and PersistentChat.
     public var relatedContactId: Swift.String?
     /// A set of system defined key-value pairs stored on individual contact segments using an attribute map. The attributes are standard Connect Customer attributes. They can be accessed in flows. Attribute keys can include only alphanumeric, -, and _. This field can be used to show channel subtype, such as connect:Guide. The types application/vnd.amazonaws.connect.message.interactive and application/vnd.amazonaws.connect.message.interactive.response must be present in the SupportedMessagingContentTypes field of this API in order to set SegmentAttributes as { "connect:Subtype": {"valueString" : "connect:Guide" }}.
     public var segmentAttributes: [Swift.String: ConnectClientTypes.SegmentAttributeValue]?
@@ -41288,7 +42647,7 @@ public struct StartOutboundChatContactInput: Swift.Sendable {
     public var instanceId: Swift.String?
     /// The details of the participant, including their display name.
     public var participantDetails: ConnectClientTypes.ParticipantDetails?
-    /// The unique identifier for an Connect Customer contact. This identifier is related to the contact starting.
+    /// The unique identifier for a Connect Customer contact. This identifier is related to the contact starting.
     public var relatedContactId: Swift.String?
     /// A set of system defined key-value pairs stored on individual contact segments using an attribute map. The attributes are standard Connect Customer attributes. They can be accessed in flows.
     ///
@@ -41436,7 +42795,7 @@ public struct StartWebRTCContactInput: Swift.Sendable {
     public var participantDetails: ConnectClientTypes.ParticipantDetails?
     /// A formatted URL that is shown to an agent in the Contact Control Panel (CCP). Tasks can have the following reference types at the time of creation: URL | NUMBER | STRING | DATE | EMAIL. ATTACHMENT is not a supported reference type during task creation.
     public var references: [Swift.String: ConnectClientTypes.Reference]?
-    /// The unique identifier for an Connect Customer contact. This identifier is related to the contact starting.
+    /// The unique identifier for a Connect Customer contact. This identifier is related to the contact starting.
     public var relatedContactId: Swift.String?
     /// A map of system-defined attributes for the WebRTC contact segment. Use the connect:Subtype attribute to specify the channel subtype, such as connect:WebRTC.
     public var segmentAttributes: [Swift.String: ConnectClientTypes.SegmentAttributeValue]?
@@ -41658,11 +43017,175 @@ extension ConnectClientTypes {
 
 extension ConnectClientTypes {
 
+    /// The metric configuration of a widget.
+    public struct AnalyticsWidgetMetricConfiguration: Swift.Sendable {
+        /// The data segments of the widget.
+        public var dataSegments: [ConnectClientTypes.AnalyticsDataSegment]?
+        /// The default resource type of the widget.
+        public var defaultResourceType: Swift.String?
+        /// The filters applied to the widget data.
+        public var filters: ConnectClientTypes.AnalyticsFilterSearchCriteria?
+        /// The groupings of the widget data.
+        public var groupings: [ConnectClientTypes.AnalyticsWidgetGrouping]?
+        /// The metrics shown in the widget.
+        /// This member is required.
+        public var metrics: [ConnectClientTypes.AnalyticsWidgetMetric]?
+        /// The sort order of the widget data.
+        public var sortOrder: ConnectClientTypes.AnalyticsWidgetSortOrder?
+
+        public init(
+            dataSegments: [ConnectClientTypes.AnalyticsDataSegment]? = nil,
+            defaultResourceType: Swift.String? = nil,
+            filters: ConnectClientTypes.AnalyticsFilterSearchCriteria? = nil,
+            groupings: [ConnectClientTypes.AnalyticsWidgetGrouping]? = nil,
+            metrics: [ConnectClientTypes.AnalyticsWidgetMetric]? = nil,
+            sortOrder: ConnectClientTypes.AnalyticsWidgetSortOrder? = nil
+        ) {
+            self.dataSegments = dataSegments
+            self.defaultResourceType = defaultResourceType
+            self.filters = filters
+            self.groupings = groupings
+            self.metrics = metrics
+            self.sortOrder = sortOrder
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// Contains the full definition of an analytics widget.
+    public struct AnalyticsWidgetDefinition: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the widget.
+        /// This member is required.
+        public var arn: Swift.String?
+        /// The category of the widget.
+        public var category: Swift.String?
+        /// The timestamp of when the widget was created.
+        public var createdTime: Foundation.Date?
+        /// The user or identity that created the widget.
+        public var createdUser: ConnectClientTypes.CreatedByInfo?
+        /// The description of the widget.
+        public var description: Swift.String?
+        /// The identifier of the widget.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The Region where the widget was last modified.
+        public var lastModifiedRegion: Swift.String?
+        /// The timestamp of when the widget was last modified.
+        public var lastModifiedTime: Foundation.Date?
+        /// The user or identity that last modified the widget.
+        public var lastModifiedUser: ConnectClientTypes.CreatedByInfo?
+        /// The metric configuration of the widget.
+        /// This member is required.
+        public var metricConfiguration: ConnectClientTypes.AnalyticsWidgetMetricConfiguration?
+        /// The name of the widget.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The presentation of the widget, as a JSON string.
+        ///
+        /// * Type: The presentation type for the widget. Valid values are: SUMMARY_ROW | TABLE | CHART. Required: Yes
+        ///
+        /// * ColSpan: The column span of the widget. Valid Range: Minimum value of 1. Maximum value of 6. Required: Yes
+        ///
+        /// * RowSpan: The row span of the widget. Valid Range: Minimum value of 1. Maximum value of 100. Required: Yes
+        ///
+        /// * PageSize: The page size of the widget, for a TABLE or CHART type. Valid Range: Minimum value of 1. Maximum value of 200. Required: No
+        ///
+        /// * Layout: The layout for the widget. It applies to type CHART. Valid values are: VERTICAL | HORIZONTAL. It defaults to VERTICAL. Required: No
+        ///
+        /// * StackingProperties: The stacking properties for the widget, which enables series stacking. It applies to type CHART. It includes the following:
+        ///
+        /// * Id: The identifier of the second grouping set to enable stacking on.
+        ///
+        ///
+        /// Required: No
+        ///
+        /// * Mark: The mark applied to all data for the widget. It applies to type CHART. Valid values are: BAR | LINE. Required: No
+        ///
+        /// * ExpandAll: The display setting for rows to be all expanded, for a TABLE type. Valid values are: true | false. It defaults to false. Required: No
+        ///
+        /// * Annotations: The annotations for the widget. It applies to type CHART. It includes the following:
+        ///
+        /// * Mark: The mark for the annotation. Valid values are: LINE. Required: Yes
+        ///
+        /// * AnnotationType: The type for the annotation. Valid values are:
+        ///
+        /// * LAST_UPDATE: The most recent metric update. Useful for intraday timeseries charts.
+        ///
+        ///
+        /// Required: Yes
+        ///
+        /// * Points: The points for the annotation. It includes the following:
+        ///
+        /// * X: The point on the x-axis. Can be set to {now} for when LAST_UPDATE is set for the type.
+        ///
+        ///
+        /// Required: Yes
+        ///
+        ///
+        /// Required: No
+        /// This member is required.
+        public var presentation: Swift.String?
+        /// The status of the widget. Valid values: PUBLISHED | SAVED.
+        /// This member is required.
+        public var status: ConnectClientTypes.AnalyticsWidgetStatus?
+        /// The tags used to organize, track, or control access for this resource. For example, { "Tags": {"key1":"value1", "key2":"value2"} }.
+        public var tags: [Swift.String: Swift.String]?
+        /// The template type that the widget was created from. This is mostly relevant for Amazon Web Services managed widget templates.
+        public var templateType: Swift.String?
+        /// The template version that the widget was created from. This is mostly relevant for Amazon Web Services managed widget templates.
+        public var templateVersion: Swift.Int?
+        /// The type of the widget. Valid values: CUSTOMER_MANAGED | AWS_MANAGED.
+        /// This member is required.
+        public var type: ConnectClientTypes.AnalyticsWidgetType?
+
+        public init(
+            arn: Swift.String? = nil,
+            category: Swift.String? = nil,
+            createdTime: Foundation.Date? = nil,
+            createdUser: ConnectClientTypes.CreatedByInfo? = nil,
+            description: Swift.String? = nil,
+            id: Swift.String? = nil,
+            lastModifiedRegion: Swift.String? = nil,
+            lastModifiedTime: Foundation.Date? = nil,
+            lastModifiedUser: ConnectClientTypes.CreatedByInfo? = nil,
+            metricConfiguration: ConnectClientTypes.AnalyticsWidgetMetricConfiguration? = nil,
+            name: Swift.String? = nil,
+            presentation: Swift.String? = nil,
+            status: ConnectClientTypes.AnalyticsWidgetStatus? = nil,
+            tags: [Swift.String: Swift.String]? = nil,
+            templateType: Swift.String? = nil,
+            templateVersion: Swift.Int? = nil,
+            type: ConnectClientTypes.AnalyticsWidgetType? = nil
+        ) {
+            self.arn = arn
+            self.category = category
+            self.createdTime = createdTime
+            self.createdUser = createdUser
+            self.description = description
+            self.id = id
+            self.lastModifiedRegion = lastModifiedRegion
+            self.lastModifiedTime = lastModifiedTime
+            self.lastModifiedUser = lastModifiedUser
+            self.metricConfiguration = metricConfiguration
+            self.name = name
+            self.presentation = presentation
+            self.status = status
+            self.tags = tags
+            self.templateType = templateType
+            self.templateVersion = templateVersion
+            self.type = type
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
     /// Contains information about a contact.
     public struct Contact: Swift.Sendable {
         /// List of additional email addresses for an email contact.
         public var additionalEmailRecipients: ConnectClientTypes.AdditionalEmailRecipients?
-        /// Information about the agent who accepted the contact.
+        /// This field contains information about the agent who connected to the contact or, for outbound campaign contacts in preview dialing mode, the agent who accepted the contact.
         public var agentInfo: ConnectClientTypes.AgentInfo?
         /// Indicates how an [outbound campaign](https://docs.aws.amazon.com/connect/latest/adminguide/how-to-create-campaigns.html) call is actually disposed if the contact is connected to Connect Customer.
         public var answeringMachineDetectionStatus: ConnectClientTypes.AnsweringMachineDetectionStatus?
@@ -41871,6 +43394,91 @@ extension ConnectClientTypes {
     }
 }
 
+public struct CreateAnalyticsWidgetInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. If not provided, the Amazon Web Services SDK populates this field. For more information about idempotency, see [Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/).
+    public var clientToken: Swift.String?
+    /// The description of the widget.
+    public var description: Swift.String?
+    /// The identifier of the Connect Customer instance. You can [find the instance ID](https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html) in the Amazon Resource Name (ARN) of the instance.
+    /// This member is required.
+    public var instanceId: Swift.String?
+    /// The metric configuration of the widget, including its metrics, groupings, data segments, sort order, and filters.
+    /// This member is required.
+    public var metricConfiguration: ConnectClientTypes.AnalyticsWidgetMetricConfiguration?
+    /// The name of the widget.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The presentation of the widget, as a JSON string.
+    /// This member is required.
+    public var presentation: Swift.String?
+    /// The status of the widget. Valid values: PUBLISHED | SAVED. Set to PUBLISHED to make the widget available for use in dashboards, or SAVED to keep it in draft state.
+    /// This member is required.
+    public var status: ConnectClientTypes.AnalyticsWidgetStatus?
+    /// The tags used to organize, track, or control access for this resource. For example, { "Tags": {"key1":"value1", "key2":"value2"} }.
+    public var tags: [Swift.String: Swift.String]?
+    /// The template type that the widget is created from. This is mostly relevant for Amazon Web Services managed widget templates.
+    public var templateType: Swift.String?
+    /// The template version that the widget is created from. This is mostly relevant for Amazon Web Services managed widget templates.
+    public var templateVersion: Swift.Int?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        description: Swift.String? = nil,
+        instanceId: Swift.String? = nil,
+        metricConfiguration: ConnectClientTypes.AnalyticsWidgetMetricConfiguration? = nil,
+        name: Swift.String? = nil,
+        presentation: Swift.String? = nil,
+        status: ConnectClientTypes.AnalyticsWidgetStatus? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        templateType: Swift.String? = nil,
+        templateVersion: Swift.Int? = nil
+    ) {
+        self.clientToken = clientToken
+        self.description = description
+        self.instanceId = instanceId
+        self.metricConfiguration = metricConfiguration
+        self.name = name
+        self.presentation = presentation
+        self.status = status
+        self.tags = tags
+        self.templateType = templateType
+        self.templateVersion = templateVersion
+    }
+}
+
+public struct UpdateAnalyticsWidgetContentInput: Swift.Sendable {
+    /// The identifier of the Connect Customer instance. You can [find the instance ID](https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html) in the Amazon Resource Name (ARN) of the instance.
+    /// This member is required.
+    public var instanceId: Swift.String?
+    /// The updated metric configuration of the widget.
+    public var metricConfiguration: ConnectClientTypes.AnalyticsWidgetMetricConfiguration?
+    /// The updated presentation of the widget, as a JSON string.
+    public var presentation: Swift.String?
+    /// The updated template type of the widget. This is mostly relevant for Amazon Web Services managed widget templates.
+    public var templateType: Swift.String?
+    /// The updated template version of the widget. This is mostly relevant for Amazon Web Services managed widget templates.
+    public var templateVersion: Swift.Int?
+    /// The identifier of the widget to update.
+    /// This member is required.
+    public var widgetId: Swift.String?
+
+    public init(
+        instanceId: Swift.String? = nil,
+        metricConfiguration: ConnectClientTypes.AnalyticsWidgetMetricConfiguration? = nil,
+        presentation: Swift.String? = nil,
+        templateType: Swift.String? = nil,
+        templateVersion: Swift.Int? = nil,
+        widgetId: Swift.String? = nil
+    ) {
+        self.instanceId = instanceId
+        self.metricConfiguration = metricConfiguration
+        self.presentation = presentation
+        self.templateType = templateType
+        self.templateVersion = templateVersion
+        self.widgetId = widgetId
+    }
+}
+
 extension ConnectClientTypes {
 
     /// Information of returned contact.
@@ -41950,6 +43558,57 @@ extension ConnectClientTypes {
     }
 }
 
+extension ConnectClientTypes {
+
+    /// The metric configuration of a dashboard widget. An inline widget sets Metrics and the other fields. A linked saved widget sets only Overrides.
+    public struct AnalyticsDashboardMetricConfiguration: Swift.Sendable {
+        /// The data segments of the widget.
+        public var dataSegments: [ConnectClientTypes.AnalyticsDataSegment]?
+        /// The default resource type of the widget.
+        public var defaultResourceType: Swift.String?
+        /// The filters applied to the widget data.
+        public var filters: ConnectClientTypes.AnalyticsFilterSearchCriteria?
+        /// The groupings of the widget data.
+        public var groupings: [ConnectClientTypes.AnalyticsWidgetGrouping]?
+        /// The metrics shown in the widget.
+        public var metrics: [ConnectClientTypes.AnalyticsWidgetMetric]?
+        /// Overrides for the metric configuration of a linked saved widget.
+        public var overrides: ConnectClientTypes.AnalyticsMetricConfigurationOverrides?
+        /// The sort order of the widget data.
+        public var sortOrder: ConnectClientTypes.AnalyticsWidgetSortOrder?
+
+        public init(
+            dataSegments: [ConnectClientTypes.AnalyticsDataSegment]? = nil,
+            defaultResourceType: Swift.String? = nil,
+            filters: ConnectClientTypes.AnalyticsFilterSearchCriteria? = nil,
+            groupings: [ConnectClientTypes.AnalyticsWidgetGrouping]? = nil,
+            metrics: [ConnectClientTypes.AnalyticsWidgetMetric]? = nil,
+            overrides: ConnectClientTypes.AnalyticsMetricConfigurationOverrides? = nil,
+            sortOrder: ConnectClientTypes.AnalyticsWidgetSortOrder? = nil
+        ) {
+            self.dataSegments = dataSegments
+            self.defaultResourceType = defaultResourceType
+            self.filters = filters
+            self.groupings = groupings
+            self.metrics = metrics
+            self.overrides = overrides
+            self.sortOrder = sortOrder
+        }
+    }
+}
+
+public struct DescribeAnalyticsWidgetOutput: Swift.Sendable {
+    /// The definition of the widget.
+    /// This member is required.
+    public var widget: ConnectClientTypes.AnalyticsWidgetDefinition?
+
+    public init(
+        widget: ConnectClientTypes.AnalyticsWidgetDefinition? = nil
+    ) {
+        self.widget = widget
+    }
+}
+
 public struct DescribeContactOutput: Swift.Sendable {
     /// Information about the contact.
     public var contact: ConnectClientTypes.Contact?
@@ -41970,6 +43629,26 @@ extension ConnectClientTypes {
         /// The information of the question.
         case question(ConnectClientTypes.EvaluationFormQuestion)
         case sdkUnknown(Swift.String)
+    }
+}
+
+public struct SearchAnalyticsWidgetsOutput: Swift.Sendable {
+    /// The approximate total number of widgets that matched your search criteria.
+    public var approximateTotalCount: Swift.Int?
+    /// If there are additional results, this is the token for the next set of results.
+    public var nextToken: Swift.String?
+    /// The widgets that matched the search criteria.
+    /// This member is required.
+    public var widgets: [ConnectClientTypes.AnalyticsWidgetDefinition]?
+
+    public init(
+        approximateTotalCount: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        widgets: [ConnectClientTypes.AnalyticsWidgetDefinition]? = nil
+    ) {
+        self.approximateTotalCount = approximateTotalCount
+        self.nextToken = nextToken
+        self.widgets = widgets
     }
 }
 
@@ -42015,6 +43694,109 @@ extension ConnectClientTypes {
             self.scoreThresholds = scoreThresholds
             self.title = title
             self.weight = weight
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// A widget on a dashboard. A widget is either a link to a saved analytics widget or an inline widget. To link a saved widget, set Id, and optionally RefId, Overrides, and MetricConfiguration.Overrides. To define an inline widget, leave out Id and set Name, Presentation, and MetricConfiguration. The inline widget can also optionally include Description, FilterOptions, RefId, TemplateType, and TemplateVersion.
+    public struct AnalyticsDashboardWidget: Swift.Sendable {
+        /// The description of an inline widget.
+        public var description: Swift.String?
+        /// The filters that users viewing an inline widget can change.
+        public var filterOptions: [ConnectClientTypes.AnalyticsFilterOption]?
+        /// The identifier of the saved widget to link.
+        public var id: Swift.String?
+        /// The metric configuration of the widget. For an inline widget, this defines the metrics. For a linked widget, set only Overrides.
+        public var metricConfiguration: ConnectClientTypes.AnalyticsDashboardMetricConfiguration?
+        /// The name of an inline widget.
+        public var name: Swift.String?
+        /// Overrides for a linked saved widget, as a JSON string.
+        ///
+        /// * Name: The name for the widget.
+        ///
+        /// * ColSpan: The column span of the widget. Valid Range: Minimum value of 1. Maximum value of 6.
+        ///
+        /// * RowSpan: The row span of the widget. Valid Range: Minimum value of 1. Maximum value of 100.
+        ///
+        /// * PageSize: The page size of the widget, for a TABLE or CHART type. Valid Range: Minimum value of 1. Maximum value of 200.
+        ///
+        /// * ExpandAll: The display setting for rows to be all expanded, for a TABLE type. Valid values are: true | false. It defaults to false.
+        public var overrides: Swift.String?
+        /// The presentation of an inline widget, as a JSON string. Some presentation properties are required as indicated below.
+        ///
+        /// * Type: The presentation type for the widget. Valid values are: SUMMARY_ROW | TABLE | CHART. Required: Yes
+        ///
+        /// * ColSpan: The column span of the widget. Valid Range: Minimum value of 1. Maximum value of 6. Required: Yes
+        ///
+        /// * RowSpan: The row span of the widget. Valid Range: Minimum value of 1. Maximum value of 100. Required: Yes
+        ///
+        /// * PageSize: The page size of the widget, for a TABLE or CHART type. Valid Range: Minimum value of 1. Maximum value of 200. Required: No
+        ///
+        /// * Layout: The layout for the widget. It applies to type CHART. Valid values are: VERTICAL | HORIZONTAL. It defaults to VERTICAL. Required: No
+        ///
+        /// * StackingProperties: The stacking properties for the widget, which enables series stacking. It applies to type CHART. It includes the following:
+        ///
+        /// * Id: The identifier of the second grouping set to enable stacking on.
+        ///
+        ///
+        /// Required: No
+        ///
+        /// * Mark: The mark applied to all data for the widget. It applies to type CHART. Valid values are: BAR | LINE. Required: No
+        ///
+        /// * ExpandAll: The display setting for rows to be all expanded, for a TABLE type. Valid values are: true | false. It defaults to false. Required: No
+        ///
+        /// * Annotations: The annotations for the widget. It applies to type CHART. It includes the following:
+        ///
+        /// * Mark: The mark for the annotation. Valid values are: LINE. Required: Yes
+        ///
+        /// * AnnotationType: The type for the annotation. Valid values are:
+        ///
+        /// * LAST_UPDATE: The most recent metric update. Useful for intraday timeseries charts.
+        ///
+        ///
+        /// Required: Yes
+        ///
+        /// * Points: The points for the annotation. It includes the following:
+        ///
+        /// * X: The point on the x-axis. Can be set to {now} for when LAST_UPDATE is set for the type.
+        ///
+        ///
+        /// Required: Yes
+        ///
+        ///
+        /// Required: No
+        public var presentation: Swift.String?
+        /// The reference ID of the widget on this dashboard. If you leave it out, Connect Customer generates a new one on every create and update, so set it when the reference ID must stay stable.
+        public var refId: Swift.String?
+        /// The template type of an inline widget. This is only relevant for Amazon Web Services managed widget templates.
+        public var templateType: Swift.String?
+        /// The template version of an inline widget. This is only relevant for Amazon Web Services managed widget templates.
+        public var templateVersion: Swift.Int?
+
+        public init(
+            description: Swift.String? = nil,
+            filterOptions: [ConnectClientTypes.AnalyticsFilterOption]? = nil,
+            id: Swift.String? = nil,
+            metricConfiguration: ConnectClientTypes.AnalyticsDashboardMetricConfiguration? = nil,
+            name: Swift.String? = nil,
+            overrides: Swift.String? = nil,
+            presentation: Swift.String? = nil,
+            refId: Swift.String? = nil,
+            templateType: Swift.String? = nil,
+            templateVersion: Swift.Int? = nil
+        ) {
+            self.description = description
+            self.filterOptions = filterOptions
+            self.id = id
+            self.metricConfiguration = metricConfiguration
+            self.name = name
+            self.overrides = overrides
+            self.presentation = presentation
+            self.refId = refId
+            self.templateType = templateType
+            self.templateVersion = templateVersion
         }
     }
 }
@@ -42369,6 +44151,235 @@ public struct DescribeEvaluationFormOutput: Swift.Sendable {
         evaluationForm: ConnectClientTypes.EvaluationForm? = nil
     ) {
         self.evaluationForm = evaluationForm
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// The full definition of an analytics dashboard.
+    public struct AnalyticsDashboardDefinition: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the dashboard.
+        /// This member is required.
+        public var arn: Swift.String?
+        /// The timestamp of when the dashboard was created.
+        public var createdTime: Foundation.Date?
+        /// The user or identity that created the dashboard.
+        public var createdUser: ConnectClientTypes.CreatedByInfo?
+        /// The data segments of the dashboard.
+        /// This member is required.
+        public var dataSegments: [ConnectClientTypes.AnalyticsDataSegment]?
+        /// The description of the dashboard.
+        public var description: Swift.String?
+        /// The filters that users viewing the dashboard can change.
+        public var filterOptions: [ConnectClientTypes.AnalyticsFilterOption]?
+        /// The filters applied to all widgets on the dashboard.
+        public var filters: ConnectClientTypes.AnalyticsFilterSearchCriteria?
+        /// The identifier of the dashboard.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The Region where the dashboard was last modified.
+        public var lastModifiedRegion: Swift.String?
+        /// The timestamp of when the dashboard was last modified.
+        public var lastModifiedTime: Foundation.Date?
+        /// The user or identity that last modified the dashboard.
+        public var lastModifiedUser: ConnectClientTypes.CreatedByInfo?
+        /// The name of the dashboard.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The identifier of the owner of the dashboard.
+        public var ownerId: Swift.String?
+        /// The status of the dashboard. Valid values: PUBLISHED | SAVED.
+        /// This member is required.
+        public var status: ConnectClientTypes.AnalyticsDashboardStatus?
+        /// The tags used to organize, track, or control access for this resource. For example, { "Tags": {"key1":"value1", "key2":"value2"} }.
+        public var tags: [Swift.String: Swift.String]?
+        /// The template type that the dashboard was created from.
+        public var templateType: Swift.String?
+        /// The template version that the dashboard was created from.
+        public var templateVersion: Swift.Int?
+        /// The type of the dashboard. Valid values: CUSTOMER_MANAGED | AWS_MANAGED.
+        /// This member is required.
+        public var type: ConnectClientTypes.AnalyticsDashboardType?
+        /// The widgets on the dashboard.
+        /// This member is required.
+        public var widgets: [ConnectClientTypes.AnalyticsDashboardWidget]?
+
+        public init(
+            arn: Swift.String? = nil,
+            createdTime: Foundation.Date? = nil,
+            createdUser: ConnectClientTypes.CreatedByInfo? = nil,
+            dataSegments: [ConnectClientTypes.AnalyticsDataSegment]? = nil,
+            description: Swift.String? = nil,
+            filterOptions: [ConnectClientTypes.AnalyticsFilterOption]? = nil,
+            filters: ConnectClientTypes.AnalyticsFilterSearchCriteria? = nil,
+            id: Swift.String? = nil,
+            lastModifiedRegion: Swift.String? = nil,
+            lastModifiedTime: Foundation.Date? = nil,
+            lastModifiedUser: ConnectClientTypes.CreatedByInfo? = nil,
+            name: Swift.String? = nil,
+            ownerId: Swift.String? = nil,
+            status: ConnectClientTypes.AnalyticsDashboardStatus? = nil,
+            tags: [Swift.String: Swift.String]? = nil,
+            templateType: Swift.String? = nil,
+            templateVersion: Swift.Int? = nil,
+            type: ConnectClientTypes.AnalyticsDashboardType? = nil,
+            widgets: [ConnectClientTypes.AnalyticsDashboardWidget]? = nil
+        ) {
+            self.arn = arn
+            self.createdTime = createdTime
+            self.createdUser = createdUser
+            self.dataSegments = dataSegments
+            self.description = description
+            self.filterOptions = filterOptions
+            self.filters = filters
+            self.id = id
+            self.lastModifiedRegion = lastModifiedRegion
+            self.lastModifiedTime = lastModifiedTime
+            self.lastModifiedUser = lastModifiedUser
+            self.name = name
+            self.ownerId = ownerId
+            self.status = status
+            self.tags = tags
+            self.templateType = templateType
+            self.templateVersion = templateVersion
+            self.type = type
+            self.widgets = widgets
+        }
+    }
+}
+
+public struct CreateAnalyticsDashboardInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. If not provided, the Amazon Web Services SDK populates this field. For more information about idempotency, see [Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/).
+    public var clientToken: Swift.String?
+    /// The data segments of the dashboard, which narrows the set of data to retrieve to a specified time range or filters. A dashboard has one or two data segments, and one of them must have the IdInitial with a time range set.
+    public var dataSegments: [ConnectClientTypes.AnalyticsDataSegment]?
+    /// The description of the dashboard.
+    public var description: Swift.String?
+    /// The filters that users viewing the dashboard can change.
+    public var filterOptions: [ConnectClientTypes.AnalyticsFilterOption]?
+    /// The filters applied to all widgets on the dashboard.
+    public var filters: ConnectClientTypes.AnalyticsFilterSearchCriteria?
+    /// The identifier of the Connect Customer instance. You can [find the instance ID](https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html) in the Amazon Resource Name (ARN) of the instance.
+    /// This member is required.
+    public var instanceId: Swift.String?
+    /// The name of the dashboard.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The identifier of the owner of the dashboard. This would correspond to a Connect Customer user id.
+    public var ownerId: Swift.String?
+    /// The status of the dashboard. Valid values: PUBLISHED | SAVED. Set to PUBLISHED to make the dashboard available to users, or SAVED to keep it in draft state.
+    /// This member is required.
+    public var status: ConnectClientTypes.AnalyticsDashboardStatus?
+    /// The tags used to organize, track, or control access for this resource. For example, { "Tags": {"key1":"value1", "key2":"value2"} }.
+    public var tags: [Swift.String: Swift.String]?
+    /// The template type that the dashboard is created from.
+    public var templateType: Swift.String?
+    /// The template version that the dashboard is created from.
+    public var templateVersion: Swift.Int?
+    /// The widgets on the dashboard. A dashboard can have 1 to 11 widgets.
+    public var widgets: [ConnectClientTypes.AnalyticsDashboardWidget]?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        dataSegments: [ConnectClientTypes.AnalyticsDataSegment]? = nil,
+        description: Swift.String? = nil,
+        filterOptions: [ConnectClientTypes.AnalyticsFilterOption]? = nil,
+        filters: ConnectClientTypes.AnalyticsFilterSearchCriteria? = nil,
+        instanceId: Swift.String? = nil,
+        name: Swift.String? = nil,
+        ownerId: Swift.String? = nil,
+        status: ConnectClientTypes.AnalyticsDashboardStatus? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        templateType: Swift.String? = nil,
+        templateVersion: Swift.Int? = nil,
+        widgets: [ConnectClientTypes.AnalyticsDashboardWidget]? = nil
+    ) {
+        self.clientToken = clientToken
+        self.dataSegments = dataSegments
+        self.description = description
+        self.filterOptions = filterOptions
+        self.filters = filters
+        self.instanceId = instanceId
+        self.name = name
+        self.ownerId = ownerId
+        self.status = status
+        self.tags = tags
+        self.templateType = templateType
+        self.templateVersion = templateVersion
+        self.widgets = widgets
+    }
+}
+
+public struct UpdateAnalyticsDashboardContentInput: Swift.Sendable {
+    /// The identifier of the dashboard to update.
+    /// This member is required.
+    public var dashboardId: Swift.String?
+    /// The updated data segments of the dashboard. One of them must have the IdInitial.
+    public var dataSegments: [ConnectClientTypes.AnalyticsDataSegment]?
+    /// The updated filters that users viewing the dashboard can change.
+    public var filterOptions: [ConnectClientTypes.AnalyticsFilterOption]?
+    /// The updated filters applied to all widgets on the dashboard.
+    public var filters: ConnectClientTypes.AnalyticsFilterSearchCriteria?
+    /// The identifier of the Connect Customer instance. You can [find the instance ID](https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html) in the Amazon Resource Name (ARN) of the instance.
+    /// This member is required.
+    public var instanceId: Swift.String?
+    /// The updated template type of the dashboard.
+    public var templateType: Swift.String?
+    /// The updated template version of the dashboard.
+    public var templateVersion: Swift.Int?
+    /// The updated widgets on the dashboard. A dashboard can have 1 to 11 widgets.
+    public var widgets: [ConnectClientTypes.AnalyticsDashboardWidget]?
+
+    public init(
+        dashboardId: Swift.String? = nil,
+        dataSegments: [ConnectClientTypes.AnalyticsDataSegment]? = nil,
+        filterOptions: [ConnectClientTypes.AnalyticsFilterOption]? = nil,
+        filters: ConnectClientTypes.AnalyticsFilterSearchCriteria? = nil,
+        instanceId: Swift.String? = nil,
+        templateType: Swift.String? = nil,
+        templateVersion: Swift.Int? = nil,
+        widgets: [ConnectClientTypes.AnalyticsDashboardWidget]? = nil
+    ) {
+        self.dashboardId = dashboardId
+        self.dataSegments = dataSegments
+        self.filterOptions = filterOptions
+        self.filters = filters
+        self.instanceId = instanceId
+        self.templateType = templateType
+        self.templateVersion = templateVersion
+        self.widgets = widgets
+    }
+}
+
+public struct DescribeAnalyticsDashboardOutput: Swift.Sendable {
+    /// The definition of the dashboard.
+    /// This member is required.
+    public var dashboard: ConnectClientTypes.AnalyticsDashboardDefinition?
+
+    public init(
+        dashboard: ConnectClientTypes.AnalyticsDashboardDefinition? = nil
+    ) {
+        self.dashboard = dashboard
+    }
+}
+
+public struct SearchAnalyticsDashboardsOutput: Swift.Sendable {
+    /// The approximate total number of dashboards that matched your search criteria.
+    public var approximateTotalCount: Swift.Int?
+    /// The dashboards that matched the search criteria.
+    /// This member is required.
+    public var dashboards: [ConnectClientTypes.AnalyticsDashboardDefinition]?
+    /// If there are additional results, this is the token for the next set of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        approximateTotalCount: Swift.Int? = nil,
+        dashboards: [ConnectClientTypes.AnalyticsDashboardDefinition]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.approximateTotalCount = approximateTotalCount
+        self.dashboards = dashboards
+        self.nextToken = nextToken
     }
 }
 
