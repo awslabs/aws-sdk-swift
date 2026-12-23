@@ -2368,8 +2368,10 @@ extension OmicsClientTypes {
         public var outputBucketOwnerId: Swift.String?
         /// Override the destination S3 URI for this run's outputs.
         public var outputUri: Swift.String?
-        /// Per-run workflow parameters. Merged with defaultRunSetting.parameters; values in this object take precedence when keys overlap.
+        /// Per-run workflow parameters. Merged with defaultRunSetting.parameters; values in this object take precedence when keys overlap. If this entry specifies parametersUri, the run doesn't use defaultRunSetting.parameters.
         public var parameters: Smithy.Document?
+        /// The S3 URI of a JSON file in your bucket that contains the parameters for this run. Specify either parameters or parametersUri for this run, not both. If you specify both, only this run fails. When you specify parametersUri, the run uses only this file and doesn't use defaultRunSetting.parameters. Amazon Web Services HealthOmics validates this file in the same way that it validates the parametersUri field of StartRun. If the file isn't valid, Amazon Web Services HealthOmics fails only this run with the failure reason INVALID_RUN_PARAMETERS. To fix the file, check failureReason and statusMessage in the GetRun response, correct the file, and start the run again. For more information about permissions, limits, and other requirements, see [Amazon Web Services HealthOmics run inputs](https://docs.aws.amazon.com/omics/latest/dev/workflows-run-inputs.html) and [Amazon Web Services HealthOmics service quotas](https://docs.aws.amazon.com/omics/latest/dev/fixed-quotas.html) in the Amazon Web Services HealthOmics User Guide.
+        public var parametersUri: Swift.String?
         /// Override the priority for this run.
         public var priority: Swift.Int?
         /// A customer-provided unique identifier for this run configuration within the batch. After submission, use ListRunsInBatch to map each runSettingId to the HealthOmics-generated runId.
@@ -2384,6 +2386,7 @@ extension OmicsClientTypes {
             outputBucketOwnerId: Swift.String? = nil,
             outputUri: Swift.String? = nil,
             parameters: Smithy.Document? = nil,
+            parametersUri: Swift.String? = nil,
             priority: Swift.Int? = nil,
             runSettingId: Swift.String? = nil,
             runTags: [Swift.String: Swift.String]? = nil
@@ -2393,6 +2396,7 @@ extension OmicsClientTypes {
             self.outputBucketOwnerId = outputBucketOwnerId
             self.outputUri = outputUri
             self.parameters = parameters
+            self.parametersUri = parametersUri
             self.priority = priority
             self.runSettingId = runSettingId
             self.runTags = runTags
@@ -4287,7 +4291,7 @@ extension OmicsClientTypes {
 
 extension OmicsClientTypes {
 
-    /// Shared configuration applied to all runs in a batch. Fields specified in a per-run InlineSetting entry override the corresponding fields in this object for that run. The parameters and runTags fields are merged rather than replaced — run-specific values take precedence when keys overlap.
+    /// Shared configuration applied to all runs in a batch. Fields specified in a per-run InlineSetting entry override the corresponding fields in this object for that run. The parameters and runTags fields are merged rather than replaced — run-specific values take precedence when keys overlap. An entry that specifies parametersUri doesn't use the parameters of this object.
     public struct DefaultRunSetting: Swift.Sendable {
         /// The cache behavior for the runs. Requires cacheId to be set.
         public var cacheBehavior: OmicsClientTypes.CacheBehavior?
@@ -6439,8 +6443,23 @@ public struct GetRunOutput: Swift.Sendable {
     public var priority: Swift.Int?
     /// Specifies whether this workflow run can read inputs from Amazon S3 buckets that use Requester Pays, as set in the StartRun or StartRunBatch request.
     public var requesterPaysEnabled: Swift.Bool?
-    /// The run's resource digests.
+    /// The run's resource digests. For a run that you started with parametersUri, GetRun returns either resourceDigests or resourceDigestsUri, never both. If the digest file of the run is 1,000,000 bytes or smaller and Amazon Web Services HealthOmics can read it, GetRun returns all of its digests in resourceDigests. If the file is larger, or Amazon Web Services HealthOmics can't read it, GetRun returns resourceDigestsUri and omits resourceDigests. While Amazon Web Services HealthOmics validates the parameters, or if Amazon Web Services HealthOmics has no digest file for the run, resourceDigests contains only the digests of container images and of the engineConfig file. For more information, see resourceDigestsUri.
     public var resourceDigests: [Swift.String: Swift.String]?
+    /// For a run that you started with parametersUri, a presigned HTTPS URL for a JSON file that contains the digest of every input URI of the run. The file is one JSON object that maps each input URI to its digest, in the same form as resourceDigests. The digest of an S3 object starts with etag:, the digest of a container image starts with sha256:, and the value for an omics:// URI is ACTIVE. When GetRun returns this field, it omits resourceDigests. GetRun omits this field when any of the following is true:
+    ///
+    /// * You did not start the run with parametersUri.
+    ///
+    /// * The digest file is 1,000,000 bytes or smaller and Amazon Web Services HealthOmics can read it. In this case, GetRun returns all of its digests in resourceDigests.
+    ///
+    /// * Amazon Web Services HealthOmics is still validating the parameters, or validation failed.
+    ///
+    /// * The run started before this field was available.
+    ///
+    /// * Amazon Web Services HealthOmics could not record the file or create the URL.
+    ///
+    ///
+    /// In the last three cases, resourceDigests contains only the digests of container images and of the engineConfig file. The presigned URL expires after a limited time. Call GetRun again to get a new URL. Treat the URL as a credential. You must not share or log it, because anyone who has it can read the file.
+    public var resourceDigestsUri: Swift.String?
     /// The run's retention mode.
     public var retentionMode: OmicsClientTypes.RunRetentionMode?
     /// The run's service role ARN.
@@ -6511,6 +6530,7 @@ public struct GetRunOutput: Swift.Sendable {
         priority: Swift.Int? = nil,
         requesterPaysEnabled: Swift.Bool? = nil,
         resourceDigests: [Swift.String: Swift.String]? = nil,
+        resourceDigestsUri: Swift.String? = nil,
         retentionMode: OmicsClientTypes.RunRetentionMode? = nil,
         roleArn: Swift.String? = nil,
         runGroupId: Swift.String? = nil,
@@ -6558,6 +6578,7 @@ public struct GetRunOutput: Swift.Sendable {
         self.priority = priority
         self.requesterPaysEnabled = requesterPaysEnabled
         self.resourceDigests = resourceDigests
+        self.resourceDigestsUri = resourceDigestsUri
         self.retentionMode = retentionMode
         self.roleArn = roleArn
         self.runGroupId = runGroupId
@@ -6581,6 +6602,11 @@ public struct GetRunOutput: Swift.Sendable {
         self.workflowUuid = workflowUuid
         self.workflowVersionName = workflowVersionName
     }
+}
+
+extension GetRunOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GetRunOutput(accelerators: \(Swift.String(describing: accelerators)), arn: \(Swift.String(describing: arn)), batchId: \(Swift.String(describing: batchId)), cacheBehavior: \(Swift.String(describing: cacheBehavior)), cacheId: \(Swift.String(describing: cacheId)), configuration: \(Swift.String(describing: configuration)), creationTime: \(Swift.String(describing: creationTime)), definition: \(Swift.String(describing: definition)), digest: \(Swift.String(describing: digest)), engineSettings: \(Swift.String(describing: engineSettings)), engineVersion: \(Swift.String(describing: engineVersion)), failureReason: \(Swift.String(describing: failureReason)), id: \(Swift.String(describing: id)), logLevel: \(Swift.String(describing: logLevel)), logLocation: \(Swift.String(describing: logLocation)), name: \(Swift.String(describing: name)), networkingMode: \(Swift.String(describing: networkingMode)), outputUri: \(Swift.String(describing: outputUri)), outputUriPrefixMode: \(Swift.String(describing: outputUriPrefixMode)), parameters: \(Swift.String(describing: parameters)), parametersUri: \(Swift.String(describing: parametersUri)), priority: \(Swift.String(describing: priority)), requesterPaysEnabled: \(Swift.String(describing: requesterPaysEnabled)), resourceDigests: \(Swift.String(describing: resourceDigests)), retentionMode: \(Swift.String(describing: retentionMode)), roleArn: \(Swift.String(describing: roleArn)), runGroupId: \(Swift.String(describing: runGroupId)), runId: \(Swift.String(describing: runId)), runOutputUri: \(Swift.String(describing: runOutputUri)), scratchStorageMode: \(Swift.String(describing: scratchStorageMode)), sessionPolicy: \(Swift.String(describing: sessionPolicy)), startTime: \(Swift.String(describing: startTime)), startedBy: \(Swift.String(describing: startedBy)), status: \(Swift.String(describing: status)), statusMessage: \(Swift.String(describing: statusMessage)), stopTime: \(Swift.String(describing: stopTime)), storageCapacity: \(Swift.String(describing: storageCapacity)), storageType: \(Swift.String(describing: storageType)), tags: \(Swift.String(describing: tags)), uuid: \(Swift.String(describing: uuid)), vpcConfig: \(Swift.String(describing: vpcConfig)), workflowId: \(Swift.String(describing: workflowId)), workflowOwnerId: \(Swift.String(describing: workflowOwnerId)), workflowType: \(Swift.String(describing: workflowType)), workflowUuid: \(Swift.String(describing: workflowUuid)), workflowVersionName: \(Swift.String(describing: workflowVersionName)), resourceDigestsUri: \"CONTENT_REDACTED\")"}
 }
 
 public struct GetRunCacheInput: Swift.Sendable {
@@ -13565,6 +13591,7 @@ extension GetRunOutput {
         value.priority = try reader["priority"].readIfPresent()
         value.requesterPaysEnabled = try reader["requesterPaysEnabled"].readIfPresent()
         value.resourceDigests = try reader["resourceDigests"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.resourceDigestsUri = try reader["resourceDigestsUri"].readIfPresent()
         value.retentionMode = try reader["retentionMode"].readIfPresent()
         value.roleArn = try reader["roleArn"].readIfPresent()
         value.runGroupId = try reader["runGroupId"].readIfPresent()
@@ -17215,6 +17242,7 @@ extension OmicsClientTypes.InlineSetting {
         try writer["outputBucketOwnerId"].write(value.outputBucketOwnerId)
         try writer["outputUri"].write(value.outputUri)
         try writer["parameters"].write(value.parameters)
+        try writer["parametersUri"].write(value.parametersUri)
         try writer["priority"].write(value.priority)
         try writer["runSettingId"].write(value.runSettingId)
         try writer["runTags"].writeMap(value.runTags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)

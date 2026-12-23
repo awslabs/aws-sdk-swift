@@ -10015,6 +10015,8 @@ extension CloudFormationClientTypes {
 
     /// The StackSummary Data Type
     public struct StackSummary: Swift.Sendable {
+        /// The alias that you assign to the stack, if any. You can use an alias in place of the stack name in any CloudFormation API call that accepts the StackName parameter.
+        public var aliasName: Swift.String?
         /// The time the stack was created.
         /// This member is required.
         public var creationTime: Foundation.Date?
@@ -10044,6 +10046,7 @@ extension CloudFormationClientTypes {
         public var templateDescription: Swift.String?
 
         public init(
+            aliasName: Swift.String? = nil,
             creationTime: Foundation.Date? = nil,
             deletionTime: Foundation.Date? = nil,
             driftInformation: CloudFormationClientTypes.StackDriftInformationSummary? = nil,
@@ -10057,6 +10060,7 @@ extension CloudFormationClientTypes {
             stackStatusReason: Swift.String? = nil,
             templateDescription: Swift.String? = nil
         ) {
+            self.aliasName = aliasName
             self.creationTime = creationTime
             self.deletionTime = deletionTime
             self.driftInformation = driftInformation

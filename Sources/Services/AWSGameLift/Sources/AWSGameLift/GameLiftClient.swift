@@ -4120,6 +4120,8 @@ extension GameLiftClient {
     ///
     /// * For a managed EC2 fleet, this operation returns information about the EC2 instance.
     ///
+    /// * For a managed container fleet, this operation returns information about the container group and the instance it's running on.
+    ///
     /// * For an Anywhere fleet, this operation returns information about the registered compute.
     ///
     /// - Parameter input: [no documentation found] (Type: `DescribeComputeInput`)
@@ -6806,6 +6808,8 @@ extension GameLiftClient {
     ///
     /// * With a managed EC2 fleet (where compute type is EC2), use these credentials with Amazon EC2 Systems Manager (SSM) to start a session with the compute. For more details, see [ Starting a session (CLI)](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-sessions-start.html#sessions-start-cli) in the Amazon EC2 Systems Manager User Guide.
     ///
+    /// * With a managed container fleet, use these credentials and the target value with SSM to connect to the fleet instance with the container group. When connected to the instance, use Docker commands to interact with the container using the container name and runtime ID.
+    ///
     /// - Parameter input: [no documentation found] (Type: `GetComputeAccessInput`)
     ///
     /// - Returns: [no documentation found] (Type: `GetComputeAccessOutput`)
@@ -6892,6 +6896,8 @@ extension GameLiftClient {
     /// * For managed EC2 fleets (compute type EC2), auth token retrieval and refresh is handled automatically. All game servers that are running on all fleet instances have access to a valid auth token.
     ///
     /// * For Anywhere fleets (compute type ANYWHERE), if you're using the Amazon GameLift Servers Agent, auth token retrieval and refresh is handled automatically for any compute where the Agent is running. If you're not using the Agent, create a mechanism to retrieve and refresh auth tokens for computes that are running game server processes.
+    ///
+    /// * For managed container fleets, if you're using the Amazon GameLift Servers Agent, auth token retrieval and refresh is handled automatically for any container or Anywhere compute where the Agent is running. If you're not using the Agent, use the alternative authentication method instead of using this operation.
     ///
     ///
     /// Learn more
@@ -7407,12 +7413,16 @@ extension GameLiftClient {
     ///
     /// * Retrieve a list of all computes in a specific fleet location. Specify a fleet ID and location.
     ///
+    /// * Retrieve a list of managed container fleets based on compute status. Specify a fleet ID, status, and (optionally) location.
+    ///
     ///
     /// Results If successful, this operation returns information on a set of computes. Depending on the type of fleet, the result includes the following information:
     ///
     /// * For a managed EC2 fleet (compute type EC2), this operation returns information about the EC2 instance. Compute names are EC2 instance IDs.
     ///
     /// * For an Anywhere fleet (compute type ANYWHERE), this operation returns compute names and details from when the compute was registered with RegisterCompute. This includes GameLiftServiceSdkEndpoint or GameLiftAgentEndpoint.
+    ///
+    /// * For a managed container fleet, this operation returns information about the fleet's container groups and the instances they're running on. Compute names refer to game server container groups, which can include multiple containers.
     ///
     /// - Parameter input: [no documentation found] (Type: `ListComputeInput`)
     ///

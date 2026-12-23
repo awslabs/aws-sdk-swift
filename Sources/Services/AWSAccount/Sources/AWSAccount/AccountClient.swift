@@ -54,6 +54,7 @@ import struct AWSSDKHTTPAuth.SigV4AuthScheme
 import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
+import struct ClientRuntime.IdempotencyTokenMiddleware
 import struct ClientRuntime.LoggerMiddleware
 import struct ClientRuntime.SendableHttpInterceptorProviderBox
 import struct ClientRuntime.SendableInterceptorProviderBox
@@ -645,7 +646,15 @@ extension AccountClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : The operation failed because the calling identity doesn't have the minimum required permissions.
-    /// - `ConflictException` : The request could not be processed because of a conflict in the current status of the resource. For example, this happens if you try to enable a Region that is currently being disabled (in a status of DISABLING) or if you try to change an account’s root user email to an email address which is already in use.
+    /// - `ConflictException` : The request could not be processed because of a conflict in the current status of the resource. This happens in cases such as the following:
+    ///
+    /// * You try to enable a Region that is currently being disabled (in a status of DISABLING).
+    ///
+    /// * You try to change an account’s root user email to an email address that is already in use.
+    ///
+    /// * The primary contact phone number changes after you call SendPhoneNumberVerification and before you call VerifyPhoneNumber.
+    ///
+    /// * You call PutMpaConfiguration or DeleteMpaConfiguration while the account has a pending multi-party approval configuration request.
     /// - `InternalServerException` : The operation failed because of an error internal to Amazon Web Services. Try your operation again later.
     /// - `ResourceNotFoundException` : The operation failed because it specified a resource that can't be found.
     /// - `TooManyRequestsException` : The operation failed because it was called too frequently and exceeded a throttle limit.
@@ -790,6 +799,93 @@ extension AccountClient {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `DeleteMpaConfiguration` operation on the `Account` service.
+    ///
+    /// Removes multi-party approval from the calling management account. This operation starts an approval session for the currently associated team and returns an HTTP 202 response. Multi-party approval stays in effect for your account until the team approves the session.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DeleteMpaConfigurationInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DeleteMpaConfigurationOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The operation failed because the calling identity doesn't have the minimum required permissions.
+    /// - `ConflictException` : The request could not be processed because of a conflict in the current status of the resource. This happens in cases such as the following:
+    ///
+    /// * You try to enable a Region that is currently being disabled (in a status of DISABLING).
+    ///
+    /// * You try to change an account’s root user email to an email address that is already in use.
+    ///
+    /// * The primary contact phone number changes after you call SendPhoneNumberVerification and before you call VerifyPhoneNumber.
+    ///
+    /// * You call PutMpaConfiguration or DeleteMpaConfiguration while the account has a pending multi-party approval configuration request.
+    /// - `InternalServerException` : The operation failed because of an error internal to Amazon Web Services. Try your operation again later.
+    /// - `TooManyRequestsException` : The operation failed because it was called too frequently and exceeded a throttle limit.
+    /// - `ValidationException` : The operation failed because one of the input parameters was invalid.
+    public func deleteMpaConfiguration(input: DeleteMpaConfigurationInput) async throws -> DeleteMpaConfigurationOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = AccountClient.deleteMpaConfigurationOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "deleteMpaConfiguration")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "account")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyRestJSON1.HTTPClientProtocol()
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.IdempotencyTokenMiddleware<DeleteMpaConfigurationInput, DeleteMpaConfigurationOutput>(keyPath: \.clientToken))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteMpaConfigurationInput, DeleteMpaConfigurationOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteMpaConfigurationInput, DeleteMpaConfigurationOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteMpaConfigurationInput, DeleteMpaConfigurationOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DeleteMpaConfigurationOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Account", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DeleteMpaConfigurationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteMpaConfigurationOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteMpaConfigurationInput, DeleteMpaConfigurationOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteMpaConfigurationInput, DeleteMpaConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<DeleteMpaConfigurationInput, DeleteMpaConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Account"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteMpaConfigurationInput, DeleteMpaConfigurationOutput>(serviceID: serviceName, version: AccountClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "Account")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DeleteMpaConfiguration")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `DisableRegion` operation on the `Account` service.
     ///
     /// Disables (opts-out) a particular Region for an account. The act of disabling a Region will remove all IAM access to any resources that reside in that Region.
@@ -802,7 +898,15 @@ extension AccountClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : The operation failed because the calling identity doesn't have the minimum required permissions.
-    /// - `ConflictException` : The request could not be processed because of a conflict in the current status of the resource. For example, this happens if you try to enable a Region that is currently being disabled (in a status of DISABLING) or if you try to change an account’s root user email to an email address which is already in use.
+    /// - `ConflictException` : The request could not be processed because of a conflict in the current status of the resource. This happens in cases such as the following:
+    ///
+    /// * You try to enable a Region that is currently being disabled (in a status of DISABLING).
+    ///
+    /// * You try to change an account’s root user email to an email address that is already in use.
+    ///
+    /// * The primary contact phone number changes after you call SendPhoneNumberVerification and before you call VerifyPhoneNumber.
+    ///
+    /// * You call PutMpaConfiguration or DeleteMpaConfiguration while the account has a pending multi-party approval configuration request.
     /// - `InternalServerException` : The operation failed because of an error internal to Amazon Web Services. Try your operation again later.
     /// - `TooManyRequestsException` : The operation failed because it was called too frequently and exceeded a throttle limit.
     /// - `ValidationException` : The operation failed because one of the input parameters was invalid.
@@ -880,7 +984,15 @@ extension AccountClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : The operation failed because the calling identity doesn't have the minimum required permissions.
-    /// - `ConflictException` : The request could not be processed because of a conflict in the current status of the resource. For example, this happens if you try to enable a Region that is currently being disabled (in a status of DISABLING) or if you try to change an account’s root user email to an email address which is already in use.
+    /// - `ConflictException` : The request could not be processed because of a conflict in the current status of the resource. This happens in cases such as the following:
+    ///
+    /// * You try to enable a Region that is currently being disabled (in a status of DISABLING).
+    ///
+    /// * You try to change an account’s root user email to an email address that is already in use.
+    ///
+    /// * The primary contact phone number changes after you call SendPhoneNumberVerification and before you call VerifyPhoneNumber.
+    ///
+    /// * You call PutMpaConfiguration or DeleteMpaConfiguration while the account has a pending multi-party approval configuration request.
     /// - `InternalServerException` : The operation failed because of an error internal to Amazon Web Services. Try your operation again later.
     /// - `TooManyRequestsException` : The operation failed because it was called too frequently and exceeded a throttle limit.
     /// - `ValidationException` : The operation failed because one of the input parameters was invalid.
@@ -1258,6 +1370,81 @@ extension AccountClient {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `GetMpaConfiguration` operation on the `Account` service.
+    ///
+    /// Returns the multi-party approval configuration of the calling account, which must be the management account of an organization. A call from any other account returns an AccessDeniedException.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `GetMpaConfigurationInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `GetMpaConfigurationOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The operation failed because the calling identity doesn't have the minimum required permissions.
+    /// - `InternalServerException` : The operation failed because of an error internal to Amazon Web Services. Try your operation again later.
+    /// - `TooManyRequestsException` : The operation failed because it was called too frequently and exceeded a throttle limit.
+    public func getMpaConfiguration(input: GetMpaConfigurationInput) async throws -> GetMpaConfigurationOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = AccountClient.getMpaConfigurationOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "getMpaConfiguration")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "account")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyRestJSON1.HTTPClientProtocol()
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetMpaConfigurationInput, GetMpaConfigurationOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetMpaConfigurationInput, GetMpaConfigurationOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<GetMpaConfigurationOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Account", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetMpaConfigurationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetMpaConfigurationOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetMpaConfigurationInput, GetMpaConfigurationOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetMpaConfigurationInput, GetMpaConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetMpaConfigurationInput, GetMpaConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Account"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetMpaConfigurationInput, GetMpaConfigurationOutput>(serviceID: serviceName, version: AccountClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "Account")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetMpaConfiguration")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `GetPrimaryEmail` operation on the `Account` service.
     ///
     /// Retrieves the primary email address for the specified account.
@@ -1338,7 +1525,7 @@ extension AccountClient {
 
     /// Performs the `GetPrimaryEmailUpdateStatus` operation on the `Account` service.
     ///
-    /// Retrieves the status of the most recent primary email update for the specified account. For complete details about how to update the primary email address, see [Update the primary email address for your AWS account](https://docs.aws.amazon.com/accounts/latest/reference/manage-acct-update-root-user-email.html).
+    /// Retrieves the status of the most recent primary email update for the specified account. For more information about updating the primary email address, see [Update the primary email address for your AWS account](https://docs.aws.amazon.com/accounts/latest/reference/manage-acct-update-root-user-email.html).
     ///
     /// - Parameter input: [no documentation found] (Type: `GetPrimaryEmailUpdateStatusInput`)
     ///
@@ -1724,7 +1911,7 @@ extension AccountClient {
 
     /// Performs the `PutContactInformation` operation on the `Account` service.
     ///
-    /// Updates the primary contact information of an Amazon Web Services account. For complete details about how to use the primary contact operations, see [Update the primary contact for your Amazon Web Services account](https://docs.aws.amazon.com/accounts/latest/reference/manage-acct-update-contact-primary.html).
+    /// Updates the primary contact information of an Amazon Web Services account. Changing the phone number doesn't send a verification code. To verify the new phone number, call [SendPhoneNumberVerification]. For complete details about how to use the primary contact operations, see [Update the primary contact for your Amazon Web Services account](https://docs.aws.amazon.com/accounts/latest/reference/manage-acct-update-contact-primary.html).
     ///
     /// - Parameter input: [no documentation found] (Type: `PutContactInformationInput`)
     ///
@@ -1799,9 +1986,96 @@ extension AccountClient {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `PutMpaConfiguration` operation on the `Account` service.
+    ///
+    /// Enables multi-party approval for the calling management account, or changes its approval team. The operation starts the required approval sessions and returns an HTTP 202 response. The change takes effect only after every session is approved. To enable multi-party approval, the new team must approve. To change the team, both the new team and the currently associated team must approve. Each approval session lasts 24 hours. If a session is rejected or expires, the configuration doesn't change. The account can have only one pending configuration request at a time. When multi-party approval isn't yet enabled, the request must come from the root user of the management account.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `PutMpaConfigurationInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `PutMpaConfigurationOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The operation failed because the calling identity doesn't have the minimum required permissions.
+    /// - `ConflictException` : The request could not be processed because of a conflict in the current status of the resource. This happens in cases such as the following:
+    ///
+    /// * You try to enable a Region that is currently being disabled (in a status of DISABLING).
+    ///
+    /// * You try to change an account’s root user email to an email address that is already in use.
+    ///
+    /// * The primary contact phone number changes after you call SendPhoneNumberVerification and before you call VerifyPhoneNumber.
+    ///
+    /// * You call PutMpaConfiguration or DeleteMpaConfiguration while the account has a pending multi-party approval configuration request.
+    /// - `InternalServerException` : The operation failed because of an error internal to Amazon Web Services. Try your operation again later.
+    /// - `TooManyRequestsException` : The operation failed because it was called too frequently and exceeded a throttle limit.
+    /// - `ValidationException` : The operation failed because one of the input parameters was invalid.
+    public func putMpaConfiguration(input: PutMpaConfigurationInput) async throws -> PutMpaConfigurationOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = AccountClient.putMpaConfigurationOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "putMpaConfiguration")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "account")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyRestJSON1.HTTPClientProtocol()
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.IdempotencyTokenMiddleware<PutMpaConfigurationInput, PutMpaConfigurationOutput>(keyPath: \.clientToken))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<PutMpaConfigurationInput, PutMpaConfigurationOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PutMpaConfigurationInput, PutMpaConfigurationOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<PutMpaConfigurationInput, PutMpaConfigurationOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<PutMpaConfigurationOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Account", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<PutMpaConfigurationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutMpaConfigurationOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutMpaConfigurationInput, PutMpaConfigurationOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutMpaConfigurationInput, PutMpaConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<PutMpaConfigurationInput, PutMpaConfigurationOutput>(resolver: config.awsCredentialIdentityResolver))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Account"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutMpaConfigurationInput, PutMpaConfigurationOutput>(serviceID: serviceName, version: AccountClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "Account")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "PutMpaConfiguration")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `SendPhoneNumberVerification` operation on the `Account` service.
     ///
-    /// Sends a one-time passcode to the phone number in the primary contact information of an Amazon Web Services account. Use [VerifyPhoneNumber] to submit the passcode and complete the verification. For complete details about how to use the primary contact operations, see [Update the primary contact for your Amazon Web Services account](https://docs.aws.amazon.com/accounts/latest/reference/manage-acct-update-contact-primary.html).
+    /// Sends a one-time passcode (OTP) by SMS to the primary contact phone number that is currently associated with the specified Amazon Web Services account, to begin verifying that phone number. You do not supply a phone number in the request; the operation uses the number currently on file for the account. To use this operation, you must have the account:SendPhoneNumberVerification IAM permission. After the code is delivered, call [VerifyPhoneNumber] with that code to complete verification. For complete details about how to use the primary contact operations, see [Update the primary contact for your Amazon Web Services account](https://docs.aws.amazon.com/accounts/latest/reference/manage-acct-update-contact-primary.html).
     ///
     /// - Parameter input: [no documentation found] (Type: `SendPhoneNumberVerificationInput`)
     ///
@@ -1811,7 +2085,15 @@ extension AccountClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : The operation failed because the calling identity doesn't have the minimum required permissions.
-    /// - `ConflictException` : The request could not be processed because of a conflict in the current status of the resource. For example, this happens if you try to enable a Region that is currently being disabled (in a status of DISABLING) or if you try to change an account’s root user email to an email address which is already in use.
+    /// - `ConflictException` : The request could not be processed because of a conflict in the current status of the resource. This happens in cases such as the following:
+    ///
+    /// * You try to enable a Region that is currently being disabled (in a status of DISABLING).
+    ///
+    /// * You try to change an account’s root user email to an email address that is already in use.
+    ///
+    /// * The primary contact phone number changes after you call SendPhoneNumberVerification and before you call VerifyPhoneNumber.
+    ///
+    /// * You call PutMpaConfiguration or DeleteMpaConfiguration while the account has a pending multi-party approval configuration request.
     /// - `InternalServerException` : The operation failed because of an error internal to Amazon Web Services. Try your operation again later.
     /// - `ResourceNotFoundException` : The operation failed because it specified a resource that can't be found.
     /// - `TooManyRequestsException` : The operation failed because it was called too frequently and exceeded a throttle limit.
@@ -1890,7 +2172,15 @@ extension AccountClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : The operation failed because the calling identity doesn't have the minimum required permissions.
-    /// - `ConflictException` : The request could not be processed because of a conflict in the current status of the resource. For example, this happens if you try to enable a Region that is currently being disabled (in a status of DISABLING) or if you try to change an account’s root user email to an email address which is already in use.
+    /// - `ConflictException` : The request could not be processed because of a conflict in the current status of the resource. This happens in cases such as the following:
+    ///
+    /// * You try to enable a Region that is currently being disabled (in a status of DISABLING).
+    ///
+    /// * You try to change an account’s root user email to an email address that is already in use.
+    ///
+    /// * The primary contact phone number changes after you call SendPhoneNumberVerification and before you call VerifyPhoneNumber.
+    ///
+    /// * You call PutMpaConfiguration or DeleteMpaConfiguration while the account has a pending multi-party approval configuration request.
     /// - `InternalServerException` : The operation failed because of an error internal to Amazon Web Services. Try your operation again later.
     /// - `ResourceNotFoundException` : The operation failed because it specified a resource that can't be found.
     /// - `TooManyRequestsException` : The operation failed because it was called too frequently and exceeded a throttle limit.
@@ -1959,7 +2249,7 @@ extension AccountClient {
 
     /// Performs the `VerifyPhoneNumber` operation on the `Account` service.
     ///
-    /// Verifies the phone number in the primary contact information of an Amazon Web Services account by submitting the one-time passcode that [SendPhoneNumberVerification] sent to that phone number. For complete details about how to use the primary contact operations, see [Update the primary contact for your Amazon Web Services account](https://docs.aws.amazon.com/accounts/latest/reference/manage-acct-update-contact-primary.html).
+    /// Completes verification of the primary contact phone number for the specified Amazon Web Services account by submitting the one-time passcode (OTP) that was delivered by [SendPhoneNumberVerification]. You do not supply a phone number in the request; the operation verifies the number that the code was sent to. To use this operation, you must have the account:VerifyPhoneNumber IAM permission. If the primary contact phone number changes after you call [SendPhoneNumberVerification], this operation returns a ConflictException. Call [SendPhoneNumberVerification] again to send a code to the current phone number. If the code is incorrect or has expired, request a new code and try again. For complete details about how to use the primary contact operations, see [Update the primary contact for your Amazon Web Services account](https://docs.aws.amazon.com/accounts/latest/reference/manage-acct-update-contact-primary.html).
     ///
     /// - Parameter input: [no documentation found] (Type: `VerifyPhoneNumberInput`)
     ///
@@ -1969,7 +2259,15 @@ extension AccountClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : The operation failed because the calling identity doesn't have the minimum required permissions.
-    /// - `ConflictException` : The request could not be processed because of a conflict in the current status of the resource. For example, this happens if you try to enable a Region that is currently being disabled (in a status of DISABLING) or if you try to change an account’s root user email to an email address which is already in use.
+    /// - `ConflictException` : The request could not be processed because of a conflict in the current status of the resource. This happens in cases such as the following:
+    ///
+    /// * You try to enable a Region that is currently being disabled (in a status of DISABLING).
+    ///
+    /// * You try to change an account’s root user email to an email address that is already in use.
+    ///
+    /// * The primary contact phone number changes after you call SendPhoneNumberVerification and before you call VerifyPhoneNumber.
+    ///
+    /// * You call PutMpaConfiguration or DeleteMpaConfiguration while the account has a pending multi-party approval configuration request.
     /// - `InternalServerException` : The operation failed because of an error internal to Amazon Web Services. Try your operation again later.
     /// - `ResourceNotFoundException` : The operation failed because it specified a resource that can't be found.
     /// - `TooManyRequestsException` : The operation failed because it was called too frequently and exceeded a throttle limit.

@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.docdbelastic#ChimeraDbLionfishServiceLambda",
+    "modelPath": "codegen/sdk-codegen/aws-models/docdb-elastic.json"
+}

@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.bedrockagentcorecontrol#AmazonBedrockAgentCoreControl",
+    "modelPath": "codegen/sdk-codegen/aws-models/bedrock-agentcore-control.json"
+}

@@ -3563,7 +3563,7 @@ public struct CreateCodeFindingInput: Swift.Sendable {
 
 extension ContinuumClientTypes {
 
-    /// The lifecycle status of a finding as it moves through Continuum's processing pipeline. CONFIRMED, DISCARDED and NOT_PURSUED are terminal states -- a CONFIRMED finding is promoted into a separate Issue (not yet implemented), which owns the subsequent remediation lifecycle; the finding's own status does not change after that. Clients must tolerate status values added in the future.
+    /// The lifecycle status of a finding as it moves through Continuum's processing pipeline. CONFIRMED, DISCARDED, and NOT_PURSUED are terminal states. A CONFIRMED finding is associated with an issue, which owns the subsequent remediation lifecycle. The finding's own status doesn't change after that. Clients must tolerate status values added in the future.
     public enum FindingStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         /// The finding has been confirmed as real and actionable.
         case confirmed
@@ -3616,7 +3616,7 @@ public struct CreateCodeFindingOutput: Swift.Sendable {
     /// The identifier of the finding.
     /// This member is required.
     public var findingId: Swift.String?
-    /// The lifecycle status of a finding as it moves through Continuum's processing pipeline. CONFIRMED and DISCARDED are terminal states — a CONFIRMED finding is promoted into a separate Issue (not yet implemented), which owns the subsequent remediation lifecycle; the finding's own status does not change after that.
+    /// The lifecycle status of a finding as it moves through Continuum's processing pipeline. CONFIRMED, DISCARDED, and NOT_PURSUED are terminal states. A CONFIRMED finding is associated with an issue, which owns the subsequent remediation lifecycle. The finding's own status doesn't change after that.
     /// This member is required.
     public var status: ContinuumClientTypes.FindingStatus?
     /// The title.
@@ -3937,6 +3937,78 @@ extension ContinuumClientTypes {
             case .unknown: return "UNKNOWN"
             case let .sdkUnknown(s): return s
             }
+        }
+    }
+}
+
+extension ContinuumClientTypes {
+
+    /// The provider that supplied the historical code source.
+    public enum CodeSourceRepositoryProvider: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case github
+        case gitlab
+        case s3
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CodeSourceRepositoryProvider] {
+            return [
+                .github,
+                .gitlab,
+                .s3
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .github: return "GITHUB"
+            case .gitlab: return "GITLAB"
+            case .s3: return "S3"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ContinuumClientTypes {
+
+    /// The historical code source selected for a finding or issue. This is provenance, not the environment's current configuration. The referenced integration may have been removed.
+    public struct CodeSourceRepository: Swift.Sendable {
+        /// Optional pinned GitHub or GitLab branch captured with the finding's source. Absent for S3 and for older or backfilled records whose manifest has expired or did not record a branch. Read operations never fetch the manifest.
+        public var branch: Swift.String?
+        /// Optional pinned GitHub or GitLab commit captured from the verified manifest when the finding is pinned or released, then inherited by its issue. Absent for S3 and for older or backfilled records whose manifest has expired or did not record a commit. Read operations never fetch the manifest. The repository can be known even when this member is absent.
+        public var commitSha: Swift.String?
+        /// The integration that supplied this repository when its source was pinned.
+        /// This member is required.
+        public var integrationId: Swift.String?
+        /// The provider that supplied this repository.
+        /// This member is required.
+        public var provider: ContinuumClientTypes.CodeSourceRepositoryProvider?
+        /// GitHub owner/repo, GitLab full project path, or S3 logical archive name.
+        /// This member is required.
+        public var repository: Swift.String?
+        /// The Build workspace directory used in workspace-qualified code paths.
+        /// This member is required.
+        public var workspaceName: Swift.String?
+
+        public init(
+            branch: Swift.String? = nil,
+            commitSha: Swift.String? = nil,
+            integrationId: Swift.String? = nil,
+            provider: ContinuumClientTypes.CodeSourceRepositoryProvider? = nil,
+            repository: Swift.String? = nil,
+            workspaceName: Swift.String? = nil
+        ) {
+            self.branch = branch
+            self.commitSha = commitSha
+            self.integrationId = integrationId
+            self.provider = provider
+            self.repository = repository
+            self.workspaceName = workspaceName
         }
     }
 }
@@ -4354,11 +4426,13 @@ public struct GetCodeFindingOutput: Swift.Sendable {
     /// The identifier of the source Finding.
     /// This member is required.
     public var sourceFindingId: Swift.String?
+    /// The historical repository or archive this item came from. Absent when source lineage is not yet pinned, or when older records cannot be resolved. Absence means unknown, not the currently configured repository. An issue carries its primary finding's source; all sourced members must have compatible repository provenance.
+    public var sourceRepository: ContinuumClientTypes.CodeSourceRepository?
     /// The source Status.
     public var sourceStatus: Swift.String?
     /// The identifier of the source Status.
     public var sourceStatusId: Swift.Int?
-    /// The lifecycle status of a finding as it moves through Continuum's processing pipeline. CONFIRMED and DISCARDED are terminal states — a CONFIRMED finding is promoted into a separate Issue (not yet implemented), which owns the subsequent remediation lifecycle; the finding's own status does not change after that.
+    /// The lifecycle status of a finding as it moves through Continuum's processing pipeline. CONFIRMED, DISCARDED, and NOT_PURSUED are terminal states. A CONFIRMED finding is associated with an issue, which owns the subsequent remediation lifecycle. The finding's own status doesn't change after that.
     /// This member is required.
     public var status: ContinuumClientTypes.FindingStatus?
     /// The status Message.
@@ -4424,6 +4498,7 @@ public struct GetCodeFindingOutput: Swift.Sendable {
         severity: ContinuumClientTypes.FindingSeverityId? = nil,
         source: Swift.String? = nil,
         sourceFindingId: Swift.String? = nil,
+        sourceRepository: ContinuumClientTypes.CodeSourceRepository? = nil,
         sourceStatus: Swift.String? = nil,
         sourceStatusId: Swift.Int? = nil,
         status: ContinuumClientTypes.FindingStatus? = nil,
@@ -4476,6 +4551,7 @@ public struct GetCodeFindingOutput: Swift.Sendable {
         self.severity = severity
         self.source = source
         self.sourceFindingId = sourceFindingId
+        self.sourceRepository = sourceRepository
         self.sourceStatus = sourceStatus
         self.sourceStatusId = sourceStatusId
         self.status = status
@@ -4559,7 +4635,9 @@ extension ContinuumClientTypes {
         /// The identifier of the source Finding.
         /// This member is required.
         public var sourceFindingId: Swift.String?
-        /// The lifecycle status of a finding as it moves through Continuum's processing pipeline. CONFIRMED and DISCARDED are terminal states — a CONFIRMED finding is promoted into a separate Issue (not yet implemented), which owns the subsequent remediation lifecycle; the finding's own status does not change after that.
+        /// The historical repository or archive this item came from. Absent when source lineage is not yet pinned, or when older records cannot be resolved. Absence means unknown, not the currently configured repository. An issue carries its primary finding's source; all sourced members must have compatible repository provenance.
+        public var sourceRepository: ContinuumClientTypes.CodeSourceRepository?
+        /// The lifecycle status of a finding as it moves through Continuum's processing pipeline. CONFIRMED, DISCARDED, and NOT_PURSUED are terminal states. A CONFIRMED finding is associated with an issue, which owns the subsequent remediation lifecycle. The finding's own status doesn't change after that.
         /// This member is required.
         public var status: ContinuumClientTypes.FindingStatus?
         /// The status Message.
@@ -4592,6 +4670,7 @@ extension ContinuumClientTypes {
             severity: ContinuumClientTypes.FindingSeverityId? = nil,
             source: Swift.String? = nil,
             sourceFindingId: Swift.String? = nil,
+            sourceRepository: ContinuumClientTypes.CodeSourceRepository? = nil,
             status: ContinuumClientTypes.FindingStatus? = nil,
             statusMessage: Swift.String? = nil,
             statusUpdatedAt: Foundation.Date? = nil,
@@ -4615,6 +4694,7 @@ extension ContinuumClientTypes {
             self.severity = severity
             self.source = source
             self.sourceFindingId = sourceFindingId
+            self.sourceRepository = sourceRepository
             self.status = status
             self.statusMessage = statusMessage
             self.statusUpdatedAt = statusUpdatedAt
@@ -5263,6 +5343,8 @@ public struct GetCodeIssueOutput: Swift.Sendable {
     public var severity: ContinuumClientTypes.IssueSeverity?
     /// The severity Reasoning.
     public var severityReasoning: Swift.String?
+    /// The historical repository or archive this item came from. Absent when source lineage is not yet pinned, or when older records cannot be resolved. Absence means unknown, not the currently configured repository. An issue carries its primary finding's source; all sourced members must have compatible repository provenance.
+    public var sourceRepository: ContinuumClientTypes.CodeSourceRepository?
     /// The current status of the resource.
     /// This member is required.
     public var status: ContinuumClientTypes.IssueStatus?
@@ -5293,6 +5375,7 @@ public struct GetCodeIssueOutput: Swift.Sendable {
         phase: ContinuumClientTypes.IssuePhase? = nil,
         severity: ContinuumClientTypes.IssueSeverity? = nil,
         severityReasoning: Swift.String? = nil,
+        sourceRepository: ContinuumClientTypes.CodeSourceRepository? = nil,
         status: ContinuumClientTypes.IssueStatus? = nil,
         statusMessage: Swift.String? = nil,
         statusReason: ContinuumClientTypes.IssueStatusReason? = nil,
@@ -5312,6 +5395,7 @@ public struct GetCodeIssueOutput: Swift.Sendable {
         self.phase = phase
         self.severity = severity
         self.severityReasoning = severityReasoning
+        self.sourceRepository = sourceRepository
         self.status = status
         self.statusMessage = statusMessage
         self.statusReason = statusReason
@@ -7190,6 +7274,8 @@ extension ContinuumClientTypes {
         public var phase: ContinuumClientTypes.IssuePhase?
         /// The severity.
         public var severity: ContinuumClientTypes.IssueSeverity?
+        /// The historical repository or archive this item came from. Absent when source lineage is not yet pinned, or when older records cannot be resolved. Absence means unknown, not the currently configured repository. An issue carries its primary finding's source; all sourced members must have compatible repository provenance.
+        public var sourceRepository: ContinuumClientTypes.CodeSourceRepository?
         /// The current status of the resource.
         /// This member is required.
         public var status: ContinuumClientTypes.IssueStatus?
@@ -7211,6 +7297,7 @@ extension ContinuumClientTypes {
             name: Swift.String? = nil,
             phase: ContinuumClientTypes.IssuePhase? = nil,
             severity: ContinuumClientTypes.IssueSeverity? = nil,
+            sourceRepository: ContinuumClientTypes.CodeSourceRepository? = nil,
             status: ContinuumClientTypes.IssueStatus? = nil,
             statusMessage: Swift.String? = nil,
             statusReason: ContinuumClientTypes.IssueStatusReason? = nil,
@@ -7224,6 +7311,7 @@ extension ContinuumClientTypes {
             self.name = name
             self.phase = phase
             self.severity = severity
+            self.sourceRepository = sourceRepository
             self.status = status
             self.statusMessage = statusMessage
             self.statusReason = statusReason
@@ -7980,13 +8068,13 @@ extension ContinuumClientTypes {
 
 extension ContinuumClientTypes {
 
-    /// The value of a condition. Specify exactly one member, matching the signal and operator: packageIdentity for PACKAGE_IDENTITY with MATCHES, severity for INSPECTOR_SEVERITY with AT_LEAST, EQUALS, or NOT_EQUALS, stringValue for EQUALS or NOT_EQUALS, and stringSet for IN.
+    /// The value of a condition. Specify exactly one member, matching the signal and operator: packageIdentity for PACKAGE_IDENTITY with MATCHES, severity for INSPECTOR_SEVERITY with AT_LEAST, EQUALS, or NOT_EQUALS, and stringSet for INSPECTOR_SEVERITY with IN. No signal takes stringValue.
     public enum ConditionValue: Swift.Sendable {
         /// The package to match, for the PACKAGE_IDENTITY signal.
         case packageidentity(ContinuumClientTypes.PackageIdentity)
         /// An Amazon Inspector severity, for the INSPECTOR_SEVERITY signal.
         case severity(ContinuumClientTypes.InspectorSeverity)
-        /// A single value, for the EQUALS and NOT_EQUALS operators.
+        /// A single string value. No signal accepts it, so a condition that sets stringValue returns ValidationException. For one severity, use severity.
         case stringvalue(Swift.String)
         /// A set of up to 20 values, for the IN operator.
         case stringset([Swift.String])
@@ -9653,21 +9741,30 @@ extension ContinuumClientTypes.GitHubAuthorizationConfiguration: Swift.CustomDeb
 
 extension ContinuumClientTypes {
 
-    /// Configuration for a GitHub.com integration using the OAuth authorization code flow.
+    /// Configuration for a GitHub.com integration. Authorize it with either an OAuth authorization code or an organization owner's access token.
     public struct GitHubConfiguration: Swift.Sendable {
-        /// OAuth authorization used to establish the integration. Required on create; not returned on read operations.
+        /// A GitHub access token used to establish the integration in place of authorization. Set exactly one of authorization and accessToken. Requires organizationName. Write-only; not stored or returned after creation. Use a fine-grained personal access token that an owner of the GitHub organization created, with read access to Organization Administration. The Continuum GitHub App must be installed on the organization.
+        public var accessToken: Swift.String?
+        /// OAuth authorization used to establish the integration. Optional when accessToken is set. Set exactly one of authorization and accessToken. Not returned on read operations.
         public var authorization: ContinuumClientTypes.GitHubAuthorizationConfiguration?
         /// Optional name of the GitHub organization to associate with the integration. If omitted, the integration is associated with the authenticated user's personal account.
         public var organizationName: Swift.String?
 
         public init(
+            accessToken: Swift.String? = nil,
             authorization: ContinuumClientTypes.GitHubAuthorizationConfiguration? = nil,
             organizationName: Swift.String? = nil
         ) {
+            self.accessToken = accessToken
             self.authorization = authorization
             self.organizationName = organizationName
         }
     }
+}
+
+extension ContinuumClientTypes.GitHubConfiguration: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GitHubConfiguration(authorization: \(Swift.String(describing: authorization)), organizationName: \(Swift.String(describing: organizationName)), accessToken: \"CONTENT_REDACTED\")"}
 }
 
 extension ContinuumClientTypes {
@@ -9773,7 +9870,7 @@ extension ContinuumClientTypes {
 
     /// Provider-specific configuration for a Continuum integration. Exactly one member is set.
     public enum ProviderConfiguration: Swift.Sendable {
-        /// Configuration for a GitHub.com integration using the OAuth authorization code flow.
+        /// Configuration for a GitHub.com integration. Authorize it with either an OAuth authorization code or an organization owner's access token.
         case github(ContinuumClientTypes.GitHubConfiguration)
         /// Configuration for a GitLab integration using a pasted access token.
         case gitlab(ContinuumClientTypes.GitLabConfiguration)
@@ -14750,6 +14847,7 @@ extension GetCodeFindingOutput {
         value.severity = try reader["severity"].readIfPresent() ?? .sdkUnknown("")
         value.source = try reader["source"].readIfPresent() ?? ""
         value.sourceFindingId = try reader["sourceFindingId"].readIfPresent() ?? ""
+        value.sourceRepository = try reader["sourceRepository"].readIfPresent(with: ContinuumClientTypes.CodeSourceRepository.read(from:))
         value.sourceStatus = try reader["sourceStatus"].readIfPresent()
         value.sourceStatusId = try reader["sourceStatusId"].readIfPresent()
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
@@ -14785,6 +14883,7 @@ extension GetCodeIssueOutput {
         value.phase = try reader["phase"].readIfPresent()
         value.severity = try reader["severity"].readIfPresent()
         value.severityReasoning = try reader["severityReasoning"].readIfPresent()
+        value.sourceRepository = try reader["sourceRepository"].readIfPresent(with: ContinuumClientTypes.CodeSourceRepository.read(from:))
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
         value.statusMessage = try reader["statusMessage"].readIfPresent()
         value.statusReason = try reader["statusReason"].readIfPresent()
@@ -17358,6 +17457,21 @@ extension ContinuumClientTypes.CodeScanSummary {
     }
 }
 
+extension ContinuumClientTypes.CodeSourceRepository {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ContinuumClientTypes.CodeSourceRepository {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ContinuumClientTypes.CodeSourceRepository()
+        value.integrationId = try reader["integrationId"].readIfPresent() ?? ""
+        value.provider = try reader["provider"].readIfPresent() ?? .sdkUnknown("")
+        value.repository = try reader["repository"].readIfPresent() ?? ""
+        value.workspaceName = try reader["workspaceName"].readIfPresent() ?? ""
+        value.commitSha = try reader["commitSha"].readIfPresent()
+        value.branch = try reader["branch"].readIfPresent()
+        return value
+    }
+}
+
 extension ContinuumClientTypes.CollectorDetails {
 
     static func read(from reader: SmithyJSON.Reader) throws -> ContinuumClientTypes.CollectorDetails {
@@ -17739,6 +17853,7 @@ extension ContinuumClientTypes.FindingSummary {
         value.duplicateOfIssueId = try reader["duplicateOfIssueId"].readIfPresent()
         value.createdIssueId = try reader["createdIssueId"].readIfPresent()
         value.completedAt = try reader["completedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.sourceRepository = try reader["sourceRepository"].readIfPresent(with: ContinuumClientTypes.CodeSourceRepository.read(from:))
         value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
         value.title = try reader["title"].readIfPresent() ?? ""
         value.severity = try reader["severity"].readIfPresent() ?? .sdkUnknown("")
@@ -17817,6 +17932,7 @@ extension ContinuumClientTypes.GitHubConfiguration {
 
     static func write(value: ContinuumClientTypes.GitHubConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["accessToken"].write(value.accessToken)
         try writer["authorization"].write(value.authorization, with: ContinuumClientTypes.GitHubAuthorizationConfiguration.write(value:to:))
         try writer["organizationName"].write(value.organizationName)
     }
@@ -17982,6 +18098,7 @@ extension ContinuumClientTypes.IssueSummary {
     static func read(from reader: SmithyJSON.Reader) throws -> ContinuumClientTypes.IssueSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = ContinuumClientTypes.IssueSummary()
+        value.sourceRepository = try reader["sourceRepository"].readIfPresent(with: ContinuumClientTypes.CodeSourceRepository.read(from:))
         value.issueId = try reader["issueId"].readIfPresent() ?? ""
         value.issueArn = try reader["issueArn"].readIfPresent() ?? ""
         value.name = try reader["name"].readIfPresent() ?? ""

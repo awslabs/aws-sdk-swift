@@ -2394,7 +2394,18 @@ extension BillingClientTypes {
 }
 
 public struct ListBillingViewSegmentsInput: Swift.Sendable {
-    /// The Amazon Resource Name (ARN) that uniquely identifies the billing view to query. If you don't provide an ARN, the caller's PRIMARY billing view is used. The ARN must reference a primary billing view. Custom billing views aren't supported.
+    /// The Amazon Resource Name (ARN) of the billing view to query. If you don't provide an ARN, the request uses your PRIMARY billing view. The billing view must be one of the following valid types:
+    ///
+    /// * PRIMARY - The billing view that contains all cost management data associated with an account.
+    ///
+    /// * BILLING_GROUP - The billing view for an Billing Conductor billing group.
+    ///
+    /// * BILLING_TRANSFER - The billing view for the billing data that a bill transfer account is financially responsible for.
+    ///
+    /// * BILLING_TRANSFER_SHOWBACK - The billing view for billing data configured for showback or chargeback purposes.
+    ///
+    ///
+    /// CUSTOM billing views aren't supported. In a billing transfer, the bill transfer account pays the bill of another organization, the bill source. The bill transfer account reads the bill source's segments from its own BILLING_TRANSFER and BILLING_TRANSFER_SHOWBACK views. It can't read the bill source's PRIMARY view.
     public var arn: Swift.String?
     /// The number of entries a paginated response contains. Valid values range from 1 to 100. The default is 100.
     public var maxResults: Swift.Int?

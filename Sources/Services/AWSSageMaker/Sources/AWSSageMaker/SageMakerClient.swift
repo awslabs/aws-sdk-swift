@@ -5450,7 +5450,7 @@ extension SageMakerClient {
 
     /// Performs the `CreateModelMonitorConfig` operation on the `SageMaker` service.
     ///
-    /// Creates a model monitor configuration. The operation runs synchronously and is idempotent. If you retry the request with the same ClientToken, you get the result of the original request. This operation is in public preview release for Amazon SageMaker AI and is subject to change. This feature is not recommended for production environments.
+    /// Creates a model monitor configuration. The operation runs synchronously and is idempotent. If you retry the request with the same ClientToken, you get the result of the original request.
     ///
     /// - Parameter input: [no documentation found] (Type: `CreateModelMonitorConfigInput`)
     ///
@@ -11255,7 +11255,7 @@ extension SageMakerClient {
 
     /// Performs the `DeleteModelMonitorConfig` operation on the `SageMaker` service.
     ///
-    /// Deletes a model monitor configuration. You identify the configuration by its name or Amazon Resource Name (ARN). Deletion is asynchronous: the status of the configuration changes to Deleting, and SageMaker AI removes the configuration when deletion completes. The response is empty. This operation is in public preview release for Amazon SageMaker AI and is subject to change. This feature is not recommended for production environments.
+    /// Deletes a model monitor configuration. You identify the configuration by its name or Amazon Resource Name (ARN). Deletion is asynchronous: the status of the configuration changes to Deleting, and SageMaker AI removes the configuration when deletion completes. The response is empty.
     ///
     /// - Parameter input: [no documentation found] (Type: `DeleteModelMonitorConfigInput`)
     ///
@@ -20145,7 +20145,7 @@ extension SageMakerClient {
 
     /// Performs the `GetModelMonitorConfig` operation on the `SageMaker` service.
     ///
-    /// Returns information about a model monitor configuration. You identify the configuration by its name or Amazon Resource Name (ARN). This operation is in public preview release for Amazon SageMaker AI and is subject to change. This feature is not recommended for production environments.
+    /// Returns information about a model monitor configuration. You identify the configuration by its name or Amazon Resource Name (ARN).
     ///
     /// - Parameter input: [no documentation found] (Type: `GetModelMonitorConfigInput`)
     ///
@@ -20221,7 +20221,7 @@ extension SageMakerClient {
 
     /// Performs the `GetModelMonitorExecution` operation on the `SageMaker` service.
     ///
-    /// Returns information about one execution of a model monitor configuration. You identify the execution by the name or Amazon Resource Name (ARN) of the configuration and the time that the execution was scheduled to run. This operation is in public preview release for Amazon SageMaker AI and is subject to change. This feature is not recommended for production environments.
+    /// Returns information about one execution of a model monitor configuration. You identify the execution by the name or Amazon Resource Name (ARN) of the configuration and the time that the execution was scheduled to run.
     ///
     /// - Parameter input: [no documentation found] (Type: `GetModelMonitorExecutionInput`)
     ///
@@ -25311,7 +25311,7 @@ extension SageMakerClient {
 
     /// Performs the `ListModelMonitorConfigs` operation on the `SageMaker` service.
     ///
-    /// Lists the model monitor configurations that are attached to a single target, a SageMaker AI endpoint or an Amazon Bedrock model, in your account. SageMaker AI lists the configurations newest first. Results are paginated. To get the next page, use NextToken. A target can have more than one configuration, so the response includes every configuration that is attached to the target that you specify. This operation is in public preview release for Amazon SageMaker AI and is subject to change. This feature is not recommended for production environments.
+    /// Lists the model monitor configurations that are attached to a single target, a SageMaker AI endpoint or an Amazon Bedrock model, in your account. SageMaker AI lists the configurations newest first. Results are paginated. To get the next page, use NextToken. A target can have more than one configuration, so the response includes every configuration that is attached to the target that you specify.
     ///
     /// - Parameter input: [no documentation found] (Type: `ListModelMonitorConfigsInput`)
     ///
@@ -25382,7 +25382,7 @@ extension SageMakerClient {
 
     /// Performs the `ListModelMonitorExecutions` operation on the `SageMaker` service.
     ///
-    /// Lists the executions of a model monitor configuration, newest first. Results are paginated. To get the next page, use NextToken. This operation is in public preview release for Amazon SageMaker AI and is subject to change. This feature is not recommended for production environments.
+    /// Lists the executions of a model monitor configuration, newest first. Results are paginated. To get the next page, use NextToken.
     ///
     /// - Parameter input: [no documentation found] (Type: `ListModelMonitorExecutionsInput`)
     ///
@@ -33529,7 +33529,7 @@ extension SageMakerClient {
 
     /// Performs the `UpdateModelMonitorConfig` operation on the `SageMaker` service.
     ///
-    /// Updates a model monitor configuration. Parameters that you don't specify keep their current values. If another request modifies the configuration at the same time, you get a ConflictException. The operation runs synchronously and is idempotent. If you retry the request with the same ClientToken, you get the result of the original request. This operation is in public preview release for Amazon SageMaker AI and is subject to change. This feature is not recommended for production environments.
+    /// Updates a model monitor configuration. Parameters that you don't specify keep their current values. If another request modifies the configuration at the same time, you get a ConflictException. The operation runs synchronously and is idempotent. If you retry the request with the same ClientToken, you get the result of the original request.
     ///
     /// - Parameter input: [no documentation found] (Type: `UpdateModelMonitorConfigInput`)
     ///

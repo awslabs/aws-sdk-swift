@@ -1502,7 +1502,7 @@ extension CodeDeployClient {
     /// - `DeploymentConfigDoesNotExistException` : The deployment configuration does not exist with the user or Amazon Web Services account.
     /// - `DeploymentGroupDoesNotExistException` : The named deployment group with the user or Amazon Web Services account does not exist.
     /// - `DeploymentGroupNameRequiredException` : The deployment group name was not specified.
-    /// - `DeploymentLimitExceededException` : The number of allowed deployments was exceeded.
+    /// - `DeploymentLimitExceededException` : The number of allowed deployments was exceeded. On a deployment group that uses deployment queuing, only one deployment that you create can wait at a time. Rollbacks and updates of outdated instances wait separately and start first. A new deployment is rejected with this exception if another deployment is already waiting, unless its priority is EXPEDITED. The error message names the waiting deployment.
     /// - `DescriptionTooLongException` : The description is too long.
     /// - `InvalidAlarmConfigException` : The format of the alarm configuration is invalid. Possible causes include:
     ///
@@ -4237,7 +4237,7 @@ extension CodeDeployClient {
 
     /// Performs the `StopDeployment` operation on the `CodeDeploy` service.
     ///
-    /// Attempts to stop an ongoing deployment.
+    /// Attempts to stop an ongoing deployment, or a deployment that is waiting to start.
     ///
     /// - Parameter input: Represents the input of a StopDeployment operation. (Type: `StopDeploymentInput`)
     ///

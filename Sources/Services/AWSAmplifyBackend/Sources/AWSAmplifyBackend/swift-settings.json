@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.amplifybackend#AmplifyBackend",
+    "modelPath": "codegen/sdk-codegen/aws-models/amplifybackend.json"
+}

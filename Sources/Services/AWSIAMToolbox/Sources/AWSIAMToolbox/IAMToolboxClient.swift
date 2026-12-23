@@ -22,6 +22,7 @@ import class Smithy.Context
 import class Smithy.ContextBuilder
 import class SmithyHTTPAPI.HTTPRequest
 import class SmithyHTTPAPI.HTTPResponse
+@_spi(SmithyReadWrite) import class SmithyJSON.Writer
 import enum AWSClientRuntime.AWSClockSkewErrorClassifier
 import enum AWSClientRuntime.AWSRetryErrorInfoProvider
 import enum AWSClientRuntime.AWSRetryMode
@@ -45,12 +46,16 @@ import protocol SmithyHTTPAPI.HTTPClient
 import protocol SmithyHTTPAuthAPI.AuthSchemeResolver
 @_spi(AWSCredentialIdentityResolver) import protocol SmithyIdentity.AWSCredentialIdentityResolver
 import protocol SmithyIdentity.BearerTokenIdentityResolver
+@_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
 @_spi(AWSEndpointResolverMiddleware) import struct AWSClientRuntime.AWSEndpointResolverMiddleware
 import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
 import struct AWSSDKIdentity.CredentialInvalidationInterceptor
 import struct ClientRuntime.AuthSchemeMiddleware
+@_spi(SmithyReadWrite) import struct ClientRuntime.BodyMiddleware
+import struct ClientRuntime.ContentLengthMiddleware
+import struct ClientRuntime.ContentTypeMiddleware
 @_spi(SmithyReadWrite) import struct ClientRuntime.DeserializeMiddleware
 import struct ClientRuntime.LoggerMiddleware
 import struct ClientRuntime.QueryItemMiddleware
@@ -635,7 +640,7 @@ extension IAMToolboxClient {
 extension IAMToolboxClient {
     /// Performs the `GetRequestAuthorizationDetails` operation on the `IAMToolbox` service.
     ///
-    /// Retrieves the authorization details for a specific access denied request. The details include the request context, the evaluations performed, and the policies that were evaluated. Use this operation to understand why a request was denied. Supported services include an authorization ID in the access denied error message. Pass that ID to this operation to retrieve the details. To retrieve the content for a policy in the policies list, call GetRequestAuthorizationPolicy. Authorization details are available for at least 24 hours after the denial. To use this operation, you must have the iam:GetRequestAuthorizationDetails permission.
+    /// Retrieves the authorization details for a specific access denied request. The details include the request context, the evaluations performed, and the policies that were evaluated. Use this operation to understand why a request was denied. Supported services include an authorization ID in the access denied error message. Pass that ID to this operation to retrieve the details. To retrieve the content for a policy in the policies list, call GetRequestAuthorizationPolicy. To test how the request would evaluate with one or more replacement policy documents, call TestRequestAuthorizationPolicies. Authorization details are available for at least 24 hours after the denial. To use this operation, you must have the iam:GetRequestAuthorizationDetails permission.
     ///
     /// - Parameter input: [no documentation found] (Type: `GetRequestAuthorizationDetailsInput`)
     ///
@@ -706,7 +711,16 @@ extension IAMToolboxClient {
 
     /// Performs the `GetRequestAuthorizationPolicy` operation on the `IAMToolbox` service.
     ///
-    /// Retrieves a policy that was evaluated for a specific access denied request. The operation returns the structured JSON document of the policy that was captured with the original authorization request. It doesn't retrieve the current version of the policy. For some AWS services and policy types, the returned policy document includes all actions relevant to the service that processed the denied request, but might omit actions for other services. Specify the authorization ID from the access denied error message and the policy URI returned by GetRequestAuthorizationDetails for the same authorization ID. Access depends on the account and organization recorded for the principal that made the denied request. If an organization was recorded, the calling principal must belong to that organization. Otherwise, the calling principal must belong to the recorded account. To use this operation, you must have the iam:GetRequestAuthorizationPolicy permission.
+    /// Retrieves a policy that was evaluated for a specific access denied request. The operation returns the structured JSON document of the policy that was captured with the original authorization request. It doesn't retrieve the current version of the policy. For some AWS services and policy types, IAM might internally use an optimized version of the policy. The optimized policy contains only the parts of the policy that are necessary to evaluate the request. The optimization doesn't change the result of the evaluation. The returned policy document can differ from the original policy in the following ways:
+    ///
+    /// * Statements that apply to services that aren't involved in the authorization might be missing.
+    ///
+    /// * In the statements that remain, the Action element might list only the actions required by the service to authorize your request.
+    ///
+    /// * If no statement is necessary to evaluate the request, IAM might replace the entire content of the policy with a single statement that has the Sid value DummyImplicitDeny. This statement uses "Effect": "Allow" with "NotAction": "*", so it allows nothing.
+    ///
+    ///
+    /// A DummyImplicitDeny statement doesn't mean that your policy is empty. Don't conclude from an optimized policy that a statement is missing from your policy, and don't use the returned document as a new version of the policy. To see the complete policy, use its source or its current version. Specify the authorization ID from the access denied error message and the policy URI returned by GetRequestAuthorizationDetails for the same authorization ID. To call GetRequestAuthorizationPolicy, the calling principal must belong to the organization recorded for the principal that made the denied request. If no organization was recorded, the calling principal must belong to the recorded account. To use this operation, you must have the iam:GetRequestAuthorizationPolicy permission.
     ///
     /// - Parameter input: [no documentation found] (Type: `GetRequestAuthorizationPolicyInput`)
     ///
@@ -763,6 +777,79 @@ extension IAMToolboxClient {
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "IAMToolbox")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetRequestAuthorizationPolicy")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `TestRequestAuthorizationPolicies` operation on the `IAMToolbox` service.
+    ///
+    /// Re-evaluates a copy of a captured authorization request after replacing one or more policies that were evaluated for the request. The operation uses the replacement documents that you provide and the captured versions of policies that you don't replace. This operation doesn't update any policy, change the captured authorization data, or make the original AWS API request. For each replacement, specify a policy URI returned by GetRequestAuthorizationDetails for the same authorization ID. For a managed policy, the URI is the policy ARN. For an inline policy, the URI is an identifier generated by AWS. Provide a complete replacement policy document as a JSON object. You can replace up to 10 policies in one request. Returns the request context and the evaluations the service produces with the replacement documents and the captured versions of policies that you don't replace. The response doesn't include the policy list. Call GetRequestAuthorizationDetails to retrieve the original policy list. To call TestRequestAuthorizationPolicies, the calling principal must belong to the organization recorded for the principal that made the denied request. If no organization was recorded, the calling principal must belong to the recorded account. To use this operation, you must have the iam:TestRequestAuthorizationPolicies permission.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `TestRequestAuthorizationPoliciesInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `TestRequestAuthorizationPoliciesOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The caller does not have sufficient access to perform this action.
+    /// - `InternalServerException` : An unexpected error occurred while processing the request. Try again.
+    /// - `ResourceNotFoundException` : The requested policy or authorization details do not exist in this region or have expired. Verify that the authorization ID from the access denied error message is correct and the call is made in the region where the denial occurred. Ensure that the calling principal belongs to the same account or organization as the original denied request. If you specified a policy URI, verify that it is from the policies list that GetRequestAuthorizationDetails returns for the same authorization ID.
+    /// - `ValidationException` : The request is malformed or is missing one or more required parameters. Check the request parameters and try again.
+    public func testRequestAuthorizationPolicies(input: TestRequestAuthorizationPoliciesInput) async throws -> TestRequestAuthorizationPoliciesOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "testRequestAuthorizationPolicies")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "iam")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<TestRequestAuthorizationPoliciesInput, TestRequestAuthorizationPoliciesOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<TestRequestAuthorizationPoliciesInput, TestRequestAuthorizationPoliciesOutput>(TestRequestAuthorizationPoliciesInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<TestRequestAuthorizationPoliciesInput, TestRequestAuthorizationPoliciesOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<TestRequestAuthorizationPoliciesInput, TestRequestAuthorizationPoliciesOutput>(contentType: "application/json"))
+        builder.serialize(ClientRuntime.BodyMiddleware<TestRequestAuthorizationPoliciesInput, TestRequestAuthorizationPoliciesOutput, SmithyJSON.Writer>(rootNodeInfo: "", inputWritingClosure: TestRequestAuthorizationPoliciesInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<TestRequestAuthorizationPoliciesInput, TestRequestAuthorizationPoliciesOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<TestRequestAuthorizationPoliciesOutput>(TestRequestAuthorizationPoliciesOutput.httpOutput(from:), TestRequestAuthorizationPoliciesOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<TestRequestAuthorizationPoliciesInput, TestRequestAuthorizationPoliciesOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<TestRequestAuthorizationPoliciesOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IAM Toolbox", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<TestRequestAuthorizationPoliciesOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TestRequestAuthorizationPoliciesOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TestRequestAuthorizationPoliciesInput, TestRequestAuthorizationPoliciesOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TestRequestAuthorizationPoliciesInput, TestRequestAuthorizationPoliciesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<TestRequestAuthorizationPoliciesInput, TestRequestAuthorizationPoliciesOutput>(resolver: config.awsCredentialIdentityResolver))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IAM Toolbox"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TestRequestAuthorizationPoliciesInput, TestRequestAuthorizationPoliciesOutput>(serviceID: serviceName, version: IAMToolboxClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "IAMToolbox")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "TestRequestAuthorizationPolicies")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,

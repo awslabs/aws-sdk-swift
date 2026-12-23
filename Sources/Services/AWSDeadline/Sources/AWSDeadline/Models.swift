@@ -11792,6 +11792,7 @@ extension DeadlineClientTypes {
 
     public enum UsageType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case compute
+        case computeIdle
         case license
         case persistentVolume
         case sdkUnknown(Swift.String)
@@ -11799,6 +11800,7 @@ extension DeadlineClientTypes {
         public static var allCases: [UsageType] {
             return [
                 .compute,
+                .computeIdle,
                 .license,
                 .persistentVolume
             ]
@@ -11812,6 +11814,7 @@ extension DeadlineClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .compute: return "COMPUTE"
+            case .computeIdle: return "COMPUTE_IDLE"
             case .license: return "LICENSE"
             case .persistentVolume: return "PERSISTENT_VOLUME"
             case let .sdkUnknown(s): return s

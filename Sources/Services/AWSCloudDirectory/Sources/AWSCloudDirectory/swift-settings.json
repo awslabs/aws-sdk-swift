@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.clouddirectory#AmazonCloudDirectory_20170111",
+    "modelPath": "codegen/sdk-codegen/aws-models/clouddirectory.json"
+}

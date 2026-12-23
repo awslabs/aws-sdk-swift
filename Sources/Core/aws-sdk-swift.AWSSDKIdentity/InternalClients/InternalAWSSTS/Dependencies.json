@@ -6,14 +6,11 @@
     "AWSSDKHTTPAuth",
     "ClientRuntime",
     "Smithy",
-    "SmithyFormURL",
+    "SmithyAWSQuery",
     "SmithyHTTPAPI",
     "SmithyHTTPAuthAPI",
     "SmithyIdentity",
-    "SmithyReadWrite",
     "SmithyRetries",
-    "SmithyRetriesAPI",
-    "SmithyTimestamps",
-    "SmithyXML"
+    "SmithyRetriesAPI"
   ]
 }

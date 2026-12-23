@@ -900,6 +900,68 @@ extension PaginatorSequence where OperationStackInput == ListOrganizationAdminAc
     }
 }
 extension SecurityHubClient {
+    /// Paginate over `[ListProviderDeploymentsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListProviderDeploymentsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListProviderDeploymentsOutput`
+    public func listProviderDeploymentsPaginated(input: ListProviderDeploymentsInput) -> ClientRuntime.PaginatorSequence<ListProviderDeploymentsInput, ListProviderDeploymentsOutput> {
+        return ClientRuntime.PaginatorSequence<ListProviderDeploymentsInput, ListProviderDeploymentsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listProviderDeployments(input:))
+    }
+}
+
+extension ListProviderDeploymentsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListProviderDeploymentsInput {
+        return ListProviderDeploymentsInput(
+            maxResults: self.maxResults,
+            nextToken: token,
+            tenantId: self.tenantId
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListProviderDeploymentsInput, OperationStackOutput == ListProviderDeploymentsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listProviderDeploymentsPaginated`
+    /// to access the nested member `[SecurityHubClientTypes.ProviderDeploymentSummary]`
+    /// - Returns: `[SecurityHubClientTypes.ProviderDeploymentSummary]`
+    public func providerDeployments() async throws -> [SecurityHubClientTypes.ProviderDeploymentSummary] {
+        return try await self.asyncCompactMap { item in item.providerDeployments }
+    }
+}
+extension SecurityHubClient {
+    /// Paginate over `[ListProviderTenantsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListProviderTenantsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListProviderTenantsOutput`
+    public func listProviderTenantsPaginated(input: ListProviderTenantsInput) -> ClientRuntime.PaginatorSequence<ListProviderTenantsInput, ListProviderTenantsOutput> {
+        return ClientRuntime.PaginatorSequence<ListProviderTenantsInput, ListProviderTenantsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listProviderTenants(input:))
+    }
+}
+
+extension ListProviderTenantsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListProviderTenantsInput {
+        return ListProviderTenantsInput(
+            maxResults: self.maxResults,
+            nextToken: token,
+            productId: self.productId
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListProviderTenantsInput, OperationStackOutput == ListProviderTenantsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listProviderTenantsPaginated`
+    /// to access the nested member `[SecurityHubClientTypes.ProviderTenantSummary]`
+    /// - Returns: `[SecurityHubClientTypes.ProviderTenantSummary]`
+    public func providerTenants() async throws -> [SecurityHubClientTypes.ProviderTenantSummary] {
+        return try await self.asyncCompactMap { item in item.providerTenants }
+    }
+}
+extension SecurityHubClient {
     /// Paginate over `[ListSecurityControlDefinitionsOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service

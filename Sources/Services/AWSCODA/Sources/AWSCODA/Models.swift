@@ -273,7 +273,7 @@ extension CODAClientTypes {
 
     /// An acknowledgment that the customer makes when accepting a delegation.
     public enum DelegationAcknowledgment: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        /// The customer acknowledges that they have reviewed the delegation's description and IAM roles, including the underlying policies, understand the access that the delegation's capability grants provide in the linked accounts, and are responsible for all actions taken under the delegation using that access.
+        /// The customer acknowledges that they have reviewed the delegation and its IAM roles, including the underlying policies, understand the access that the delegation's capability grants provide in the linked accounts, and are responsible for all actions taken under the delegation using that access.
         case policyAndScopeReviewed
         case sdkUnknown(Swift.String)
 
@@ -343,7 +343,7 @@ extension CODAClientTypes {
 }
 
 public struct AcceptDelegationInput: Swift.Sendable {
-    /// The acknowledgments that you make when accepting the delegation. The list must contain POLICY_AND_SCOPE_REVIEWED; otherwise, the request fails. By providing this value, you confirm that you have reviewed the request description and the underlying policies, and that you understand the scope of access being granted. You understand that you are responsible for all actions taken by the delegated party using credentials issued under this delegation.
+    /// The acknowledgments that you make when accepting the delegation. The list must contain POLICY_AND_SCOPE_REVIEWED; otherwise, the request fails. By providing this value, you confirm that you have reviewed the delegation and the underlying policies, and that you understand the scope of access being granted. You understand that you are responsible for all actions taken by the delegated party using credentials issued under this delegation.
     /// This member is required.
     public var acknowledgments: [CODAClientTypes.DelegationAcknowledgment]?
     /// Per-capability inputs, keyed by capability ARN. You can set only RoleName, which replaces the role name set on CreateDelegation. RoleName is required for a capability that provisions an IAM role and has no role name set, and is not allowed for a capability that provisions no IAM role. If an entry sets Parameters or sets neither member, the request fails.
@@ -528,8 +528,6 @@ extension CODAClientTypes {
         /// The ARN of the delegation.
         /// This member is required.
         public var delegationArn: Swift.String?
-        /// A description of the delegation, set by the service provider and shown to the customer. It cannot be changed after creation.
-        public var description: Swift.String?
         /// The date and time when the delegation and its grants expire.
         /// This member is required.
         public var expiresAt: Foundation.Date?
@@ -543,8 +541,6 @@ extension CODAClientTypes {
         /// The status of the delegation.
         /// This member is required.
         public var status: CODAClientTypes.DelegationStatus?
-        /// The reason most recently given when the delegation was rejected or revoked, or when a renewal was rejected.
-        public var statusReason: Swift.String?
         /// The target as the delegation was created: a single account, an entire organization, or specific organizational units (OUs).
         /// This member is required.
         public var target: CODAClientTypes.DelegationTarget?
@@ -560,13 +556,11 @@ extension CODAClientTypes {
             acceptedAt: Foundation.Date? = nil,
             createdAt: Foundation.Date? = nil,
             delegationArn: Swift.String? = nil,
-            description: Swift.String? = nil,
             expiresAt: Foundation.Date? = nil,
             packageArn: Swift.String? = nil,
             renewalStatus: CODAClientTypes.RenewalStatus? = nil,
             revokedAt: Foundation.Date? = nil,
             status: CODAClientTypes.DelegationStatus? = nil,
-            statusReason: Swift.String? = nil,
             target: CODAClientTypes.DelegationTarget? = nil,
             targetAccountId: Swift.String? = nil,
             updatedAt: Foundation.Date? = nil
@@ -575,13 +569,11 @@ extension CODAClientTypes {
             self.acceptedAt = acceptedAt
             self.createdAt = createdAt
             self.delegationArn = delegationArn
-            self.description = description
             self.expiresAt = expiresAt
             self.packageArn = packageArn
             self.renewalStatus = renewalStatus
             self.revokedAt = revokedAt
             self.status = status
-            self.statusReason = statusReason
             self.target = target
             self.targetAccountId = targetAccountId
             self.updatedAt = updatedAt
@@ -757,13 +749,11 @@ extension CODAClientTypes {
         /// The ARN of the delegation.
         /// This member is required.
         public var delegationArn: Swift.String?
-        /// A description of the delegation, set by the service provider and shown to the customer. It cannot be changed after creation.
+        /// A description of the delegation, set by the service provider. It is returned only to the service provider that created the delegation and cannot be changed after creation.
         public var description: Swift.String?
         /// The date and time when the delegation and its grants expire.
         /// This member is required.
         public var expiresAt: Foundation.Date?
-        /// The message most recently delivered to the customer: from the original offer, or the latest renewal proposal.
-        public var message: Swift.String?
         /// The ARN of the delegated package.
         /// This member is required.
         public var packageArn: Swift.String?
@@ -778,8 +768,6 @@ extension CODAClientTypes {
         /// The status of the delegation.
         /// This member is required.
         public var status: CODAClientTypes.DelegationStatus?
-        /// The reason most recently given when the delegation was rejected or revoked, or when a renewal was rejected.
-        public var statusReason: Swift.String?
         /// The tags attached to the delegation. This member is returned only to the service provider that created the delegation.
         public var tags: [Swift.String: Swift.String]?
         /// The target as the delegation was created: a single account, an entire organization, or specific organizational units (OUs).
@@ -802,14 +790,12 @@ extension CODAClientTypes {
             delegationArn: Swift.String? = nil,
             description: Swift.String? = nil,
             expiresAt: Foundation.Date? = nil,
-            message: Swift.String? = nil,
             packageArn: Swift.String? = nil,
             proposedExpiresAt: Foundation.Date? = nil,
             renewalStatus: CODAClientTypes.RenewalStatus? = nil,
             revokedAt: Foundation.Date? = nil,
             roleTags: [Swift.String: Swift.String]? = nil,
             status: CODAClientTypes.DelegationStatus? = nil,
-            statusReason: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             target: CODAClientTypes.DelegationTarget? = nil,
             targetAccountId: Swift.String? = nil,
@@ -823,14 +809,12 @@ extension CODAClientTypes {
             self.delegationArn = delegationArn
             self.description = description
             self.expiresAt = expiresAt
-            self.message = message
             self.packageArn = packageArn
             self.proposedExpiresAt = proposedExpiresAt
             self.renewalStatus = renewalStatus
             self.revokedAt = revokedAt
             self.roleTags = roleTags
             self.status = status
-            self.statusReason = statusReason
             self.tags = tags
             self.target = target
             self.targetAccountId = targetAccountId
@@ -1173,9 +1157,6 @@ extension CODAClientTypes {
         /// The ARN of the delegation that the grant belongs to.
         /// This member is required.
         public var delegationArn: Swift.String?
-        /// The delegation's expiration date and time when the grant was created. A renewal does not update this value; for the current expiration, see the delegation's ExpiresAt.
-        /// This member is required.
-        public var expiresAt: Foundation.Date?
         /// The ARN of the linked account that the grant is for. For a DELEGATION_AND_ACCESS grant, the grant's IAM role is in this account.
         /// This member is required.
         public var linkedAccountArn: Swift.String?
@@ -1200,7 +1181,6 @@ extension CODAClientTypes {
             capabilityGrantArn: Swift.String? = nil,
             createdAt: Foundation.Date? = nil,
             delegationArn: Swift.String? = nil,
-            expiresAt: Foundation.Date? = nil,
             linkedAccountArn: Swift.String? = nil,
             parameters: [CODAClientTypes.ParameterValue]? = nil,
             roleArn: Swift.String? = nil,
@@ -1213,7 +1193,6 @@ extension CODAClientTypes {
             self.capabilityGrantArn = capabilityGrantArn
             self.createdAt = createdAt
             self.delegationArn = delegationArn
-            self.expiresAt = expiresAt
             self.linkedAccountArn = linkedAccountArn
             self.parameters = parameters
             self.roleArn = roleArn
@@ -1241,9 +1220,6 @@ extension CODAClientTypes {
         /// The ARN of the delegation that the grant belongs to.
         /// This member is required.
         public var delegationArn: Swift.String?
-        /// The delegation's expiration date and time when the grant was created. A renewal does not update this value; for the current expiration, see the delegation's ExpiresAt.
-        /// This member is required.
-        public var expiresAt: Foundation.Date?
         /// The ARN of the linked account that the grant is for. For a DELEGATION_AND_ACCESS grant, the grant's IAM role is in this account.
         /// This member is required.
         public var linkedAccountArn: Swift.String?
@@ -1262,7 +1238,6 @@ extension CODAClientTypes {
             capabilityGrantArn: Swift.String? = nil,
             createdAt: Foundation.Date? = nil,
             delegationArn: Swift.String? = nil,
-            expiresAt: Foundation.Date? = nil,
             linkedAccountArn: Swift.String? = nil,
             status: CODAClientTypes.GrantStatus? = nil,
             type: CODAClientTypes.GrantType? = nil,
@@ -1272,7 +1247,6 @@ extension CODAClientTypes {
             self.capabilityGrantArn = capabilityGrantArn
             self.createdAt = createdAt
             self.delegationArn = delegationArn
-            self.expiresAt = expiresAt
             self.linkedAccountArn = linkedAccountArn
             self.status = status
             self.type = type
@@ -1423,7 +1397,7 @@ public struct CreateCapabilityInput: Swift.Sendable {
     public var clientToken: Swift.String?
     /// The default name for the IAM role provisioned in linked accounts.
     public var defaultRoleName: Swift.String?
-    /// A description of the capability, shown to the customer in each delegation that includes the capability.
+    /// A description of the capability. In a delegation that includes the capability, it is returned only to the service provider that created the delegation.
     public var description: Swift.String?
     /// The ARNs of the Amazon Web Services managed policies to attach to the role. Each ARN must identify an existing Amazon Web Services managed policy.
     public var managedPolicyArns: [Swift.String]?
@@ -1483,13 +1457,11 @@ public struct CreateDelegationInput: Swift.Sendable {
     /// The ARN of the access group that capability grants are associated with when the delegation is accepted. You must own the access group.
     /// This member is required.
     public var defaultAccessGroupArn: Swift.String?
-    /// A description of the delegation, shown to the customer.
+    /// A description of the delegation. It is returned only to you, the service provider that created the delegation, and cannot be changed after creation.
     public var description: Swift.String?
     /// The date and time when the delegation and its grants expire. The value must be at least 8 days after the request and no later than 23:59:59 UTC on the date 3 calendar years after the UTC date of the request (February 28 for a request on February 29). Both bounds are inclusive.
     /// This member is required.
     public var expiresAt: Foundation.Date?
-    /// A message delivered to the customer with the offer.
-    public var message: Swift.String?
     /// The ARN of the package to delegate. You must own the package.
     /// This member is required.
     public var packageArn: Swift.String?
@@ -1509,7 +1481,6 @@ public struct CreateDelegationInput: Swift.Sendable {
         defaultAccessGroupArn: Swift.String? = nil,
         description: Swift.String? = nil,
         expiresAt: Foundation.Date? = nil,
-        message: Swift.String? = nil,
         packageArn: Swift.String? = nil,
         roleTags: [Swift.String: Swift.String]? = nil,
         tags: [Swift.String: Swift.String]? = nil,
@@ -1521,7 +1492,6 @@ public struct CreateDelegationInput: Swift.Sendable {
         self.defaultAccessGroupArn = defaultAccessGroupArn
         self.description = description
         self.expiresAt = expiresAt
-        self.message = message
         self.packageArn = packageArn
         self.roleTags = roleTags
         self.tags = tags
@@ -1548,8 +1518,6 @@ public struct CreateDelegationRenewalInput: Swift.Sendable {
     /// The ARN of the delegation to renew.
     /// This member is required.
     public var delegationArn: Swift.String?
-    /// A message delivered to the customer with the renewal proposal.
-    public var message: Swift.String?
     /// The proposed expiration date and time. The value must be in the future, after the delegation's current ExpiresAt, and no later than 23:59:59 UTC (inclusive) on the date 3 calendar years after the UTC date of the request (February 28 for a request on February 29).
     /// This member is required.
     public var proposedExpiresAt: Foundation.Date?
@@ -1557,12 +1525,10 @@ public struct CreateDelegationRenewalInput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         delegationArn: Swift.String? = nil,
-        message: Swift.String? = nil,
         proposedExpiresAt: Foundation.Date? = nil
     ) {
         self.clientToken = clientToken
         self.delegationArn = delegationArn
-        self.message = message
         self.proposedExpiresAt = proposedExpiresAt
     }
 }
@@ -1868,14 +1834,14 @@ public struct GetDelegationInput: Swift.Sendable {
 
 extension CODAClientTypes {
 
-    /// The permissions that a delegation provisions for one capability, shown to the customer before acceptance.
+    /// The permissions that a delegation provisions for one capability.
     public struct DelegationCapability: Swift.Sendable {
         /// The ARN of the capability.
         /// This member is required.
         public var capabilityArn: Swift.String?
         /// The name of the capability as it was when the delegation was created.
         public var capabilityName: Swift.String?
-        /// A description of the capability, shown to the customer before acceptance.
+        /// A description of the capability as it was when the delegation was created. It is returned only to the service provider that created the delegation.
         public var description: Swift.String?
         /// The type of capability grant that the capability provisions.
         public var grantType: CODAClientTypes.GrantType?
@@ -1911,7 +1877,7 @@ extension CODAClientTypes {
 }
 
 public struct GetDelegationOutput: Swift.Sendable {
-    /// The permissions that each capability of the delegation provisions, shown to the customer before acceptance.
+    /// The permissions that each capability of the delegation provisions.
     public var capabilities: [CODAClientTypes.DelegationCapability]?
     /// The delegation.
     /// This member is required.
@@ -2396,7 +2362,7 @@ extension CODAClientTypes {
         /// The ARN of the delegation.
         /// This member is required.
         public var delegationArn: Swift.String?
-        /// A description of the delegation, set by the service provider and shown to the customer. It cannot be changed after creation.
+        /// A description of the delegation, set by the service provider. It is returned only to the service provider that created the delegation and cannot be changed after creation.
         public var description: Swift.String?
         /// The date and time when the delegation and its grants expire.
         /// This member is required.
@@ -2411,8 +2377,6 @@ extension CODAClientTypes {
         /// The status of the delegation.
         /// This member is required.
         public var status: CODAClientTypes.DelegationStatus?
-        /// The reason most recently given when the delegation was rejected or revoked, or when a renewal was rejected.
-        public var statusReason: Swift.String?
         /// The tags attached to the delegation. This member is returned only to the service provider that created the delegation.
         public var tags: [Swift.String: Swift.String]?
         /// The account that the delegation is offered to and that accepts it: the target account, or the organization's management account for an organization or organizational unit (OU) target. An OU target does not cover this account. For the full scope, see the delegation's Target.
@@ -2434,7 +2398,6 @@ extension CODAClientTypes {
             renewalStatus: CODAClientTypes.RenewalStatus? = nil,
             revokedAt: Foundation.Date? = nil,
             status: CODAClientTypes.DelegationStatus? = nil,
-            statusReason: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             targetAccountId: Swift.String? = nil,
             targetName: Swift.String? = nil,
@@ -2449,7 +2412,6 @@ extension CODAClientTypes {
             self.renewalStatus = renewalStatus
             self.revokedAt = revokedAt
             self.status = status
-            self.statusReason = statusReason
             self.tags = tags
             self.targetAccountId = targetAccountId
             self.targetName = targetName
@@ -2674,17 +2636,13 @@ public struct RejectDelegationInput: Swift.Sendable {
     /// The ARN of the delegation to reject.
     /// This member is required.
     public var delegationArn: Swift.String?
-    /// The reason for rejecting the delegation.
-    public var statusReason: Swift.String?
 
     public init(
         clientToken: Swift.String? = nil,
-        delegationArn: Swift.String? = nil,
-        statusReason: Swift.String? = nil
+        delegationArn: Swift.String? = nil
     ) {
         self.clientToken = clientToken
         self.delegationArn = delegationArn
-        self.statusReason = statusReason
     }
 }
 
@@ -2706,17 +2664,13 @@ public struct RejectDelegationRenewalInput: Swift.Sendable {
     /// The ARN of the delegation whose pending renewal to reject.
     /// This member is required.
     public var delegationArn: Swift.String?
-    /// The reason for rejecting the renewal.
-    public var statusReason: Swift.String?
 
     public init(
         clientToken: Swift.String? = nil,
-        delegationArn: Swift.String? = nil,
-        statusReason: Swift.String? = nil
+        delegationArn: Swift.String? = nil
     ) {
         self.clientToken = clientToken
         self.delegationArn = delegationArn
-        self.statusReason = statusReason
     }
 }
 
@@ -2738,17 +2692,13 @@ public struct RevokeDelegationInput: Swift.Sendable {
     /// The ARN of the delegation to revoke.
     /// This member is required.
     public var delegationArn: Swift.String?
-    /// The reason for revoking the delegation.
-    public var statusReason: Swift.String?
 
     public init(
         clientToken: Swift.String? = nil,
-        delegationArn: Swift.String? = nil,
-        statusReason: Swift.String? = nil
+        delegationArn: Swift.String? = nil
     ) {
         self.clientToken = clientToken
         self.delegationArn = delegationArn
-        self.statusReason = statusReason
     }
 }
 

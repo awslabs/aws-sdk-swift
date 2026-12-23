@@ -36,7 +36,6 @@ data class ProtocolTest(
 
 val enabledProtocols = listOf(
     ProtocolTest("Ec2QueryTestSDK", "aws.protocoltests.ec2#AwsEc2"),
-    ProtocolTest("Ec2QueryTestSDKSchemaBased", "aws.protocoltests.ec2#AwsEc2", forceSchemaBased = true),
     ProtocolTest("AWSJson10TestSDK", "aws.protocoltests.json10#JsonRpc10"),
     ProtocolTest("AWSJson11TestSDK", "aws.protocoltests.json#JsonProtocol"),
     ProtocolTest("AWSRestJsonTestSDK", "aws.protocoltests.restjson#RestJson"),
@@ -71,6 +70,7 @@ val enabledProtocols = listOf(
     ProtocolTest("GlacierTestSDK", "com.amazonaws.glacier#Glacier"),
     ProtocolTest("GlacierTestSDKSchemaBased", "com.amazonaws.glacier#Glacier", forceSchemaBased = true),
     ProtocolTest("S3TestSDK", "com.amazonaws.s3#AmazonS3"),
+    ProtocolTest("S3TestSDKSchemaBased", "com.amazonaws.s3#AmazonS3", forceSchemaBased = true),
     ProtocolTest("MachineLearningTestSDK", "com.amazonaws.machinelearning#AmazonML_20141212"),
 )
 

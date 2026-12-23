@@ -164,9 +164,14 @@ class FlexibleChecksumsMiddlewareTests: XCTestCase {
         builder.interceptors.add(FlexibleChecksumsRequestMiddleware<MockInput, MockOutput>(requestChecksumRequired: requestChecksumRequired, checksumAlgorithm: checksumAlgorithm, checksumAlgoHeaderName: "x-amz-checksum-algorithm"))
     }
 
-    private func addFlexibleChecksumsResponseMiddleware(_ validationMode: String, _ algosSupportedByOperation: [String] = []) {
+    private func addFlexibleChecksumsResponseMiddleware(
+        _ validationMode: String,
+        _ algosSupportedByOperation: [String] = [],
+        validationModeHeaderName: String? = nil
+    ) {
         builder.interceptors.add(FlexibleChecksumsResponseMiddleware<MockInput, MockOutput>(
                 validationMode: validationMode,
+                validationModeHeaderName: validationModeHeaderName,
                 algosSupportedByOperation: algosSupportedByOperation
         ))
     }
@@ -308,6 +313,67 @@ class FlexibleChecksumsMiddlewareTests: XCTestCase {
             expectedValidationHeader: "x-amz-checksum-crc32",
             expectedChecksumMismatch: true
         )
+    }
+
+    func testNoValidationForContentEncodedResponse() async throws {
+        var headers = Headers()
+        headers.add(name: "x-amz-checksum-crc32", value: "AAAAAA==")
+        headers.add(name: "Content-Encoding", value: "gzip")
+        addFlexibleChecksumsResponseMiddleware("ENABLED")
+        try await AssertValidationAsExpected(
+            responseHeaders: headers,
+            validationMode: false,
+            expectedValidationHeader: nil
+        )
+    }
+
+    func testNoValidationForErrorResponse() async throws {
+        addFlexibleChecksumsResponseMiddleware("ENABLED")
+        let output = try await builder.executeRequest({ _, _ in
+            let response = HTTPResponse(body: ByteStream.data(Data("<Error/>".utf8)), statusCode: .preconditionFailed)
+            response.headers.add(name: "x-amz-checksum-crc32", value: "AAAAAA==")
+            return response
+        })
+        .build()
+        .execute(input: MockInput())
+        XCTAssertEqual(output.value, 412)
+    }
+
+    func testValidationModeHeaderSetWhenSupported() async throws {
+        addFlexibleChecksumsResponseMiddleware("unset", validationModeHeaderName: "x-amz-checksum-mode")
+        try await assertRequestHeader("x-amz-checksum-mode", equals: "ENABLED")
+    }
+
+    func testValidationModeHeaderNotSetWhenRequired() async throws {
+        builder.attributes.responseChecksumValidation = .whenRequired
+        addFlexibleChecksumsResponseMiddleware("unset", validationModeHeaderName: "x-amz-checksum-mode")
+        try await assertRequestHeader("x-amz-checksum-mode", equals: nil)
+    }
+
+    func testValidationModeHeaderNotSetForPresignedURL() async throws {
+        builder.attributes(ContextBuilder()
+            .withMethod(value: .get)
+            .withPath(value: "/")
+            .withOperation(value: "Test Operation")
+            .withLogger(value: testLogger)
+            .withResponseChecksumValidation(value: .whenSupported)
+            .withFlowType(value: .PRESIGN_URL)
+            .build())
+        addFlexibleChecksumsResponseMiddleware("unset", validationModeHeaderName: "x-amz-checksum-mode")
+        try await assertRequestHeader("x-amz-checksum-mode", equals: nil)
+    }
+
+    private func assertRequestHeader(
+        _ name: String,
+        equals expected: String?,
+        file: StaticString = #filePath, line: UInt = #line
+    ) async throws {
+        _ = try await builder.executeRequest({ request, _ in
+            XCTAssertEqual(request.headers.value(for: name), expected, file: file, line: line)
+            return HTTPResponse(body: ByteStream.noStream, statusCode: .ok)
+        })
+        .build()
+        .execute(input: MockInput())
     }
 
     private func AssertionsWhenStreaming(
