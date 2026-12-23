@@ -14,8 +14,12 @@ import AWSCLIUtils
 extension SPRPublisher {
 
     func uploadManifest() async throws {
-        let packageFileURL = URL(fileURLWithPath: path).standardizedFileURL
-        let manifestFileURL = packageFileURL.appendingPathComponent("Package.swift")
+        // A signed release's manifest must carry its embedded signature, so upload the signed copy
+        // that SwiftPM left in the working directory instead of the package's own manifest.
+        let manifestDirectoryURL = signingOptions.isSigning
+            ? workingDirectoryURL
+            : URL(fileURLWithPath: path).standardizedFileURL
+        let manifestFileURL = manifestDirectoryURL.appendingPathComponent("Package.swift")
         let s3Client = try S3Client(region: region)
         try await verify(s3Client: s3Client)
         try await upload(s3Client: s3Client, manifestFileURL: manifestFileURL)

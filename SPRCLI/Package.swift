@@ -33,6 +33,7 @@ let package = Package(
             name: "SPR",
             dependencies: [
                 .product(name: "AWSCLIUtils", package: "AWSSDKSwiftCLI"),
+                .product(name: "ArgumentParser", package: "swift-argument-parser"),
                 .product(name: "AWSS3", package: "aws-sdk-swift"),
                 .product(name: "AWSCloudFront", package: "aws-sdk-swift"),
             ]

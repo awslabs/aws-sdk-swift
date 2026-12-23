@@ -47,7 +47,10 @@ extension SPRPublisher {
         let now = formatter.string(from: Date())
         let organization = PackageInfo.Metadata.Author.Organization(name: "Amazon Web Services", email: nil, description: nil, url: URL(string: "https://aws.amazon.com/")!)
         let author = PackageInfo.Metadata.Author(name: "AWS SDK for Swift Team", email: nil, description: nil, organization: organization, url: nil)
-        let resource = Resource(name: "source-archive", type: "application/zip", checksum: checksum, signing: nil)
+        let signing = signature.map {
+            Resource.Signing(signatureBase64Encoded: $0.base64EncodedString(), signatureFormat: "cms-1.0.0")
+        }
+        let resource = Resource(name: "source-archive", type: "application/zip", checksum: checksum, signing: signing)
         let metadata = PackageInfo.Metadata(author: author, description: "A Swift package, what can I say?", licenseURL: nil, originalPublicationTime: now, readmeURL: nil, repositoryURLs: nil)
         return PackageInfo(id: "\(scope).\(name)", version: version, resources: [resource], metadata: metadata, publishedAt: now)
     }
