@@ -1115,11 +1115,74 @@ extension MediaTailorClientTypes {
 
 extension MediaTailorClientTypes {
 
+    public enum DashNodeFilter: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case eventScte35Binary
+        case eventScte35SpliceInfo
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DashNodeFilter] {
+            return [
+                .eventScte35Binary,
+                .eventScte35SpliceInfo
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .eventScte35Binary: return "EVENT_SCTE_35_BINARY"
+            case .eventScte35SpliceInfo: return "EVENT_SCTE_35_SPLICE_INFO"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    /// Contains the settings that control how a DASH_NODE_PROCESSOR function evaluates nodes, including the runtime, node filter, optional run condition, and output expressions.
+    public struct DashNodeProcessorConfiguration: Swift.Sendable {
+        /// A list of DASH node types used as the node filter for function evaluation. Currently supported values:
+        ///
+        /// * EVENT_SCTE_35_BINARY matches Event nodes in an EventStream whose schemeIdUri is urn:scte:scte35:2014:xml+bin.
+        ///
+        /// * EVENT_SCTE_35_SPLICE_INFO matches Event nodes in an EventStream whose schemeIdUri is urn:scte:scte35:2013:xml.
+        /// This member is required.
+        public var nodeFilter: [MediaTailorClientTypes.DashNodeFilter]?
+        /// A map of output bindings that MediaTailor evaluates for each DASH node that matches NodeFilter and, when specified, passes RunCondition. The required node binding must return exactly one node action: $updateNode, $removeNode, or $passthroughNode. Optional player_params.<name> bindings write strings, numbers, or booleans that persist for the player session. Optional temp.<name> bindings hold any JSON value for the current invocation and are not persisted. For more information about expression syntax, see [JSONata expression reference](https://docs.aws.amazon.com/mediatailor/latest/ug/monetization-functions-jsonata.html) in the MediaTailor User Guide.
+        public var output: [Swift.String: Swift.String]?
+        /// JSONata expression that must evaluate to true for the processor to run.
+        public var runCondition: Swift.String?
+        /// The expression language used to evaluate expressions in the function configuration. The only supported value is JSONATA.
+        /// This member is required.
+        public var runtime: MediaTailorClientTypes.RuntimeType?
+
+        public init(
+            nodeFilter: [MediaTailorClientTypes.DashNodeFilter]? = nil,
+            output: [Swift.String: Swift.String]? = nil,
+            runCondition: Swift.String? = nil,
+            runtime: MediaTailorClientTypes.RuntimeType? = nil
+        ) {
+            self.nodeFilter = nodeFilter
+            self.output = output
+            self.runCondition = runCondition
+            self.runtime = runtime
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
     /// The type of a function, which determines what the function can do at runtime. For more information, see [Function types and composition](https://docs.aws.amazon.com/mediatailor/latest/ug/monetization-functions-types.html) in the MediaTailor User Guide.
     public enum FunctionType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case awsServiceRequest
         case concurrentExecutor
         case customOutput
+        case dashNodeProcessor
         case hlsTagProcessor
         case httpRequest
         case sequentialExecutor
@@ -1131,6 +1194,7 @@ extension MediaTailorClientTypes {
                 .awsServiceRequest,
                 .concurrentExecutor,
                 .customOutput,
+                .dashNodeProcessor,
                 .hlsTagProcessor,
                 .httpRequest,
                 .sequentialExecutor,
@@ -1148,6 +1212,7 @@ extension MediaTailorClientTypes {
             case .awsServiceRequest: return "AWS_SERVICE_REQUEST"
             case .concurrentExecutor: return "CONCURRENT_EXECUTOR"
             case .customOutput: return "CUSTOM_OUTPUT"
+            case .dashNodeProcessor: return "DASH_NODE_PROCESSOR"
             case .hlsTagProcessor: return "HLS_TAG_PROCESSOR"
             case .httpRequest: return "HTTP_REQUEST"
             case .sequentialExecutor: return "SEQUENTIAL_EXECUTOR"
@@ -1351,6 +1416,8 @@ extension MediaTailorClientTypes {
         public var concurrentExecutorConfiguration: MediaTailorClientTypes.ConcurrentExecutorConfiguration?
         /// The configuration for a CUSTOM_OUTPUT function.
         public var customOutputConfiguration: MediaTailorClientTypes.CustomOutputConfiguration?
+        /// Provides the saved DASH node processor settings for this item in the ListFunctions response.
+        public var dashNodeProcessorConfiguration: MediaTailorClientTypes.DashNodeProcessorConfiguration?
         /// A description of the function.
         public var description: Swift.String?
         /// The identifier of the function.
@@ -1375,6 +1442,7 @@ extension MediaTailorClientTypes {
             awsServiceRequestConfiguration: MediaTailorClientTypes.AwsServiceRequestConfiguration? = nil,
             concurrentExecutorConfiguration: MediaTailorClientTypes.ConcurrentExecutorConfiguration? = nil,
             customOutputConfiguration: MediaTailorClientTypes.CustomOutputConfiguration? = nil,
+            dashNodeProcessorConfiguration: MediaTailorClientTypes.DashNodeProcessorConfiguration? = nil,
             description: Swift.String? = nil,
             functionId: Swift.String? = nil,
             functionType: MediaTailorClientTypes.FunctionType? = nil,
@@ -1388,6 +1456,7 @@ extension MediaTailorClientTypes {
             self.awsServiceRequestConfiguration = awsServiceRequestConfiguration
             self.concurrentExecutorConfiguration = concurrentExecutorConfiguration
             self.customOutputConfiguration = customOutputConfiguration
+            self.dashNodeProcessorConfiguration = dashNodeProcessorConfiguration
             self.description = description
             self.functionId = functionId
             self.functionType = functionType
@@ -5044,6 +5113,8 @@ public struct GetFunctionOutput: Swift.Sendable {
     public var concurrentExecutorConfiguration: MediaTailorClientTypes.ConcurrentExecutorConfiguration?
     /// The configuration for a CUSTOM_OUTPUT function.
     public var customOutputConfiguration: MediaTailorClientTypes.CustomOutputConfiguration?
+    /// Returns the saved DASH node processor settings for the requested function.
+    public var dashNodeProcessorConfiguration: MediaTailorClientTypes.DashNodeProcessorConfiguration?
     /// A description of the function.
     public var description: Swift.String?
     /// The identifier of the function.
@@ -5068,6 +5139,7 @@ public struct GetFunctionOutput: Swift.Sendable {
         awsServiceRequestConfiguration: MediaTailorClientTypes.AwsServiceRequestConfiguration? = nil,
         concurrentExecutorConfiguration: MediaTailorClientTypes.ConcurrentExecutorConfiguration? = nil,
         customOutputConfiguration: MediaTailorClientTypes.CustomOutputConfiguration? = nil,
+        dashNodeProcessorConfiguration: MediaTailorClientTypes.DashNodeProcessorConfiguration? = nil,
         description: Swift.String? = nil,
         functionId: Swift.String? = nil,
         functionType: MediaTailorClientTypes.FunctionType? = nil,
@@ -5081,6 +5153,7 @@ public struct GetFunctionOutput: Swift.Sendable {
         self.awsServiceRequestConfiguration = awsServiceRequestConfiguration
         self.concurrentExecutorConfiguration = concurrentExecutorConfiguration
         self.customOutputConfiguration = customOutputConfiguration
+        self.dashNodeProcessorConfiguration = dashNodeProcessorConfiguration
         self.description = description
         self.functionId = functionId
         self.functionType = functionType
@@ -5130,6 +5203,8 @@ public struct PutFunctionInput: Swift.Sendable {
     public var concurrentExecutorConfiguration: MediaTailorClientTypes.ConcurrentExecutorConfiguration?
     /// The configuration for a CUSTOM_OUTPUT function. Specifies the runtime and output expressions. Required when FunctionType is CUSTOM_OUTPUT.
     public var customOutputConfiguration: MediaTailorClientTypes.CustomOutputConfiguration?
+    /// The runtime, node filter, optional run condition, and output expressions that define how this DASH_NODE_PROCESSOR function evaluates nodes. You need to configure this when FunctionType is DASH_NODE_PROCESSOR.
+    public var dashNodeProcessorConfiguration: MediaTailorClientTypes.DashNodeProcessorConfiguration?
     /// A description of the function.
     public var description: Swift.String?
     /// The identifier of the function. The identifier must be unique within your account.
@@ -5137,19 +5212,21 @@ public struct PutFunctionInput: Swift.Sendable {
     public var functionId: Swift.String?
     /// The type of the function, which determines what the function can do at runtime. Valid values:
     ///
-    /// * CUSTOM_OUTPUT – Evaluates expressions and produces output bindings with no external calls.
+    /// * CUSTOM_OUTPUT evaluates expressions and produces output bindings with no external calls.
     ///
-    /// * HTTP_REQUEST – Makes an HTTP call to an external service and evaluates output expressions that can reference the response.
+    /// * HTTP_REQUEST makes an HTTP call to an external service and evaluates output expressions that can reference the response.
     ///
-    /// * AWS_SERVICE_REQUEST – Makes an authenticated request to a supported AWS service API and evaluates output expressions that can reference the response.
+    /// * AWS_SERVICE_REQUEST makes an authenticated request to a supported AWS service API and evaluates output expressions that can reference the response.
     ///
-    /// * HLS_TAG_PROCESSOR – Reads and changes HLS tags in the origin manifest at the POST_ORIGIN_RESPONSE lifecycle hook.
+    /// * HLS_TAG_PROCESSOR reads and changes HLS tags in the origin manifest at the POST_ORIGIN_RESPONSE lifecycle hook.
     ///
-    /// * VAST_REQUEST – Calls a VAST endpoint, parses the response as VAST, and makes the parsed ads available to output expressions.
+    /// * DASH_NODE_PROCESSOR reads and changes nodes in a DASH origin manifest at the POST_ORIGIN_RESPONSE lifecycle hook.
     ///
-    /// * SEQUENTIAL_EXECUTOR – Runs a sequence of child functions in order, passing data between steps through temporary data.
+    /// * VAST_REQUEST calls a VAST endpoint, parses the response as VAST, and makes the parsed ads available to output expressions.
     ///
-    /// * CONCURRENT_EXECUTOR – Runs a set of child functions in parallel, up to a maximum concurrency, and combines their output when all functions complete.
+    /// * SEQUENTIAL_EXECUTOR runs a sequence of child functions in order, passing data between steps through temporary data.
+    ///
+    /// * CONCURRENT_EXECUTOR runs a set of child functions in parallel, up to a maximum concurrency, and combines their output when all functions complete.
     ///
     ///
     /// For more information, see [Function types and composition](https://docs.aws.amazon.com/mediatailor/latest/ug/monetization-functions-types.html) in the MediaTailor User Guide.
@@ -5170,6 +5247,7 @@ public struct PutFunctionInput: Swift.Sendable {
         awsServiceRequestConfiguration: MediaTailorClientTypes.AwsServiceRequestConfiguration? = nil,
         concurrentExecutorConfiguration: MediaTailorClientTypes.ConcurrentExecutorConfiguration? = nil,
         customOutputConfiguration: MediaTailorClientTypes.CustomOutputConfiguration? = nil,
+        dashNodeProcessorConfiguration: MediaTailorClientTypes.DashNodeProcessorConfiguration? = nil,
         description: Swift.String? = nil,
         functionId: Swift.String? = nil,
         functionType: MediaTailorClientTypes.FunctionType? = nil,
@@ -5182,6 +5260,7 @@ public struct PutFunctionInput: Swift.Sendable {
         self.awsServiceRequestConfiguration = awsServiceRequestConfiguration
         self.concurrentExecutorConfiguration = concurrentExecutorConfiguration
         self.customOutputConfiguration = customOutputConfiguration
+        self.dashNodeProcessorConfiguration = dashNodeProcessorConfiguration
         self.description = description
         self.functionId = functionId
         self.functionType = functionType
@@ -5203,6 +5282,8 @@ public struct PutFunctionOutput: Swift.Sendable {
     public var concurrentExecutorConfiguration: MediaTailorClientTypes.ConcurrentExecutorConfiguration?
     /// The configuration for a CUSTOM_OUTPUT function.
     public var customOutputConfiguration: MediaTailorClientTypes.CustomOutputConfiguration?
+    /// Returns the saved DASH node processor settings after MediaTailor creates or updates the function.
+    public var dashNodeProcessorConfiguration: MediaTailorClientTypes.DashNodeProcessorConfiguration?
     /// A description of the function.
     public var description: Swift.String?
     /// The identifier of the function.
@@ -5227,6 +5308,7 @@ public struct PutFunctionOutput: Swift.Sendable {
         awsServiceRequestConfiguration: MediaTailorClientTypes.AwsServiceRequestConfiguration? = nil,
         concurrentExecutorConfiguration: MediaTailorClientTypes.ConcurrentExecutorConfiguration? = nil,
         customOutputConfiguration: MediaTailorClientTypes.CustomOutputConfiguration? = nil,
+        dashNodeProcessorConfiguration: MediaTailorClientTypes.DashNodeProcessorConfiguration? = nil,
         description: Swift.String? = nil,
         functionId: Swift.String? = nil,
         functionType: MediaTailorClientTypes.FunctionType? = nil,
@@ -5240,6 +5322,7 @@ public struct PutFunctionOutput: Swift.Sendable {
         self.awsServiceRequestConfiguration = awsServiceRequestConfiguration
         self.concurrentExecutorConfiguration = concurrentExecutorConfiguration
         self.customOutputConfiguration = customOutputConfiguration
+        self.dashNodeProcessorConfiguration = dashNodeProcessorConfiguration
         self.description = description
         self.functionId = functionId
         self.functionType = functionType
