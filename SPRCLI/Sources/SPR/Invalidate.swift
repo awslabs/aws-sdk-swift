@@ -12,8 +12,11 @@ import AWSCloudFront
 extension SPRPublisher {
 
     public static func invalidate(region: String, distributionID: String?, invalidations: [String]) async throws {
-        if let distributionID {
-            print("Finishing & invalidating \(invalidations.count) package lists.")
+        if invalidations.isEmpty {
+            // CloudFront rejects an invalidation with no paths.
+            print("Nothing to invalidate.")
+        } else if let distributionID {
+            print("Finishing & invalidating \(invalidations.count) paths.")
             let cloudFrontClient = try CloudFrontClient(region: region)
             let resolvedDistributionID = resolvedDistributionID(from: distributionID)
             guard let resolvedDistributionID, !resolvedDistributionID.isEmpty else {

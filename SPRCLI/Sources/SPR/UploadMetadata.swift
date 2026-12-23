@@ -13,22 +13,27 @@ import AWSCLIUtils
 
 extension SPRPublisher {
 
-    func uploadMetadata() async throws {
+    mutating func uploadMetadata() async throws {
         let s3Client = try S3Client(region: region)
-        try await verify(s3Client: s3Client)
+        let isReplacing = try await verify(s3Client: s3Client)
         try await upload(s3Client: s3Client)
+        // CloudFront caches this object as immutable, so a replaced one must be invalidated.
+        if isReplacing { invalidations.append(metadataKey) }
     }
 
-    private func verify(s3Client: S3Client) async throws {
+    /// Returns `true` if the object already exists & will be replaced.
+    private func verify(s3Client: S3Client) async throws -> Bool {
         do {
             let input = GetObjectInput(bucket: bucket, key: metadataKey)
             _ = try await s3Client.getObject(input: input)
             guard replace else {
                 throw Error("Metadata for this version already exists.")
             }
+            return true
         } catch is NoSuchKey {
             // This is expected.  Any other error is unexpected and should
             // throw back to the caller.
+            return false
         }
     }
 

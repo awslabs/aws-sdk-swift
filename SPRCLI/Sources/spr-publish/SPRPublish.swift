@@ -63,7 +63,13 @@ struct SPRPublish: AsyncParsableCommand, Configurable {
             replace: replace,
             signingOptions: signingOptions
         )
-        try await publisher.run()
+        do {
+            try await publisher.run()
+        } catch {
+            // Invalidate anything already replaced before the failure.
+            try await SPRPublisher.invalidate(region: region, distributionID: distributionID, invalidations: publisher.invalidations)
+            throw error
+        }
         try await SPRPublisher.invalidate(region: region, distributionID: distributionID, invalidations: publisher.invalidations)
 
         let elapsed = Date().timeIntervalSince(start)

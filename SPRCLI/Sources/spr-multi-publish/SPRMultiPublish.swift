@@ -62,8 +62,10 @@ struct SPRMultiPublish: AsyncParsableCommand, Configurable {
                     replace: replace,
                     signingOptions: signingOptions
                 )
+                // Keep this package's invalidations even if it fails partway, so anything it
+                // already replaced still gets invalidated by the catch below.
+                defer { allInvalidations.append(contentsOf: publisher.invalidations) }
                 try await publisher.run()
-                allInvalidations.append(contentsOf: publisher.invalidations)
                 print("")
             }
             try await SPRPublisher.invalidate(region: region, distributionID: distributionID, invalidations: allInvalidations)
