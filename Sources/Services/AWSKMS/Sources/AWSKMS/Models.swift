@@ -1824,7 +1824,7 @@ public struct CreateKeyInput: Swift.Sendable {
     ///
     /// * ECC_NIST_EDWARDS25519 (ed25519) - signing and verification only
     ///
-    /// * Note: For ECC_NIST_EDWARDS25519 KMS keys, the ED25519_SHA_512 signing algorithm requires [MessageType:RAW], while ED25519_PH_SHA_512 requires [MessageType:DIGEST]. These message types cannot be used interchangeably.
+    /// * Note: For ECC_NIST_EDWARDS25519 KMS keys, the ED25519_SHA_512 signing algorithm requires [MessageType:RAW]. The ED25519_PH_SHA_512 signing algorithm accepts MessageType:RAW for a full message. It also accepts MessageType:PRE_HASH for the SHA-512 digest of a message. With MessageType:DIGEST, ED25519_PH_SHA_512 hashes the input again. In the China Regions, ED25519_PH_SHA_512 supports only MessageType:DIGEST. RAW and PRE_HASH are not available.
     ///
     ///
     ///
@@ -2615,6 +2615,9 @@ extension KMSClientTypes {
         case eccNistP384
         case eccNistP521
         case eccSecgP256k1
+        case mlDsa44
+        case mlDsa65
+        case mlDsa87
         case mlKem1024
         case mlKem512
         case mlKem768
@@ -2631,6 +2634,9 @@ extension KMSClientTypes {
                 .eccNistP384,
                 .eccNistP521,
                 .eccSecgP256k1,
+                .mlDsa44,
+                .mlDsa65,
+                .mlDsa87,
                 .mlKem1024,
                 .mlKem512,
                 .mlKem768,
@@ -2653,6 +2659,9 @@ extension KMSClientTypes {
             case .eccNistP384: return "ECC_NIST_P384"
             case .eccNistP521: return "ECC_NIST_P521"
             case .eccSecgP256k1: return "ECC_SECG_P256K1"
+            case .mlDsa44: return "ML_DSA_44"
+            case .mlDsa65: return "ML_DSA_65"
+            case .mlDsa87: return "ML_DSA_87"
             case .mlKem1024: return "ML_KEM_1024"
             case .mlKem512: return "ML_KEM_512"
             case .mlKem768: return "ML_KEM_768"
@@ -3581,7 +3590,7 @@ public struct GenerateDataKeyPairInput: Swift.Sendable {
     /// To get the key ID and key ARN for a KMS key, use [ListKeys] or [DescribeKey]. To get the alias name and alias ARN, use [ListAliases].
     /// This member is required.
     public var keyId: Swift.String?
-    /// Determines the type of data key pair that is generated. The KMS rule that restricts the use of asymmetric RSA and SM2 KMS keys to encrypt and decrypt or to sign and verify (but not both), the rule that permits you to use ECC KMS keys only to sign and verify, and the rule that permits you to use ML-DSA key pairs to sign and verify only are not effective on data key pairs, which are used outside of KMS. The SM2 key spec is only available in China Regions. The ML-KEM key specs are not available in China Regions.
+    /// Determines the type of data key pair that is generated. RSA KMS keys can be used for either encryption and decryption or signing and verification. ECC KMS keys can be used for signing and verification or, for supported key specs, key agreement. SM2 KMS keys can be used for encryption and decryption, signing and verification, or key agreement. Each KMS key is limited to one of these usages, but these restrictions do not apply to data key pairs, which are used outside of KMS. The SM2 key spec is only available in the China Regions. The ML-KEM and ML-DSA key specs are not available in the China Regions.
     /// This member is required.
     public var keyPairSpec: KMSClientTypes.DataKeyPairSpec?
     /// A signed [attestation document](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/nitro-enclave-how.html#term-attestdoc) from an Amazon Web Services Nitro enclave or NitroTPM, and the encryption algorithm to use with the public key in the attestation document. The only valid encryption algorithm is RSAES_OAEP_SHA_256. This parameter only supports attestation documents for Amazon Web Services Nitro Enclaves or Amazon Web Services NitroTPM. To call GenerateDataKeyPair generate an attestation document use either [Amazon Web Services Nitro Enclaves SDK](https://docs.aws.amazon.com/enclaves/latest/user/developing-applications.html#sdk) for an Amazon Web Services Nitro Enclaves or [Amazon Web Services NitroTPM tools](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/attestation-get-doc.html) for Amazon Web Services NitroTPM. Then use the Recipient parameter from any Amazon Web Services SDK to provide the attestation document for the attested environment. When you use this parameter, instead of returning a plaintext copy of the private data key, KMS encrypts the plaintext private data key under the public key in the attestation document, and returns the resulting ciphertext in the CiphertextForRecipient field in the response. This ciphertext can be decrypted only with the private key in the attested environment. The CiphertextBlob field in the response contains a copy of the private data key encrypted under the KMS key specified by the KeyId parameter. The PrivateKeyPlaintext field in the response is null or empty. For information about the interaction between KMS and Amazon Web Services Nitro Enclaves or Amazon Web Services NitroTPM, see [Cryptographic attestation support in KMS](https://docs.aws.amazon.com/kms/latest/developerguide/cryptographic-attestation.html) in the Key Management Service Developer Guide.
@@ -3660,7 +3669,7 @@ public struct GenerateDataKeyPairWithoutPlaintextInput: Swift.Sendable {
     /// To get the key ID and key ARN for a KMS key, use [ListKeys] or [DescribeKey]. To get the alias name and alias ARN, use [ListAliases].
     /// This member is required.
     public var keyId: Swift.String?
-    /// Determines the type of data key pair that is generated. The KMS rule that restricts the use of asymmetric RSA and SM2 KMS keys to encrypt and decrypt or to sign and verify (but not both), the rule that permits you to use ECC KMS keys only to sign and verify, and the rule that permits you to use ML-DSA key pairs to sign and verify only are not effective on data key pairs, which are used outside of KMS. The SM2 key spec is only available in China Regions. The ML-KEM key specs are not available in China Regions.
+    /// Determines the type of data key pair that is generated. RSA KMS keys can be used for either encryption and decryption or signing and verification. ECC KMS keys can be used for signing and verification or, for supported key specs, key agreement. SM2 KMS keys can be used for encryption and decryption, signing and verification, or key agreement. Each KMS key is limited to one of these usages, but these restrictions do not apply to data key pairs, which are used outside of KMS. The SM2 key spec is only available in the China Regions. The ML-KEM and ML-DSA key specs are not available in the China Regions.
     /// This member is required.
     public var keyPairSpec: KMSClientTypes.DataKeyPairSpec?
 
@@ -5057,6 +5066,7 @@ extension KMSClientTypes {
     public enum MessageType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case digest
         case externalMu
+        case preHash
         case raw
         case sdkUnknown(Swift.String)
 
@@ -5064,6 +5074,7 @@ extension KMSClientTypes {
             return [
                 .digest,
                 .externalMu,
+                .preHash,
                 .raw
             ]
         }
@@ -5077,6 +5088,7 @@ extension KMSClientTypes {
             switch self {
             case .digest: return "DIGEST"
             case .externalMu: return "EXTERNAL_MU"
+            case .preHash: return "PRE_HASH"
             case .raw: return "RAW"
             case let .sdkUnknown(s): return s
             }
@@ -5460,17 +5472,17 @@ public struct SignInput: Swift.Sendable {
     /// To get the key ID and key ARN for a KMS key, use [ListKeys] or [DescribeKey]. To get the alias name and alias ARN, use [ListAliases].
     /// This member is required.
     public var keyId: Swift.String?
-    /// Specifies the message or message digest to sign. Messages can be 0-4096 bytes. To sign a larger message, provide a message digest. If you provide a message digest, use the DIGEST value of MessageType to prevent the digest from being hashed again while signing.
+    /// Specifies the message or message digest to sign. Messages can be 0-4096 bytes. To sign a larger message, provide a message digest. If you provide a message digest, use the DIGEST value of MessageType to prevent the digest from being hashed again while signing. For ED25519_PH_SHA_512, provide the SHA-512 digest and use the PRE_HASH value instead.
     /// This member is required.
     public var message: Foundation.Data?
-    /// Tells KMS whether the value of the Message parameter should be hashed as part of the signing algorithm. Use RAW for unhashed messages; use DIGEST for message digests, which are already hashed; use EXTERNAL_MU for 64-byte representative μ used in ML-DSA signing as defined in NIST FIPS 204 Section 6.2. When the value of MessageType is RAW, KMS uses the standard signing algorithm, which begins with a hash function. When the value is DIGEST, KMS skips the hashing step in the signing algorithm. When the value is EXTERNAL_MU KMS skips the concatenated hashing of the public key hash and the message done in the ML-DSA signing algorithm. Use the DIGEST or EXTERNAL_MU value only when the value of the Message parameter is a message digest. If you use the DIGEST value with an unhashed message, the security of the signing operation can be compromised. When using ECC_NIST_EDWARDS25519 KMS keys:
+    /// Tells KMS whether the value of the Message parameter should be hashed as part of the signing algorithm. Use RAW for unhashed messages; use DIGEST for message digests, which are already hashed; use EXTERNAL_MU for 64-byte representative μ used in ML-DSA signing as defined in NIST FIPS 204 Section 6.2; use PRE_HASH for the 64-byte SHA-512 digest of a message used in ED25519_PH_SHA_512 (HashEdDSA) signing as defined in NIST FIPS 186-5 Section 7.8. When the value of MessageType is RAW, KMS uses the standard signing algorithm, which begins with a hash function. When the value is DIGEST, KMS skips the hashing step in the signing algorithm. When the value is EXTERNAL_MU KMS skips the concatenated hashing of the public key hash and the message done in the ML-DSA signing algorithm. When the value is PRE_HASH, KMS skips the SHA-512 hash of the message done in the HashEdDSA signing algorithm. Use the DIGEST, EXTERNAL_MU, or PRE_HASH value only when the value of the Message parameter is a message digest. If you use the DIGEST value with an unhashed message, the security of the signing operation can be compromised. When using ECC_NIST_EDWARDS25519 KMS keys:
     ///
-    /// * ED25519_SHA_512 signing algorithm requires KMS MessageType:RAW
+    /// * The ED25519_SHA_512 signing algorithm requires MessageType:RAW.
     ///
-    /// * ED25519_PH_SHA_512 signing algorithm requires KMS MessageType:DIGEST
+    /// * The ED25519_PH_SHA_512 signing algorithm accepts MessageType:RAW for a full message and MessageType:PRE_HASH for the 64-byte SHA-512 digest of a message. Both produce the same standard HashEdDSA signature. Use PRE_HASH to sign messages larger than 4096 bytes.
     ///
     ///
-    /// When you specify the ED25519_PH_SHA_512 signing algorithm with MessageType:DIGEST, KMS still performs the SHA-512 prehash described in [Step 1 of Section 7.8.1 in FIPS 186-5](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.186-5.pdf#page=39). This means the input is hashed twice: once by you and once by KMS. When the value of MessageType is DIGEST, the length of the Message value must match the length of hashed messages for the specified signing algorithm. When the value of MessageType is EXTERNAL_MU the length of the Message value must be 64 bytes. You can submit a message digest and omit the MessageType or specify RAW so the digest is hashed again while signing. However, this can cause verification failures when verifying with a system that assumes a single hash. The hashing algorithm that Sign uses is based on the SigningAlgorithm value.
+    /// When you specify the ED25519_PH_SHA_512 signing algorithm with MessageType:DIGEST, KMS still performs the SHA-512 prehash described in [Step 1 of Section 7.8.1 in FIPS 186-5](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.186-5.pdf#page=39). This means the input is hashed twice: once by you and once by KMS. To sign a SHA-512 digest without hashing it again, use MessageType:PRE_HASH. When the value of MessageType is DIGEST, the length of the Message value must match the length of hashed messages for the specified signing algorithm. When the value of MessageType is EXTERNAL_MU the length of the Message value must be 64 bytes. When the value of MessageType is PRE_HASH, the signing algorithm must be ED25519_PH_SHA_512 and the length of the Message value must be 64 bytes. In the China Regions, ED25519_PH_SHA_512 supports only MessageType:DIGEST. RAW and PRE_HASH are not available. You can submit a message digest and omit the MessageType or specify RAW so the digest is hashed again while signing. However, this can cause verification failures when verifying with a system that assumes a single hash. The hashing algorithm that Sign uses is based on the SigningAlgorithm value.
     ///
     /// * Signing algorithms that end in SHA_256 use the SHA_256 hashing algorithm.
     ///
@@ -5721,17 +5733,17 @@ public struct VerifyInput: Swift.Sendable {
     /// To get the key ID and key ARN for a KMS key, use [ListKeys] or [DescribeKey]. To get the alias name and alias ARN, use [ListAliases].
     /// This member is required.
     public var keyId: Swift.String?
-    /// Specifies the message that was signed. You can submit a raw message of up to 4096 bytes, or a hash digest of the message. If you submit a digest, use the MessageType parameter with a value of DIGEST. If the message specified here is different from the message that was signed, the signature verification fails. A message and its hash digest are considered to be the same message.
+    /// Specifies the message that was signed. You can submit a raw message of up to 4096 bytes, or a hash digest of the message. If you submit a digest, use the MessageType parameter with a value of DIGEST, or PRE_HASH for ED25519_PH_SHA_512. If the message specified here is different from the message that was signed, the signature verification fails. A message and its hash digest are considered to be the same message.
     /// This member is required.
     public var message: Foundation.Data?
-    /// Tells KMS whether the value of the Message parameter should be hashed as part of the signing algorithm. Use RAW for unhashed messages; use DIGEST for message digests, which are already hashed; use EXTERNAL_MU for 64-byte representative μ used in ML-DSA signing as defined in NIST FIPS 204 Section 6.2. When the value of MessageType is RAW, KMS uses the standard signing algorithm, which begins with a hash function. When the value is DIGEST, KMS skips the hashing step in the signing algorithm. When the value is EXTERNAL_MU KMS skips the concatenated hashing of the public key hash and the message done in the ML-DSA signing algorithm. Use the DIGEST or EXTERNAL_MU value only when the value of the Message parameter is a message digest. If you use the DIGEST value with an unhashed message, the security of the signing operation can be compromised. When using ECC_NIST_EDWARDS25519 KMS keys:
+    /// Tells KMS whether the value of the Message parameter should be hashed as part of the signing algorithm. Use RAW for unhashed messages; use DIGEST for message digests, which are already hashed; use EXTERNAL_MU for 64-byte representative μ used in ML-DSA signing as defined in NIST FIPS 204 Section 6.2; use PRE_HASH for the 64-byte SHA-512 digest of a message used in ED25519_PH_SHA_512 (HashEdDSA) signing as defined in NIST FIPS 186-5 Section 7.8. When the value of MessageType is RAW, KMS uses the standard signing algorithm, which begins with a hash function. When the value is DIGEST, KMS skips the hashing step in the signing algorithm. When the value is EXTERNAL_MU KMS skips the concatenated hashing of the public key hash and the message done in the ML-DSA signing algorithm. When the value is PRE_HASH, KMS skips the SHA-512 hash of the message done in the HashEdDSA signing algorithm. Use the DIGEST, EXTERNAL_MU, or PRE_HASH value only when the value of the Message parameter is a message digest. If you use the DIGEST value with an unhashed message, the security of the signing operation can be compromised. When using ECC_NIST_EDWARDS25519 KMS keys:
     ///
-    /// * ED25519_SHA_512 signing algorithm requires KMS MessageType:RAW
+    /// * The ED25519_SHA_512 signing algorithm requires MessageType:RAW.
     ///
-    /// * ED25519_PH_SHA_512 signing algorithm requires KMS MessageType:DIGEST
+    /// * The ED25519_PH_SHA_512 signing algorithm accepts MessageType:RAW for a full message and MessageType:PRE_HASH for the 64-byte SHA-512 digest of a message. Both verify the same standard HashEdDSA signature. Use PRE_HASH to verify signatures over messages larger than 4096 bytes.
     ///
     ///
-    /// When you specify the ED25519_PH_SHA_512 signing algorithm with MessageType:DIGEST, KMS still performs the SHA-512 prehash described in [Step 1 of Section 7.8.1 in FIPS 186-5](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.186-5.pdf#page=39). This means the input is hashed twice: once by you and once by KMS. When the value of MessageType is DIGEST, the length of the Message value must match the length of hashed messages for the specified signing algorithm. When the value of MessageType is EXTERNAL_MU the length of the Message value must be 64 bytes. You can submit a message digest and omit the MessageType or specify RAW so the digest is hashed again while signing. However, if the signed message is hashed once while signing, but twice while verifying, verification fails, even when the message hasn't changed. The hashing algorithm that Verify uses is based on the SigningAlgorithm value.
+    /// When you specify the ED25519_PH_SHA_512 signing algorithm with MessageType:DIGEST, KMS still performs the SHA-512 prehash described in [Step 1 of Section 7.8.1 in FIPS 186-5](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.186-5.pdf#page=39). This means the input is hashed twice: once by you and once by KMS. To verify a signature over a SHA-512 digest without hashing it again, use MessageType:PRE_HASH. When the value of MessageType is DIGEST, the length of the Message value must match the length of hashed messages for the specified signing algorithm. When the value of MessageType is EXTERNAL_MU the length of the Message value must be 64 bytes. When the value of MessageType is PRE_HASH, the signing algorithm must be ED25519_PH_SHA_512 and the length of the Message value must be 64 bytes. In the China Regions, ED25519_PH_SHA_512 supports only MessageType:DIGEST. RAW and PRE_HASH are not available. You can submit a message digest and omit the MessageType or specify RAW so the digest is hashed again while signing. However, if the signed message is hashed once while signing, but twice while verifying, verification fails, even when the message hasn't changed. The hashing algorithm that Verify uses is based on the SigningAlgorithm value.
     ///
     /// * Signing algorithms that end in SHA_256 use the SHA_256 hashing algorithm.
     ///

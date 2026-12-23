@@ -873,6 +873,7 @@ extension PollyClientTypes {
         case florian
         case gabrielle
         case geraint
+        case gergely
         case giorgio
         case gregory
         case gwyneth
@@ -900,6 +901,7 @@ extension PollyClientTypes {
         case kenneth
         case kevin
         case kiara
+        case kieran
         case kimberly
         case laura
         case lea
@@ -910,9 +912,11 @@ extension PollyClientTypes {
         case liv
         case lorenzo
         case lotte
+        case lubomir
         case lucia
         case lupe
         case mads
+        case maitane
         case maja
         case marlene
         case mathieu
@@ -924,6 +928,7 @@ extension PollyClientTypes {
         case naja
         case nate
         case niamh
+        case nick
         case nicole
         case ola
         case olivia
@@ -936,14 +941,17 @@ extension PollyClientTypes {
         case russell
         case ruth
         case sabrina
+        case sadie
         case salli
         case seoyeon
         case sergio
         case sofie
+        case spencer
         case stephen
         case suvi
         case takumi
         case tatyana
+        case tereixa
         case thiago
         case tiffany
         case tina
@@ -993,6 +1001,7 @@ extension PollyClientTypes {
                 .florian,
                 .gabrielle,
                 .geraint,
+                .gergely,
                 .giorgio,
                 .gregory,
                 .gwyneth,
@@ -1020,6 +1029,7 @@ extension PollyClientTypes {
                 .kenneth,
                 .kevin,
                 .kiara,
+                .kieran,
                 .kimberly,
                 .laura,
                 .lea,
@@ -1030,9 +1040,11 @@ extension PollyClientTypes {
                 .liv,
                 .lorenzo,
                 .lotte,
+                .lubomir,
                 .lucia,
                 .lupe,
                 .mads,
+                .maitane,
                 .maja,
                 .marlene,
                 .mathieu,
@@ -1044,6 +1056,7 @@ extension PollyClientTypes {
                 .naja,
                 .nate,
                 .niamh,
+                .nick,
                 .nicole,
                 .ola,
                 .olivia,
@@ -1056,14 +1069,17 @@ extension PollyClientTypes {
                 .russell,
                 .ruth,
                 .sabrina,
+                .sadie,
                 .salli,
                 .seoyeon,
                 .sergio,
                 .sofie,
+                .spencer,
                 .stephen,
                 .suvi,
                 .takumi,
                 .tatyana,
+                .tereixa,
                 .thiago,
                 .tiffany,
                 .tina,
@@ -1119,6 +1135,7 @@ extension PollyClientTypes {
             case .florian: return "Florian"
             case .gabrielle: return "Gabrielle"
             case .geraint: return "Geraint"
+            case .gergely: return "Gergely"
             case .giorgio: return "Giorgio"
             case .gregory: return "Gregory"
             case .gwyneth: return "Gwyneth"
@@ -1146,6 +1163,7 @@ extension PollyClientTypes {
             case .kenneth: return "Kenneth"
             case .kevin: return "Kevin"
             case .kiara: return "Kiara"
+            case .kieran: return "Kieran"
             case .kimberly: return "Kimberly"
             case .laura: return "Laura"
             case .lea: return "Lea"
@@ -1156,9 +1174,11 @@ extension PollyClientTypes {
             case .liv: return "Liv"
             case .lorenzo: return "Lorenzo"
             case .lotte: return "Lotte"
+            case .lubomir: return "Lubomir"
             case .lucia: return "Lucia"
             case .lupe: return "Lupe"
             case .mads: return "Mads"
+            case .maitane: return "Maitane"
             case .maja: return "Maja"
             case .marlene: return "Marlene"
             case .mathieu: return "Mathieu"
@@ -1170,6 +1190,7 @@ extension PollyClientTypes {
             case .naja: return "Naja"
             case .nate: return "Nate"
             case .niamh: return "Niamh"
+            case .nick: return "Nick"
             case .nicole: return "Nicole"
             case .ola: return "Ola"
             case .olivia: return "Olivia"
@@ -1182,14 +1203,17 @@ extension PollyClientTypes {
             case .russell: return "Russell"
             case .ruth: return "Ruth"
             case .sabrina: return "Sabrina"
+            case .sadie: return "Sadie"
             case .salli: return "Salli"
             case .seoyeon: return "Seoyeon"
             case .sergio: return "Sergio"
             case .sofie: return "Sofie"
+            case .spencer: return "Spencer"
             case .stephen: return "Stephen"
             case .suvi: return "Suvi"
             case .takumi: return "Takumi"
             case .tatyana: return "Tatyana"
+            case .tereixa: return "Tereixa"
             case .thiago: return "Thiago"
             case .tiffany: return "Tiffany"
             case .tina: return "Tina"

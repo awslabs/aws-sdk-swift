@@ -9157,14 +9157,144 @@ public struct DescribeWorkspaceSnapshotsInput: Swift.Sendable {
 
 extension WorkSpacesClientTypes {
 
+    /// Describes a WorkSpaces application that a snapshot property difference refers to.
+    public struct WorkSpaceApplicationSummary: Swift.Sendable {
+        /// The identifier of the WorkSpaces application. Use it to associate and deploy the application again after a restore.
+        /// This member is required.
+        public var applicationId: Swift.String?
+        /// The display name of the application. Use ApplicationId to identify or compare applications. This member is absent when WorkSpaces can't resolve the name.
+        public var displayName: Swift.String?
+
+        public init(
+            applicationId: Swift.String? = nil,
+            displayName: Swift.String? = nil
+        ) {
+            self.applicationId = applicationId
+            self.displayName = displayName
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    /// Describes the applications that differ between a snapshot and the WorkSpace as it is now.
+    public struct InstalledApplicationsDifference: Swift.Sendable {
+        /// The applications that were installed when the snapshot was taken and aren't installed on the WorkSpace now. Restoring the snapshot restores the files of these applications, but it doesn't update the WorkSpaces application metadata. Associate and deploy each application again before you use it.
+        public var removedApplications: [WorkSpacesClientTypes.WorkSpaceApplicationSummary]?
+
+        public init(
+            removedApplications: [WorkSpacesClientTypes.WorkSpaceApplicationSummary]? = nil
+        ) {
+            self.removedApplications = removedApplications
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    /// Describes the details of a snapshot property difference. At most one member is set, and it matches PropertyName. No member exists for PROTOCOL_COMPATIBILITY or FIRMWARE_COMPATIBILITY.
+    public struct SnapshotPropertyDifferenceDetails: Swift.Sendable {
+        /// The details of an INSTALLED_APPLICATIONS difference.
+        public var installedApplications: WorkSpacesClientTypes.InstalledApplicationsDifference?
+
+        public init(
+            installedApplications: WorkSpacesClientTypes.InstalledApplicationsDifference? = nil
+        ) {
+            self.installedApplications = installedApplications
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    public enum SnapshotPropertyName: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case firmwareCompatibility
+        case installedApplications
+        case protocolCompatibility
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SnapshotPropertyName] {
+            return [
+                .firmwareCompatibility,
+                .installedApplications,
+                .protocolCompatibility
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .firmwareCompatibility: return "FIRMWARE_COMPATIBILITY"
+            case .installedApplications: return "INSTALLED_APPLICATIONS"
+            case .protocolCompatibility: return "PROTOCOL_COMPATIBILITY"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    /// Describes a difference between a snapshot and the WorkSpace as it is now.
+    public struct SnapshotPropertyDifference: Swift.Sendable {
+        /// The details of the difference that PropertyName names. This member is absent when the property has no details to report.
+        public var details: WorkSpacesClientTypes.SnapshotPropertyDifferenceDetails?
+        /// The property that differs. The possible values are:
+        ///
+        /// * INSTALLED_APPLICATIONS means that applications installed when the snapshot was taken aren't installed on the WorkSpace now.
+        ///
+        /// * PROTOCOL_COMPATIBILITY means that the streaming protocol of the WorkSpace changed after the snapshot was taken. You can use the snapshot only to rebuild the WorkSpace.
+        ///
+        /// * FIRMWARE_COMPATIBILITY means that the firmware of the WorkSpace changed after the snapshot was taken. You can use the snapshot only to rebuild the WorkSpace.
+        public var propertyName: WorkSpacesClientTypes.SnapshotPropertyName?
+
+        public init(
+            details: WorkSpacesClientTypes.SnapshotPropertyDifferenceDetails? = nil,
+            propertyName: WorkSpacesClientTypes.SnapshotPropertyName? = nil
+        ) {
+            self.details = details
+            self.propertyName = propertyName
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    /// Describes the properties of a snapshot.
+    public struct SnapshotProperties: Swift.Sendable {
+        /// The differences between the snapshot and the WorkSpace as it is now.
+        public var propertyDifferences: [WorkSpacesClientTypes.SnapshotPropertyDifference]?
+
+        public init(
+            propertyDifferences: [WorkSpacesClientTypes.SnapshotPropertyDifference]? = nil
+        ) {
+            self.propertyDifferences = propertyDifferences
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
     /// Describes a snapshot.
     public struct Snapshot: Swift.Sendable {
+        /// The time when the snapshot expires. After this time, you can't use the snapshot to restore or rebuild the WorkSpace.
+        public var expirationTime: Foundation.Date?
+        /// The properties of the snapshot, including how it differs from the WorkSpace as it is now.
+        public var snapshotProperties: WorkSpacesClientTypes.SnapshotProperties?
         /// The time when the snapshot was created.
         public var snapshotTime: Foundation.Date?
 
         public init(
+            expirationTime: Foundation.Date? = nil,
+            snapshotProperties: WorkSpacesClientTypes.SnapshotProperties? = nil,
             snapshotTime: Foundation.Date? = nil
         ) {
+            self.expirationTime = expirationTime
+            self.snapshotProperties = snapshotProperties
             self.snapshotTime = snapshotTime
         }
     }
@@ -10935,13 +11065,17 @@ extension WorkSpacesClientTypes {
 
     /// Describes the information used to rebuild a WorkSpace.
     public struct RebuildRequest: Swift.Sendable {
+        /// The time of the snapshot to rebuild the WorkSpace from. Use a SnapshotTime value from RebuildSnapshots in the DescribeWorkspaceSnapshots response. If you don't specify a time, WorkSpaces rebuilds the WorkSpace from its most recent snapshot.
+        public var selectedSnapshotTimestamp: Foundation.Date?
         /// The identifier of the WorkSpace.
         /// This member is required.
         public var workspaceId: Swift.String?
 
         public init(
+            selectedSnapshotTimestamp: Foundation.Date? = nil,
             workspaceId: Swift.String? = nil
         ) {
+            self.selectedSnapshotTimestamp = selectedSnapshotTimestamp
             self.workspaceId = workspaceId
         }
     }
@@ -11118,13 +11252,17 @@ public struct RejectAccountLinkInvitationOutput: Swift.Sendable {
 }
 
 public struct RestoreWorkspaceInput: Swift.Sendable {
+    /// The time of the snapshot to restore the WorkSpace from. Use a SnapshotTime value from RestoreSnapshots in the DescribeWorkspaceSnapshots response. If you don't specify a time, WorkSpaces restores the WorkSpace to its last known healthy state.
+    public var selectedSnapshotTimestamp: Foundation.Date?
     /// The identifier of the WorkSpace.
     /// This member is required.
     public var workspaceId: Swift.String?
 
     public init(
+        selectedSnapshotTimestamp: Foundation.Date? = nil,
         workspaceId: Swift.String? = nil
     ) {
+        self.selectedSnapshotTimestamp = selectedSnapshotTimestamp
         self.workspaceId = workspaceId
     }
 }

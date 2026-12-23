@@ -353,18 +353,31 @@ extension DSQLClientTypes {
 
 extension DSQLClientTypes {
 
-    /// Defines the structure for multi-Region cluster configurations, containing the witness region and linked cluster settings.
+    /// Defines the structure for multi-Region cluster configurations, including the peer clusters and, for a cluster that has a witness Region, the witness Region.
     public struct MultiRegionProperties: Swift.Sendable {
-        /// The set of peered clusters that form the multi-Region cluster configuration. Each peered cluster represents a database instance in a different Amazon Web Services Region.
+        /// The Amazon Resource Names (ARNs) of the clusters in the multi-Region cluster, one cluster per Amazon Web Services Region. In a request, specify the ARNs of the peer clusters. GetCluster returns the ARNs of all the clusters in the multi-Region cluster, including the cluster that you requested.
         public var clusters: [Swift.String]?
-        /// The Amazon Web Services Region that serves as the witness region for a multi-Region cluster. The witness Region helps maintain cluster consistency and quorum.
+        /// Specifies whether to create the cluster as part of a multi-Region cluster. To create a multi-Region cluster that has three peer Regions and no witness Region, set this property to true and omit witnessRegion. The cluster stays in the PENDING_SETUP state until you peer it with the other clusters by using UpdateCluster. For the steps, see [Create a three-Region cluster](https://docs.aws.amazon.com/aurora-dsql/latest/userguide/multi-region-aws-cli.html#creating-three-region-clusters) in the Aurora DSQL User Guide. Specify this property only in requests. GetCluster doesn't return multiRegionEnabled. Aurora DSQL rejects the request in the following cases:
+        ///
+        /// * You provide multiRegionProperties without multiRegionEnabled, a witnessRegion, or clusters. To create a single-Region cluster, omit multiRegionProperties.
+        ///
+        /// * In CreateCluster, you set multiRegionEnabled to false and also provide a witnessRegion or a non-empty clusters list.
+        ///
+        /// * In UpdateCluster, you set multiRegionEnabled to false.
+        ///
+        ///
+        /// Removing multiRegionProperties doesn't change a multi-Region cluster into a single-Region cluster.
+        public var multiRegionEnabled: Swift.Bool?
+        /// The Amazon Web Services Region that serves as the witness region for a multi-Region cluster. The witness Region helps maintain cluster consistency and quorum. This property applies only to a multi-Region cluster that has two peer Regions and a witness Region. A multi-Region cluster that has three peer Regions has no witness Region and doesn't include this property.
         public var witnessRegion: Swift.String?
 
         public init(
             clusters: [Swift.String]? = nil,
+            multiRegionEnabled: Swift.Bool? = nil,
             witnessRegion: Swift.String? = nil
         ) {
             self.clusters = clusters
+            self.multiRegionEnabled = multiRegionEnabled
             self.witnessRegion = witnessRegion
         }
     }
@@ -440,6 +453,22 @@ extension DSQLClientTypes {
     }
 }
 
+extension DSQLClientTypes {
+
+    /// A major version to create a cluster on.
+    public struct CreateClusterVersionEntry: Swift.Sendable {
+        /// The major version, such as MVR.2026.1.
+        /// This member is required.
+        public var version: Swift.String?
+
+        public init(
+            version: Swift.String? = nil
+        ) {
+            self.version = version
+        }
+    }
+}
+
 public struct CreateClusterInput: Swift.Sendable {
     /// An optional field that controls whether to bypass the lockout prevention check. When set to true, this parameter allows you to apply a policy that might lock you out of the cluster. Use with caution.
     public var bypassPolicyLockoutSafetyCheck: Swift.Bool?
@@ -447,36 +476,54 @@ public struct CreateClusterInput: Swift.Sendable {
     public var clientToken: Swift.String?
     /// If enabled, you can't delete your cluster. You must first disable this property before you can delete your cluster.
     public var deletionProtectionEnabled: Swift.Bool?
+    /// The early-access features to enable for the cluster. Each feature can appear only once. For example: version-upgrades Makes the cluster eligible for a major version upgrade. To upgrade the cluster, use the Aurora DSQL console. preview-versions You can create the cluster on a preview major version. You must specify the preview version in versions. Both version-upgrades and preview-versions require an ephemeral cluster, so you must also specify ephemeral:
+    ///
+    /// * To create an ephemeral cluster on a preview version, specify ephemeral, preview-versions in earlyAccess, and one preview version in versions.
+    ///
+    /// * To create an ephemeral cluster from a source, specify ephemeral and version-upgrades in earlyAccess, and omit versions. You can't specify preview-versions together with source.
+    ///
+    ///
+    /// You can't add or remove early-access features after you create the cluster.
+    public var earlyAccess: [Swift.String]?
+    /// The amount of time that the cluster exists before Aurora DSQL deletes it automatically, as an ISO 8601 duration such as PT12H or P3D. The maximum is 7 days (P7D). If you omit this parameter, the cluster isn't ephemeral. If you specify ephemeral, you must also specify at least one feature in earlyAccess. You can't create an ephemeral multi-Region cluster, and you can't change how long an ephemeral cluster exists after you create it. You can't recover an ephemeral cluster to an earlier point in time. Its recovery period is 0, even if you create it from a source cluster that has a recovery period. If you specify ephemeral and a recoveryPeriodInDays greater than 0, the request fails.
+    public var ephemeral: Swift.String?
     /// The KMS key that encrypts and protects the data on your cluster. You can specify the ARN, ID, or alias of an existing key or have Amazon Web Services create a default key for you.
     public var kmsEncryptionKey: Swift.String?
     /// The metric groups to enable for advanced monitoring on the cluster. Advanced monitoring collects detailed database metrics and logs to help you analyze and resolve performance issues. If you omit this parameter, no metric groups are enabled.
     public var metricGroups: [DSQLClientTypes.MetricGroupRequest]?
-    /// The configuration settings when creating a multi-Region cluster, including the witness region and linked cluster properties.
+    /// Specifies the multi-Region cluster configuration for the new cluster, such as the multiRegionEnabled setting, a witness Region, or a set of peer clusters. The members you provide depend on the cluster's topology.
     public var multiRegionProperties: DSQLClientTypes.MultiRegionProperties?
     /// An optional resource-based policy document in JSON format that defines access permissions for the cluster.
     public var policy: Swift.String?
-    /// The number of days that you can recover the cluster to an earlier point in time. To opt the cluster out of point-in-time recovery, specify 0. If you don't specify recoveryPeriodInDays and you create a new cluster, it defaults to 0. If you create a cluster from a source and don't specify it, the new cluster copies the source cluster's recovery period.
+    /// The number of days that you can recover the cluster to an earlier point in time. To opt the cluster out of point-in-time recovery, specify 0. If you don't specify recoveryPeriodInDays and you create a new cluster, it defaults to 0. If you create a cluster from a source and don't specify it, the new cluster copies the source cluster's recovery period, unless the new cluster is ephemeral. You can't recover an ephemeral cluster to an earlier point in time. If you specify ephemeral, the recovery period is 0, even if you create the cluster from a source cluster that has a recovery period. If you specify ephemeral and a recoveryPeriodInDays greater than 0, the request fails.
     public var recoveryPeriodInDays: Swift.Int?
-    /// The data to create the cluster from. To create a cluster from a source cluster's data at a point in time, specify pointInTime. If you omit this parameter, the cluster is created empty. Creating a cluster from a source doesn't change the source cluster. The new cluster is CREATING until its data is restored. While it is, GetCluster returns its progress in creationProgressPercent. To create a multi-Region cluster from a multi-Region source, call CreateCluster in each Region with that Region's source cluster and the same point in time, then peer the new clusters. If the Regions don't agree on the source, the clusters fail when they peer, and GetCluster returns the reason in statusReason.
+    /// The data to create the cluster from. To create a cluster from a source cluster's data at a point in time, specify pointInTime. If you omit this parameter, the cluster is created empty. Creating a cluster from a source doesn't change the source cluster. The new cluster is CREATING until its data is restored. While it is, GetCluster returns its progress in creationProgressPercent. To create an ephemeral copy of the source cluster, also specify ephemeral and earlyAccess. To create a multi-Region cluster from a multi-Region source, call CreateCluster in each Region with that Region's source cluster and the same point in time, then peer the new clusters. If the Regions don't agree on the source, the clusters fail when they peer, and GetCluster returns the reason in statusReason.
     public var source: DSQLClientTypes.ClusterSource?
     /// A map of key and value pairs to use to tag your cluster.
     public var tags: [Swift.String: Swift.String]?
+    /// The major version to create the cluster on. Specify one version. If you omit this parameter, Aurora DSQL chooses the version. To create a cluster on a preview version, such as MVR.2026.1, also specify preview-versions in earlyAccess and a duration in ephemeral. You can't specify versions together with source. A cluster that you create from a source uses the source cluster's version.
+    public var versions: [DSQLClientTypes.CreateClusterVersionEntry]?
 
     public init(
         bypassPolicyLockoutSafetyCheck: Swift.Bool? = nil,
         clientToken: Swift.String? = nil,
         deletionProtectionEnabled: Swift.Bool? = nil,
+        earlyAccess: [Swift.String]? = nil,
+        ephemeral: Swift.String? = nil,
         kmsEncryptionKey: Swift.String? = nil,
         metricGroups: [DSQLClientTypes.MetricGroupRequest]? = nil,
         multiRegionProperties: DSQLClientTypes.MultiRegionProperties? = nil,
         policy: Swift.String? = nil,
         recoveryPeriodInDays: Swift.Int? = nil,
         source: DSQLClientTypes.ClusterSource? = nil,
-        tags: [Swift.String: Swift.String]? = nil
+        tags: [Swift.String: Swift.String]? = nil,
+        versions: [DSQLClientTypes.CreateClusterVersionEntry]? = nil
     ) {
         self.bypassPolicyLockoutSafetyCheck = bypassPolicyLockoutSafetyCheck
         self.clientToken = clientToken
         self.deletionProtectionEnabled = deletionProtectionEnabled
+        self.earlyAccess = earlyAccess
+        self.ephemeral = ephemeral
         self.kmsEncryptionKey = kmsEncryptionKey
         self.metricGroups = metricGroups
         self.multiRegionProperties = multiRegionProperties
@@ -484,6 +531,7 @@ public struct CreateClusterInput: Swift.Sendable {
         self.recoveryPeriodInDays = recoveryPeriodInDays
         self.source = source
         self.tags = tags
+        self.versions = versions
     }
 }
 
@@ -578,6 +626,22 @@ extension DSQLClientTypes {
 
 extension DSQLClientTypes {
 
+    /// Contains the details of an ephemeral cluster. An ephemeral cluster is a cluster that Aurora DSQL deletes automatically after a set time.
+    public struct EphemeralDetails: Swift.Sendable {
+        /// The time when Aurora DSQL deletes the cluster automatically.
+        /// This member is required.
+        public var clusterWillBeDeletedAt: Foundation.Date?
+
+        public init(
+            clusterWillBeDeletedAt: Foundation.Date? = nil
+        ) {
+            self.clusterWillBeDeletedAt = clusterWillBeDeletedAt
+        }
+    }
+}
+
+extension DSQLClientTypes {
+
     /// A metric group that you enabled for advanced monitoring on a cluster.
     public struct MetricGroupResponse: Swift.Sendable {
         /// The name of the metric group that you enabled.
@@ -642,6 +706,120 @@ extension DSQLClientTypes {
     }
 }
 
+extension DSQLClientTypes {
+
+    /// The action for a major version of a cluster. The following actions are available: DEFAULT The version accepts connections and is the default for new connections. ALLOW The version accepts connections that request it, but isn't the default. DRAIN The version stops accepting new connections and ends existing connections. CANCEL Aurora DSQL removes the version because the upgrade to it was canceled. DECOMMISSION Aurora DSQL retires the version permanently.
+    public enum VersionAction: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The version accepts connections that request it, but isn't the default.
+        case allow
+        /// Aurora DSQL removes the version because the upgrade to it was canceled.
+        case cancel
+        /// Aurora DSQL retires the version permanently.
+        case decommission
+        /// The version accepts connections and is the default for new connections.
+        case `default`
+        /// The version stops accepting new connections and ends existing connections.
+        case drain
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [VersionAction] {
+            return [
+                .allow,
+                .cancel,
+                .decommission,
+                .default,
+                .drain
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .allow: return "ALLOW"
+            case .cancel: return "CANCEL"
+            case .decommission: return "DECOMMISSION"
+            case .default: return "DEFAULT"
+            case .drain: return "DRAIN"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension DSQLClientTypes {
+
+    /// The status of the most recent action for a major version of a cluster. The following statuses are available: IN_PROGRESS The action is in progress. PENDING_MULTI_REGION_SYNC In a multi-Region cluster, the action is waiting for the peer clusters. COMPLETE The action is complete. FAILED The action failed.
+    public enum VersionStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The action is complete.
+        case complete
+        /// The action failed.
+        case failed
+        /// The action is in progress.
+        case inProgress
+        /// In a multi-Region cluster, the action is waiting for the peer clusters.
+        case pendingMultiRegionSync
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [VersionStatus] {
+            return [
+                .complete,
+                .failed,
+                .inProgress,
+                .pendingMultiRegionSync
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .complete: return "COMPLETE"
+            case .failed: return "FAILED"
+            case .inProgress: return "IN_PROGRESS"
+            case .pendingMultiRegionSync: return "PENDING_MULTI_REGION_SYNC"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension DSQLClientTypes {
+
+    /// A major version of a cluster, with the most recent action for that version and the status of the action.
+    public struct VersionEntryResponse: Swift.Sendable {
+        /// The most recent action for the version. The following actions are available: DEFAULT The version accepts connections and is the default for new connections. ALLOW The version accepts connections that request it, but isn't the default. DRAIN The version stops accepting new connections and ends existing connections. CANCEL Aurora DSQL removes the version because the upgrade to it was canceled. DECOMMISSION Aurora DSQL retires the version permanently.
+        /// This member is required.
+        public var action: DSQLClientTypes.VersionAction?
+        /// The status of the action. The following statuses are available: IN_PROGRESS The action is in progress. PENDING_MULTI_REGION_SYNC In a multi-Region cluster, the action is waiting for the peer clusters. COMPLETE The action is complete. FAILED The action failed.
+        /// This member is required.
+        public var status: DSQLClientTypes.VersionStatus?
+        /// More information about the status, such as why the action failed.
+        public var statusReason: Swift.String?
+        /// The major version, such as MVR.2026.1.
+        /// This member is required.
+        public var version: Swift.String?
+
+        public init(
+            action: DSQLClientTypes.VersionAction? = nil,
+            status: DSQLClientTypes.VersionStatus? = nil,
+            statusReason: Swift.String? = nil,
+            version: Swift.String? = nil
+        ) {
+            self.action = action
+            self.status = status
+            self.statusReason = statusReason
+            self.version = version
+        }
+    }
+}
+
 /// The output of a created cluster.
 public struct CreateClusterOutput: Swift.Sendable {
     /// The ARN of the created cluster.
@@ -653,10 +831,14 @@ public struct CreateClusterOutput: Swift.Sendable {
     /// Whether deletion protection is enabled on this cluster.
     /// This member is required.
     public var deletionProtectionEnabled: Swift.Bool?
+    /// The early-access features that you requested for the created cluster.
+    public var earlyAccess: [Swift.String]?
     /// The encryption configuration for the cluster that was specified during the creation process, including the KMS key identifier and encryption state.
     public var encryptionDetails: DSQLClientTypes.EncryptionDetails?
     /// The connection endpoint for the created cluster.
     public var endpoint: Swift.String?
+    /// When Aurora DSQL deletes the created cluster automatically. Absent if the cluster isn't ephemeral.
+    public var ephemeral: DSQLClientTypes.EphemeralDetails?
     /// The ID of the created cluster.
     /// This member is required.
     public var identifier: Swift.String?
@@ -671,31 +853,39 @@ public struct CreateClusterOutput: Swift.Sendable {
     /// The status of the created cluster.
     /// This member is required.
     public var status: DSQLClientTypes.ClusterStatus?
+    /// The major versions of the created cluster, with the action and status of each.
+    public var versions: [DSQLClientTypes.VersionEntryResponse]?
 
     public init(
         arn: Swift.String? = nil,
         creationTime: Foundation.Date? = nil,
         deletionProtectionEnabled: Swift.Bool? = nil,
+        earlyAccess: [Swift.String]? = nil,
         encryptionDetails: DSQLClientTypes.EncryptionDetails? = nil,
         endpoint: Swift.String? = nil,
+        ephemeral: DSQLClientTypes.EphemeralDetails? = nil,
         identifier: Swift.String? = nil,
         metricGroups: [DSQLClientTypes.MetricGroupResponse]? = nil,
         multiRegionProperties: DSQLClientTypes.MultiRegionProperties? = nil,
         recoveryDetails: DSQLClientTypes.RecoveryDetails? = nil,
         source: DSQLClientTypes.ClusterSourceDetails? = nil,
-        status: DSQLClientTypes.ClusterStatus? = nil
+        status: DSQLClientTypes.ClusterStatus? = nil,
+        versions: [DSQLClientTypes.VersionEntryResponse]? = nil
     ) {
         self.arn = arn
         self.creationTime = creationTime
         self.deletionProtectionEnabled = deletionProtectionEnabled
+        self.earlyAccess = earlyAccess
         self.encryptionDetails = encryptionDetails
         self.endpoint = endpoint
+        self.ephemeral = ephemeral
         self.identifier = identifier
         self.metricGroups = metricGroups
         self.multiRegionProperties = multiRegionProperties
         self.recoveryDetails = recoveryDetails
         self.source = source
         self.status = status
+        self.versions = versions
     }
 }
 
@@ -886,16 +1076,20 @@ public struct GetClusterOutput: Swift.Sendable {
     public var deletionProtectionEnabled: Swift.Bool?
     /// The last point in time that Aurora DSQL keeps data for the cluster. It's close to the time when you deleted the cluster. Present only when the status is DELETING or DELETED.
     public var deletionTime: Foundation.Date?
+    /// The early-access features that are in effect on the cluster.
+    public var earlyAccess: [Swift.String]?
     /// The current encryption configuration details for the cluster.
     public var encryptionDetails: DSQLClientTypes.EncryptionDetails?
     /// The connection endpoint for the cluster.
     public var endpoint: Swift.String?
+    /// When Aurora DSQL deletes the cluster automatically. Present only on ephemeral clusters.
+    public var ephemeral: DSQLClientTypes.EphemeralDetails?
     /// The ID of the retrieved cluster.
     /// This member is required.
     public var identifier: Swift.String?
     /// The metric groups that you enabled for advanced monitoring on the cluster. If you haven't enabled any metric groups, the list is empty.
     public var metricGroups: [DSQLClientTypes.MetricGroupResponse]?
-    /// Returns the current multi-Region cluster configuration, including witness region and linked cluster information.
+    /// The current multi-Region cluster configuration, which includes the peer clusters and, for a cluster that has a witness Region, the witness Region.
     public var multiRegionProperties: DSQLClientTypes.MultiRegionProperties?
     /// The point-in-time recovery settings and recovery window of the cluster.
     public var recoveryDetails: DSQLClientTypes.RecoveryDetails?
@@ -908,6 +1102,8 @@ public struct GetClusterOutput: Swift.Sendable {
     public var statusReason: DSQLClientTypes.ClusterStatusReason?
     /// Map of tags.
     public var tags: [Swift.String: Swift.String]?
+    /// The major versions of the cluster. Each entry shows the version, the most recent action for it, and the status of that action.
+    public var versions: [DSQLClientTypes.VersionEntryResponse]?
 
     public init(
         arn: Swift.String? = nil,
@@ -915,8 +1111,10 @@ public struct GetClusterOutput: Swift.Sendable {
         creationTime: Foundation.Date? = nil,
         deletionProtectionEnabled: Swift.Bool? = nil,
         deletionTime: Foundation.Date? = nil,
+        earlyAccess: [Swift.String]? = nil,
         encryptionDetails: DSQLClientTypes.EncryptionDetails? = nil,
         endpoint: Swift.String? = nil,
+        ephemeral: DSQLClientTypes.EphemeralDetails? = nil,
         identifier: Swift.String? = nil,
         metricGroups: [DSQLClientTypes.MetricGroupResponse]? = nil,
         multiRegionProperties: DSQLClientTypes.MultiRegionProperties? = nil,
@@ -924,15 +1122,18 @@ public struct GetClusterOutput: Swift.Sendable {
         source: DSQLClientTypes.ClusterSourceDetails? = nil,
         status: DSQLClientTypes.ClusterStatus? = nil,
         statusReason: DSQLClientTypes.ClusterStatusReason? = nil,
-        tags: [Swift.String: Swift.String]? = nil
+        tags: [Swift.String: Swift.String]? = nil,
+        versions: [DSQLClientTypes.VersionEntryResponse]? = nil
     ) {
         self.arn = arn
         self.creationProgressPercent = creationProgressPercent
         self.creationTime = creationTime
         self.deletionProtectionEnabled = deletionProtectionEnabled
         self.deletionTime = deletionTime
+        self.earlyAccess = earlyAccess
         self.encryptionDetails = encryptionDetails
         self.endpoint = endpoint
+        self.ephemeral = ephemeral
         self.identifier = identifier
         self.metricGroups = metricGroups
         self.multiRegionProperties = multiRegionProperties
@@ -941,6 +1142,7 @@ public struct GetClusterOutput: Swift.Sendable {
         self.status = status
         self.statusReason = statusReason
         self.tags = tags
+        self.versions = versions
     }
 }
 
@@ -1177,7 +1379,7 @@ public struct UpdateClusterInput: Swift.Sendable {
     public var metricGroups: [DSQLClientTypes.MetricGroupRequest]?
     /// The new multi-Region cluster configuration settings to be applied during an update operation.
     public var multiRegionProperties: DSQLClientTypes.MultiRegionProperties?
-    /// The number of days that you can recover the cluster to an earlier point in time. To opt the cluster out of point-in-time recovery, specify 0. If you omit this parameter, the recovery period doesn't change.
+    /// The number of days that you can recover the cluster to an earlier point in time. To opt the cluster out of point-in-time recovery, specify 0. If you omit this parameter, the recovery period doesn't change. You can't specify a value greater than 0 for an ephemeral cluster.
     public var recoveryPeriodInDays: Swift.Int?
 
     public init(

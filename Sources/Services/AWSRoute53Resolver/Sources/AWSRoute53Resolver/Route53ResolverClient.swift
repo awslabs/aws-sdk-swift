@@ -1050,7 +1050,7 @@ extension Route53ResolverClient {
 
     /// Performs the `BatchDeleteFirewallRule` operation on the `Route53Resolver` service.
     ///
-    /// Deletes multiple DNS Firewall rules from the specified rule group.
+    /// Deletes multiple DNS Firewall rules from the specified rule group. Deleting an AutoAllowlist rule also deletes its managed domain list and the domains that you allowed.
     ///
     /// - Parameter input: [no documentation found] (Type: `BatchDeleteFirewallRuleInput`)
     ///
@@ -1297,10 +1297,10 @@ extension Route53ResolverClient {
     ///
     /// * DnsThreatProtection — match a built-in DNS Firewall Advanced threat detector (DGA, DNS_TUNNELING, or DICTIONARY_DGA).
     ///
-    /// * FirewallRuleType — match one of the rule-type variants: FirewallAdvancedContentCategory, FirewallAdvancedThreatCategory, DnsThreatProtection, PartnerThreatProtection, or AutoAllowlist. [ListFirewallRuleTypes] returns the first four. The PartnerThreatProtection variant requires an active Amazon Web Services Marketplace subscription to the named partner product.
+    /// * FirewallRuleType — match one of the rule-type variants: FirewallAdvancedContentCategory, FirewallAdvancedThreatCategory, DnsThreatProtection, PartnerThreatProtection, or AutoAllowlist. The PartnerThreatProtection variant requires an active Amazon Web Services Marketplace subscription to the named partner product.
     ///
     ///
-    /// For rules that require asynchronous provisioning (the PartnerThreatProtection and AutoAllowlist rule types), the rule's Status begins at CREATING and transitions to COMPLETE once the rule is provisioned: for PartnerThreatProtection, when the marketplace entitlement is verified, and for AutoAllowlist, when DNS Firewall has read the look-back window of every VPC that uses the rule group, which can take hours for a rule group that many VPCs use. If provisioning fails, Status becomes CREATION_FAILED and StatusMessage contains a human-readable reason; the rule is then immutable and must be removed with [DeleteFirewallRule].
+    /// For rules that require asynchronous provisioning (the PartnerThreatProtection and AutoAllowlist rule types), the rule's Status begins at CREATING and transitions to COMPLETE once the rule is provisioned: for PartnerThreatProtection, when the marketplace entitlement is verified, and for AutoAllowlist, when DNS Firewall has read the look-back window of every VPC that uses the rule group, which can take days for a rule group that thousands of VPCs use. If provisioning of a PartnerThreatProtection rule fails, Status becomes CREATION_FAILED and StatusMessage contains a human-readable reason; the rule is then immutable and must be removed with [DeleteFirewallRule].
     ///
     /// - Parameter input: [no documentation found] (Type: `CreateFirewallRuleInput`)
     ///
@@ -1463,7 +1463,7 @@ extension Route53ResolverClient {
 
     /// Performs the `CreateOutpostResolver` operation on the `Route53Resolver` service.
     ///
-    /// Creates a Route 53 Resolver on an Outpost. This operation applies to first-generation Outposts only. On second-generation Outposts, Resolver is enabled by default and managed automatically by Amazon Web Services, so you don't need to create it.
+    /// Creates a Route 53 Resolver on an Outpost. This operation applies to first-generation Outposts only. By default, Amazon Web Services doesn't set up Resolver on second-generation Outposts. To use Resolver on a second-generation Outpost, contact Amazon Web Services Support. If your second-generation Outpost already has Resolver, it keeps it.
     ///
     /// - Parameter input: [no documentation found] (Type: `CreateOutpostResolverInput`)
     ///
@@ -1879,7 +1879,7 @@ extension Route53ResolverClient {
 
     /// Performs the `DeleteFirewallRule` operation on the `Route53Resolver` service.
     ///
-    /// Deletes the specified firewall rule. Identify the rule using either FirewallDomainListId (for domain-list and DNS Firewall Advanced rules) or FirewallThreatProtectionId (for partner-managed and DNS Firewall Advanced rules) — together with FirewallRuleGroupId. DeleteFirewallRule is the only operation that succeeds against a rule whose Status is CREATION_FAILED.
+    /// Deletes the specified firewall rule. Identify the rule using either FirewallDomainListId (for domain-list and DNS Firewall Advanced rules) or FirewallThreatProtectionId (for partner-managed and DNS Firewall Advanced rules) — together with FirewallRuleGroupId. DeleteFirewallRule is the only operation that succeeds against a rule whose Status is CREATION_FAILED. To delete an AutoAllowlist rule, identify it by FirewallThreatProtectionId. Deleting an AutoAllowlist rule also deletes its managed domain list and the domains that you allowed.
     ///
     /// - Parameter input: [no documentation found] (Type: `DeleteFirewallRuleInput`)
     ///
@@ -4462,7 +4462,7 @@ extension Route53ResolverClient {
 
     /// Performs the `ListFirewallRuleTypes` operation on the `Route53Resolver` service.
     ///
-    /// Retrieves the rule-type variants that can be used in the FirewallRuleType field of [CreateFirewallRule] and [UpdateFirewallRule]. Each returned [FirewallRuleTypeDefinition] identifies one variant + value combination — for example, FirewallAdvancedContentCategory + VIOLENCE_AND_HATE_SPEECH, or PartnerThreatProtection + a partner-managed feed. The supported RuleType filter values are FirewallAdvancedContentCategory, FirewallAdvancedThreatCategory, DnsThreatProtection, and PartnerThreatProtection. When a returned definition's variant requires an external subscription (currently only PartnerThreatProtection), the response also includes a [SubscriptionInfo] identifying the Amazon Web Services Marketplace product that backs it; absence of SubscriptionInfo means the variant is fully managed by Amazon Web Services and requires no separate subscription. This operation doesn't return the AutoAllowlist variant. Configure an AutoAllowlist rule with [AutoAllowlistConfig].
+    /// Retrieves the rule-type variants that can be used in the FirewallRuleType field of [CreateFirewallRule] and [UpdateFirewallRule]. Each returned [FirewallRuleTypeDefinition] identifies one variant + value combination — for example, FirewallAdvancedContentCategory + VIOLENCE_AND_HATE_SPEECH, or PartnerThreatProtection + a partner-managed feed. The supported RuleType filter values are FirewallAdvancedContentCategory, FirewallAdvancedThreatCategory, DnsThreatProtection, and PartnerThreatProtection. When a returned definition's variant requires an external subscription (currently only PartnerThreatProtection), the response also includes a [SubscriptionInfo] identifying the Amazon Web Services Marketplace product that backs it; absence of SubscriptionInfo means the variant is fully managed by Amazon Web Services and requires no separate subscription.
     ///
     /// - Parameter input: [no documentation found] (Type: `ListFirewallRuleTypesInput`)
     ///

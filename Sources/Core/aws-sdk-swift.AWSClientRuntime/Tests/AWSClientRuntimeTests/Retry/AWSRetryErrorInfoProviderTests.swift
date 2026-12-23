@@ -202,6 +202,7 @@ private struct ModeledIDPCommunicationError: ModeledError, Error {
     static var fault: ErrorFault { .server }
     static var isRetryable: Bool { false }
     static var isThrottling: Bool { false }
+    var requestID: String?
 }
 
 private struct TestServiceHTTPError: ServiceError, HTTPError, Error {
@@ -222,6 +223,7 @@ private struct ModeledNonRetryable429Error: ModeledError, ServiceError, HTTPErro
     static var fault: ErrorFault { .client }
     static var isRetryable: Bool { false }
     static var isThrottling: Bool { false }
+    var requestID: String?
     var typeName: String? { Self.typeName }
     var message: String?
     var httpResponse: HTTPResponse

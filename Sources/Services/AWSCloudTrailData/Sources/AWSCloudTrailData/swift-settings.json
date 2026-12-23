@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.cloudtraildata#CloudTrailDataService",
+    "modelPath": "codegen/sdk-codegen/aws-models/cloudtrail-data.json"
+}

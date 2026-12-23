@@ -66,6 +66,7 @@ private struct AccessDeniedException: Error, ModeledError {
     static var fault: ErrorFault { .client }
     static var isRetryable: Bool { false }
     static var isThrottling: Bool { false }
+    var requestID: String?
 }
 
 private struct ResourceNotFoundException: Error, ModeledError {
@@ -73,4 +74,5 @@ private struct ResourceNotFoundException: Error, ModeledError {
     static var fault: ErrorFault { .client }
     static var isRetryable: Bool { false }
     static var isThrottling: Bool { false }
+    var requestID: String?
 }

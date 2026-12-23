@@ -10967,6 +10967,7 @@
           "eu-north-1" : { },
           "eu-south-2" : { },
           "eu-west-1" : { },
+          "eu-west-2" : { },
           "us-east-1" : { },
           "us-east-2" : { },
           "us-west-2" : { }
@@ -25524,19 +25525,32 @@
       },
       "ssm-quicksetup" : {
         "endpoints" : {
+          "af-south-1" : { },
+          "ap-east-1" : { },
+          "ap-east-2" : { },
           "ap-northeast-1" : { },
           "ap-northeast-2" : { },
           "ap-south-1" : { },
+          "ap-south-2" : { },
           "ap-southeast-1" : { },
           "ap-southeast-2" : { },
+          "ap-southeast-3" : { },
+          "ap-southeast-4" : { },
+          "ap-southeast-5" : { },
+          "ap-southeast-6" : { },
+          "ap-southeast-7" : { },
           "ca-central-1" : {
             "variants" : [ {
               "hostname" : "ssm-quicksetup-fips.ca-central-1.amazonaws.com",
               "tags" : [ "fips" ]
             } ]
           },
+          "ca-west-1" : { },
           "eu-central-1" : { },
+          "eu-central-2" : { },
           "eu-north-1" : { },
+          "eu-south-1" : { },
+          "eu-south-2" : { },
           "eu-west-1" : { },
           "eu-west-2" : { },
           "eu-west-3" : { },
@@ -25575,6 +25589,8 @@
             "deprecated" : true,
             "hostname" : "ssm-quicksetup-fips.us-west-2.amazonaws.com"
           },
+          "il-central-1" : { },
+          "mx-central-1" : { },
           "sa-east-1" : { },
           "us-east-1" : {
             "variants" : [ {
@@ -25871,6 +25887,7 @@
           "me-south-1" : { },
           "mx-central-1" : { },
           "sa-east-1" : { },
+          "sa-west-1" : { },
           "us-east-1" : { },
           "us-east-2" : { },
           "us-west-1" : { },
@@ -31057,6 +31074,12 @@
           }
         }
       },
+      "airflow" : {
+        "endpoints" : {
+          "us-gov-east-1" : { },
+          "us-gov-west-1" : { }
+        }
+      },
       "aoss" : {
         "endpoints" : {
           "us-gov-east-1" : { },
@@ -35855,6 +35878,12 @@
           }
         }
       },
+      "ssm-quicksetup" : {
+        "endpoints" : {
+          "us-gov-east-1" : { },
+          "us-gov-west-1" : { }
+        }
+      },
       "sso" : {
         "endpoints" : {
           "us-gov-east-1" : {
@@ -38312,7 +38341,8 @@
       },
       "guardduty" : {
         "endpoints" : {
-          "us-isob-east-1" : { }
+          "us-isob-east-1" : { },
+          "us-isob-west-1" : { }
         }
       },
       "health" : {
@@ -38816,6 +38846,11 @@
         "endpoints" : {
           "us-isob-east-1" : { },
           "us-isob-west-1" : { }
+        }
+      },
+      "vpc-lattice" : {
+        "endpoints" : {
+          "us-isob-east-1" : { }
         }
       },
       "wafv2" : {
@@ -39865,6 +39900,12 @@
           "us-isof-south-1" : { }
         }
       },
+      "emr-serverless" : {
+        "endpoints" : {
+          "us-isof-east-1" : { },
+          "us-isof-south-1" : { }
+        }
+      },
       "es" : {
         "endpoints" : {
           "us-isof-east-1" : { },
@@ -40481,6 +40522,11 @@
         }
       },
       "codepipeline" : {
+        "endpoints" : {
+          "eusc-de-east-1" : { }
+        }
+      },
+      "codestar-connections" : {
         "endpoints" : {
           "eusc-de-east-1" : { }
         }

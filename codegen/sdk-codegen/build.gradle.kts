@@ -456,8 +456,8 @@ val schemaBasedRestJson1Services: List<String> = buildList {
     addAll(w02_restJson1)
     addAll(w03_restJson1)
     addAll(w04_restJson1)
-    // addAll(w05_restJson1)
-    // addAll(w06_restJson1)
+    addAll(w05_restJson1)
+    addAll(w06_restJson1)
     // addAll(w07_restJson1)
     // addAll(w08_restJson1)
     // addAll(w09_restJson1)
@@ -473,7 +473,7 @@ val schemaBasedRestJson1Services: List<String> = buildList {
 // Uncomment a wave to roll it out.
 val schemaBasedAWSQueryServices: List<String> = buildList {
     addAll(w01_awsQuery)
-    // addAll(w02_awsQuery)
+    addAll(w02_awsQuery)
 }
 
 // Returns true if the service should be code-generated with schema-based serde.

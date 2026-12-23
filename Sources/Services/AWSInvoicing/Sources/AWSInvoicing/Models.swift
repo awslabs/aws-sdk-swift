@@ -1009,6 +1009,7 @@ extension InvoicingClientTypes {
     public enum ProcurementPortalName: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case coupa
         case custom
+        case jaggaer
         case sapBusinessNetwork
         case zip
         case sdkUnknown(Swift.String)
@@ -1017,6 +1018,7 @@ extension InvoicingClientTypes {
             return [
                 .coupa,
                 .custom,
+                .jaggaer,
                 .sapBusinessNetwork,
                 .zip
             ]
@@ -1031,6 +1033,7 @@ extension InvoicingClientTypes {
             switch self {
             case .coupa: return "COUPA"
             case .custom: return "CUSTOM"
+            case .jaggaer: return "JAGGAER"
             case .sapBusinessNetwork: return "SAP_BUSINESS_NETWORK"
             case .zip: return "ZIP"
             case let .sdkUnknown(s): return s

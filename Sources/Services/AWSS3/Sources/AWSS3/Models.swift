@@ -351,7 +351,7 @@ public struct NoSuchUpload: ClientRuntime.ModeledError, AWSClientRuntime.AWSS3Se
     public var httpResponse = SmithyHTTPAPI.HTTPResponse()
     public var message: Swift.String?
     public var requestID: Swift.String?
-    public internal(set) var requestID2: Swift.String?
+    public var requestID2: Swift.String? { httpResponse.requestID2 }
 
     public init() { }
 }
@@ -713,7 +713,7 @@ public struct AccessDenied: ClientRuntime.ModeledError, AWSClientRuntime.AWSS3Se
     public var httpResponse = SmithyHTTPAPI.HTTPResponse()
     public var message: Swift.String?
     public var requestID: Swift.String?
-    public internal(set) var requestID2: Swift.String?
+    public var requestID2: Swift.String? { httpResponse.requestID2 }
 
     public init() { }
 }
@@ -1075,7 +1075,7 @@ public struct ObjectNotInActiveTierError: ClientRuntime.ModeledError, AWSClientR
     public var httpResponse = SmithyHTTPAPI.HTTPResponse()
     public var message: Swift.String?
     public var requestID: Swift.String?
-    public internal(set) var requestID2: Swift.String?
+    public var requestID2: Swift.String? { httpResponse.requestID2 }
 
     public init() { }
 }
@@ -1863,7 +1863,7 @@ public struct BucketAlreadyExists: ClientRuntime.ModeledError, AWSClientRuntime.
     public var httpResponse = SmithyHTTPAPI.HTTPResponse()
     public var message: Swift.String?
     public var requestID: Swift.String?
-    public internal(set) var requestID2: Swift.String?
+    public var requestID2: Swift.String? { httpResponse.requestID2 }
 
     public init() { }
 }
@@ -1877,7 +1877,7 @@ public struct BucketAlreadyOwnedByYou: ClientRuntime.ModeledError, AWSClientRunt
     public var httpResponse = SmithyHTTPAPI.HTTPResponse()
     public var message: Swift.String?
     public var requestID: Swift.String?
-    public internal(set) var requestID2: Swift.String?
+    public var requestID2: Swift.String? { httpResponse.requestID2 }
 
     public init() { }
 }
@@ -3063,7 +3063,7 @@ public struct NoSuchBucket: ClientRuntime.ModeledError, AWSClientRuntime.AWSS3Se
     public var httpResponse = SmithyHTTPAPI.HTTPResponse()
     public var message: Swift.String?
     public var requestID: Swift.String?
-    public internal(set) var requestID2: Swift.String?
+    public var requestID2: Swift.String? { httpResponse.requestID2 }
 
     public init() { }
 }
@@ -3540,7 +3540,7 @@ public struct NoSuchKey: ClientRuntime.ModeledError, AWSClientRuntime.AWSS3Servi
     public var httpResponse = SmithyHTTPAPI.HTTPResponse()
     public var message: Swift.String?
     public var requestID: Swift.String?
-    public internal(set) var requestID2: Swift.String?
+    public var requestID2: Swift.String? { httpResponse.requestID2 }
 
     public init() { }
 }
@@ -8429,7 +8429,7 @@ public struct InvalidObjectState: ClientRuntime.ModeledError, AWSClientRuntime.A
     public var httpResponse = SmithyHTTPAPI.HTTPResponse()
     public var message: Swift.String?
     public var requestID: Swift.String?
-    public internal(set) var requestID2: Swift.String?
+    public var requestID2: Swift.String? { httpResponse.requestID2 }
 
     public init(
         accessTier: S3ClientTypes.IntelligentTieringAccessTier? = nil,
@@ -8895,7 +8895,7 @@ public struct NoSuchAnnotation: ClientRuntime.ModeledError, AWSClientRuntime.AWS
     public var httpResponse = SmithyHTTPAPI.HTTPResponse()
     public var message: Swift.String?
     public var requestID: Swift.String?
-    public internal(set) var requestID2: Swift.String?
+    public var requestID2: Swift.String? { httpResponse.requestID2 }
 
     public init() { }
 }
@@ -9703,7 +9703,7 @@ public struct NoSuchPart: ClientRuntime.ModeledError, AWSClientRuntime.AWSS3Serv
     public var httpResponse = SmithyHTTPAPI.HTTPResponse()
     public var message: Swift.String?
     public var requestID: Swift.String?
-    public internal(set) var requestID2: Swift.String?
+    public var requestID2: Swift.String? { httpResponse.requestID2 }
 
     public init() { }
 }
@@ -9956,7 +9956,7 @@ public struct NotFound: ClientRuntime.ModeledError, AWSClientRuntime.AWSS3Servic
     public var httpResponse = SmithyHTTPAPI.HTTPResponse()
     public var message: Swift.String?
     public var requestID: Swift.String?
-    public internal(set) var requestID2: Swift.String?
+    public var requestID2: Swift.String? { httpResponse.requestID2 }
 
     public init() { }
 }
@@ -10863,7 +10863,7 @@ public struct InvalidPrefix: ClientRuntime.ModeledError, AWSClientRuntime.AWSS3S
     public var httpResponse = SmithyHTTPAPI.HTTPResponse()
     public var message: Swift.String?
     public var requestID: Swift.String?
-    public internal(set) var requestID2: Swift.String?
+    public var requestID2: Swift.String? { httpResponse.requestID2 }
 
     public init() { }
 }
@@ -12629,7 +12629,7 @@ public struct EncryptionTypeMismatch: ClientRuntime.ModeledError, AWSClientRunti
     public var httpResponse = SmithyHTTPAPI.HTTPResponse()
     public var message: Swift.String?
     public var requestID: Swift.String?
-    public internal(set) var requestID2: Swift.String?
+    public var requestID2: Swift.String? { httpResponse.requestID2 }
 
     public init() { }
 }
@@ -12643,7 +12643,7 @@ public struct InvalidRequest: ClientRuntime.ModeledError, AWSClientRuntime.AWSS3
     public var httpResponse = SmithyHTTPAPI.HTTPResponse()
     public var message: Swift.String?
     public var requestID: Swift.String?
-    public internal(set) var requestID2: Swift.String?
+    public var requestID2: Swift.String? { httpResponse.requestID2 }
 
     public init() { }
 }
@@ -12657,7 +12657,7 @@ public struct InvalidWriteOffset: ClientRuntime.ModeledError, AWSClientRuntime.A
     public var httpResponse = SmithyHTTPAPI.HTTPResponse()
     public var message: Swift.String?
     public var requestID: Swift.String?
-    public internal(set) var requestID2: Swift.String?
+    public var requestID2: Swift.String? { httpResponse.requestID2 }
 
     public init() { }
 }
@@ -12671,7 +12671,7 @@ public struct TooManyParts: ClientRuntime.ModeledError, AWSClientRuntime.AWSS3Se
     public var httpResponse = SmithyHTTPAPI.HTTPResponse()
     public var message: Swift.String?
     public var requestID: Swift.String?
-    public internal(set) var requestID2: Swift.String?
+    public var requestID2: Swift.String? { httpResponse.requestID2 }
 
     public init() { }
 }
@@ -13124,7 +13124,7 @@ public struct AnnotationLimitExceeded: ClientRuntime.ModeledError, AWSClientRunt
     public var httpResponse = SmithyHTTPAPI.HTTPResponse()
     public var message: Swift.String?
     public var requestID: Swift.String?
-    public internal(set) var requestID2: Swift.String?
+    public var requestID2: Swift.String? { httpResponse.requestID2 }
 
     public init() { }
 }
@@ -13138,7 +13138,7 @@ public struct AnnotationNameTooLong: ClientRuntime.ModeledError, AWSClientRuntim
     public var httpResponse = SmithyHTTPAPI.HTTPResponse()
     public var message: Swift.String?
     public var requestID: Swift.String?
-    public internal(set) var requestID2: Swift.String?
+    public var requestID2: Swift.String? { httpResponse.requestID2 }
 
     public init() { }
 }
@@ -13152,7 +13152,7 @@ public struct InvalidAnnotationName: ClientRuntime.ModeledError, AWSClientRuntim
     public var httpResponse = SmithyHTTPAPI.HTTPResponse()
     public var message: Swift.String?
     public var requestID: Swift.String?
-    public internal(set) var requestID2: Swift.String?
+    public var requestID2: Swift.String? { httpResponse.requestID2 }
 
     public init() { }
 }
@@ -13166,7 +13166,7 @@ public struct UnsupportedMediaType: ClientRuntime.ModeledError, AWSClientRuntime
     public var httpResponse = SmithyHTTPAPI.HTTPResponse()
     public var message: Swift.String?
     public var requestID: Swift.String?
-    public internal(set) var requestID2: Swift.String?
+    public var requestID2: Swift.String? { httpResponse.requestID2 }
 
     public init() { }
 }
@@ -13583,7 +13583,7 @@ public struct IdempotencyParameterMismatch: ClientRuntime.ModeledError, AWSClien
     public var httpResponse = SmithyHTTPAPI.HTTPResponse()
     public var message: Swift.String?
     public var requestID: Swift.String?
-    public internal(set) var requestID2: Swift.String?
+    public var requestID2: Swift.String? { httpResponse.requestID2 }
 
     public init() { }
 }
@@ -13660,7 +13660,7 @@ public struct ObjectAlreadyInActiveTierError: ClientRuntime.ModeledError, AWSCli
     public var httpResponse = SmithyHTTPAPI.HTTPResponse()
     public var message: Swift.String?
     public var requestID: Swift.String?
-    public internal(set) var requestID2: Swift.String?
+    public var requestID2: Swift.String? { httpResponse.requestID2 }
 
     public init() { }
 }
@@ -24234,7 +24234,6 @@ extension NoSuchUpload {
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
-        value.requestID2 = baseError.requestID2
         return value
     }
 }
@@ -24246,7 +24245,6 @@ extension ObjectNotInActiveTierError {
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
-        value.requestID2 = baseError.requestID2
         return value
     }
 }
@@ -24258,7 +24256,6 @@ extension BucketAlreadyExists {
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
-        value.requestID2 = baseError.requestID2
         return value
     }
 }
@@ -24270,7 +24267,6 @@ extension BucketAlreadyOwnedByYou {
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
-        value.requestID2 = baseError.requestID2
         return value
     }
 }
@@ -24282,7 +24278,6 @@ extension NoSuchBucket {
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
-        value.requestID2 = baseError.requestID2
         return value
     }
 }
@@ -24294,7 +24289,6 @@ extension NoSuchKey {
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
-        value.requestID2 = baseError.requestID2
         return value
     }
 }
@@ -24309,7 +24303,6 @@ extension InvalidObjectState {
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
-        value.requestID2 = baseError.requestID2
         return value
     }
 }
@@ -24321,7 +24314,6 @@ extension NoSuchAnnotation {
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
-        value.requestID2 = baseError.requestID2
         return value
     }
 }
@@ -24333,7 +24325,6 @@ extension NoSuchPart {
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
-        value.requestID2 = baseError.requestID2
         return value
     }
 }
@@ -24345,7 +24336,6 @@ extension NotFound {
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
-        value.requestID2 = baseError.requestID2
         return value
     }
 }
@@ -24357,7 +24347,6 @@ extension InvalidPrefix {
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
-        value.requestID2 = baseError.requestID2
         return value
     }
 }
@@ -24369,7 +24358,6 @@ extension EncryptionTypeMismatch {
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
-        value.requestID2 = baseError.requestID2
         return value
     }
 }
@@ -24381,7 +24369,6 @@ extension InvalidRequest {
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
-        value.requestID2 = baseError.requestID2
         return value
     }
 }
@@ -24393,7 +24380,6 @@ extension InvalidWriteOffset {
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
-        value.requestID2 = baseError.requestID2
         return value
     }
 }
@@ -24405,7 +24391,6 @@ extension TooManyParts {
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
-        value.requestID2 = baseError.requestID2
         return value
     }
 }
@@ -24417,7 +24402,6 @@ extension AnnotationLimitExceeded {
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
-        value.requestID2 = baseError.requestID2
         return value
     }
 }
@@ -24429,7 +24413,6 @@ extension AnnotationNameTooLong {
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
-        value.requestID2 = baseError.requestID2
         return value
     }
 }
@@ -24441,7 +24424,6 @@ extension InvalidAnnotationName {
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
-        value.requestID2 = baseError.requestID2
         return value
     }
 }
@@ -24453,7 +24435,6 @@ extension UnsupportedMediaType {
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
-        value.requestID2 = baseError.requestID2
         return value
     }
 }
@@ -24465,7 +24446,6 @@ extension IdempotencyParameterMismatch {
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
-        value.requestID2 = baseError.requestID2
         return value
     }
 }
@@ -24477,7 +24457,6 @@ extension ObjectAlreadyInActiveTierError {
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
-        value.requestID2 = baseError.requestID2
         return value
     }
 }
@@ -24489,7 +24468,6 @@ extension AccessDenied {
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
-        value.requestID2 = baseError.requestID2
         return value
     }
 }
@@ -27115,7 +27093,7 @@ extension GetObjectInput {
         context.set(key: Smithy.AttributeKey<EndpointParams>(name: "EndpointParams"), value: endpointParamsBlock(context))
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetObjectOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetObjectOutput>())
-        builder.interceptors.add(AWSClientRuntime.FlexibleChecksumsResponseMiddleware<GetObjectInput, GetObjectOutput>(validationMode: input.checksumMode?.rawValue ?? "unset", algosSupportedByOperation: ["CRC64NVME", "CRC32", "CRC32C", "SHA256", "SHA1", "SHA512", "MD5", "XXHASH64", "XXHASH3", "XXHASH128"]))
+        builder.interceptors.add(AWSClientRuntime.FlexibleChecksumsResponseMiddleware<GetObjectInput, GetObjectOutput>(validationMode: input.checksumMode?.rawValue ?? "unset", validationModeHeaderName: "x-amz-checksum-mode", algosSupportedByOperation: ["CRC64NVME", "CRC32", "CRC32C", "SHA256", "SHA1", "SHA512", "MD5", "XXHASH64", "XXHASH3", "XXHASH128"]))
         builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetObjectInput, GetObjectOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.clientSkew(clientSkew)
         builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
@@ -27268,7 +27246,7 @@ extension GetPartInput {
         context.set(key: Smithy.AttributeKey<EndpointParams>(name: "EndpointParams"), value: endpointParamsBlock(context))
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetPartOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetPartOutput>())
-        builder.interceptors.add(AWSClientRuntime.FlexibleChecksumsResponseMiddleware<GetPartInput, GetPartOutput>(validationMode: input.checksumMode?.rawValue ?? "unset", algosSupportedByOperation: ["CRC64NVME", "CRC32", "CRC32C", "SHA256", "SHA1", "SHA512", "MD5", "XXHASH64", "XXHASH3", "XXHASH128"]))
+        builder.interceptors.add(AWSClientRuntime.FlexibleChecksumsResponseMiddleware<GetPartInput, GetPartOutput>(validationMode: input.checksumMode?.rawValue ?? "unset", validationModeHeaderName: "x-amz-checksum-mode", algosSupportedByOperation: ["CRC64NVME", "CRC32", "CRC32C", "SHA256", "SHA1", "SHA512", "MD5", "XXHASH64", "XXHASH3", "XXHASH128"]))
         builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetPartInput, GetPartOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.clientSkew(clientSkew)
         builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
@@ -27513,7 +27491,7 @@ extension GetObjectInput {
         context.set(key: Smithy.AttributeKey<EndpointParams>(name: "EndpointParams"), value: endpointParamsBlock(context))
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetObjectOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetObjectOutput>())
-        builder.interceptors.add(AWSClientRuntime.FlexibleChecksumsResponseMiddleware<GetObjectInput, GetObjectOutput>(validationMode: input.checksumMode?.rawValue ?? "unset", algosSupportedByOperation: ["CRC64NVME", "CRC32", "CRC32C", "SHA256", "SHA1", "SHA512", "MD5", "XXHASH64", "XXHASH3", "XXHASH128"]))
+        builder.interceptors.add(AWSClientRuntime.FlexibleChecksumsResponseMiddleware<GetObjectInput, GetObjectOutput>(validationMode: input.checksumMode?.rawValue ?? "unset", validationModeHeaderName: "x-amz-checksum-mode", algosSupportedByOperation: ["CRC64NVME", "CRC32", "CRC32C", "SHA256", "SHA1", "SHA512", "MD5", "XXHASH64", "XXHASH3", "XXHASH128"]))
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetObjectInput, GetObjectOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetObjectInput, GetObjectOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout, isStreaming: true))
         builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetObjectInput, GetObjectOutput>(resolver: config.awsCredentialIdentityResolver))
@@ -27591,7 +27569,7 @@ extension GetPartInput {
         context.set(key: Smithy.AttributeKey<EndpointParams>(name: "EndpointParams"), value: endpointParamsBlock(context))
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetPartOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetPartOutput>())
-        builder.interceptors.add(AWSClientRuntime.FlexibleChecksumsResponseMiddleware<GetPartInput, GetPartOutput>(validationMode: input.checksumMode?.rawValue ?? "unset", algosSupportedByOperation: ["CRC64NVME", "CRC32", "CRC32C", "SHA256", "SHA1", "SHA512", "MD5", "XXHASH64", "XXHASH3", "XXHASH128"]))
+        builder.interceptors.add(AWSClientRuntime.FlexibleChecksumsResponseMiddleware<GetPartInput, GetPartOutput>(validationMode: input.checksumMode?.rawValue ?? "unset", validationModeHeaderName: "x-amz-checksum-mode", algosSupportedByOperation: ["CRC64NVME", "CRC32", "CRC32C", "SHA256", "SHA1", "SHA512", "MD5", "XXHASH64", "XXHASH3", "XXHASH128"]))
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetPartInput, GetPartOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetPartInput, GetPartOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout, isStreaming: true))
         builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<GetPartInput, GetPartOutput>(resolver: config.awsCredentialIdentityResolver))

@@ -122,6 +122,7 @@ extension SecurityIRClientTypes {
         case meSouth1
         case mxCentral1
         case saEast1
+        case saWest1
         case usEast1
         case usEast2
         case usWest1
@@ -162,6 +163,7 @@ extension SecurityIRClientTypes {
                 .meSouth1,
                 .mxCentral1,
                 .saEast1,
+                .saWest1,
                 .usEast1,
                 .usEast2,
                 .usWest1,
@@ -208,6 +210,7 @@ extension SecurityIRClientTypes {
             case .meSouth1: return "me-south-1"
             case .mxCentral1: return "mx-central-1"
             case .saEast1: return "sa-east-1"
+            case .saWest1: return "sa-west-1"
             case .usEast1: return "us-east-1"
             case .usEast2: return "us-east-2"
             case .usWest1: return "us-west-1"
@@ -2046,14 +2049,14 @@ public struct GetFindingMetricsOutput: Swift.Sendable {
     /// The number of triaged findings that were closed as false positives during the requested date range.
     /// This member is required.
     public var findingsTriagedFalsePositive: Swift.Int?
-    /// The number of findings whose triage was in progress during the requested date range. These are findings that have been triaged but do not yet have a triage outcome: they have not been sent to investigation, classified as posture, or closed as a triage false positive. Optional (additive): older producers deployed before the Clio service change will omit it.
+    /// The number of findings whose triage was in progress during the requested date range.
     public var findingsTriagedInProgress: Swift.Int?
     /// The number of findings confirmed as true positives during the requested date range.
     /// This member is required.
     public var findingsTruePositive: Swift.Int?
-    /// The number of findings triaged as posture or low-fidelity during the requested date range. These are findings that were triaged out as posture/low-fidelity (triage result "Other") rather than progressing to an investigation. Optional (additive): older producers deployed before the Clio service change will omit it.
+    /// The number of findings triaged as posture or low-fidelity during the requested date range.
     public var postureFindings: Swift.Int?
-    /// The total number of findings attached to an investigation during the requested date range, before deduplicating to origin findings. This is the wide end of the investigation flow; findingsInvestigated is the deduplicated (origin-finding) subset. Optional (additive): older producers deployed before the Clio service change will omit it.
+    /// The total number of findings investigated during the requested date range.
     public var totalFindingsInvestigated: Swift.Int?
 
     public init(

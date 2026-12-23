@@ -357,7 +357,7 @@ extension CloudWatchLogsClientTypes {
 
 extension CloudWatchLogsClientTypes {
 
-    /// This object defines one key that will be added with the [ addKeys](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-addKey) processor.
+    /// This object defines one key that will be added with the [ addKeys](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-JSONMutate.html#CloudWatch-Logs-Transformation-addKeys) processor.
     public struct AddKeyEntry: Swift.Sendable {
         /// The key of the new entry to be added to the log event
         /// This member is required.
@@ -382,7 +382,7 @@ extension CloudWatchLogsClientTypes {
 
 extension CloudWatchLogsClientTypes {
 
-    /// This processor adds new key-value pairs to the log event. For more information about this processor including examples, see [ addKeys](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-addKeys) in the CloudWatch Logs User Guide.
+    /// This processor adds new key-value pairs to the log event. For more information about this processor including examples, see [ addKeys](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-JSONMutate.html#CloudWatch-Logs-Transformation-addKeys) in the CloudWatch Logs User Guide.
     public struct AddKeys: Swift.Sendable {
         /// An array of objects, where each object contains the information about one key to add to the log event.
         /// This member is required.
@@ -768,6 +768,27 @@ extension CloudWatchLogsClientTypes {
     }
 }
 
+extension CloudWatchLogsClientTypes {
+
+    /// Sends the secret value in the header named by headerName, for example x-api-key: secret-value.
+    public struct ApiKeyAuthentication: Swift.Sendable {
+        /// The name of the HTTP header that carries the API key. The name can't start with x-amz- or proxy-.
+        /// This member is required.
+        public var headerName: Swift.String?
+        /// The ARN of the Secrets Manager secret whose value is the API key, exactly as the endpoint expects it.
+        /// This member is required.
+        public var secretArn: Swift.String?
+
+        public init(
+            headerName: Swift.String? = nil,
+            secretArn: Swift.String? = nil
+        ) {
+            self.headerName = headerName
+            self.secretArn = secretArn
+        }
+    }
+}
+
 /// A parameter is specified incorrectly.
 public struct InvalidParameterException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
@@ -1001,6 +1022,22 @@ public struct AssociateSourceToS3TableIntegrationOutput: Swift.Sendable {
         identifier: Swift.String? = nil
     ) {
         self.identifier = identifier
+    }
+}
+
+extension CloudWatchLogsClientTypes {
+
+    /// Sends Authorization: Bearer secret-value.
+    public struct BearerTokenAuthentication: Swift.Sendable {
+        /// The ARN of the Secrets Manager secret whose value is the bearer token.
+        /// This member is required.
+        public var secretArn: Swift.String?
+
+        public init(
+            secretArn: Swift.String? = nil
+        ) {
+            self.secretArn = secretArn
+        }
     }
 }
 
@@ -1422,7 +1459,7 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
 
 extension CloudWatchLogsClientTypes {
 
-    /// This object defines one value to be copied with the [ copyValue](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-copoyValue) processor.
+    /// This object defines one value to be copied with the [ copyValue](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-JSONMutate.html#CloudWatch-Logs-Transformation-copyValue) processor.
     public struct CopyValueEntry: Swift.Sendable {
         /// Specifies whether to overwrite the value if the destination key already exists. If you omit this, the default is false.
         public var overwriteIfExists: Swift.Bool
@@ -1447,7 +1484,7 @@ extension CloudWatchLogsClientTypes {
 
 extension CloudWatchLogsClientTypes {
 
-    /// This processor copies values within a log event. You can also use this processor to add metadata to log events by copying the values of the following metadata keys into the log events: @logGroupName, @logGroupStream, @accountId, @regionName. For more information about this processor including examples, see [ copyValue](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-copyValue) in the CloudWatch Logs User Guide.
+    /// This processor copies values within a log event. You can also use this processor to add metadata to log events by copying the values of the following metadata keys into the log events: @logGroupName, @logGroupStream, @accountId, @regionName. For more information about this processor including examples, see [ copyValue](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-JSONMutate.html#CloudWatch-Logs-Transformation-copyValue) in the CloudWatch Logs User Guide.
     public struct CopyValue: Swift.Sendable {
         /// An array of CopyValueEntry objects, where each object contains the information about one field value to copy.
         /// This member is required.
@@ -2146,7 +2183,7 @@ public struct CreateScheduledQueryOutput: Swift.Sendable {
 
 extension CloudWatchLogsClientTypes {
 
-    /// The CSV processor parses comma-separated values (CSV) from the log events into columns. For more information about this processor including examples, see [ csv](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-csv) in the CloudWatch Logs User Guide.
+    /// The CSV processor parses comma-separated values (CSV) from the log events into columns. For more information about this processor including examples, see [ csv](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-Configurable.html#CloudWatch-Logs-Transformation-csv) in the CloudWatch Logs User Guide.
     public struct CSV: Swift.Sendable {
         /// An array of names to use for the columns in the transformed log event. If you omit this, default column names ([column_1, column_2 ...]) are used.
         public var columns: [Swift.String]?
@@ -2258,7 +2295,7 @@ extension CloudWatchLogsClientTypes {
 
 extension CloudWatchLogsClientTypes {
 
-    /// This processor converts a datetime string into a format that you specify. For more information about this processor including examples, see [ datetimeConverter](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-datetimeConverter) in the CloudWatch Logs User Guide.
+    /// This processor converts a datetime string into a format that you specify. For more information about this processor including examples, see [ datetimeConverter](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-Datatype.html#CloudWatch-Logs-Transformation-datetimeConverter) in the CloudWatch Logs User Guide.
     public struct DateTimeConverter: Swift.Sendable {
         /// The locale of the source field. If you omit this, the default of locale.ROOT is used.
         public var locale: Swift.String?
@@ -2504,7 +2541,7 @@ public struct DeleteIntegrationOutput: Swift.Sendable {
 
 extension CloudWatchLogsClientTypes {
 
-    /// This processor deletes entries from a log event. These entries are key-value pairs. For more information about this processor including examples, see [ deleteKeys](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-deleteKeys) in the CloudWatch Logs User Guide.
+    /// This processor deletes entries from a log event. These entries are key-value pairs. For more information about this processor including examples, see [ deleteKeys](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-JSONMutate.html#CloudWatch-Logs-Transformation-deleteKeys) in the CloudWatch Logs User Guide.
     public struct DeleteKeys: Swift.Sendable {
         /// The list of keys to delete.
         /// This member is required.
@@ -4713,13 +4750,84 @@ extension CloudWatchLogsClientTypes {
 
 extension CloudWatchLogsClientTypes {
 
+    /// Sends Authorization: Basic followed by the Base64 encoding of username:secret-value.
+    public struct HttpBasicAuthentication: Swift.Sendable {
+        /// The ARN of the Secrets Manager secret whose value is the password.
+        /// This member is required.
+        public var secretArn: Swift.String?
+        /// The user name for HTTP basic authentication. The user name can't contain a colon (:).
+        /// This member is required.
+        public var username: Swift.String?
+
+        public init(
+            secretArn: Swift.String? = nil,
+            username: Swift.String? = nil
+        ) {
+            self.secretArn = secretArn
+            self.username = username
+        }
+    }
+}
+
+extension CloudWatchLogsClientTypes {
+
+    /// The credential that CloudWatch Logs sends to an OTLP endpoint. Specify exactly one of apiKey, bearerToken, and httpBasic. Each method references a secret in Secrets Manager in the same account and Region as the subscription filter. The entire secret string is sent as the credential, so store it as plain text, not as a JSON key-value pair. You must have secretsmanager:GetSecretValue permission on the secret and kms:Decrypt permission on its key. The secret's resource policy must allow the logs.amazonaws.com service principal to call secretsmanager:GetSecretValue. The key policy of the customer managed KMS key that encrypts the secret must allow the same principal to call kms:Decrypt. You can't use the Amazon Web Services managed key aws/secretsmanager. When you update the secret value, CloudWatch Logs uses the new value without any change to the subscription filter.
+    public enum HttpAuthentication: Swift.Sendable {
+        /// Sends the secret value in a header that you name.
+        case apikey(CloudWatchLogsClientTypes.ApiKeyAuthentication)
+        /// Sends the secret value as a bearer token in the Authorization header.
+        case bearertoken(CloudWatchLogsClientTypes.BearerTokenAuthentication)
+        /// Sends HTTP Basic authentication, with a user name that you specify and the secret value as the password.
+        case httpbasic(CloudWatchLogsClientTypes.HttpBasicAuthentication)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension CloudWatchLogsClientTypes {
+
+    /// The configuration for delivering log events to an HTTPS endpoint that accepts OpenTelemetry Protocol (OTLP) data over HTTP. CloudWatch Logs sends gzip-compressed protobuf payloads. Each signal that the subscription filter delivers needs a URL. Spans, which are log events whose @data_format is AWS-OTEL-TRACE-V1, go to tracesEndpoint, or to endpoint with /v1/traces appended. All other log events go to logsEndpoint, or to endpoint with /v1/logs appended. Unless fieldSelectionCriteria limits @data_format, the filter delivers both signals, so specify endpoint or both logsEndpoint and tracesEndpoint. Each URL must use HTTPS on port 443 or 4318, and must name a DNS host that resolves only to public IP addresses. A URL can't be an IP address, and can't contain user information, a query string, or a fragment. URLs can't point to CloudWatch Logs or X-Ray endpoints. CloudWatch Logs doesn't follow HTTP redirects.
+    public struct OtlpDestinationConfiguration: Swift.Sendable {
+        /// How CloudWatch Logs authenticates to the endpoint. The credential is stored in Secrets Manager, and the subscription filter stores only the ARN of the secret.
+        /// This member is required.
+        public var authentication: CloudWatchLogsClientTypes.HttpAuthentication?
+        /// The base HTTPS URL of the OTLP endpoint. CloudWatch Logs appends /v1/logs for logs and /v1/traces for traces. If you also specify logsEndpoint or tracesEndpoint, that URL is used for its signal instead.
+        public var endpoint: Swift.String?
+        /// Up to 20 additional HTTP headers to send with every request, for example vendor-specific settings. Header names can't be standard HTTP header names, can't start with x-amz- or proxy-, and can't be the header that authentication sets. Don't use headers for credentials. Use authentication instead.
+        public var headers: [Swift.String: Swift.String]?
+        /// The full HTTPS URL to send logs to. CloudWatch Logs uses this URL exactly as given. If you specify both endpoint and logsEndpoint, logs are sent to logsEndpoint.
+        public var logsEndpoint: Swift.String?
+        /// The maximum uncompressed size, in bytes, of the body of one request to the endpoint. Valid values are from 65,536 to 4,194,304. The default is 1,048,576.
+        public var maxPayloadSizeInBytes: Swift.Int?
+        /// The full HTTPS URL to send traces to. CloudWatch Logs uses this URL exactly as given. If you specify both endpoint and tracesEndpoint, traces are sent to tracesEndpoint.
+        public var tracesEndpoint: Swift.String?
+
+        public init(
+            authentication: CloudWatchLogsClientTypes.HttpAuthentication? = nil,
+            endpoint: Swift.String? = nil,
+            headers: [Swift.String: Swift.String]? = nil,
+            logsEndpoint: Swift.String? = nil,
+            maxPayloadSizeInBytes: Swift.Int? = nil,
+            tracesEndpoint: Swift.String? = nil
+        ) {
+            self.authentication = authentication
+            self.endpoint = endpoint
+            self.headers = headers
+            self.logsEndpoint = logsEndpoint
+            self.maxPayloadSizeInBytes = maxPayloadSizeInBytes
+            self.tracesEndpoint = tracesEndpoint
+        }
+    }
+}
+
+extension CloudWatchLogsClientTypes {
+
     /// Represents a subscription filter.
     public struct SubscriptionFilter: Swift.Sendable {
         /// This parameter is valid only for log groups that have an active log transformer. For more information about log transformers, see [PutTransformer](https://docs.aws.amazon.com/AmazonCloudWatchLogs/latest/APIReference/API_PutTransformer.html). If this value is true, the subscription filter is applied on the transformed version of the log events instead of the original ingested log events.
         public var applyOnTransformedLogs: Swift.Bool
         /// The creation time of the subscription filter, expressed as the number of milliseconds after Jan 1, 1970 00:00:00 UTC.
         public var creationTime: Swift.Int?
-        /// The Amazon Resource Name (ARN) of the destination.
+        /// The Amazon Resource Name (ARN) of the destination. This is absent for subscription filters that deliver to an OTLP endpoint. For those, see otlpDestination.
         public var destinationArn: Swift.String?
         /// The method used to distribute log data to the destination, which can be either random or grouped by log stream.
         public var distribution: CloudWatchLogsClientTypes.Distribution?
@@ -4733,6 +4841,8 @@ extension CloudWatchLogsClientTypes {
         public var filterPattern: Swift.String?
         /// The name of the log group.
         public var logGroupName: Swift.String?
+        /// The configuration of the OTLP endpoint that this subscription filter delivers log events to. This is present only for subscription filters created with otlpDestination. For these filters, destinationArn, roleArn, and distribution are absent. Secret values are never returned, only the ARNs of the secrets.
+        public var otlpDestination: CloudWatchLogsClientTypes.OtlpDestinationConfiguration?
         ///
         public var roleArn: Swift.String?
 
@@ -4746,6 +4856,7 @@ extension CloudWatchLogsClientTypes {
             filterName: Swift.String? = nil,
             filterPattern: Swift.String? = nil,
             logGroupName: Swift.String? = nil,
+            otlpDestination: CloudWatchLogsClientTypes.OtlpDestinationConfiguration? = nil,
             roleArn: Swift.String? = nil
         ) {
             self.applyOnTransformedLogs = applyOnTransformedLogs
@@ -4757,6 +4868,7 @@ extension CloudWatchLogsClientTypes {
             self.filterName = filterName
             self.filterPattern = filterPattern
             self.logGroupName = logGroupName
+            self.otlpDestination = otlpDestination
             self.roleArn = roleArn
         }
     }
@@ -6422,7 +6534,7 @@ extension CloudWatchLogsClientTypes {
 
     /// This processor uses pattern matching to parse and structure unstructured data. This processor can also extract fields from log messages. For more information about this processor including examples, see [grok](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-Configurable.html#CloudWatch-Logs-Transformation-Grok) in the CloudWatch Logs User Guide.
     public struct Grok: Swift.Sendable {
-        /// The grok pattern to match against the log event. For a list of supported grok patterns, see [Supported grok patterns](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-Configurable.html#CloudWatch-Logs-Transformation-Grok).
+        /// The grok pattern to match against the log event. For a list of supported grok patterns, see [Supported grok patterns](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-Configurable.html#Grok-Patterns).
         /// This member is required.
         public var match: Swift.String?
         /// The path to the field in the log event that you want to parse. If you omit this value, the whole log message is parsed.
@@ -6440,7 +6552,7 @@ extension CloudWatchLogsClientTypes {
 
 extension CloudWatchLogsClientTypes {
 
-    /// This processor takes a list of objects that contain key fields, and converts them into a map of target keys. For more information about this processor including examples, see [ listToMap](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-Processors.html#CloudWatch-Logs-Transformation-listToMap) in the CloudWatch Logs User Guide.
+    /// This processor takes a list of objects that contain key fields, and converts them into a map of target keys. For more information about this processor including examples, see [ listToMap](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-JSONMutate.html#CloudWatch-Logs-Transformation-listToMap) in the CloudWatch Logs User Guide.
     public struct ListToMap: Swift.Sendable {
         /// A Boolean value to indicate whether the list will be flattened into single items. Specify true to flatten the list. The default is false
         public var flatten: Swift.Bool
@@ -6477,7 +6589,7 @@ extension CloudWatchLogsClientTypes {
 
 extension CloudWatchLogsClientTypes {
 
-    /// This processor converts a string to lowercase. For more information about this processor including examples, see [ lowerCaseString](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-lowerCaseString) in the CloudWatch Logs User Guide.
+    /// This processor converts a string to lowercase. For more information about this processor including examples, see [ lowerCaseString](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-StringMutate.html#CloudWatch-Logs-Transformation-lowerCaseString) in the CloudWatch Logs User Guide.
     public struct LowerCaseString: Swift.Sendable {
         /// The array caontaining the keys of the fields to convert to lowercase.
         /// This member is required.
@@ -6493,7 +6605,7 @@ extension CloudWatchLogsClientTypes {
 
 extension CloudWatchLogsClientTypes {
 
-    /// This object defines one key that will be moved with the [ moveKey](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-moveKey) processor.
+    /// This object defines one key that will be moved with the [ moveKey](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-JSONMutate.html#CloudWatch-Logs-Transformation-moveKeys) processor.
     public struct MoveKeyEntry: Swift.Sendable {
         /// Specifies whether to overwrite the value if the destination key already exists. If you omit this, the default is false.
         public var overwriteIfExists: Swift.Bool
@@ -6518,7 +6630,7 @@ extension CloudWatchLogsClientTypes {
 
 extension CloudWatchLogsClientTypes {
 
-    /// This processor moves a key from one field to another. The original key is deleted. For more information about this processor including examples, see [ moveKeys](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-moveKeys) in the CloudWatch Logs User Guide.
+    /// This processor moves a key from one field to another. The original key is deleted. For more information about this processor including examples, see [ moveKeys](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-JSONMutate.html#CloudWatch-Logs-Transformation-moveKeys) in the CloudWatch Logs User Guide.
     public struct MoveKeys: Swift.Sendable {
         /// An array of objects, where each object contains the information about one key to move.
         /// This member is required.
@@ -6534,7 +6646,7 @@ extension CloudWatchLogsClientTypes {
 
 extension CloudWatchLogsClientTypes {
 
-    /// This processor parses CloudFront vended logs, extract fields, and convert them into JSON format. Encoded field values are decoded. Values that are integers and doubles are treated as such. For more information about this processor including examples, see [ parseCloudfront](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-parseCloudfront) For more information about CloudFront log format, see [ Configure and use standard logs (access logs)](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/AccessLogs.html). If you use this processor, it must be the first processor in your transformer.
+    /// This processor parses CloudFront vended logs, extract fields, and convert them into JSON format. Encoded field values are decoded. Values that are integers and doubles are treated as such. For more information about this processor including examples, see [ parseCloudfront](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-BuiltIn.html#CloudWatch-Logs-Transformation-parseCloudFront) For more information about CloudFront log format, see [ Configure and use standard logs (access logs)](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/AccessLogs.html). If you use this processor, it must be the first processor in your transformer.
     public struct ParseCloudfront: Swift.Sendable {
         /// Omit this parameter and the whole log message will be processed by this processor. No other value than @message is allowed for source.
         public var source: Swift.String?
@@ -6549,7 +6661,7 @@ extension CloudWatchLogsClientTypes {
 
 extension CloudWatchLogsClientTypes {
 
-    /// This processor parses log events that are in JSON format. It can extract JSON key-value pairs and place them under a destination that you specify. Additionally, because you must have at least one parse-type processor in a transformer, you can use ParseJSON as that processor for JSON-format logs, so that you can also apply other processors, such as mutate processors, to these logs. For more information about this processor including examples, see [ parseJSON](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-parseJSON) in the CloudWatch Logs User Guide.
+    /// This processor parses log events that are in JSON format. It can extract JSON key-value pairs and place them under a destination that you specify. Additionally, because you must have at least one parse-type processor in a transformer, you can use ParseJSON as that processor for JSON-format logs, so that you can also apply other processors, such as mutate processors, to these logs. For more information about this processor including examples, see [ parseJSON](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-Configurable.html#CloudWatch-Logs-Transformation-parseJSON) in the CloudWatch Logs User Guide.
     public struct ParseJSON: Swift.Sendable {
         /// The location to put the parsed key value pair into. If you omit this parameter, it is placed under the root node.
         public var destination: Swift.String?
@@ -6568,7 +6680,7 @@ extension CloudWatchLogsClientTypes {
 
 extension CloudWatchLogsClientTypes {
 
-    /// This processor parses a specified field in the original log event into key-value pairs. For more information about this processor including examples, see [ parseKeyValue](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-parseKeyValue) in the CloudWatch Logs User Guide.
+    /// This processor parses a specified field in the original log event into key-value pairs. For more information about this processor including examples, see [ parseKeyValue](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-Configurable.html#CloudWatch-Logs-Transformation-parseKeyValue) in the CloudWatch Logs User Guide.
     public struct ParseKeyValue: Swift.Sendable {
         /// The destination field to put the extracted key-value pairs into
         public var destination: Swift.String?
@@ -6607,7 +6719,7 @@ extension CloudWatchLogsClientTypes {
 
 extension CloudWatchLogsClientTypes {
 
-    /// Use this processor to parse RDS for PostgreSQL vended logs, extract fields, and and convert them into a JSON format. This processor always processes the entire log event message. For more information about this processor including examples, see [ parsePostGres](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-parsePostGres). For more information about RDS for PostgreSQL log format, see [ RDS for PostgreSQL database log filesTCP flag sequence](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_LogAccess.Concepts.PostgreSQL.html#USER_LogAccess.Concepts.PostgreSQL.Log_Format.log-line-prefix). If you use this processor, it must be the first processor in your transformer.
+    /// Use this processor to parse RDS for PostgreSQL vended logs, extract fields, and and convert them into a JSON format. This processor always processes the entire log event message. For more information about this processor including examples, see [ parsePostGres](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-BuiltIn.html#CloudWatch-Logs-Transformation-parsePostGres). For more information about RDS for PostgreSQL log format, see [ RDS for PostgreSQL database log filesTCP flag sequence](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_LogAccess.Concepts.PostgreSQL.html#USER_LogAccess.Concepts.PostgreSQL.Log_Format.log-line-prefix). If you use this processor, it must be the first processor in your transformer.
     public struct ParsePostgres: Swift.Sendable {
         /// Omit this parameter and the whole log message will be processed by this processor. No other value than @message is allowed for source.
         public var source: Swift.String?
@@ -6622,7 +6734,7 @@ extension CloudWatchLogsClientTypes {
 
 extension CloudWatchLogsClientTypes {
 
-    /// Use this processor to parse Route 53 vended logs, extract fields, and and convert them into a JSON format. This processor always processes the entire log event message. For more information about this processor including examples, see [ parseRoute53](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-parseRoute53). If you use this processor, it must be the first processor in your transformer.
+    /// Use this processor to parse Route 53 vended logs, extract fields, and and convert them into a JSON format. This processor always processes the entire log event message. For more information about this processor including examples, see [ parseRoute53](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-BuiltIn.html#CloudWatch-Logs-Transformation-parseRoute53). If you use this processor, it must be the first processor in your transformer.
     public struct ParseRoute53: Swift.Sendable {
         /// Omit this parameter and the whole log message will be processed by this processor. No other value than @message is allowed for source.
         public var source: Swift.String?
@@ -6666,7 +6778,7 @@ extension CloudWatchLogsClientTypes {
 
 extension CloudWatchLogsClientTypes {
 
-    /// This processor converts logs into [Open Cybersecurity Schema Framework (OCSF)](https://ocsf.io) events. For more information about this processor including examples, see [parseToOCSF](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-parseToOCSF) in the CloudWatch Logs User Guide.
+    /// This processor converts logs into [Open Cybersecurity Schema Framework (OCSF)](https://ocsf.io) events. For more information about this processor including examples, see [parseToOCSF](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-parseToOCSF.html) in the CloudWatch Logs User Guide.
     public struct ParseToOCSF: Swift.Sendable {
         /// Specify the service or process that produces the log events that will be converted with this processor.
         /// This member is required.
@@ -6695,7 +6807,7 @@ extension CloudWatchLogsClientTypes {
 
 extension CloudWatchLogsClientTypes {
 
-    /// Use this processor to parse Amazon VPC vended logs, extract fields, and and convert them into a JSON format. This processor always processes the entire log event message. This processor doesn't support custom log formats, such as NAT gateway logs. For more information about custom log formats in Amazon VPC, see [ parseVPC](https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs-records-examples.html#flow-log-example-tcp-flag) For more information about this processor including examples, see [ parseVPC](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-parseVPC). If you use this processor, it must be the first processor in your transformer.
+    /// Use this processor to parse Amazon VPC vended logs, extract fields, and and convert them into a JSON format. This processor always processes the entire log event message. This processor doesn't support custom log formats, such as NAT gateway logs. For more information about custom log formats in Amazon VPC, see [ parseVPC](https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs-records-examples.html#flow-log-example-tcp-flag) For more information about this processor including examples, see [ parseVPC](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-BuiltIn.html#CloudWatch-Logs-Transformation-parseVPC). If you use this processor, it must be the first processor in your transformer.
     public struct ParseVPC: Swift.Sendable {
         /// Omit this parameter and the whole log message will be processed by this processor. No other value than @message is allowed for source.
         public var source: Swift.String?
@@ -6710,7 +6822,7 @@ extension CloudWatchLogsClientTypes {
 
 extension CloudWatchLogsClientTypes {
 
-    /// Use this processor to parse WAF vended logs, extract fields, and and convert them into a JSON format. This processor always processes the entire log event message. For more information about this processor including examples, see [ parseWAF](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-parsePostGres). For more information about WAF log format, see [ Log examples for web ACL traffic](https://docs.aws.amazon.com/waf/latest/developerguide/logging-examples.html). If you use this processor, it must be the first processor in your transformer.
+    /// Use this processor to parse WAF vended logs, extract fields, and and convert them into a JSON format. This processor always processes the entire log event message. For more information about this processor including examples, see [ parseWAF](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-BuiltIn.html#CloudWatch-Logs-Transformation-parseWAF). For more information about WAF log format, see [ Log examples for web ACL traffic](https://docs.aws.amazon.com/waf/latest/developerguide/logging-examples.html). If you use this processor, it must be the first processor in your transformer.
     public struct ParseWAF: Swift.Sendable {
         /// Omit this parameter and the whole log message will be processed by this processor. No other value than @message is allowed for source.
         public var source: Swift.String?
@@ -6725,7 +6837,7 @@ extension CloudWatchLogsClientTypes {
 
 extension CloudWatchLogsClientTypes {
 
-    /// This object defines one key that will be renamed with the [ renameKey](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-renameKey) processor.
+    /// This object defines one key that will be renamed with the [ renameKey](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-JSONMutate.html#CloudWatch-Logs-Transformation-renameKeys) processor.
     public struct RenameKeyEntry: Swift.Sendable {
         /// The key to rename
         /// This member is required.
@@ -6750,7 +6862,7 @@ extension CloudWatchLogsClientTypes {
 
 extension CloudWatchLogsClientTypes {
 
-    /// Use this processor to rename keys in a log event. For more information about this processor including examples, see [ renameKeys](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-renameKeys) in the CloudWatch Logs User Guide.
+    /// Use this processor to rename keys in a log event. For more information about this processor including examples, see [ renameKeys](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-JSONMutate.html#CloudWatch-Logs-Transformation-renameKeys) in the CloudWatch Logs User Guide.
     public struct RenameKeys: Swift.Sendable {
         /// An array of RenameKeyEntry objects, where each object contains the information about a single key to rename.
         /// This member is required.
@@ -6766,7 +6878,7 @@ extension CloudWatchLogsClientTypes {
 
 extension CloudWatchLogsClientTypes {
 
-    /// This object defines one log field that will be split with the [ splitString](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-splitString) processor.
+    /// This object defines one log field that will be split with the [ splitString](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-StringMutate.html#CloudWatch-Logs-Transformation-splitString) processor.
     public struct SplitStringEntry: Swift.Sendable {
         /// The separator characters to split the string entry on.
         /// This member is required.
@@ -6787,7 +6899,7 @@ extension CloudWatchLogsClientTypes {
 
 extension CloudWatchLogsClientTypes {
 
-    /// Use this processor to split a field into an array of strings using a delimiting character. For more information about this processor including examples, see [ splitString](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-splitString) in the CloudWatch Logs User Guide.
+    /// Use this processor to split a field into an array of strings using a delimiting character. For more information about this processor including examples, see [ splitString](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-StringMutate.html#CloudWatch-Logs-Transformation-splitString) in the CloudWatch Logs User Guide.
     public struct SplitString: Swift.Sendable {
         /// An array of SplitStringEntry objects, where each object contains the information about one field to split.
         /// This member is required.
@@ -6803,7 +6915,7 @@ extension CloudWatchLogsClientTypes {
 
 extension CloudWatchLogsClientTypes {
 
-    /// This object defines one log field key that will be replaced using the [ substituteString](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-substituteString) processor.
+    /// This object defines one log field key that will be replaced using the [ substituteString](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-StringMutate.html#CloudWatch-Logs-Transformation-substituteString) processor.
     public struct SubstituteStringEntry: Swift.Sendable {
         /// The regular expression string to be replaced. Special regex characters such as [ and ] must be escaped using \\ when using double quotes and with \ when using single quotes. For more information, see [ Class Pattern](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/regex/Pattern.html) on the Oracle web site.
         /// This member is required.
@@ -6829,7 +6941,7 @@ extension CloudWatchLogsClientTypes {
 
 extension CloudWatchLogsClientTypes {
 
-    /// This processor matches a key’s value against a regular expression and replaces all matches with a replacement string. For more information about this processor including examples, see [ substituteString](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-substituteString) in the CloudWatch Logs User Guide.
+    /// This processor matches a key’s value against a regular expression and replaces all matches with a replacement string. For more information about this processor including examples, see [ substituteString](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-StringMutate.html#CloudWatch-Logs-Transformation-substituteString) in the CloudWatch Logs User Guide.
     public struct SubstituteString: Swift.Sendable {
         /// An array of objects, where each object contains the information about one key to match and replace.
         /// This member is required.
@@ -6845,7 +6957,7 @@ extension CloudWatchLogsClientTypes {
 
 extension CloudWatchLogsClientTypes {
 
-    /// Use this processor to remove leading and trailing whitespace. For more information about this processor including examples, see [ trimString](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-trimString) in the CloudWatch Logs User Guide.
+    /// Use this processor to remove leading and trailing whitespace. For more information about this processor including examples, see [ trimString](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-StringMutate.html#CloudWatch-Logs-Transformation-trimString) in the CloudWatch Logs User Guide.
     public struct TrimString: Swift.Sendable {
         /// The array containing the keys of the fields to trim.
         /// This member is required.
@@ -6896,7 +7008,7 @@ extension CloudWatchLogsClientTypes {
 
 extension CloudWatchLogsClientTypes {
 
-    /// This object defines one value type that will be converted using the [ typeConverter](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-typeConverter) processor.
+    /// This object defines one value type that will be converted using the [ typeConverter](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-Datatype.html#CloudWatch-Logs-Transformation-typeConverter) processor.
     public struct TypeConverterEntry: Swift.Sendable {
         /// The key with the value that is to be converted to a different type.
         /// This member is required.
@@ -6917,7 +7029,7 @@ extension CloudWatchLogsClientTypes {
 
 extension CloudWatchLogsClientTypes {
 
-    /// Use this processor to convert a value type associated with the specified key to the specified type. It's a casting processor that changes the types of the specified fields. Values can be converted into one of the following datatypes: integer, double, string and boolean. For more information about this processor including examples, see [ trimString](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-trimString) in the CloudWatch Logs User Guide.
+    /// Use this processor to convert a value type associated with the specified key to the specified type. It's a casting processor that changes the types of the specified fields. Values can be converted into one of the following datatypes: integer, double, string and boolean. For more information about this processor including examples, see [ typeConverter](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-Datatype.html#CloudWatch-Logs-Transformation-typeConverter) in the CloudWatch Logs User Guide.
     public struct TypeConverter: Swift.Sendable {
         /// An array of TypeConverterEntry objects, where each object contains the information about one field to change the type of.
         /// This member is required.
@@ -6933,7 +7045,7 @@ extension CloudWatchLogsClientTypes {
 
 extension CloudWatchLogsClientTypes {
 
-    /// This processor converts a string field to uppercase. For more information about this processor including examples, see [ upperCaseString](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-upperCaseString) in the CloudWatch Logs User Guide.
+    /// This processor converts a string field to uppercase. For more information about this processor including examples, see [ upperCaseString](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-StringMutate.html#CloudWatch-Logs-Transformation-upperCaseString) in the CloudWatch Logs User Guide.
     public struct UpperCaseString: Swift.Sendable {
         /// The array of containing the keys of the field to convert to uppercase.
         /// This member is required.
@@ -6951,51 +7063,51 @@ extension CloudWatchLogsClientTypes {
 
     /// This structure contains the information about one processor in a log transformer.
     public struct Processor: Swift.Sendable {
-        /// Use this parameter to include the [ addKeys](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-addKeys) processor in your transformer.
+        /// Use this parameter to include the [ addKeys](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-JSONMutate.html#CloudWatch-Logs-Transformation-addKeys) processor in your transformer.
         public var addKeys: CloudWatchLogsClientTypes.AddKeys?
-        /// Use this parameter to include the [ copyValue](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-copyValue) processor in your transformer.
+        /// Use this parameter to include the [ copyValue](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-JSONMutate.html#CloudWatch-Logs-Transformation-copyValue) processor in your transformer.
         public var copyValue: CloudWatchLogsClientTypes.CopyValue?
-        /// Use this parameter to include the [ CSV](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-CSV) processor in your transformer.
+        /// Use this parameter to include the [ CSV](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-Configurable.html#CloudWatch-Logs-Transformation-csv) processor in your transformer.
         public var csv: CloudWatchLogsClientTypes.CSV?
-        /// Use this parameter to include the [ datetimeConverter](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-datetimeConverter) processor in your transformer.
+        /// Use this parameter to include the [ datetimeConverter](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-Datatype.html#CloudWatch-Logs-Transformation-datetimeConverter) processor in your transformer.
         public var dateTimeConverter: CloudWatchLogsClientTypes.DateTimeConverter?
-        /// Use this parameter to include the [ deleteKeys](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-deleteKeys) processor in your transformer.
+        /// Use this parameter to include the [ deleteKeys](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-JSONMutate.html#CloudWatch-Logs-Transformation-deleteKeys) processor in your transformer.
         public var deleteKeys: CloudWatchLogsClientTypes.DeleteKeys?
-        /// Use this parameter to include the [ grok](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-grok) processor in your transformer.
+        /// Use this parameter to include the [ grok](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-Configurable.html#CloudWatch-Logs-Transformation-Grok) processor in your transformer.
         public var grok: CloudWatchLogsClientTypes.Grok?
-        /// Use this parameter to include the [ listToMap](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-listToMap) processor in your transformer.
+        /// Use this parameter to include the [ listToMap](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-JSONMutate.html#CloudWatch-Logs-Transformation-listToMap) processor in your transformer.
         public var listToMap: CloudWatchLogsClientTypes.ListToMap?
-        /// Use this parameter to include the [ lowerCaseString](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-lowerCaseString) processor in your transformer.
+        /// Use this parameter to include the [ lowerCaseString](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-StringMutate.html#CloudWatch-Logs-Transformation-lowerCaseString) processor in your transformer.
         public var lowerCaseString: CloudWatchLogsClientTypes.LowerCaseString?
-        /// Use this parameter to include the [ moveKeys](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-moveKeys) processor in your transformer.
+        /// Use this parameter to include the [ moveKeys](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-JSONMutate.html#CloudWatch-Logs-Transformation-moveKeys) processor in your transformer.
         public var moveKeys: CloudWatchLogsClientTypes.MoveKeys?
-        /// Use this parameter to include the [ parseCloudfront](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-parseCloudfront) processor in your transformer. If you use this processor, it must be the first processor in your transformer.
+        /// Use this parameter to include the [ parseCloudfront](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-BuiltIn.html#CloudWatch-Logs-Transformation-parseCloudFront) processor in your transformer. If you use this processor, it must be the first processor in your transformer.
         public var parseCloudfront: CloudWatchLogsClientTypes.ParseCloudfront?
-        /// Use this parameter to include the [ parseJSON](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-parseJSON) processor in your transformer.
+        /// Use this parameter to include the [ parseJSON](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-Configurable.html#CloudWatch-Logs-Transformation-parseJSON) processor in your transformer.
         public var parseJSON: CloudWatchLogsClientTypes.ParseJSON?
-        /// Use this parameter to include the [ parseKeyValue](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-parseKeyValue) processor in your transformer.
+        /// Use this parameter to include the [ parseKeyValue](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-Configurable.html#CloudWatch-Logs-Transformation-parseKeyValue) processor in your transformer.
         public var parseKeyValue: CloudWatchLogsClientTypes.ParseKeyValue?
-        /// Use this parameter to include the [ parsePostGres](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-parsePostGres) processor in your transformer. If you use this processor, it must be the first processor in your transformer.
+        /// Use this parameter to include the [ parsePostGres](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-BuiltIn.html#CloudWatch-Logs-Transformation-parsePostGres) processor in your transformer. If you use this processor, it must be the first processor in your transformer.
         public var parsePostgres: CloudWatchLogsClientTypes.ParsePostgres?
-        /// Use this parameter to include the [ parseRoute53](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-parseRoute53) processor in your transformer. If you use this processor, it must be the first processor in your transformer.
+        /// Use this parameter to include the [ parseRoute53](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-BuiltIn.html#CloudWatch-Logs-Transformation-parseRoute53) processor in your transformer. If you use this processor, it must be the first processor in your transformer.
         public var parseRoute53: CloudWatchLogsClientTypes.ParseRoute53?
         /// Use this parameter to convert logs into Open Cybersecurity Schema (OCSF) format.
         public var parseToOCSF: CloudWatchLogsClientTypes.ParseToOCSF?
-        /// Use this parameter to include the [ parseVPC](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-parseVPC) processor in your transformer. If you use this processor, it must be the first processor in your transformer.
+        /// Use this parameter to include the [ parseVPC](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-BuiltIn.html#CloudWatch-Logs-Transformation-parseVPC) processor in your transformer. If you use this processor, it must be the first processor in your transformer.
         public var parseVPC: CloudWatchLogsClientTypes.ParseVPC?
-        /// Use this parameter to include the [ parseWAF](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-parseWAF) processor in your transformer. If you use this processor, it must be the first processor in your transformer.
+        /// Use this parameter to include the [ parseWAF](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-BuiltIn.html#CloudWatch-Logs-Transformation-parseWAF) processor in your transformer. If you use this processor, it must be the first processor in your transformer.
         public var parseWAF: CloudWatchLogsClientTypes.ParseWAF?
-        /// Use this parameter to include the [ renameKeys](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-renameKeys) processor in your transformer.
+        /// Use this parameter to include the [ renameKeys](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-JSONMutate.html#CloudWatch-Logs-Transformation-renameKeys) processor in your transformer.
         public var renameKeys: CloudWatchLogsClientTypes.RenameKeys?
-        /// Use this parameter to include the [ splitString](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-splitString) processor in your transformer.
+        /// Use this parameter to include the [ splitString](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-StringMutate.html#CloudWatch-Logs-Transformation-splitString) processor in your transformer.
         public var splitString: CloudWatchLogsClientTypes.SplitString?
-        /// Use this parameter to include the [ substituteString](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-substituteString) processor in your transformer.
+        /// Use this parameter to include the [ substituteString](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-StringMutate.html#CloudWatch-Logs-Transformation-substituteString) processor in your transformer.
         public var substituteString: CloudWatchLogsClientTypes.SubstituteString?
-        /// Use this parameter to include the [ trimString](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-trimString) processor in your transformer.
+        /// Use this parameter to include the [ trimString](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-StringMutate.html#CloudWatch-Logs-Transformation-trimString) processor in your transformer.
         public var trimString: CloudWatchLogsClientTypes.TrimString?
-        /// Use this parameter to include the [ typeConverter](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-typeConverter) processor in your transformer.
+        /// Use this parameter to include the [ typeConverter](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-Datatype.html#CloudWatch-Logs-Transformation-typeConverter) processor in your transformer.
         public var typeConverter: CloudWatchLogsClientTypes.TypeConverter?
-        /// Use this parameter to include the [ upperCaseString](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-upperCaseString) processor in your transformer.
+        /// Use this parameter to include the [ upperCaseString](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-StringMutate.html#CloudWatch-Logs-Transformation-upperCaseString) processor in your transformer.
         public var upperCaseString: CloudWatchLogsClientTypes.UpperCaseString?
 
         public init(
@@ -7971,7 +8083,7 @@ public struct PutAccountPolicyInput: Swift.Sendable {
     ///
     /// For an example data protection policy, see the Examples section on this page. The contents of the two DataIdentifer arrays must match exactly. In addition to the two JSON blocks, the policyDocument can also include Name, Description, and Version fields. The Name is different than the operation's policyName parameter, and is used as a dimension when CloudWatch Logs reports audit findings metrics to CloudWatch. The JSON specified in policyDocument can be up to 30,720 characters long. Subscription filter policy A subscription filter policy can include the following attributes in a JSON block:
     ///
-    /// * DestinationArn The ARN of the destination to deliver log events to. Supported destinations are:
+    /// * DestinationArn The ARN of the destination to deliver log events to. Specify either DestinationArn or OtlpDestination, not both. Supported destinations are:
     ///
     /// * An Kinesis Data Streams data stream in the same account as the subscription policy, for same-account delivery.
     ///
@@ -7984,14 +8096,29 @@ public struct PutAccountPolicyInput: Swift.Sendable {
     ///
     ///
     ///
-    /// * RoleArn The ARN of an IAM role that grants CloudWatch Logs permissions to deliver ingested log events to the destination stream. You don't need to provide the ARN when you are working with a logical destination for cross-account delivery.
+    /// * RoleArn The ARN of an IAM role that grants CloudWatch Logs permissions to deliver ingested log events to the destination stream. You don't need to provide the ARN when you are working with a logical destination for cross-account delivery. Don't specify RoleArn with OtlpDestination.
+    ///
+    /// * OtlpDestination The OTLP endpoint to deliver log events to, instead of DestinationArn. It takes the same fields as [OtlpDestinationConfiguration](https://docs.aws.amazon.com/AmazonCloudWatchLogs/latest/APIReference/API_OtlpDestinationConfiguration.html), with names that start with an uppercase letter:
+    ///
+    /// * Endpoint, LogsEndpoint, and TracesEndpoint.
+    ///
+    /// * MaxPayloadSizeInBytes.
+    ///
+    /// * Headers. The keys are header names, which you specify as you want them sent.
+    ///
+    /// * Authentication, with exactly one of ApiKey (with HeaderName and SecretArn), BearerToken (with SecretArn), or HttpBasic (with Username and SecretArn).
+    ///
+    ///
+    /// The same rules apply as for otlpDestination in [PutSubscriptionFilter](https://docs.aws.amazon.com/AmazonCloudWatchLogs/latest/APIReference/API_PutSubscriptionFilter.html). The secret and its key must allow CloudWatch Logs to read them, as described in [HttpAuthentication](https://docs.aws.amazon.com/AmazonCloudWatchLogs/latest/APIReference/API_HttpAuthentication.html). Before it creates the policy, CloudWatch Logs validates the configuration, checks that both you and CloudWatch Logs can read the secret, and sends a test request to each endpoint. The policy is created only if all checks succeed.
     ///
     /// * FilterPattern A filter pattern for subscribing to a filtered stream of log events.
     ///
     /// * Distribution The method used to distribute log data to the destination. By default, log data is grouped by log stream, but the grouping can be set to Random for a more even distribution. This property is only applicable when the destination is an Kinesis Data Streams data stream.
     ///
+    /// * FieldSelectionCriteria To send only some signals to an OTLP endpoint, test @data_format in this field. For example, @data_format = "AWS-OTEL-TRACE-V1" sends only spans. If you specify only a LogsEndpoint or only a TracesEndpoint, this field is required and must exclude the signal that has no endpoint. EmitSystemFields can't be used with OtlpDestination.
     ///
-    /// Transformer policy A transformer policy must include one JSON block with the array of processors and their configurations. For more information about available processors, see [ Processors that you can use](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-Processors). Field index policy A field index filter policy can include the following attribute in a JSON block:
+    ///
+    /// Transformer policy A transformer policy must include one JSON block with the array of processors and their configurations. For more information about available processors, see [ Processors that you can use](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html). Field index policy A field index filter policy can include the following attribute in a JSON block:
     ///
     /// * Fields The array of field indexes to create.
     ///
@@ -8229,11 +8356,15 @@ public struct PutDeliverySourceInput: Swift.Sendable {
     ///
     /// * For Amazon Bedrock Knowledge Bases, the valid values are APPLICATION_LOGS and TRACES.
     ///
+    /// * For Claude Managed Agents for Amazon Bedrock, the valid value is TRACES.
+    ///
     /// * For CloudFront, the valid value is ACCESS_LOGS.
     ///
     /// * For query execution logs from CloudWatch Logs Insights, the valid value is INSIGHTS_QUERY_LOGS.
     ///
     /// * For Amazon CodeWhisperer, the valid value is EVENT_LOGS.
+    ///
+    /// * For Config, the valid value is AWS_CONFIG_CONFIGURATION_ITEM_LOGS.
     ///
     /// * For DevOps Agent, the valid value is APPLICATION_LOGS.
     ///
@@ -8253,6 +8384,8 @@ public struct PutDeliverySourceInput: Swift.Sendable {
     ///
     /// * For Amazon EventBridge Event Bus (Custom), the valid values are INFO_LOGS and ERROR_LOGS.
     ///
+    /// * For Amazon GameLift Servers, the valid value is QUEUE_PLACEMENT_LOGS.
+    ///
     /// * For IAM Identity Center, the valid value is ERROR_LOGS.
     ///
     /// * For Network Firewall Proxy, the valid values are ALERT_LOGS, ALLOW_LOGS, and DENY_LOGS.
@@ -8265,7 +8398,7 @@ public struct PutDeliverySourceInput: Swift.Sendable {
     ///
     /// * For Amazon Q in Connect AI agents, the valid value is EVENT_LOGS.
     ///
-    /// * For Quick, the valid values are AGENT_HOURS_LOGS, AGENT_METADATA_LOGS, CHAT_LOGS, DLP_LOGS, FEEDBACK_LOGS, INDEX_USAGE_LOGS, and KB_FILE_SYNC_LOGS.
+    /// * For Quick, the valid values are AGENT_HOURS_LOGS, AGENT_METADATA_LOGS, APPS_LOGS, CHAT_LOGS, DLP_LOGS, FEEDBACK_LOGS, INDEX_USAGE_LOGS, and KB_FILE_SYNC_LOGS.
     ///
     /// * For Route 53 Global Resolver, the valid value is GLOBAL_RESOLVER_LOGS.
     ///
@@ -8284,6 +8417,8 @@ public struct PutDeliverySourceInput: Swift.Sendable {
     /// * For Amazon VPC Route Server, the valid value is EVENT_LOGS.
     ///
     /// * For Amazon WorkMail, the valid values are ACCESS_CONTROL_LOGS, AUTHENTICATION_LOGS, WORKMAIL_AVAILABILITY_PROVIDER_LOGS, WORKMAIL_MAILBOX_ACCESS_LOGS, and WORKMAIL_PERSONAL_ACCESS_TOKEN_LOGS.
+    ///
+    /// * For Amazon WorkSpaces, the valid value is AGENTIC_WS_USAGE_LOGS.
     /// This member is required.
     public var logType: Swift.String?
     /// A name for this delivery source. This name must be unique for all delivery sources in your account.
@@ -8788,7 +8923,7 @@ public struct PutStorageTierPolicyOutput: Swift.Sendable {
 public struct PutSubscriptionFilterInput: Swift.Sendable {
     /// This parameter is valid only for log groups that have an active log transformer. For more information about log transformers, see [PutTransformer](https://docs.aws.amazon.com/AmazonCloudWatchLogs/latest/APIReference/API_PutTransformer.html). If the log group uses either a log-group level or account-level transformer, and you specify true, the subscription filter will be applied on the transformed version of the log events instead of the original ingested log events.
     public var applyOnTransformedLogs: Swift.Bool?
-    /// The ARN of the destination to deliver matching log events to. Currently, the supported destinations are:
+    /// The ARN of the destination to deliver matching log events to. You must specify exactly one of destinationArn and otlpDestination. The supported destinations for destinationArn are:
     ///
     /// * An Amazon Kinesis stream belonging to the same account as the subscription filter, for same-account delivery.
     ///
@@ -8797,13 +8932,12 @@ public struct PutSubscriptionFilterInput: Swift.Sendable {
     /// * A Kinesis Data Firehose delivery stream belonging to the same account as the subscription filter, for same-account delivery.
     ///
     /// * A Lambda function belonging to the same account as the subscription filter, for same-account delivery.
-    /// This member is required.
     public var destinationArn: Swift.String?
-    /// The method used to distribute log data to the destination. By default, log data is grouped by log stream, but the grouping can be set to random for a more even distribution. This property is only applicable when the destination is an Amazon Kinesis data stream.
+    /// The method used to distribute log data to the destination. By default, log data is grouped by log stream, but the grouping can be set to random for a more even distribution. This property is only applicable when the destination is an Amazon Kinesis data stream. It is ignored with otlpDestination.
     public var distribution: CloudWatchLogsClientTypes.Distribution?
-    /// A list of system fields to include in the log events sent to the subscription destination. Valid values are @aws.account, @aws.region, and @source.log. These fields provide source information for centralized log data in the forwarded payload.
+    /// A list of system fields to include in the log events sent to the subscription destination. Valid values are @aws.account, @aws.region, and @source.log. These fields provide source information for centralized log data in the forwarded payload. Don't specify emitSystemFields with otlpDestination.
     public var emitSystemFields: [Swift.String]?
-    /// A filter expression that specifies which log events should be processed by this subscription filter based on system fields such as source account and source region. Uses selection criteria syntax with operators like =, !=, AND, OR, IN, NOT IN. Example: @aws.region NOT IN ["cn-north-1"] or @aws.account = "123456789012" AND @aws.region = "us-east-1". Maximum length: 2000 characters.
+    /// A filter expression that specifies which log events should be processed by this subscription filter based on system fields such as source account and source region. Uses selection criteria syntax with operators like =, !=, AND, OR, IN, NOT IN. Example: @aws.region NOT IN ["cn-north-1"] or @aws.account = "123456789012" AND @aws.region = "us-east-1". Maximum length: 2000 characters. With otlpDestination, you can also select on @data_format. For example, @data_format = "AWS-OTEL-TRACE-V1" delivers only spans, and @data_format != "AWS-OTEL-TRACE-V1" delivers only log events. You can't use @data_format with destinationArn.
     public var fieldSelectionCriteria: Swift.String?
     /// A name for the subscription filter. If you are updating an existing filter, you must specify the correct name in filterName. To find the name of the filter currently associated with a log group, use [DescribeSubscriptionFilters](https://docs.aws.amazon.com/AmazonCloudWatchLogs/latest/APIReference/API_DescribeSubscriptionFilters.html).
     /// This member is required.
@@ -8814,7 +8948,9 @@ public struct PutSubscriptionFilterInput: Swift.Sendable {
     /// The name of the log group.
     /// This member is required.
     public var logGroupName: Swift.String?
-    /// The ARN of an IAM role that grants CloudWatch Logs permissions to deliver ingested log events to the destination stream. You don't need to provide the ARN when you are working with a logical destination for cross-account delivery.
+    /// The configuration for delivering matching log events to an HTTPS endpoint that accepts OpenTelemetry Protocol (OTLP) data, such as a third-party observability platform. You must specify exactly one of destinationArn and otlpDestination. When you specify otlpDestination, don't specify roleArn or emitSystemFields. The request fails if you do. distribution doesn't apply. Each time you create or update the subscription filter, CloudWatch Logs validates the configuration. It checks that both you and CloudWatch Logs can read the secret referenced in authentication. It then sends a small test record to the URL of each signal that the filter delivers. Each URL must respond with a 2xx status. The request succeeds only if all of these checks succeed. The test record might appear in your observability platform.
+    public var otlpDestination: CloudWatchLogsClientTypes.OtlpDestinationConfiguration?
+    /// The ARN of an IAM role that grants CloudWatch Logs permissions to deliver ingested log events to the destination stream. You don't need to provide the ARN when you are working with a logical destination for cross-account delivery. Don't specify roleArn with otlpDestination.
     public var roleArn: Swift.String?
 
     public init(
@@ -8826,6 +8962,7 @@ public struct PutSubscriptionFilterInput: Swift.Sendable {
         filterName: Swift.String? = nil,
         filterPattern: Swift.String? = nil,
         logGroupName: Swift.String? = nil,
+        otlpDestination: CloudWatchLogsClientTypes.OtlpDestinationConfiguration? = nil,
         roleArn: Swift.String? = nil
     ) {
         self.applyOnTransformedLogs = applyOnTransformedLogs
@@ -8836,6 +8973,7 @@ public struct PutSubscriptionFilterInput: Swift.Sendable {
         self.filterName = filterName
         self.filterPattern = filterPattern
         self.logGroupName = logGroupName
+        self.otlpDestination = otlpDestination
         self.roleArn = roleArn
     }
 }

@@ -1353,6 +1353,51 @@ extension CodeDeployClientTypes {
 
 extension CodeDeployClientTypes {
 
+    /// Indicates whether deployment queuing is turned on for a deployment group. Valid values are ENABLED and DISABLED.
+    public enum DeploymentQueueStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DeploymentQueueStatus] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CodeDeployClientTypes {
+
+    /// Information about deployment queuing for the deployment group.
+    public struct DeploymentQueue: Swift.Sendable {
+        /// Indicates whether deployment queuing is turned on for the deployment group. If this option is set to ENABLED, a deployment created while another deployment is in progress waits with status Queued and starts when the deployment group is free. Only one such deployment can wait at a time. If this option is set to DISABLED or is unspecified, a deployment created while another deployment is in progress fails with DeploymentLimitExceededException.
+        public var status: CodeDeployClientTypes.DeploymentQueueStatus?
+
+        public init(
+            status: CodeDeployClientTypes.DeploymentQueueStatus? = nil
+        ) {
+            self.status = status
+        }
+    }
+}
+
+extension CodeDeployClientTypes {
+
     public enum DeploymentOption: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case withoutTrafficControl
         case withTrafficControl
@@ -1906,6 +1951,8 @@ extension CodeDeployClientTypes {
         public var deploymentGroupId: Swift.String?
         /// The deployment group name.
         public var deploymentGroupName: Swift.String?
+        /// Information about deployment queuing for the deployment group.
+        public var deploymentQueue: CodeDeployClientTypes.DeploymentQueue?
         /// Information about the type of deployment, either in-place or blue/green, you want to run and whether to route deployment traffic behind a load balancer.
         public var deploymentStyle: CodeDeployClientTypes.DeploymentStyle?
         /// Options that control how CodeDeploy manages Amazon EC2 Auto Scaling groups during a deployment.
@@ -1947,6 +1994,7 @@ extension CodeDeployClientTypes {
             deploymentConfigName: Swift.String? = nil,
             deploymentGroupId: Swift.String? = nil,
             deploymentGroupName: Swift.String? = nil,
+            deploymentQueue: CodeDeployClientTypes.DeploymentQueue? = nil,
             deploymentStyle: CodeDeployClientTypes.DeploymentStyle? = nil,
             ec2DeploymentOptions: CodeDeployClientTypes.EC2DeploymentOptions? = nil,
             ec2TagFilters: [CodeDeployClientTypes.EC2TagFilter]? = nil,
@@ -1972,6 +2020,7 @@ extension CodeDeployClientTypes {
             self.deploymentConfigName = deploymentConfigName
             self.deploymentGroupId = deploymentGroupId
             self.deploymentGroupName = deploymentGroupName
+            self.deploymentQueue = deploymentQueue
             self.deploymentStyle = deploymentStyle
             self.ec2DeploymentOptions = ec2DeploymentOptions
             self.ec2TagFilters = ec2TagFilters
@@ -2590,6 +2639,7 @@ extension CodeDeployClientTypes {
         case codedeployResourceCannotBeFound
         case customerApplicationUnhealthy
         case deploymentGroupMissing
+        case deploymentPreempted
         case ecsUpdateError
         case elasticLoadBalancingInvalid
         case elbInvalidInstance
@@ -2628,6 +2678,7 @@ extension CodeDeployClientTypes {
                 .codedeployResourceCannotBeFound,
                 .customerApplicationUnhealthy,
                 .deploymentGroupMissing,
+                .deploymentPreempted,
                 .ecsUpdateError,
                 .elasticLoadBalancingInvalid,
                 .elbInvalidInstance,
@@ -2672,6 +2723,7 @@ extension CodeDeployClientTypes {
             case .codedeployResourceCannotBeFound: return "CODEDEPLOY_RESOURCE_CANNOT_BE_FOUND"
             case .customerApplicationUnhealthy: return "CUSTOMER_APPLICATION_UNHEALTHY"
             case .deploymentGroupMissing: return "DEPLOYMENT_GROUP_MISSING"
+            case .deploymentPreempted: return "DEPLOYMENT_PREEMPTED"
             case .ecsUpdateError: return "ECS_UPDATE_ERROR"
             case .elasticLoadBalancingInvalid: return "ELASTIC_LOAD_BALANCING_INVALID"
             case .elbInvalidInstance: return "ELB_INVALID_INSTANCE"
@@ -2711,6 +2763,8 @@ extension CodeDeployClientTypes {
         /// * APPLICATION_MISSING: The application was missing. This error code is most likely raised if the application is deleted after the deployment is created, but before it is started.
         ///
         /// * DEPLOYMENT_GROUP_MISSING: The deployment group was missing. This error code is most likely raised if the deployment group is deleted after the deployment is created, but before it is started.
+        ///
+        /// * DEPLOYMENT_PREEMPTED: An expedited deployment replaced this deployment while it was waiting to start. The deployment ends with status Stopped. It didn't change any targets, so no rollback is needed.
         ///
         /// * HEALTH_CONSTRAINTS: The deployment failed on too many instances to be successfully deployed within the instance health constraints specified.
         ///
@@ -2781,6 +2835,36 @@ extension CodeDeployClientTypes {
 
 extension CodeDeployClientTypes {
 
+    /// The priority of a deployment. Valid values are NORMAL (the default) and EXPEDITED.
+    public enum DeploymentPriority: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case expedited
+        case normal
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DeploymentPriority] {
+            return [
+                .expedited,
+                .normal
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .expedited: return "EXPEDITED"
+            case .normal: return "NORMAL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CodeDeployClientTypes {
+
     /// Information about deployments related to the specified deployment.
     public struct RelatedDeployments: Swift.Sendable {
         /// The deployment IDs of 'auto-update outdated instances' deployments triggered by this deployment.
@@ -2840,6 +2924,58 @@ extension CodeDeployClientTypes {
             self.autoScalingGroups = autoScalingGroups
             self.ec2TagSet = ec2TagSet
             self.tagFilters = tagFilters
+        }
+    }
+}
+
+extension CodeDeployClientTypes {
+
+    /// Why a waiting deployment has not started yet. The valid value is TARGET_BUSY. New values might be added. Treat a value you don't recognize as waiting for an unknown reason.
+    public enum DeploymentWaitReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case targetBusy
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DeploymentWaitReason] {
+            return [
+                .targetBusy
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .targetBusy: return "TARGET_BUSY"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CodeDeployClientTypes {
+
+    /// Information about a deployment that is waiting to start.
+    public struct DeploymentWaitInfo: Swift.Sendable {
+        /// Why the deployment is waiting. The valid value is:
+        ///
+        /// * TARGET_BUSY: Another deployment is running in the deployment group, or the group is reserved for a rollback. The deployment starts when the group is free. Rollbacks start before deployments that you create.
+        ///
+        ///
+        /// A waiting deployment fails with error code TIMEOUT if it waits longer than the maximum wait time, measured from when it was created. The default is 48 hours. Your account can have a different limit, from 1 hour to 7 days. Rollbacks can wait up to 7 days.
+        /// This member is required.
+        public var reason: CodeDeployClientTypes.DeploymentWaitReason?
+        /// The ID of the deployment that this deployment is waiting behind. It can be a deployment that CodeDeploy created in your account, such as a rollback or an update of outdated instances. Deployments that Amazon EC2 Auto Scaling starts never block a waiting deployment, so they never appear here. Absent when no deployment is running in the deployment group.
+        public var waitingBehindDeploymentId: Swift.String?
+
+        public init(
+            reason: CodeDeployClientTypes.DeploymentWaitReason? = nil,
+            waitingBehindDeploymentId: Swift.String? = nil
+        ) {
+            self.reason = reason
+            self.waitingBehindDeploymentId = waitingBehindDeploymentId
         }
     }
 }
@@ -2920,6 +3056,8 @@ extension CodeDeployClientTypes {
         public var overrideAlarmConfiguration: CodeDeployClientTypes.AlarmConfiguration?
         /// Information about the application revision that was deployed to the deployment group before the most recent successful deployment.
         public var previousRevision: CodeDeployClientTypes.RevisionLocation?
+        /// The priority from the CreateDeployment request. Valid values are NORMAL and EXPEDITED. If the request didn't specify a priority, the value is NORMAL. This value isn't set for rollbacks, for 'auto-update outdated instances' deployments, for deployments that Amazon EC2 Auto Scaling creates, or for blue/green deployments that CloudFormation creates. It also isn't set for deployments that were created before CodeDeploy started recording the priority.
+        public var priority: CodeDeployClientTypes.DeploymentPriority?
         /// Information about deployments related to the specified deployment.
         public var relatedDeployments: CodeDeployClientTypes.RelatedDeployments?
         /// Information about the location of stored application artifacts and the service from which to retrieve them.
@@ -2934,6 +3072,8 @@ extension CodeDeployClientTypes {
         public var targetInstances: CodeDeployClientTypes.TargetInstances?
         /// Indicates whether only instances that are not running the latest application revision are to be deployed to.
         public var updateOutdatedInstancesOnly: Swift.Bool
+        /// Information about why the deployment has not started yet and which deployment it is waiting behind. Present only while the deployment's status is Queued and it is waiting to start. It can also be absent for a waiting deployment, when its wait details could not be read.
+        public var waitInfo: CodeDeployClientTypes.DeploymentWaitInfo?
 
         public init(
             additionalDeploymentStatusInfo: Swift.String? = nil,
@@ -2961,13 +3101,15 @@ extension CodeDeployClientTypes {
             loadBalancerInfo: CodeDeployClientTypes.LoadBalancerInfo? = nil,
             overrideAlarmConfiguration: CodeDeployClientTypes.AlarmConfiguration? = nil,
             previousRevision: CodeDeployClientTypes.RevisionLocation? = nil,
+            priority: CodeDeployClientTypes.DeploymentPriority? = nil,
             relatedDeployments: CodeDeployClientTypes.RelatedDeployments? = nil,
             revision: CodeDeployClientTypes.RevisionLocation? = nil,
             rollbackInfo: CodeDeployClientTypes.RollbackInfo? = nil,
             startTime: Foundation.Date? = nil,
             status: CodeDeployClientTypes.DeploymentStatus? = nil,
             targetInstances: CodeDeployClientTypes.TargetInstances? = nil,
-            updateOutdatedInstancesOnly: Swift.Bool = false
+            updateOutdatedInstancesOnly: Swift.Bool = false,
+            waitInfo: CodeDeployClientTypes.DeploymentWaitInfo? = nil
         ) {
             self.additionalDeploymentStatusInfo = additionalDeploymentStatusInfo
             self.applicationName = applicationName
@@ -2994,6 +3136,7 @@ extension CodeDeployClientTypes {
             self.loadBalancerInfo = loadBalancerInfo
             self.overrideAlarmConfiguration = overrideAlarmConfiguration
             self.previousRevision = previousRevision
+            self.priority = priority
             self.relatedDeployments = relatedDeployments
             self.revision = revision
             self.rollbackInfo = rollbackInfo
@@ -3001,6 +3144,7 @@ extension CodeDeployClientTypes {
             self.status = status
             self.targetInstances = targetInstances
             self.updateOutdatedInstancesOnly = updateOutdatedInstancesOnly
+            self.waitInfo = waitInfo
         }
     }
 }
@@ -3938,7 +4082,7 @@ public struct DeploymentGroupDoesNotExistException: ClientRuntime.ModeledError, 
     }
 }
 
-/// The number of allowed deployments was exceeded.
+/// The number of allowed deployments was exceeded. On a deployment group that uses deployment queuing, only one deployment that you create can wait at a time. Rollbacks and updates of outdated instances wait separately and start first. A new deployment is rejected with this exception if another deployment is already waiting, unless its priority is EXPEDITED. The error message names the waiting deployment.
 public struct DeploymentLimitExceededException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
@@ -4427,6 +4571,8 @@ public struct CreateDeploymentInput: Swift.Sendable {
     public var ignoreApplicationStopFailures: Swift.Bool?
     /// Allows you to specify information about alarms associated with a deployment. The alarm configuration that you specify here will override the alarm configuration at the deployment group level. Consider overriding the alarm configuration if you have set up alarms at the deployment group level that are causing deployment failures. In this case, you would call CreateDeployment to create a new deployment that uses a previous application revision that is known to work, and set its alarm configuration to turn off alarm polling. Turning off alarm polling ensures that the new deployment proceeds without being blocked by the alarm that was generated by the previous, failed, deployment. If you specify an overrideAlarmConfiguration, you need the UpdateDeploymentGroup IAM permission when calling CreateDeployment.
     public var overrideAlarmConfiguration: CodeDeployClientTypes.AlarmConfiguration?
+    /// The priority of the deployment. Valid values are NORMAL and EXPEDITED. Values are case-sensitive. If you don't specify a priority, NORMAL is used. Any other value is rejected with an InvalidInputException. To create an EXPEDITED deployment on any deployment group, you need permission for codedeploy:StopDeployment on that deployment group, because an expedited deployment can stop a waiting deployment. Without it, the request fails with an AccessDeniedException. On a deployment group that uses deployment queuing, an EXPEDITED deployment replaces the deployment that is waiting, regardless of who created it. The replaced deployment ends with status Stopped and error code DEPLOYMENT_PREEMPTED. Rollbacks are never replaced. On other deployment groups, the priority has no effect.
+    public var priority: CodeDeployClientTypes.DeploymentPriority?
     /// The type and location of the revision to deploy.
     public var revision: CodeDeployClientTypes.RevisionLocation?
     /// Information about the instances that belong to the replacement environment in a blue/green deployment.
@@ -4445,6 +4591,7 @@ public struct CreateDeploymentInput: Swift.Sendable {
         fileExistsBehavior: CodeDeployClientTypes.FileExistsBehavior? = nil,
         ignoreApplicationStopFailures: Swift.Bool? = false,
         overrideAlarmConfiguration: CodeDeployClientTypes.AlarmConfiguration? = nil,
+        priority: CodeDeployClientTypes.DeploymentPriority? = nil,
         revision: CodeDeployClientTypes.RevisionLocation? = nil,
         targetInstances: CodeDeployClientTypes.TargetInstances? = nil,
         updateOutdatedInstancesOnly: Swift.Bool? = false
@@ -4459,6 +4606,7 @@ public struct CreateDeploymentInput: Swift.Sendable {
         self.fileExistsBehavior = fileExistsBehavior
         self.ignoreApplicationStopFailures = ignoreApplicationStopFailures
         self.overrideAlarmConfiguration = overrideAlarmConfiguration
+        self.priority = priority
         self.revision = revision
         self.targetInstances = targetInstances
         self.updateOutdatedInstancesOnly = updateOutdatedInstancesOnly
@@ -5218,6 +5366,8 @@ public struct CreateDeploymentGroupInput: Swift.Sendable {
     /// The name of a new deployment group for the specified application.
     /// This member is required.
     public var deploymentGroupName: Swift.String?
+    /// Information about deployment queuing for the deployment group.
+    public var deploymentQueue: CodeDeployClientTypes.DeploymentQueue?
     /// Information about the type of deployment, in-place or blue/green, that you want to run and whether to route deployment traffic behind a load balancer.
     public var deploymentStyle: CodeDeployClientTypes.DeploymentStyle?
     /// Options that control how CodeDeploy manages Amazon EC2 Auto Scaling groups during a deployment.
@@ -5254,6 +5404,7 @@ public struct CreateDeploymentGroupInput: Swift.Sendable {
         blueGreenDeploymentConfiguration: CodeDeployClientTypes.BlueGreenDeploymentConfiguration? = nil,
         deploymentConfigName: Swift.String? = nil,
         deploymentGroupName: Swift.String? = nil,
+        deploymentQueue: CodeDeployClientTypes.DeploymentQueue? = nil,
         deploymentStyle: CodeDeployClientTypes.DeploymentStyle? = nil,
         ec2DeploymentOptions: CodeDeployClientTypes.EC2DeploymentOptions? = nil,
         ec2TagFilters: [CodeDeployClientTypes.EC2TagFilter]? = nil,
@@ -5275,6 +5426,7 @@ public struct CreateDeploymentGroupInput: Swift.Sendable {
         self.blueGreenDeploymentConfiguration = blueGreenDeploymentConfiguration
         self.deploymentConfigName = deploymentConfigName
         self.deploymentGroupName = deploymentGroupName
+        self.deploymentQueue = deploymentQueue
         self.deploymentStyle = deploymentStyle
         self.ec2DeploymentOptions = ec2DeploymentOptions
         self.ec2TagFilters = ec2TagFilters
@@ -7301,6 +7453,8 @@ public struct UpdateDeploymentGroupInput: Swift.Sendable {
     public var currentDeploymentGroupName: Swift.String?
     /// The replacement deployment configuration name to use, if you want to change it.
     public var deploymentConfigName: Swift.String?
+    /// Information about deployment queuing for the deployment group.
+    public var deploymentQueue: CodeDeployClientTypes.DeploymentQueue?
     /// Information about the type of deployment, either in-place or blue/green, you want to run and whether to route deployment traffic behind a load balancer.
     public var deploymentStyle: CodeDeployClientTypes.DeploymentStyle?
     /// Options that control how CodeDeploy manages Amazon EC2 Auto Scaling groups during a deployment.
@@ -7336,6 +7490,7 @@ public struct UpdateDeploymentGroupInput: Swift.Sendable {
         blueGreenDeploymentConfiguration: CodeDeployClientTypes.BlueGreenDeploymentConfiguration? = nil,
         currentDeploymentGroupName: Swift.String? = nil,
         deploymentConfigName: Swift.String? = nil,
+        deploymentQueue: CodeDeployClientTypes.DeploymentQueue? = nil,
         deploymentStyle: CodeDeployClientTypes.DeploymentStyle? = nil,
         ec2DeploymentOptions: CodeDeployClientTypes.EC2DeploymentOptions? = nil,
         ec2TagFilters: [CodeDeployClientTypes.EC2TagFilter]? = nil,
@@ -7357,6 +7512,7 @@ public struct UpdateDeploymentGroupInput: Swift.Sendable {
         self.blueGreenDeploymentConfiguration = blueGreenDeploymentConfiguration
         self.currentDeploymentGroupName = currentDeploymentGroupName
         self.deploymentConfigName = deploymentConfigName
+        self.deploymentQueue = deploymentQueue
         self.deploymentStyle = deploymentStyle
         self.ec2DeploymentOptions = ec2DeploymentOptions
         self.ec2TagFilters = ec2TagFilters

@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.codestarnotifications#CodeStarNotifications_20191015",
+    "modelPath": "codegen/sdk-codegen/aws-models/codestar-notifications.json"
+}

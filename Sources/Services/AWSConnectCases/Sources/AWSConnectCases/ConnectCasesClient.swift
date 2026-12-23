@@ -1060,9 +1060,9 @@ extension ConnectCasesClient {
 
     /// Performs the `CreateCase` operation on the `ConnectCases` service.
     ///
-    /// If you provide a value for PerformedBy.UserArn, you must also have the [connect:DescribeUser](https://docs.aws.amazon.com/connect/latest/APIReference/API_DescribeUser.html) permission on the user ARN that you provide. Creates a case in the specified Cases domain. Case system and custom fields are taken as an array id/value pairs with a declared data types. When creating a case from a template that has tag propagation configurations, the specified tags are automatically applied to the case. The following field is always required when creating a case:
+    /// If you provide a value for PerformedBy.UserArn, you must also have the [connect:DescribeUser](https://docs.aws.amazon.com/connect/latest/APIReference/API_DescribeUser.html) permission on the user ARN that you provide. Creates a case in the specified Cases domain. Case system and custom fields are taken as an array id/value pairs with a declared data types. You can also set the title, status, and customer profile of the case through the top-level title, status, and customerId parameters. Don't set the same value both at the top level and in fields. When creating a case from a template that has tag propagation configurations, the specified tags are automatically applied to the case. The following field is always required when creating a case:
     ///
-    /// * title
+    /// * title - Provide it in fields or through the top-level title parameter.
     ///
     ///
     /// The following field may be required depending on the template configuration:
@@ -1473,7 +1473,7 @@ extension ConnectCasesClient {
 
     /// Performs the `CreateRelatedItem` operation on the `ConnectCases` service.
     ///
-    /// Creates a related item (comments, tasks, and contacts) and associates it with a case. There's a quota for the number of fields allowed in a Custom type related item. See [Connect Customer Cases quotas](https://docs.aws.amazon.com/connect/latest/adminguide/amazon-connect-service-limits.html#cases-quotas). There's a quota for the number of SLAs that can be attached to a case. See [Connect Customer Cases quotas](https://docs.aws.amazon.com/connect/latest/adminguide/amazon-connect-service-limits.html#cases-quotas). Use cases Following are examples of related items that you may want to associate with a case:
+    /// Creates a related item (comments, tasks, and contacts) and associates it with a case. There are quotas for the number of fields that you can add to a Custom type related item and for the number of service level agreements (SLAs) that you can attach to a case. See [Connect Customer Cases quotas](https://docs.aws.amazon.com/connect/latest/adminguide/amazon-connect-service-limits.html#cases-quotas). Use cases Following are examples of related items that you may want to associate with a case:
     ///
     /// * Related contacts, such as calls, chats, emails tasks
     ///
@@ -2260,7 +2260,7 @@ extension ConnectCasesClient {
 
     /// Performs the `GetCase` operation on the `ConnectCases` service.
     ///
-    /// Returns information about a specific case if it exists.
+    /// Returns information about a specific case if it exists. To return all fields on the case, omit fields or provide an empty list. For a case with many fields, the response can be large. If you need only some fields, list them in fields.
     ///
     /// - Parameter input: [no documentation found] (Type: `GetCaseInput`)
     ///
@@ -4028,7 +4028,7 @@ extension ConnectCasesClient {
 
     /// Performs the `UpdateCase` operation on the `ConnectCases` service.
     ///
-    /// If you provide a value for PerformedBy.UserArn, you must also have the [connect:DescribeUser](https://docs.aws.amazon.com/connect/latest/APIReference/API_DescribeUser.html) permission on the user ARN that you provide. Updates the values of fields on a case. Fields to be updated are received as an array of id/value pairs identical to the CreateCase input. If the case is the secondary case of a merge that is running, the request fails with a ConflictException. For more information, see [StartMergeCases](https://docs.aws.amazon.com/connect/latest/APIReference/API_connect-cases_StartMergeCases.html). If the action is successful, the service sends back an HTTP 200 response with an empty HTTP body.
+    /// If you provide a value for PerformedBy.UserArn, you must also have the [connect:DescribeUser](https://docs.aws.amazon.com/connect/latest/APIReference/API_DescribeUser.html) permission on the user ARN that you provide. Updates the values of fields on a case. Fields to be updated are received as an array of id/value pairs identical to the CreateCase input. You can also update the title, status, and customer profile of the case through the top-level title, status, and customerId parameters. Don't set the same value both at the top level and in fields. If the case is the secondary case of a merge that is running, the request fails with a ConflictException. For more information, see [StartMergeCases](https://docs.aws.amazon.com/connect/latest/APIReference/API_connect-cases_StartMergeCases.html). If the action is successful, the service sends back an HTTP 200 response with an empty HTTP body.
     ///
     /// - Parameter input: [no documentation found] (Type: `UpdateCaseInput`)
     ///
@@ -4352,7 +4352,7 @@ extension ConnectCasesClient {
     ///
     /// * Custom - Update the fields of a custom related item. You can add, modify, and remove fields from a custom related item. There's a quota for the number of fields allowed in a Custom type related item. See [Connect Customer Cases quotas](https://docs.aws.amazon.com/connect/latest/adminguide/amazon-connect-service-limits.html#cases-quotas).
     ///
-    /// * Sla - Update the target duration (targetSlaMinutes) of an SLA. The new deadline is counted from when the SLA was created. The SLA status is recalculated against the new deadline: an open SLA becomes Active or Overdue, and a completed SLA becomes Met or NotMet.
+    /// * Sla - Update the target duration (targetSlaMinutes) of an SLA. The new deadline counts from the SLA's creation time, not from when you make the update. When you update the SLA, Cases recalculates its status against the new deadline: an open SLA becomes Active or Overdue, and a completed SLA becomes Met or NotMet.
     ///
     ///
     /// Important things to know

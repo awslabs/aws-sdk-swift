@@ -1157,7 +1157,7 @@ extension IAMClientTypes {
 }
 
 public struct AcquireRoleOutput: Swift.Sendable {
-    /// A structure that contains details about the IAM role that was created.
+    /// A structure that contains details about the IAM role that AcquireRole created or returned.
     /// This member is required.
     public var role: IAMClientTypes.Role?
 
