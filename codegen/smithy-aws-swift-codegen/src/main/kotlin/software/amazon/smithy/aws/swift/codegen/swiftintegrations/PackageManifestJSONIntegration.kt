@@ -7,6 +7,7 @@ import software.amazon.smithy.swift.codegen.integration.ProtocolGenerator
 import software.amazon.smithy.swift.codegen.integration.SwiftIntegration
 import software.amazon.smithy.swift.codegen.model.expectTrait
 import software.amazon.smithy.swift.codegen.model.hasTrait
+import software.amazon.smithy.swift.codegen.registryID
 import software.amazon.smithy.swift.codegen.targetName
 import software.amazon.smithy.swift.codegen.utils.SDKFileUtils
 
@@ -46,7 +47,8 @@ class PackageManifestJSONIntegration : SwiftIntegration {
                 writer.openBlock("\"dependencies\": [", "]") {
                     val externalDependencies =
                         delegator.dependencies.filter {
-                            it.getProperty("url", String::class.java).isPresent
+                            // Git-hosted dependencies have a URL; registry-distributed ones have a registry ID.
+                            it.getProperty("url", String::class.java).isPresent || it.registryID != null
                         }
 
                     val dependenciesByTarget =
