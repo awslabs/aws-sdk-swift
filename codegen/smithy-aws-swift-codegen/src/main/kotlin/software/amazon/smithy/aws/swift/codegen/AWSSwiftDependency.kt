@@ -7,59 +7,29 @@ import software.amazon.smithy.swift.codegen.SwiftDependency
 
 class AWSSwiftDependency {
     companion object {
-        val AWS_SDK_CHECKSUMS =
+        val AWS_SDK_CHECKSUMS = awsRuntimeDependency("AWSSDKChecksums")
+        val AWS_SDK_IDENTITY_API = awsRuntimeDependency("AWSSDKIdentityAPI")
+        val AWS_SDK_IDENTITY = awsRuntimeDependency("AWSSDKIdentity")
+        val AWS_SDK_HTTP_AUTH = awsRuntimeDependency("AWSSDKHTTPAuth")
+        val AWS_SDK_EVENT_STREAMS_AUTH = awsRuntimeDependency("AWSSDKEventStreamsAuth")
+        val AWS_CLIENT_RUNTIME = awsRuntimeDependency("AWSClientRuntime")
+
+        /**
+         * A dependency on an AWS runtime package, distributed via Swift Package Registry in the
+         * `aws-sdk-swift` scope (i.e. package ID `aws-sdk-swift.<name>`).
+         *
+         * The version here is a placeholder; codegen's `dependencyVersions` setting supplies the
+         * actual version for the `aws-sdk-swift` scope.
+         */
+        private fun awsRuntimeDependency(name: String): SwiftDependency =
             SwiftDependency(
-                "AWSSDKChecksums",
+                name,
                 "main",
                 "0.0.1",
                 "aws-sdk-swift",
                 "../../../aws-sdk-swift",
-                "AWSSDKChecksums",
-            )
-        val AWS_SDK_IDENTITY_API =
-            SwiftDependency(
-                "AWSSDKIdentityAPI",
-                "main",
-                "0.0.1",
-                "aws-sdk-swift",
-                "../../../aws-sdk-swift",
-                "AWSSDKIdentityAPI",
-            )
-        val AWS_SDK_IDENTITY =
-            SwiftDependency(
-                "AWSSDKIdentity",
-                "main",
-                "0.0.1",
-                "aws-sdk-swift",
-                "../../../aws-sdk-swift",
-                "AWSSDKIdentity",
-            )
-        val AWS_SDK_HTTP_AUTH =
-            SwiftDependency(
-                "AWSSDKHTTPAuth",
-                "main",
-                "0.0.1",
-                "aws-sdk-swift",
-                "../../../aws-sdk-swift",
-                "AWSSDKHTTPAuth",
-            )
-        val AWS_SDK_EVENT_STREAMS_AUTH =
-            SwiftDependency(
-                "AWSSDKEventStreamsAuth",
-                "main",
-                "0.0.1",
-                "aws-sdk-swift",
-                "../../../aws-sdk-swift",
-                "AWSSDKEventStreamsAuth",
-            )
-        val AWS_CLIENT_RUNTIME =
-            SwiftDependency(
-                "AWSClientRuntime",
-                "main",
-                "0.0.1",
-                "aws-sdk-swift",
-                "../../../aws-sdk-swift",
-                "AWSClientRuntime",
+                name,
+                SwiftDependency.DistributionMethod.SPR,
             )
     }
 }

@@ -87,6 +87,8 @@ fun generateSmithyBuild(services: List<AwsService>): String {
             importPaths.add(service.modelExtrasDir)
         }
         val imports = importPaths.joinToString { "\"$it\"" }
+        // `dependencyVersions` sets the version of the AWS runtime packages (AWSClientRuntime etc.) that the
+        // generated Package.swift requires.  The key is the location of AWSSwiftDependency's dependencies.
         """
             "${service.projectionName}": {
                 "imports": [$imports],
@@ -106,7 +108,8 @@ fun generateSmithyBuild(services: List<AwsService>): String {
                       "internalClient": ${service.internalClient},
                       "operations": [${service.operations.map { "\"$it\"" }.joinToString(", ")}],
                       "modelPath": "${service.modelFile.relativeTo(rootProject.projectDir)}",
-                      "forceSchemaBased": ${service.forceSchemaBased}
+                      "forceSchemaBased": ${service.forceSchemaBased},
+                      "dependencyVersions": { "aws-sdk-swift": "${service.packageVersion}" }
                     }
                 }
             }
