@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.medicalimaging#AHIGatewayService",
+    "modelPath": "codegen/sdk-codegen/aws-models/medical-imaging.json"
+}

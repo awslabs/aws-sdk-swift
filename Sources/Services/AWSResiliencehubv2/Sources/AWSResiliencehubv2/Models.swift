@@ -622,9 +622,58 @@ extension Resiliencehubv2ClientTypes {
 
 extension Resiliencehubv2ClientTypes {
 
+    /// A resource that a dependency's DNS queries are attributed to.
+    public struct AttributedResource: Swift.Sendable {
+        /// The AWS Region of the resource.
+        /// This member is required.
+        public var awsRegion: Swift.String?
+        /// The identifier of the resource, such as its ARN. For a VPC, this is the VPC ID.
+        /// This member is required.
+        public var identifier: Swift.String?
+        /// The name of the resource. The response includes this member only for the following resource types:
+        ///
+        /// * For an AWS::AutoScaling::AutoScalingGroup resource, this member contains the name of the Auto Scaling group.
+        ///
+        /// * For an AWS::EC2::Instance resource, this member contains the ID of the Amazon EC2 instance.
+        ///
+        /// * For an AWS::EC2::VPC resource, this member contains the ID of the VPC.
+        ///
+        /// * For an AWS::Lambda::Function resource, this member contains the name of the AWS Lambda function.
+        public var name: Swift.String?
+        /// The number of DNS queries for the dependency that are attributed to the resource over the query range.
+        /// This member is required.
+        public var queryCount: Swift.Int?
+        /// The CloudFormation resource type of the resource, such as AWS::Lambda::Function.
+        /// This member is required.
+        public var resourceType: Swift.String?
+
+        public init(
+            awsRegion: Swift.String? = nil,
+            identifier: Swift.String? = nil,
+            name: Swift.String? = nil,
+            queryCount: Swift.Int? = nil,
+            resourceType: Swift.String? = nil
+        ) {
+            self.awsRegion = awsRegion
+            self.identifier = identifier
+            self.name = name
+            self.queryCount = queryCount
+            self.resourceType = resourceType
+        }
+    }
+}
+
+extension Resiliencehubv2ClientTypes {
+
     /// Defines the availability service level objective (SLO) for a resilience policy.
     public struct AvailabilitySlo: Swift.Sendable {
-        /// The target availability percentage, expressed as a value between 0 and 100.
+        /// The target availability percentage. Choose the value that matches how much downtime your service can tolerate. There's no default value. Valid values:
+        ///
+        /// * 99.9 - Allows about 8.8 hours of downtime per year.
+        ///
+        /// * 99.95 - Allows about 4.4 hours of downtime per year.
+        ///
+        /// * 99.99 - Allows about 53 minutes of downtime per year.
         public var target: Swift.Double?
 
         public init(
@@ -1054,7 +1103,7 @@ extension Resiliencehubv2ClientTypes {
 
     /// Defines data recovery targets for a resilience policy.
     public struct DataRecoveryTargets: Swift.Sendable {
-        /// The target time between backups, in minutes.
+        /// Specifies the target time between backups, in minutes. This is the longest interval between backups that your workload can tolerate. Valid values are 0–129,600 (90 days).
         public var timeBetweenBackupsInMinutes: Swift.Int?
 
         public init(
@@ -1109,9 +1158,9 @@ extension Resiliencehubv2ClientTypes {
     public struct MultiAzTargets: Swift.Sendable {
         /// The disaster recovery approach for multi-AZ.
         public var disasterRecoveryApproach: Resiliencehubv2ClientTypes.MultiAzDisasterRecoveryApproach?
-        /// The recovery point objective (RPO) target for multi-AZ, in minutes.
+        /// Specifies the recovery point objective (RPO) target for multiple Availability Zones (multi-AZ), in minutes. This is the most data loss, measured in time, that your workload can tolerate if an Availability Zone fails. Valid values are 0–129,600 (90 days).
         public var rpoInMinutes: Swift.Int?
-        /// The recovery time objective (RTO) target for multi-AZ, in minutes.
+        /// Specifies the recovery time objective (RTO) target for multiple Availability Zones (multi-AZ), in minutes. This is the longest time that your workload can take to recover if an Availability Zone fails. Valid values are 0–129,600 (90 days).
         public var rtoInMinutes: Swift.Int?
 
         public init(
@@ -1170,9 +1219,9 @@ extension Resiliencehubv2ClientTypes {
     public struct MultiRegionTargets: Swift.Sendable {
         /// The disaster recovery approach for multi-Region.
         public var disasterRecoveryApproach: Resiliencehubv2ClientTypes.MultiRegionDisasterRecoveryApproach?
-        /// The recovery point objective (RPO) target for multi-Region, in minutes.
+        /// Specifies the recovery point objective (RPO) target for multi-Region, in minutes. This is the most data loss, measured in time, that your workload can tolerate if a Region fails. Valid values are 0–129,600 (90 days).
         public var rpoInMinutes: Swift.Int?
-        /// The recovery time objective (RTO) target for multi-Region, in minutes.
+        /// Specifies the recovery time objective (RTO) target for multi-Region, in minutes. This is the longest time that your workload can take to recover if a Region fails. Valid values are 0–129,600 (90 days).
         public var rtoInMinutes: Swift.Int?
 
         public init(
@@ -4080,6 +4129,8 @@ extension Resiliencehubv2ClientTypes {
 
     /// A data point in a dependency query range.
     public struct QueryDataPoint: Swift.Sendable {
+        /// The number of distinct resources that the dependency's DNS queries are attributed to in the data point's period. For an hourly data point, the count is exact. For a daily data point, a count above 25 can be a lower bound.
+        public var attributedResourceCount: Swift.Int?
         /// The number of queries at this data point.
         /// This member is required.
         public var queryCount: Swift.Int?
@@ -4088,9 +4139,11 @@ extension Resiliencehubv2ClientTypes {
         public var timestamp: Foundation.Date?
 
         public init(
+            attributedResourceCount: Swift.Int? = nil,
             queryCount: Swift.Int? = nil,
             timestamp: Foundation.Date? = nil
         ) {
+            self.attributedResourceCount = attributedResourceCount
             self.queryCount = queryCount
             self.timestamp = timestamp
         }
@@ -4161,6 +4214,8 @@ extension Resiliencehubv2ClientTypes {
 
     /// Contains summary information about a discovered dependency.
     public struct DependencySummary: Swift.Sendable {
+        /// The number of distinct resources that the dependency's DNS queries are attributed to over the query range. If more than 25 resources queried the dependency in any hour of the range, this is a lower bound.
+        public var attributedResourceCount: Swift.Int?
         /// A user-provided comment about the dependency.
         public var comment: Swift.String?
         /// The criticality level of the dependency.
@@ -4192,8 +4247,11 @@ extension Resiliencehubv2ClientTypes {
         /// The source Regions from which the dependency was detected.
         /// This member is required.
         public var sourceRegions: [Swift.String]?
+        /// The resources with the most DNS queries for the dependency over the query range, up to three, in descending order of query count.
+        public var topAttributedResources: [Resiliencehubv2ClientTypes.AttributedResource]?
 
         public init(
+            attributedResourceCount: Swift.Int? = nil,
             comment: Swift.String? = nil,
             criticality: Resiliencehubv2ClientTypes.DependencyCriticality? = nil,
             dependencyId: Swift.String? = nil,
@@ -4204,8 +4262,10 @@ extension Resiliencehubv2ClientTypes {
             provider: Swift.String? = nil,
             queryRange: Resiliencehubv2ClientTypes.QueryRange? = nil,
             serviceArn: Swift.String? = nil,
-            sourceRegions: [Swift.String]? = nil
+            sourceRegions: [Swift.String]? = nil,
+            topAttributedResources: [Resiliencehubv2ClientTypes.AttributedResource]? = nil
         ) {
+            self.attributedResourceCount = attributedResourceCount
             self.comment = comment
             self.criticality = criticality
             self.dependencyId = dependencyId
@@ -4217,6 +4277,7 @@ extension Resiliencehubv2ClientTypes {
             self.queryRange = queryRange
             self.serviceArn = serviceArn
             self.sourceRegions = sourceRegions
+            self.topAttributedResources = topAttributedResources
         }
     }
 }

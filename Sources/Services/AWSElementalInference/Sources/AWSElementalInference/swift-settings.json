@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.elementalinference#ElementalInference",
+    "modelPath": "codegen/sdk-codegen/aws-models/elementalinference.json"
+}

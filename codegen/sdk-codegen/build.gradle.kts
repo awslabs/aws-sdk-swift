@@ -455,6 +455,19 @@ val w02_awsQuery = listOf( // 7 svcs
     "com.amazonaws.elasticache#",
 )
 
+// Schema-based serde rollout waves for restXml services.
+// Waves are aws-sdk-go-v2's w22_restXml and w23_s3 waves, in the same order, renumbered from 1:
+// https://github.com/aws/aws-sdk-go-v2/blob/main/codegen/sdk-codegen/build.gradle.kts
+// Entries are service shape ID prefixes.
+val w01_restXml = listOf( // 3 svcs
+    "com.amazonaws.cloudfront#",
+    "com.amazonaws.s3control#",
+    "com.amazonaws.route53#",
+)
+val w02_restXml = listOf( // 1 svc
+    "com.amazonaws.s3#",
+)
+
 // restJson1 services that are code-generated with schema-based serde.
 // Uncomment a wave to roll it out.
 val schemaBasedRestJson1Services: List<String> = buildList {
@@ -464,8 +477,8 @@ val schemaBasedRestJson1Services: List<String> = buildList {
     addAll(w04_restJson1)
     addAll(w05_restJson1)
     addAll(w06_restJson1)
-    // addAll(w07_restJson1)
-    // addAll(w08_restJson1)
+    addAll(w07_restJson1)
+    addAll(w08_restJson1)
     // addAll(w09_restJson1)
     // addAll(w10_restJson1)
     // addAll(w11_restJson1)
@@ -482,6 +495,13 @@ val schemaBasedAWSQueryServices: List<String> = buildList {
     addAll(w02_awsQuery)
 }
 
+// restXml services that are code-generated with schema-based serde.
+// Uncomment a wave to roll it out.
+val schemaBasedRestXMLServices: List<String> = buildList {
+    addAll(w01_restXml)
+    // addAll(w02_restXml)
+}
+
 // Returns true if the service should be code-generated with schema-based serde.
 // Services may also be opted in with the `forceSchemaBasedServices` property, a comma-separated
 // list of service shape ID prefixes, i.e. `-PforceSchemaBasedServices=com.amazonaws.lambda#`
@@ -490,7 +510,8 @@ fun useForceSchemaBased(service: ServiceShape): Boolean {
         ?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }
         .orEmpty()
     val serviceId = service.id.toString()
-    return (schemaBasedRestJson1Services + schemaBasedAWSQueryServices + overrides).any { serviceId.startsWith(it) }
+    val schemaBasedServices = schemaBasedRestJson1Services + schemaBasedAWSQueryServices + schemaBasedRestXMLServices
+    return (schemaBasedServices + overrides).any { serviceId.startsWith(it) }
 }
 
 // Returns an AwsService model for every JSON file found in in directory defined by property `modelsDirProp`

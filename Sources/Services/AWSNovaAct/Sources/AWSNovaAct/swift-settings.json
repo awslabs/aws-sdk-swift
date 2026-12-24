@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.novaact#AmazonNovaAgentsDataPlane",
+    "modelPath": "codegen/sdk-codegen/aws-models/nova-act.json"
+}
