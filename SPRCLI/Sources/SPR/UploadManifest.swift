@@ -13,24 +13,33 @@ import AWSCLIUtils
 
 extension SPRPublisher {
 
-    func uploadManifest() async throws {
-        let packageFileURL = URL(fileURLWithPath: path).standardizedFileURL
-        let manifestFileURL = packageFileURL.appendingPathComponent("Package.swift")
+    mutating func uploadManifest() async throws {
+        // A signed release's manifest must carry its embedded signature, so upload the signed copy
+        // that SwiftPM left in the working directory instead of the package's own manifest.
+        let manifestDirectoryURL = signingOptions.isSigning
+            ? workingDirectoryURL
+            : URL(fileURLWithPath: path).standardizedFileURL
+        let manifestFileURL = manifestDirectoryURL.appendingPathComponent("Package.swift")
         let s3Client = try S3Client(region: region)
-        try await verify(s3Client: s3Client)
+        let isReplacing = try await verify(s3Client: s3Client)
         try await upload(s3Client: s3Client, manifestFileURL: manifestFileURL)
+        // CloudFront caches this object as immutable, so a replaced one must be invalidated.
+        if isReplacing { invalidations.append(manifestKey) }
     }
 
-    private func verify(s3Client: S3Client) async throws {
+    /// Returns `true` if the object already exists & will be replaced.
+    private func verify(s3Client: S3Client) async throws -> Bool {
         do {
             let input = GetObjectInput(bucket: bucket, key: manifestKey)
             _ = try await s3Client.getObject(input: input)
             guard replace else {
                 throw Error("Package.swift for this version already exists.")
             }
+            return true
         } catch is NoSuchKey {
             // This is expected.  Any other error is unexpected and should
             // throw back to the caller.
+            return false
         }
     }
 

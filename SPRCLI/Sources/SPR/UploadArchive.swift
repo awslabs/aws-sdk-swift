@@ -14,10 +14,7 @@ import AWSCLIUtils
 extension SPRPublisher {
 
     mutating func uploadArchive() async throws {
-        let tmpDirFileURL = FileManager.default.temporaryDirectory
-        let archiveFileURL = tmpDirFileURL.appendingPathComponent("\(UUID().uuidString).zip")
-        let archiveProcess = Process.SPR.archive(name: name, packagePath: path, archiveFileURL: archiveFileURL)
-        _ = try _runReturningStdOut(archiveProcess)
+        let archiveFileURL = try createArchive()
         guard FileManager.default.fileExists(atPath: urlPath(archiveFileURL)) else {
             throw Error("Archive process succeeded but archive does not exist.")
         }
@@ -28,11 +25,40 @@ extension SPRPublisher {
         }
         self.checksum = String(checksum)
         let s3Client = try S3Client(region: region)
-        try await verify(s3Client: s3Client)
+        let isReplacing = try await verify(s3Client: s3Client)
         try await upload(s3Client: s3Client, archiveFileURL: archiveFileURL)
+        // CloudFront caches this object as immutable, so a replaced one must be invalidated.
+        if isReplacing { invalidations.append(archiveKey) }
     }
 
-    private func verify(s3Client: S3Client) async throws {
+    /// Creates the source archive in the working directory & returns its URL.
+    ///
+    /// When signing, also sets `signature` to the archive's detached signature, and leaves the signed
+    /// `Package.swift` (the one in the archive) in the working directory for `uploadManifest()`.
+    private mutating func createArchive() throws -> URL {
+        guard signingOptions.isSigning else {
+            let archiveFileURL = workingDirectoryURL.appendingPathComponent("\(name)-\(version).zip")
+            let archiveProcess = Process.SPR.archive(name: name, packagePath: path, archiveFileURL: archiveFileURL)
+            _ = try _runReturningStdOut(archiveProcess)
+            return archiveFileURL
+        }
+        let id = "\(scope).\(name)"
+        let signedArchiveProcess = Process.SPR.signedArchive(
+            id: id,
+            version: version,
+            registryURL: url,
+            packagePath: path,
+            workingDirectoryURL: workingDirectoryURL,
+            signingArguments: signingOptions.swiftPMArguments
+        )
+        _ = try _runReturningStdOut(signedArchiveProcess)
+        let signatureFileURL = workingDirectoryURL.appendingPathComponent("\(id)-\(version).sig")
+        signature = try Data(contentsOf: signatureFileURL)
+        return workingDirectoryURL.appendingPathComponent("\(id)-\(version).zip")
+    }
+
+    /// Returns `true` if the object already exists & will be replaced.
+    private func verify(s3Client: S3Client) async throws -> Bool {
         do {
             let input = GetObjectInput(bucket: bucket, key: archiveKey)
             _ = try await s3Client.getObject(input: input)
@@ -40,9 +66,11 @@ extension SPRPublisher {
             guard replace else {
                 throw Error("Archive for this version already exists.")
             }
+            return true
         } catch is NoSuchKey {
             // This is expected.  Any other error is unexpected and should
             // throw back to the caller.
+            return false
         }
     }
 

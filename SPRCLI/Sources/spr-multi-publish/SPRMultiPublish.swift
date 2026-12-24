@@ -15,8 +15,7 @@ struct SPRMultiPublish: AsyncParsableCommand, Configurable {
 
     static var configuration = CommandConfiguration(
         commandName: "spr-multi-publish",
-        abstract: "Publishes a new version of all aws-sdk-swift & smithy-swift packages to SPR.",
-        version: "0.0.1"
+        abstract: "Publishes a new version of all aws-sdk-swift & smithy-swift packages to SPR."
     )
 
     @Option(help: "The scope of the package being published.  Must meet the requirements of the Swift Package Registry spec.")
@@ -40,6 +39,9 @@ struct SPRMultiPublish: AsyncParsableCommand, Configurable {
     @Option(help: "If true, any existing release matching this version will be replaced.  If false and the selected version already exists, the publish command fails.  Defaults to false.")
     var replace = false
 
+    @OptionGroup(title: "Signing")
+    var signingOptions: SigningOptions
+
     mutating func run() async throws {
         try await setOptions()
         let start = Date()
@@ -57,10 +59,13 @@ struct SPRMultiPublish: AsyncParsableCommand, Configurable {
                     bucket: bucket,
                     url: url,
                     distributionID: distributionID,
-                    replace: replace
+                    replace: replace,
+                    signingOptions: signingOptions
                 )
+                // Keep this package's invalidations even if it fails partway, so anything it
+                // already replaced still gets invalidated by the catch below.
+                defer { allInvalidations.append(contentsOf: publisher.invalidations) }
                 try await publisher.run()
-                allInvalidations.append(contentsOf: publisher.invalidations)
                 print("")
             }
             try await SPRPublisher.invalidate(region: region, distributionID: distributionID, invalidations: allInvalidations)

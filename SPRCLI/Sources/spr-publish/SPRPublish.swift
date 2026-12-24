@@ -14,8 +14,7 @@ struct SPRPublish: AsyncParsableCommand, Configurable {
 
     static var configuration = CommandConfiguration(
         commandName: "spr-publish",
-        abstract: "Publishes a new version of a package to SPR.",
-        version: "0.0.1"
+        abstract: "Publishes a new version of a package to SPR."
     )
 
     @Option(help: "The ID of the package being published.  Must meet the requirements of the Swift Package Registry spec.")
@@ -45,6 +44,9 @@ struct SPRPublish: AsyncParsableCommand, Configurable {
     @Option(help: "If true, any existing release matching this version will be replaced.  If false and the selected version already exists, the publish command fails.  Defaults to false.")
     var replace = false
 
+    @OptionGroup(title: "Signing")
+    var signingOptions: SigningOptions
+
     mutating func run() async throws {
         try await setOptions()
         let start = Date()
@@ -58,9 +60,16 @@ struct SPRPublish: AsyncParsableCommand, Configurable {
             bucket: bucket,
             url: url,
             distributionID: distributionID,
-            replace: replace
+            replace: replace,
+            signingOptions: signingOptions
         )
-        try await publisher.run()
+        do {
+            try await publisher.run()
+        } catch {
+            // Invalidate anything already replaced before the failure.
+            try await SPRPublisher.invalidate(region: region, distributionID: distributionID, invalidations: publisher.invalidations)
+            throw error
+        }
         try await SPRPublisher.invalidate(region: region, distributionID: distributionID, invalidations: publisher.invalidations)
 
         let elapsed = Date().timeIntervalSince(start)

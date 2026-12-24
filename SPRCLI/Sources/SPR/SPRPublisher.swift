@@ -20,8 +20,13 @@ public struct SPRPublisher {
     public var url: URL
     public var distributionID: String?
     public var replace = false
+    public var signingOptions: SigningOptions
 
     var checksum = ""
+    /// The detached signature of the source archive.  Set by `uploadArchive()` when signing.
+    var signature: Data?
+    /// Temporary directory for the archive & other working files.  Removed after `run()`.
+    let workingDirectoryURL = FileManager.default.temporaryDirectory.appendingPathComponent("spr-\(UUID().uuidString)")
     public var invalidations = [String]()
 
     public init(
@@ -33,7 +38,8 @@ public struct SPRPublisher {
         bucket: String?,
         url: String,
         distributionID: String?,
-        replace: Bool
+        replace: Bool,
+        signingOptions: SigningOptions
     ) throws {
         let env = ProcessInfo.processInfo.environment
         guard let url = URL(string: url) else {
@@ -51,15 +57,18 @@ public struct SPRPublisher {
         self.url = url
         self.distributionID = distributionID
         self.replace = replace
+        self.signingOptions = signingOptions
     }
 
     public mutating func run() async throws {
+        try FileManager.default.createDirectory(at: workingDirectoryURL, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: workingDirectoryURL) }
         print("    Verifying package...               ", terminator: "")
         try verifyPackage()
         print("[done]")
         print("    Generating & uploading archive...  ", terminator: "")
         try await uploadArchive()
-        print("[done]")
+        print(signature == nil ? "[done]" : "[done, signed]")
         print("    Uploading Package.swift...         ", terminator: "")
         try await uploadManifest()
         print("[done]")

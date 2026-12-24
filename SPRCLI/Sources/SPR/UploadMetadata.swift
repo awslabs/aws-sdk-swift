@@ -13,22 +13,27 @@ import AWSCLIUtils
 
 extension SPRPublisher {
 
-    func uploadMetadata() async throws {
+    mutating func uploadMetadata() async throws {
         let s3Client = try S3Client(region: region)
-        try await verify(s3Client: s3Client)
+        let isReplacing = try await verify(s3Client: s3Client)
         try await upload(s3Client: s3Client)
+        // CloudFront caches this object as immutable, so a replaced one must be invalidated.
+        if isReplacing { invalidations.append(metadataKey) }
     }
 
-    private func verify(s3Client: S3Client) async throws {
+    /// Returns `true` if the object already exists & will be replaced.
+    private func verify(s3Client: S3Client) async throws -> Bool {
         do {
             let input = GetObjectInput(bucket: bucket, key: metadataKey)
             _ = try await s3Client.getObject(input: input)
             guard replace else {
                 throw Error("Metadata for this version already exists.")
             }
+            return true
         } catch is NoSuchKey {
             // This is expected.  Any other error is unexpected and should
             // throw back to the caller.
+            return false
         }
     }
 
@@ -47,7 +52,10 @@ extension SPRPublisher {
         let now = formatter.string(from: Date())
         let organization = PackageInfo.Metadata.Author.Organization(name: "Amazon Web Services", email: nil, description: nil, url: URL(string: "https://aws.amazon.com/")!)
         let author = PackageInfo.Metadata.Author(name: "AWS SDK for Swift Team", email: nil, description: nil, organization: organization, url: nil)
-        let resource = Resource(name: "source-archive", type: "application/zip", checksum: checksum, signing: nil)
+        let signing = signature.map {
+            Resource.Signing(signatureBase64Encoded: $0.base64EncodedString(), signatureFormat: "cms-1.0.0")
+        }
+        let resource = Resource(name: "source-archive", type: "application/zip", checksum: checksum, signing: signing)
         let metadata = PackageInfo.Metadata(author: author, description: "A Swift package, what can I say?", licenseURL: nil, originalPublicationTime: now, readmeURL: nil, repositoryURLs: nil)
         return PackageInfo(id: "\(scope).\(name)", version: version, resources: [resource], metadata: metadata, publishedAt: now)
     }
