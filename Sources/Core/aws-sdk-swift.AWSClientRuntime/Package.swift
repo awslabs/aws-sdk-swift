@@ -22,7 +22,7 @@ let package = Package(
         .package(id: "aws-sdk-swift.AWSSDKHTTPAuth", exact: sdkVersion),
         .package(id: "aws-sdk-swift.AWSSDKChecksums", exact: sdkVersion),
         .package(id: "aws-sdk-swift.AWSSDKDynamic", exact: sdkVersion),
-        .package(url: "https://github.com/awslabs/aws-crt-swift", exact: crtVersion),
+        .package(url: "https://github.com/awslabs/aws-crt-swift", from: crtVersion),
         .package(url: "https://github.com/smithy-lang/smithy-swift", exact: smithySwiftVersion),
     ],
     targets: [

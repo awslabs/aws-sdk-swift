@@ -20,7 +20,7 @@ let package = Package(
     dependencies: [
         .package(id: "aws-sdk-swift.AWSSDKIdentityAPI", exact: sdkVersion),
         .package(id: "aws-sdk-swift.AWSSDKChecksums", exact: sdkVersion),
-        .package(url: "https://github.com/awslabs/aws-crt-swift", exact: crtVersion),
+        .package(url: "https://github.com/awslabs/aws-crt-swift", from: crtVersion),
         .package(url: "https://github.com/smithy-lang/smithy-swift", exact: smithySwiftVersion),
     ],
     targets: [
