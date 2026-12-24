@@ -89,6 +89,8 @@ fun generateSmithyBuild(services: List<AwsService>): String {
         val imports = importPaths.joinToString { "\"$it\"" }
         // `dependencyVersions` sets the version of the AWS runtime packages (AWSClientRuntime etc.) that the
         // generated Package.swift requires.  The key is the location of AWSSwiftDependency's dependencies.
+        // `generateTestTarget` is false because stageSdks does not copy the generated Tests directory, so a
+        // test target in the generated Package.swift would have no sources of its own.
         """
             "${service.projectionName}": {
                 "imports": [$imports],
@@ -109,7 +111,8 @@ fun generateSmithyBuild(services: List<AwsService>): String {
                       "operations": [${service.operations.map { "\"$it\"" }.joinToString(", ")}],
                       "modelPath": "${service.modelFile.relativeTo(rootProject.projectDir)}",
                       "forceSchemaBased": ${service.forceSchemaBased},
-                      "dependencyVersions": { "aws-sdk-swift": "${service.packageVersion}" }
+                      "dependencyVersions": { "aws-sdk-swift": "${service.packageVersion}" },
+                      "generateTestTarget": false
                     }
                 }
             }

@@ -2,9 +2,9 @@
 
 import PackageDescription
 
-let sdkVersion: Version = "1.8.11"
-let smithySwiftVersion: Version = "0.259.0"
-let crtVersion: Version = "0.64.0"
+let sdkVersion: Version = "1.8.55"
+let smithySwiftVersion: Version = "0.279.0"
+let crtVersion: Version = "0.64.3"
 
 let package = Package(
     name: "AWSClientRuntime",
