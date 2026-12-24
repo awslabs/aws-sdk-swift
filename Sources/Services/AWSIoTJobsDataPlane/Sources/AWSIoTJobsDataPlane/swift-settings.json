@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.iotjobsdataplane#IotLaserThingJobManagerExternalService",
+    "modelPath": "codegen/sdk-codegen/aws-models/iot-jobs-data-plane.json"
+}
