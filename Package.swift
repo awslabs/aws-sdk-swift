@@ -15,7 +15,7 @@ import PackageDescription
 
 // MARK: - Dynamic Content
 
-let clientRuntimeVersion: Version = "0.280.0"
+let clientRuntimeVersion: Version = "0.281.0"
 let crtVersion: Version = "0.64.3"
 
 let excludeRuntimeUnitTests = false
@@ -1224,6 +1224,11 @@ private let serviceClientData: [ServiceClientData] = [
         [.AWSClientRuntime, .AWSSDKChecksums, .AWSSDKHTTPAuth, .AWSSDKIdentity, .ClientRuntime, .Smithy, .SmithyHTTPAPI, .SmithyHTTPAuthAPI, .SmithyIdentity, .SmithyRestJSON1, .SmithyRetries, .SmithyRetriesAPI]
     ),
     .init(
+        "AWSKiroAdmin",
+        "kiro-admin.json",
+        [.AWSClientRuntime, .AWSSDKChecksums, .AWSSDKHTTPAuth, .AWSSDKIdentity, .ClientRuntime, .Smithy, .SmithyHTTPAPI, .SmithyHTTPAuthAPI, .SmithyIdentity, .SmithyRPCv2CBOR, .SmithyRetries, .SmithyRetriesAPI]
+    ),
+    .init(
         "AWSLakeFormation",
         "lakeformation.json",
         [.AWSClientRuntime, .AWSSDKChecksums, .AWSSDKHTTPAuth, .AWSSDKIdentity, .ClientRuntime, .Smithy, .SmithyHTTPAPI, .SmithyHTTPAuthAPI, .SmithyIdentity, .SmithyRestJSON1, .SmithyRetries, .SmithyRetriesAPI]
@@ -2383,6 +2388,7 @@ extension Target.Dependency {
     static var SmithyReadWrite: Self { .product(name: "SmithyReadWrite", package: "smithy-swift") }
     static var SmithyRetries: Self { .product(name: "SmithyRetries", package: "smithy-swift") }
     static var SmithyRetriesAPI: Self { .product(name: "SmithyRetriesAPI", package: "smithy-swift") }
+    static var SmithySerialization: Self { .product(name: "SmithySerialization", package: "smithy-swift") }
     static var SmithyStreams: Self { .product(name: "SmithyStreams", package: "smithy-swift") }
     static var SmithyTestUtil: Self { .product(name: "SmithyTestUtil", package: "smithy-swift") }
     static var SmithyTimestamps: Self { .product(name: "SmithyTimestamps", package: "smithy-swift") }
