@@ -20,12 +20,28 @@ reported the issue. Please try to include as much information as you can. Detail
 * Anything unusual about your environment or deployment
 
 
+## Changes that require an issue first
+
+Open an issue and wait for a maintainer to agree on the approach **before**
+opening a pull request that does any of the following:
+
+* Adds a feature.
+* Adds to or changes the public API, including new exported types, functions,
+  methods, fields, or configuration options.
+* Changes existing behavior in a way that callers can observe, such as
+  defaults, retry behavior, error types, or what is sent over the wire.
+
+**We will close pull requests in these categories that have no agreed issue.**
+You're welcome to reopen or resubmit once we've agreed on an approach in the
+issue.
+
 ## Contributing via Pull Requests
 Contributions via pull requests are much appreciated. Before sending us a pull request, please ensure that:
 
 1. You are working against the latest source on the *main* branch.
 2. You check existing open, and recently merged, pull requests to make sure someone else hasn't addressed the problem already.
-3. You open an issue to discuss any significant work - we would hate for your time to be wasted.
+3. You have an agreed issue if your change is one of the
+   [changes that require an issue first](#changes-that-require-an-issue-first).
 
 To send us a pull request, please:
 
