@@ -120,7 +120,7 @@ class S3ErrorIn200Test: XCTestCase {
 
         do {
             // any method on S3Client where the output shape doesnt have a stream
-            let result = try await client.deleteObjects(input: .init(delete: .init(objects: [.init(key: "test")])))
+            let result = try await client.deleteObjects(input: .init(bucket: "test-bucket", delete: .init(objects: [.init(key: "test")])))
 
             // Check results
             XCTAssertEqual(result.deleted?.count, 1)

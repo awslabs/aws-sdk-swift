@@ -493,7 +493,7 @@ val schemaBasedAWSQueryServices: List<String> = buildList {
 // Uncomment a wave to roll it out.
 val schemaBasedRestXMLServices: List<String> = buildList {
     addAll(w01_restXml)
-    // addAll(w02_restXml)
+    addAll(w02_restXml)
 }
 
 // Returns true if the service should be code-generated with schema-based serde.
