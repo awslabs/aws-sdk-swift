@@ -5254,6 +5254,21 @@ public struct CreateWorkspaceImageOutput: Swift.Sendable {
 
 extension WorkSpacesClientTypes {
 
+    /// Describes the IAM role that a WorkSpace uses to obtain short-lived credentials.
+    public struct IamProperties: Swift.Sendable {
+        /// The ARN of the IAM role that the WorkSpace assumes to obtain short-lived credentials.
+        public var workspaceIamRoleArn: Swift.String?
+
+        public init(
+            workspaceIamRoleArn: Swift.String? = nil
+        ) {
+            self.workspaceIamRoleArn = workspaceIamRoleArn
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
     /// Describes the Global Accelerator for WorkSpaces.
     public struct GlobalAcceleratorForWorkSpace: Swift.Sendable {
         /// Indicates if Global Accelerator for WorkSpaces is enabled, disabled, or the same mode as the associated directory.
@@ -5492,6 +5507,8 @@ extension WorkSpacesClientTypes {
         /// The identifier of the Directory Service directory for the WorkSpace. You can use [DescribeWorkspaceDirectories] to list the available directories.
         /// This member is required.
         public var directoryId: Swift.String?
+        /// The IAM role to associate with the WorkSpace. Omit this member to have the WorkSpace use the default role of its directory.
+        public var iamProperties: WorkSpacesClientTypes.IamProperties?
         /// The IPv6 address for the WorkSpace.
         public var ipv6Address: Swift.String?
         /// Indicates whether the data stored on the root volume is encrypted.
@@ -5514,6 +5531,7 @@ extension WorkSpacesClientTypes {
             agenticPersonaConfigurationId: Swift.String? = nil,
             bundleId: Swift.String? = nil,
             directoryId: Swift.String? = nil,
+            iamProperties: WorkSpacesClientTypes.IamProperties? = nil,
             ipv6Address: Swift.String? = nil,
             rootVolumeEncryptionEnabled: Swift.Bool? = nil,
             tags: [WorkSpacesClientTypes.Tag]? = nil,
@@ -5526,6 +5544,7 @@ extension WorkSpacesClientTypes {
             self.agenticPersonaConfigurationId = agenticPersonaConfigurationId
             self.bundleId = bundleId
             self.directoryId = directoryId
+            self.iamProperties = iamProperties
             self.ipv6Address = ipv6Address
             self.rootVolumeEncryptionEnabled = rootVolumeEncryptionEnabled
             self.tags = tags
@@ -5805,6 +5824,8 @@ extension WorkSpacesClientTypes {
         public var errorCode: Swift.String?
         /// The text of the error message that is returned if the WorkSpace cannot be created.
         public var errorMessage: Swift.String?
+        /// The IAM role that is associated with the WorkSpace. This member is absent when the WorkSpace has no role of its own, in which case it uses the default role of its directory.
+        public var iamProperties: WorkSpacesClientTypes.IamProperties?
         /// The IP address of the WorkSpace.
         public var ipAddress: Swift.String?
         /// The IPv6 address of the WorkSpace.
@@ -5880,6 +5901,7 @@ extension WorkSpacesClientTypes {
             directoryId: Swift.String? = nil,
             errorCode: Swift.String? = nil,
             errorMessage: Swift.String? = nil,
+            iamProperties: WorkSpacesClientTypes.IamProperties? = nil,
             ipAddress: Swift.String? = nil,
             ipv6Address: Swift.String? = nil,
             modificationStates: [WorkSpacesClientTypes.ModificationState]? = nil,
@@ -5902,6 +5924,7 @@ extension WorkSpacesClientTypes {
             self.directoryId = directoryId
             self.errorCode = errorCode
             self.errorMessage = errorMessage
+            self.iamProperties = iamProperties
             self.ipAddress = ipAddress
             self.ipv6Address = ipv6Address
             self.modificationStates = modificationStates
@@ -6629,6 +6652,32 @@ extension WorkSpacesClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .certificateBasedAuthPropertiesCertificateAuthorityArn: return "CERTIFICATE_BASED_AUTH_PROPERTIES_CERTIFICATE_AUTHORITY_ARN"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    public enum DeletableIamProperty: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case workspaceIamRoleArn
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DeletableIamProperty] {
+            return [
+                .workspaceIamRoleArn
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .workspaceIamRoleArn: return "WORKSPACE_IAM_ROLE_ARN"
             case let .sdkUnknown(s): return s
             }
         }
@@ -8531,6 +8580,8 @@ extension WorkSpacesClientTypes {
         public var endpointEncryptionMode: WorkSpacesClientTypes.EndpointEncryptionMode?
         /// The error message returned.
         public var errorMessage: Swift.String?
+        /// The default IAM role for the WorkSpaces in the directory. A WorkSpace that has a role of its own uses that role instead. This is not the role that Amazon WorkSpaces itself assumes to call other services on your behalf, which is reported by IamRoleId.
+        public var iamProperties: WorkSpacesClientTypes.IamProperties?
         /// The identifier of the IAM role. This is the role that allows Amazon WorkSpaces to make calls to other services, such as Amazon EC2, on your behalf.
         public var iamRoleId: Swift.String?
         /// Specifies details about identity center configurations.
@@ -8582,6 +8633,7 @@ extension WorkSpacesClientTypes {
             dnsIpv6Addresses: [Swift.String]? = nil,
             endpointEncryptionMode: WorkSpacesClientTypes.EndpointEncryptionMode? = nil,
             errorMessage: Swift.String? = nil,
+            iamProperties: WorkSpacesClientTypes.IamProperties? = nil,
             iamRoleId: Swift.String? = nil,
             idcConfig: WorkSpacesClientTypes.IDCConfig? = nil,
             ipGroupIds: [Swift.String]? = nil,
@@ -8613,6 +8665,7 @@ extension WorkSpacesClientTypes {
             self.dnsIpv6Addresses = dnsIpv6Addresses
             self.endpointEncryptionMode = endpointEncryptionMode
             self.errorMessage = errorMessage
+            self.iamProperties = iamProperties
             self.iamRoleId = iamRoleId
             self.idcConfig = idcConfig
             self.ipGroupIds = ipGroupIds
@@ -10919,6 +10972,31 @@ public struct ModifyWorkspaceCreationPropertiesInput: Swift.Sendable {
 }
 
 public struct ModifyWorkspaceCreationPropertiesOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct ModifyWorkspaceIamPropertiesInput: Swift.Sendable {
+    /// The IAM properties to remove.
+    public var propertiesToDelete: [WorkSpacesClientTypes.DeletableIamProperty]?
+    /// The identifier of the WorkSpace or of the WorkSpace directory.
+    /// This member is required.
+    public var resourceId: Swift.String?
+    /// The ARN of the IAM role to associate. Omit this member when you are removing the role with PropertiesToDelete.
+    public var workspaceIamRoleArn: Swift.String?
+
+    public init(
+        propertiesToDelete: [WorkSpacesClientTypes.DeletableIamProperty]? = nil,
+        resourceId: Swift.String? = nil,
+        workspaceIamRoleArn: Swift.String? = nil
+    ) {
+        self.propertiesToDelete = propertiesToDelete
+        self.resourceId = resourceId
+        self.workspaceIamRoleArn = workspaceIamRoleArn
+    }
+}
+
+public struct ModifyWorkspaceIamPropertiesOutput: Swift.Sendable {
 
     public init() { }
 }

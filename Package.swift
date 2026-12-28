@@ -15,7 +15,7 @@ import PackageDescription
 
 // MARK: - Dynamic Content
 
-let clientRuntimeVersion: Version = "0.280.0"
+let clientRuntimeVersion: Version = "0.281.0"
 let crtVersion: Version = "0.64.3"
 
 let excludeRuntimeUnitTests = false
@@ -1222,6 +1222,11 @@ private let serviceClientData: [ServiceClientData] = [
         "AWSKinesisVideoWebRTCStorage",
         "kinesis-video-webrtc-storage.json",
         [.AWSClientRuntime, .AWSSDKChecksums, .AWSSDKHTTPAuth, .AWSSDKIdentity, .ClientRuntime, .Smithy, .SmithyHTTPAPI, .SmithyHTTPAuthAPI, .SmithyIdentity, .SmithyRestJSON1, .SmithyRetries, .SmithyRetriesAPI]
+    ),
+    .init(
+        "AWSKiroAdmin",
+        "kiro-admin.json",
+        [.AWSClientRuntime, .AWSSDKChecksums, .AWSSDKHTTPAuth, .AWSSDKIdentity, .ClientRuntime, .Smithy, .SmithyHTTPAPI, .SmithyHTTPAuthAPI, .SmithyIdentity, .SmithyRPCv2CBOR, .SmithyRetries, .SmithyRetriesAPI]
     ),
     .init(
         "AWSLakeFormation",

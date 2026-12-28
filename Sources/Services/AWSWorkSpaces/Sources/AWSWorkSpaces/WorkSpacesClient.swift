@@ -9280,6 +9280,89 @@ extension WorkSpacesClient {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `ModifyWorkspaceIamProperties` operation on the `WorkSpaces` service.
+    ///
+    /// Modifies the IAM role associated with a WorkSpace or with a WorkSpace directory. Specify the identifier of a WorkSpace to set the role for that WorkSpace, or the identifier of a directory to set the default role for the WorkSpaces in that directory. WorkSpaces that have a role of their own keep it; a WorkSpace that has no role of its own uses the default role of its directory. To remove a role instead of replacing it, specify WORKSPACE_IAM_ROLE_ARN in PropertiesToDelete. Removing or replacing a role does not revoke credentials that a WorkSpace already obtained for it. Those credentials remain valid until they expire. To end them sooner, revoke the active sessions for the role in IAM. Revoking sessions affects every use of the role, not only the WorkSpaces that you changed. A WorkSpace that still uses the role obtains new credentials the next time it requests them.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `ModifyWorkspaceIamPropertiesInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `ModifyWorkspaceIamPropertiesOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The user is not authorized to access a resource.
+    /// - `InvalidParameterValuesException` : One or more parameter values are not valid.
+    /// - `OperationNotSupportedException` : This operation is not supported.
+    /// - `ResourceLimitExceededException` : Your resource limits have been exceeded.
+    /// - `ResourceNotFoundException` : The resource could not be found.
+    public func modifyWorkspaceIamProperties(input: ModifyWorkspaceIamPropertiesInput) async throws -> ModifyWorkspaceIamPropertiesOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = WorkSpacesClient.modifyWorkspaceIamPropertiesOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "modifyWorkspaceIamProperties")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "workspaces")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyRPCv2CBOR.HTTPClientProtocol()
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<ModifyWorkspaceIamPropertiesInput, ModifyWorkspaceIamPropertiesOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ModifyWorkspaceIamPropertiesInput, ModifyWorkspaceIamPropertiesOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ModifyWorkspaceIamPropertiesInput, ModifyWorkspaceIamPropertiesOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<ModifyWorkspaceIamPropertiesInput, ModifyWorkspaceIamPropertiesOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<ModifyWorkspaceIamPropertiesOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("WorkSpaces", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ModifyWorkspaceIamPropertiesOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<ModifyWorkspaceIamPropertiesInput, ModifyWorkspaceIamPropertiesOutput>(overrides: ["smithy-protocol": "rpc-v2-cbor", "Accept": "application/cbor"]))
+        builder.interceptors.add(ClientRuntime.CborValidateResponseHeaderMiddleware<ModifyWorkspaceIamPropertiesInput, ModifyWorkspaceIamPropertiesOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ModifyWorkspaceIamPropertiesInput, ModifyWorkspaceIamPropertiesOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ModifyWorkspaceIamPropertiesInput, ModifyWorkspaceIamPropertiesOutput>())
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ModifyWorkspaceIamPropertiesOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ModifyWorkspaceIamPropertiesInput, ModifyWorkspaceIamPropertiesOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ModifyWorkspaceIamPropertiesInput, ModifyWorkspaceIamPropertiesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<ModifyWorkspaceIamPropertiesInput, ModifyWorkspaceIamPropertiesOutput>(resolver: config.awsCredentialIdentityResolver))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "WorkSpaces"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ModifyWorkspaceIamPropertiesInput, ModifyWorkspaceIamPropertiesOutput>(serviceID: serviceName, version: WorkSpacesClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "WorkSpaces")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "ModifyWorkspaceIamProperties")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `ModifyWorkspaceProperties` operation on the `WorkSpaces` service.
     ///
     /// Modifies the specified WorkSpace properties. For important information about how to modify the size of the root and user volumes, see [ Modify a WorkSpace](https://docs.aws.amazon.com/workspaces/latest/adminguide/modify-workspaces.html). The MANUAL running mode value is only supported by Amazon WorkSpaces Core. Contact your account team to be allow-listed to use this value. For more information, see [Amazon WorkSpaces Core](http://aws.amazon.com/workspaces/core/).

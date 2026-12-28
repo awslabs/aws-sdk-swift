@@ -726,14 +726,68 @@ extension ConnectClientTypes {
 
 extension ConnectClientTypes {
 
-    /// Configuration settings for after contact work (ACW) timeout.
+    public enum AfterContactWorkMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case off
+        case on
+        case onDemand
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AfterContactWorkMode] {
+            return [
+                .off,
+                .on,
+                .onDemand
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .off: return "OFF"
+            case .on: return "ON"
+            case .onDemand: return "ON_DEMAND"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// Configuration settings for after contact work (ACW). These settings specify whether ACW begins when a contact ends, and how long it lasts.
     public struct AfterContactWorkConfig: Swift.Sendable {
-        /// The after contact work (ACW) timeout duration in seconds. Minimum: 1 second. Maximum: 2,000,000 seconds (24 days). For the CHAT channel, the maximum for a specific duration is 5,400 seconds (90 minutes); higher values end ACW after 90 minutes. For all channels, including chat, you can enter 0 for an indefinite amount of time, meaning agents must manually choose to end ACW.
-        public var afterContactWorkTimeLimit: Swift.Int
+        /// Specifies how after contact work (ACW) begins when a contact ends.
+        ///
+        /// * ON – ACW starts automatically when the contact ends. ACW ends when the agent closes the contact. If AfterContactWorkTimeLimit is greater than 0, ACW also ends when that limit elapses.
+        ///
+        /// * OFF – ACW does not start. The agent becomes available for the next contact when the contact ends, and AfterContactWorkTimeLimit is not applied.
+        ///
+        /// * ON_DEMAND – ACW does not start automatically. The agent becomes available for the next contact, but can request ACW for the contact that ended. AfterContactWorkTimeLimit applies to ACW that the agent requests.
+        ///
+        ///
+        /// If you don't specify a mode, the default is ON.
+        public var afterContactWorkMode: ConnectClientTypes.AfterContactWorkMode?
+        /// The after contact work (ACW) timeout duration in seconds. Minimum: 1 second. Maximum: 2,000,000 seconds (24 days). For the CHAT channel, the maximum for a specific duration is 5,400 seconds (90 minutes); higher values end ACW after 90 minutes. For all channels, including chat, you can enter 0 for an indefinite amount of time, meaning agents must manually choose to end ACW. This value applies when AfterContactWorkMode is ON, and to ACW that the agent requests when the mode is ON_DEMAND. It is not applied when the mode is OFF. This parameter is optional. If you omit it in an UpdateUserConfig request, the stored value is unchanged. If you omit it in a CreateUser request, it is set to 0. Newer Amazon Web Services SDK for Go v2, Rust, and Kotlin versions model this parameter as optional. Upgrading to one of these versions can cause compile errors in existing code.
+        ///
+        /// * Amazon Web Services SDK for Go v2 – The field type changes from int32 to *int32. Set it with aws.Int32(n) and read it with aws.ToInt32.
+        ///
+        /// * Amazon Web Services SDK for Rust – The accessor returns Option instead of i32. Builder calls are unchanged. Handle the returned value, for example with unwrap_or(0).
+        ///
+        /// * Amazon Web Services SDK for Kotlin – The property type changes from Int to Int?. Assignments are unchanged. Handle the returned value, for example with ?: 0.
+        ///
+        ///
+        /// The Amazon Web Services SDKs for Java, Python, JavaScript, and .NET, and the Amazon Web Services CLI, are not affected. We recommend that you set AfterContactWorkTimeLimit explicitly when you want a specific value, including 0 for indefinite ACW time. Treat a missing value in a response as not set.
+        public var afterContactWorkTimeLimit: Swift.Int?
 
         public init(
-            afterContactWorkTimeLimit: Swift.Int = 0
+            afterContactWorkMode: ConnectClientTypes.AfterContactWorkMode? = nil,
+            afterContactWorkTimeLimit: Swift.Int? = nil
         ) {
+            self.afterContactWorkMode = afterContactWorkMode
             self.afterContactWorkTimeLimit = afterContactWorkTimeLimit
         }
     }
@@ -801,6 +855,35 @@ extension ConnectClientTypes {
 
 extension ConnectClientTypes {
 
+    public enum AfterContactWorkHandling: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AfterContactWorkHandling] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
     public enum AgentAvailabilityTimer: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case timeSinceLastActivity
         case timeSinceLastInbound
@@ -861,6 +944,28 @@ extension ConnectClientTypes {
             distributions: [ConnectClientTypes.Distribution]? = nil
         ) {
             self.distributions = distributions
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// Information about how after contact work (ACW) is handled for a contact.
+    public struct AgentContactHandlingConfig: Swift.Sendable {
+        /// Specifies whether after contact work (ACW) is enabled for this contact.
+        ///
+        /// * ENABLED – The agent enters ACW when the contact ends.
+        ///
+        /// * DISABLED – The agent does not enter ACW when the contact ends. The agent becomes available for the next contact.
+        ///
+        ///
+        /// This value applies only when the ACW mode of the agent is ON_DEMAND for the channel of the contact. If the mode is ON_DEMAND and this value is not set, the agent does not enter ACW. The AfterContactWorkTimeLimit value of the agent applies to ACW that is enabled for this contact.
+        public var afterContactWorkHandling: ConnectClientTypes.AfterContactWorkHandling?
+
+        public init(
+            afterContactWorkHandling: ConnectClientTypes.AfterContactWorkHandling? = nil
+        ) {
+            self.afterContactWorkHandling = afterContactWorkHandling
         }
     }
 }
@@ -42828,6 +42933,8 @@ public struct StartWebRTCContactInput: Swift.Sendable {
 public struct UpdateContactInput: Swift.Sendable {
     /// The additional recipients of an outbound email. Use this field to update the CC email address recipients of a contact. An empty list clears the existing CC recipients.
     public var additionalRecipients: ConnectClientTypes.NullableAdditionalRecipients?
+    /// Information about how after contact work (ACW) is handled for the contact. Use this parameter to enable or disable ACW for a contact that the agent is handling. The ACW mode of the agent must be ON_DEMAND for the channel of the contact. This parameter cannot be updated for external audio contacts. When you include this parameter, you cannot include Name, Description, References, or SegmentAttributes in the same request. Only the Connect Customer agent workspace and Contact Control Panel (CCP) can set this parameter. They call UpdateContact through the Connect Customer service-linked role. If you include this parameter in a request made with other credentials, the request fails with InvalidRequestException.
+    public var agentContactHandlingConfig: ConnectClientTypes.AgentContactHandlingConfig?
     /// The identifier of the contact. This is the identifier of the contact associated with the first interaction with your contact center.
     /// This member is required.
     public var contactId: Swift.String?
@@ -42853,6 +42960,7 @@ public struct UpdateContactInput: Swift.Sendable {
 
     public init(
         additionalRecipients: ConnectClientTypes.NullableAdditionalRecipients? = nil,
+        agentContactHandlingConfig: ConnectClientTypes.AgentContactHandlingConfig? = nil,
         contactId: Swift.String? = nil,
         customerEndpoint: ConnectClientTypes.Endpoint? = nil,
         description: Swift.String? = nil,
@@ -42865,6 +42973,7 @@ public struct UpdateContactInput: Swift.Sendable {
         userInfo: ConnectClientTypes.UserInfo? = nil
     ) {
         self.additionalRecipients = additionalRecipients
+        self.agentContactHandlingConfig = agentContactHandlingConfig
         self.contactId = contactId
         self.customerEndpoint = customerEndpoint
         self.description = description
@@ -43185,6 +43294,8 @@ extension ConnectClientTypes {
     public struct Contact: Swift.Sendable {
         /// List of additional email addresses for an email contact.
         public var additionalEmailRecipients: ConnectClientTypes.AdditionalEmailRecipients?
+        /// Information about how after contact work (ACW) is handled for the contact. This value is present only when it was set for the contact. This value reports the setting that was requested for the contact. It does not report whether the agent entered ACW.
+        public var agentContactHandlingConfig: ConnectClientTypes.AgentContactHandlingConfig?
         /// This field contains information about the agent who connected to the contact or, for outbound campaign contacts in preview dialing mode, the agent who accepted the contact.
         public var agentInfo: ConnectClientTypes.AgentInfo?
         /// Indicates how an [outbound campaign](https://docs.aws.amazon.com/connect/latest/adminguide/how-to-create-campaigns.html) call is actually disposed if the contact is connected to Connect Customer.
@@ -43288,6 +43399,7 @@ extension ConnectClientTypes {
 
         public init(
             additionalEmailRecipients: ConnectClientTypes.AdditionalEmailRecipients? = nil,
+            agentContactHandlingConfig: ConnectClientTypes.AgentContactHandlingConfig? = nil,
             agentInfo: ConnectClientTypes.AgentInfo? = nil,
             answeringMachineDetectionStatus: ConnectClientTypes.AnsweringMachineDetectionStatus? = nil,
             arn: Swift.String? = nil,
@@ -43340,6 +43452,7 @@ extension ConnectClientTypes {
             wisdomInfo: ConnectClientTypes.WisdomInfo? = nil
         ) {
             self.additionalEmailRecipients = additionalEmailRecipients
+            self.agentContactHandlingConfig = agentContactHandlingConfig
             self.agentInfo = agentInfo
             self.answeringMachineDetectionStatus = answeringMachineDetectionStatus
             self.arn = arn

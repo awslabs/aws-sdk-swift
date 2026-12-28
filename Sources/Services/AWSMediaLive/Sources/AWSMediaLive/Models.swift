@@ -53,6 +53,107 @@ public struct DeleteTagsOutput: Swift.Sendable {
 
 extension MediaLiveClientTypes {
 
+    /// Ac4 Bitstream Mode
+    public enum Ac4BitstreamMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case completeMain
+        case emergency
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [Ac4BitstreamMode] {
+            return [
+                .completeMain,
+                .emergency
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .completeMain: return "COMPLETE_MAIN"
+            case .emergency: return "EMERGENCY"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MediaLiveClientTypes {
+
+    /// Ac4 Coding Mode
+    public enum Ac4CodingMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case codingMode20
+        case codingMode51
+        case codingMode514
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [Ac4CodingMode] {
+            return [
+                .codingMode20,
+                .codingMode51,
+                .codingMode514
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .codingMode20: return "CODING_MODE_2_0"
+            case .codingMode51: return "CODING_MODE_5_1"
+            case .codingMode514: return "CODING_MODE_5_1_4"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MediaLiveClientTypes {
+
+    /// The bed of an AC-4 presentation: the channel-based audio the program is built on. Its coding mode sets the number and arrangement of channels, and its bitstream mode indicates the audio service the program carries.
+    public struct Ac4Bed: Swift.Sendable {
+        /// The bitstream mode, which indicates the audio service the program carries, such as a complete main program.
+        public var bitstreamMode: MediaLiveClientTypes.Ac4BitstreamMode?
+        /// AC-4 coding mode. Determines the number of output channels.
+        public var codingMode: MediaLiveClientTypes.Ac4CodingMode?
+
+        public init(
+            bitstreamMode: MediaLiveClientTypes.Ac4BitstreamMode? = nil,
+            codingMode: MediaLiveClientTypes.Ac4CodingMode? = nil
+        ) {
+            self.bitstreamMode = bitstreamMode
+            self.codingMode = codingMode
+        }
+    }
+}
+
+extension MediaLiveClientTypes {
+
+    /// A single AC-4 presentation: a complete audio program that a playback device renders, built on a bed.
+    public struct Ac4Presentation: Swift.Sendable {
+        /// The bed (channel program) this presentation selects for playback.
+        public var bed: MediaLiveClientTypes.Ac4Bed?
+        /// The presentation name.
+        public var name: Swift.String?
+
+        public init(
+            bed: MediaLiveClientTypes.Ac4Bed? = nil,
+            name: Swift.String? = nil
+        ) {
+            self.bed = bed
+            self.name = name
+        }
+    }
+}
+
+extension MediaLiveClientTypes {
+
     /// Reference to an OutputDestination ID defined in the channel
     public struct OutputLocationRef: Swift.Sendable {
         /// Placeholder documentation for __string
@@ -1125,6 +1226,331 @@ extension MediaLiveClientTypes {
 
 extension MediaLiveClientTypes {
 
+    /// Ac4 Drc Profile
+    public enum Ac4DrcProfile: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case auto
+        case filmLight
+        case filmStandard
+        case musicLight
+        case musicStandard
+        case `none`
+        case speech
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [Ac4DrcProfile] {
+            return [
+                .auto,
+                .filmLight,
+                .filmStandard,
+                .musicLight,
+                .musicStandard,
+                .none,
+                .speech
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .auto: return "AUTO"
+            case .filmLight: return "FILM_LIGHT"
+            case .filmStandard: return "FILM_STANDARD"
+            case .musicLight: return "MUSIC_LIGHT"
+            case .musicStandard: return "MUSIC_STANDARD"
+            case .none: return "NONE"
+            case .speech: return "SPEECH"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MediaLiveClientTypes {
+
+    /// Ac4 Height Downmix Gain
+    public enum Ac4HeightDownmixGain: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case auto
+        case gain00
+        case gainMinus120
+        case gainMinus15
+        case gainMinus30
+        case gainMinus45
+        case gainMinus60
+        case gainMinus90
+        case gainMinusInf
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [Ac4HeightDownmixGain] {
+            return [
+                .auto,
+                .gain00,
+                .gainMinus120,
+                .gainMinus15,
+                .gainMinus30,
+                .gainMinus45,
+                .gainMinus60,
+                .gainMinus90,
+                .gainMinusInf
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .auto: return "AUTO"
+            case .gain00: return "GAIN_0_0"
+            case .gainMinus120: return "GAIN_MINUS_12_0"
+            case .gainMinus15: return "GAIN_MINUS_1_5"
+            case .gainMinus30: return "GAIN_MINUS_3_0"
+            case .gainMinus45: return "GAIN_MINUS_4_5"
+            case .gainMinus60: return "GAIN_MINUS_6_0"
+            case .gainMinus90: return "GAIN_MINUS_9_0"
+            case .gainMinusInf: return "GAIN_MINUS_INF"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MediaLiveClientTypes {
+
+    /// Ac4 Height Downmix Target
+    public enum Ac4HeightDownmixTarget: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case auto
+        case front
+        case frontAndSurround
+        case surround
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [Ac4HeightDownmixTarget] {
+            return [
+                .auto,
+                .front,
+                .frontAndSurround,
+                .surround
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .auto: return "AUTO"
+            case .front: return "FRONT"
+            case .frontAndSurround: return "FRONT_AND_SURROUND"
+            case .surround: return "SURROUND"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MediaLiveClientTypes {
+
+    /// Ac4 Center Mix Level
+    public enum Ac4CenterMixLevel: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case auto
+        case level00
+        case levelMinus15
+        case levelMinus30
+        case levelMinus45
+        case levelMinus60
+        case levelPlus15
+        case levelPlus30
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [Ac4CenterMixLevel] {
+            return [
+                .auto,
+                .level00,
+                .levelMinus15,
+                .levelMinus30,
+                .levelMinus45,
+                .levelMinus60,
+                .levelPlus15,
+                .levelPlus30
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .auto: return "AUTO"
+            case .level00: return "LEVEL_0_0"
+            case .levelMinus15: return "LEVEL_MINUS_1_5"
+            case .levelMinus30: return "LEVEL_MINUS_3_0"
+            case .levelMinus45: return "LEVEL_MINUS_4_5"
+            case .levelMinus60: return "LEVEL_MINUS_6_0"
+            case .levelPlus15: return "LEVEL_PLUS_1_5"
+            case .levelPlus30: return "LEVEL_PLUS_3_0"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MediaLiveClientTypes {
+
+    /// Ac4 Surround Mix Level
+    public enum Ac4SurroundMixLevel: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case auto
+        case level00
+        case levelMinus15
+        case levelMinus30
+        case levelMinus45
+        case levelMinus60
+        case levelMinusInf
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [Ac4SurroundMixLevel] {
+            return [
+                .auto,
+                .level00,
+                .levelMinus15,
+                .levelMinus30,
+                .levelMinus45,
+                .levelMinus60,
+                .levelMinusInf
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .auto: return "AUTO"
+            case .level00: return "LEVEL_0_0"
+            case .levelMinus15: return "LEVEL_MINUS_1_5"
+            case .levelMinus30: return "LEVEL_MINUS_3_0"
+            case .levelMinus45: return "LEVEL_MINUS_4_5"
+            case .levelMinus60: return "LEVEL_MINUS_6_0"
+            case .levelMinusInf: return "LEVEL_MINUS_INF"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MediaLiveClientTypes {
+
+    /// Ac4 Stereo Downmix
+    public enum Ac4StereoDownmix: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case auto
+        case loRo
+        case ltRt
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [Ac4StereoDownmix] {
+            return [
+                .auto,
+                .loRo,
+                .ltRt
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .auto: return "AUTO"
+            case .loRo: return "LO_RO"
+            case .ltRt: return "LT_RT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MediaLiveClientTypes {
+
+    /// Ac4 Settings
+    public struct Ac4Settings: Swift.Sendable {
+        /// Average bitrate in bits/second. A single bitrate is shared across all presentations and must be valid for each presentation's coding mode. Leave blank to use the default bitrate for your configuration.
+        public var bitrate: Swift.Double?
+        /// Maximum gain that a decoder may apply for dialogue enhancement, in dB.
+        public var dialogueEnhancementMaxGain: Swift.Double?
+        /// Dolby dynamic range compression profile presented to flat-panel-TV playback devices.
+        public var dynamicRangeCompressionFlatPanelTv: MediaLiveClientTypes.Ac4DrcProfile?
+        /// Dolby dynamic range compression profile presented to home-theater playback devices.
+        public var dynamicRangeCompressionHomeTheater: MediaLiveClientTypes.Ac4DrcProfile?
+        /// Dolby dynamic range compression profile presented to portable-headphone playback devices.
+        public var dynamicRangeCompressionPortableHeadphones: MediaLiveClientTypes.Ac4DrcProfile?
+        /// Dolby dynamic range compression profile presented to portable-speaker playback devices.
+        public var dynamicRangeCompressionPortableSpeakers: MediaLiveClientTypes.Ac4DrcProfile?
+        /// Attenuation applied to the height channels when they are folded down, in dB.
+        public var heightDownmixGain: MediaLiveClientTypes.Ac4HeightDownmixGain?
+        /// Selects which channels the height content is folded into when downmixing.
+        public var heightDownmixTarget: MediaLiveClientTypes.Ac4HeightDownmixTarget?
+        /// Left only/Right only center mix level, in dB.
+        public var loRoCenterMixLevel: MediaLiveClientTypes.Ac4CenterMixLevel?
+        /// Left only/Right only surround mix level, in dB.
+        public var loRoSurroundMixLevel: MediaLiveClientTypes.Ac4SurroundMixLevel?
+        /// Left total/Right total center mix level, in dB.
+        public var ltRtCenterMixLevel: MediaLiveClientTypes.Ac4CenterMixLevel?
+        /// Left total/Right total surround mix level, in dB.
+        public var ltRtSurroundMixLevel: MediaLiveClientTypes.Ac4SurroundMixLevel?
+        /// The AC-4 presentations. A presentation is the complete audio program that playback devices render; it is built on a bed, the program's channel-based audio whose coding mode determines the number and arrangement of channels. Exactly one presentation is supported.
+        public var presentations: [MediaLiveClientTypes.Ac4Presentation]?
+        /// Preferred stereo downmix mode.
+        public var stereoDownmix: MediaLiveClientTypes.Ac4StereoDownmix?
+
+        public init(
+            bitrate: Swift.Double? = nil,
+            dialogueEnhancementMaxGain: Swift.Double? = nil,
+            dynamicRangeCompressionFlatPanelTv: MediaLiveClientTypes.Ac4DrcProfile? = nil,
+            dynamicRangeCompressionHomeTheater: MediaLiveClientTypes.Ac4DrcProfile? = nil,
+            dynamicRangeCompressionPortableHeadphones: MediaLiveClientTypes.Ac4DrcProfile? = nil,
+            dynamicRangeCompressionPortableSpeakers: MediaLiveClientTypes.Ac4DrcProfile? = nil,
+            heightDownmixGain: MediaLiveClientTypes.Ac4HeightDownmixGain? = nil,
+            heightDownmixTarget: MediaLiveClientTypes.Ac4HeightDownmixTarget? = nil,
+            loRoCenterMixLevel: MediaLiveClientTypes.Ac4CenterMixLevel? = nil,
+            loRoSurroundMixLevel: MediaLiveClientTypes.Ac4SurroundMixLevel? = nil,
+            ltRtCenterMixLevel: MediaLiveClientTypes.Ac4CenterMixLevel? = nil,
+            ltRtSurroundMixLevel: MediaLiveClientTypes.Ac4SurroundMixLevel? = nil,
+            presentations: [MediaLiveClientTypes.Ac4Presentation]? = nil,
+            stereoDownmix: MediaLiveClientTypes.Ac4StereoDownmix? = nil
+        ) {
+            self.bitrate = bitrate
+            self.dialogueEnhancementMaxGain = dialogueEnhancementMaxGain
+            self.dynamicRangeCompressionFlatPanelTv = dynamicRangeCompressionFlatPanelTv
+            self.dynamicRangeCompressionHomeTheater = dynamicRangeCompressionHomeTheater
+            self.dynamicRangeCompressionPortableHeadphones = dynamicRangeCompressionPortableHeadphones
+            self.dynamicRangeCompressionPortableSpeakers = dynamicRangeCompressionPortableSpeakers
+            self.heightDownmixGain = heightDownmixGain
+            self.heightDownmixTarget = heightDownmixTarget
+            self.loRoCenterMixLevel = loRoCenterMixLevel
+            self.loRoSurroundMixLevel = loRoSurroundMixLevel
+            self.ltRtCenterMixLevel = ltRtCenterMixLevel
+            self.ltRtSurroundMixLevel = ltRtSurroundMixLevel
+            self.presentations = presentations
+            self.stereoDownmix = stereoDownmix
+        }
+    }
+}
+
+extension MediaLiveClientTypes {
+
     /// Eac3 Atmos Coding Mode
     public enum Eac3AtmosCodingMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case codingMode514
@@ -1967,6 +2393,8 @@ extension MediaLiveClientTypes {
         public var aacSettings: MediaLiveClientTypes.AacSettings?
         /// Ac3 Settings
         public var ac3Settings: MediaLiveClientTypes.Ac3Settings?
+        /// Ac4 Settings
+        public var ac4Settings: MediaLiveClientTypes.Ac4Settings?
         /// Eac3 Atmos Settings
         public var eac3AtmosSettings: MediaLiveClientTypes.Eac3AtmosSettings?
         /// Eac3 Settings
@@ -1981,6 +2409,7 @@ extension MediaLiveClientTypes {
         public init(
             aacSettings: MediaLiveClientTypes.AacSettings? = nil,
             ac3Settings: MediaLiveClientTypes.Ac3Settings? = nil,
+            ac4Settings: MediaLiveClientTypes.Ac4Settings? = nil,
             eac3AtmosSettings: MediaLiveClientTypes.Eac3AtmosSettings? = nil,
             eac3Settings: MediaLiveClientTypes.Eac3Settings? = nil,
             mp2Settings: MediaLiveClientTypes.Mp2Settings? = nil,
@@ -1989,6 +2418,7 @@ extension MediaLiveClientTypes {
         ) {
             self.aacSettings = aacSettings
             self.ac3Settings = ac3Settings
+            self.ac4Settings = ac4Settings
             self.eac3AtmosSettings = eac3AtmosSettings
             self.eac3Settings = eac3Settings
             self.mp2Settings = mp2Settings
@@ -10939,11 +11369,15 @@ extension MediaLiveClientTypes {
     public struct CmafIngestOutputSettings: Swift.Sendable {
         /// String concatenated to the end of the destination filename. Required for multiple outputs of the same type.
         public var nameModifier: Swift.String?
+        /// Identifies the switching set (alternative encodings of the same content) that this output belongs to. Outputs that share an ID must conform to the CMAF switching set constraints.
+        public var switchingSetId: Swift.String?
 
         public init(
-            nameModifier: Swift.String? = nil
+            nameModifier: Swift.String? = nil,
+            switchingSetId: Swift.String? = nil
         ) {
             self.nameModifier = nameModifier
+            self.switchingSetId = switchingSetId
         }
     }
 }
