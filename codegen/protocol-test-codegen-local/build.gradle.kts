@@ -19,8 +19,9 @@ buildscript {
     }
 }
 
+// This project doesn't depend on smithy-aws-protocol-tests. That jar has a partial S3 model, which
+// conflicts with the full S3 model that the presign SDKs import.
 dependencies {
-    implementation("software.amazon.smithy:smithy-aws-protocol-tests:$smithyVersion")
     implementation("software.amazon.smithy:smithy-protocol-test-traits:$smithyVersion")
     implementation("software.amazon.smithy:smithy-aws-traits:$smithyVersion")
     implementation(project(":smithy-aws-swift-codegen"))
@@ -30,6 +31,8 @@ data class ProtocolTest(
     val serviceName: String,
     val serviceShapeId: String,
     val forceSchemaBased: Boolean = false,
+    // A full AWS service model in codegen/sdk-codegen/aws-models to import into the projection.
+    val awsModel: String? = null,
 )
 
 val codegenTests = listOf(
@@ -40,12 +43,30 @@ val codegenTests = listOf(
     ProtocolTest("StringArrayEndpointParam", "aws.endpointtests.stringarray#EndpointStringArray"),
     ProtocolTest("StringArrayEndpointParamSchemaBased", "aws.endpointtests.stringarray#EndpointStringArray", forceSchemaBased = true),
     ProtocolTest("EndpointBDD", "aws.endpointtests.bdd#ServiceWithEndpointBdd"),
-)
+) + presignTests()
+
+// SDKs for presignable operations, generated from the full AWS service models in both legacy &
+// schema-based serde, so codegen/protocol-test-codegen-local/PresignTests can check that their
+// presigned requests & URLs are correct.
+fun presignTests(): List<ProtocolTest> = listOf(
+    Triple("PresignS3", "com.amazonaws.s3#AmazonS3", "s3.json"),
+    Triple("PresignPolly", "com.amazonaws.polly#Parrot_v1", "polly.json"),
+    Triple("PresignSTS", "com.amazonaws.sts#AWSSecurityTokenServiceV20110615", "sts.json"),
+).flatMap { (name, service, model) ->
+    listOf(
+        ProtocolTest(name, service, awsModel = model),
+        ProtocolTest("${name}SchemaBased", service, forceSchemaBased = true, awsModel = model),
+    )
+}
+
+val awsModelsDir = rootProject.file("codegen/sdk-codegen/aws-models").absolutePath.replace("\\", "\\\\")
 
 fun generateSmithyBuild(tests: List<ProtocolTest>): String {
     val projections = tests.joinToString(",\n") {
+        val imports = it.awsModel?.let { model -> "\"imports\": [\"$awsModelsDir/$model\"]," } ?: ""
         """
             "${it.serviceName}": {
+                $imports
                 "transforms": [
                   {
                     "name": "flattenAndRemoveMixins"
