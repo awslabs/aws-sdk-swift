@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.inspectorscan#InspectorScan",
+    "modelPath": "codegen/sdk-codegen/aws-models/inspector-scan.json"
+}

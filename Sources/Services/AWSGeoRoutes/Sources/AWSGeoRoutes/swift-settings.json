@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.georoutes#RoutesService",
+    "modelPath": "codegen/sdk-codegen/aws-models/geo-routes.json"
+}

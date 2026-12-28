@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.migrationhubstrategy#AWSMigrationHubStrategyRecommendation",
+    "modelPath": "codegen/sdk-codegen/aws-models/migrationhubstrategy.json"
+}

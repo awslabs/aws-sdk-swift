@@ -3260,6 +3260,12 @@ extension SageMakerClientTypes {
         case mlG64xlarge
         case mlG68xlarge
         case mlG6Xlarge
+        case mlG712xlarge
+        case mlG724xlarge
+        case mlG72xlarge
+        case mlG748xlarge
+        case mlG74xlarge
+        case mlG78xlarge
         case mlInf224xlarge
         case mlInf248xlarge
         case mlInf28xlarge
@@ -3380,6 +3386,12 @@ extension SageMakerClientTypes {
                 .mlG64xlarge,
                 .mlG68xlarge,
                 .mlG6Xlarge,
+                .mlG712xlarge,
+                .mlG724xlarge,
+                .mlG72xlarge,
+                .mlG748xlarge,
+                .mlG74xlarge,
+                .mlG78xlarge,
                 .mlInf224xlarge,
                 .mlInf248xlarge,
                 .mlInf28xlarge,
@@ -3506,6 +3518,12 @@ extension SageMakerClientTypes {
             case .mlG64xlarge: return "ml.g6.4xlarge"
             case .mlG68xlarge: return "ml.g6.8xlarge"
             case .mlG6Xlarge: return "ml.g6.xlarge"
+            case .mlG712xlarge: return "ml.g7.12xlarge"
+            case .mlG724xlarge: return "ml.g7.24xlarge"
+            case .mlG72xlarge: return "ml.g7.2xlarge"
+            case .mlG748xlarge: return "ml.g7.48xlarge"
+            case .mlG74xlarge: return "ml.g7.4xlarge"
+            case .mlG78xlarge: return "ml.g7.8xlarge"
             case .mlInf224xlarge: return "ml.inf2.24xlarge"
             case .mlInf248xlarge: return "ml.inf2.48xlarge"
             case .mlInf28xlarge: return "ml.inf2.8xlarge"
@@ -7282,6 +7300,13 @@ extension SageMakerClientTypes {
         /// * Accelerator: GPU
         ///
         /// * NVIDIA driver version: 535
+        ///
+        ///
+        /// al2-ami-sagemaker-batch-gpu-580
+        ///
+        /// * Accelerator: GPU
+        ///
+        /// * NVIDIA driver version: 580
         public var transformAmiVersion: Swift.String?
         /// The Amazon Web Services Key Management Service (Amazon Web Services KMS) key that Amazon SageMaker uses to encrypt model data on the storage volume attached to the ML compute instance(s) that run the batch transform job. Certain Nitro-based instances include local storage, dependent on the instance type. Local storage volumes are encrypted using a hardware module on the instance. You can't request a VolumeKmsKeyId when using an instance type with local storage. For a list of instance types that support local instance storage, see [Instance Store Volumes](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/InstanceStorage.html#instance-store-volumes). For more information about local instance storage encryption, see [SSD Instance Store Volumes](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ssd-instance-store.html). The VolumeKmsKeyId can be any of the following formats:
         ///
@@ -12848,7 +12873,7 @@ public struct BatchReplaceClusterNodesInput: Swift.Sendable {
     /// The name or Amazon Resource Name (ARN) of the SageMaker HyperPod cluster containing the nodes to replace.
     /// This member is required.
     public var clusterName: Swift.String?
-    /// A list of EC2 instance IDs to replace with new hardware. You can specify between 1 and 25 instance IDs. Replace operations destroy all instance volumes (root and secondary). Ensure you have backed up any important data before proceeding.
+    /// A list of EC2 instance IDs to replace with new instances. You can specify between 1 and 25 instance IDs. Replace operations destroy all instance volumes (root and secondary). Ensure you have backed up any important data before proceeding.
     ///
     /// * Either NodeIds or NodeLogicalIds must be provided (or both), but at least one is required.
     ///
@@ -12856,7 +12881,7 @@ public struct BatchReplaceClusterNodesInput: Swift.Sendable {
     ///
     /// * For SageMaker HyperPod clusters using the Slurm workload manager, you cannot replace instances that are configured as Slurm controller nodes.
     public var nodeIds: [Swift.String]?
-    /// A list of logical node IDs to replace with new hardware. You can specify between 1 and 25 logical node IDs. The NodeLogicalId is a unique identifier that persists throughout the node's lifecycle and can be used to track nodes that are still being provisioned and don't yet have an EC2 instance ID assigned.
+    /// A list of logical node IDs to replace with new instances. You can specify between 1 and 25 logical node IDs. The NodeLogicalId is a unique identifier that persists throughout the node's lifecycle and can be used to track nodes that are still being provisioned and don't yet have an EC2 instance ID assigned.
     ///
     /// * Replace operations destroy all instance volumes (root and secondary). Ensure you have backed up any important data before proceeding.
     ///

@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.kafkaconnect#KafkaConnect",
+    "modelPath": "codegen/sdk-codegen/aws-models/kafkaconnect.json"
+}

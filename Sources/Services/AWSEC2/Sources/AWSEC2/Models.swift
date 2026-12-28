@@ -14165,6 +14165,7 @@ extension EC2ClientTypes {
         case g748xlarge
         case g74xlarge
         case g78xlarge
+        case g7Metal
         case g7e12xlarge
         case g7e24xlarge
         case g7e2xlarge
@@ -14269,6 +14270,26 @@ extension EC2ClientTypes {
         case i8geMetal24xl
         case i8geMetal48xl
         case i8geXlarge
+        case i9g12xlarge
+        case i9g16xlarge
+        case i9g24xlarge
+        case i9g2xlarge
+        case i9g48xlarge
+        case i9g4xlarge
+        case i9g8xlarge
+        case i9gLarge
+        case i9gMetal48xl
+        case i9gXlarge
+        case i9ge12xlarge
+        case i9ge18xlarge
+        case i9ge24xlarge
+        case i9ge2xlarge
+        case i9ge3xlarge
+        case i9ge48xlarge
+        case i9ge6xlarge
+        case i9geLarge
+        case i9geMetal48xl
+        case i9geXlarge
         case im4gn16xlarge
         case im4gn2xlarge
         case im4gn4xlarge
@@ -14691,6 +14712,8 @@ extension EC2ClientTypes {
         case p6B20048xlarge
         case p6B30048xlarge
         case p6eGb20036xlarge
+        case p7Rubin48xlarge
+        case p7Verarubin88xlarge
         case r32xlarge
         case r34xlarge
         case r38xlarge
@@ -15083,12 +15106,17 @@ extension EC2ClientTypes {
         case t8iMicro
         case t8iNano
         case t8iSmall
+        case t9gMedium
+        case t9gMicro
+        case t9gNano
+        case t9gSmall
         case trn12xlarge
         case trn132xlarge
         case trn1n32xlarge
         case trn23xlarge
         case trn248xlarge
         case trn2u48xlarge
+        case trn348xlarge
         case u7i12tb224xlarge
         case u7i6tb112xlarge
         case u7i8tb112xlarge
@@ -15181,6 +15209,24 @@ extension EC2ClientTypes {
         case x8iMetal48xl
         case x8iMetal96xl
         case x8iXlarge
+        case x9g12xlarge
+        case x9g24xlarge
+        case x9g2xlarge
+        case x9g48xlarge
+        case x9g4xlarge
+        case x9gLarge
+        case x9gMedium
+        case x9gMetal48xl
+        case x9gXlarge
+        case x9gd12xlarge
+        case x9gd24xlarge
+        case x9gd2xlarge
+        case x9gd48xlarge
+        case x9gd4xlarge
+        case x9gdLarge
+        case x9gdMedium
+        case x9gdMetal48xl
+        case x9gdXlarge
         case z1d12xlarge
         case z1d2xlarge
         case z1d3xlarge
@@ -15606,6 +15652,7 @@ extension EC2ClientTypes {
                 .g748xlarge,
                 .g74xlarge,
                 .g78xlarge,
+                .g7Metal,
                 .g7e12xlarge,
                 .g7e24xlarge,
                 .g7e2xlarge,
@@ -15710,6 +15757,26 @@ extension EC2ClientTypes {
                 .i8geMetal24xl,
                 .i8geMetal48xl,
                 .i8geXlarge,
+                .i9g12xlarge,
+                .i9g16xlarge,
+                .i9g24xlarge,
+                .i9g2xlarge,
+                .i9g48xlarge,
+                .i9g4xlarge,
+                .i9g8xlarge,
+                .i9gLarge,
+                .i9gMetal48xl,
+                .i9gXlarge,
+                .i9ge12xlarge,
+                .i9ge18xlarge,
+                .i9ge24xlarge,
+                .i9ge2xlarge,
+                .i9ge3xlarge,
+                .i9ge48xlarge,
+                .i9ge6xlarge,
+                .i9geLarge,
+                .i9geMetal48xl,
+                .i9geXlarge,
                 .im4gn16xlarge,
                 .im4gn2xlarge,
                 .im4gn4xlarge,
@@ -16132,6 +16199,8 @@ extension EC2ClientTypes {
                 .p6B20048xlarge,
                 .p6B30048xlarge,
                 .p6eGb20036xlarge,
+                .p7Rubin48xlarge,
+                .p7Verarubin88xlarge,
                 .r32xlarge,
                 .r34xlarge,
                 .r38xlarge,
@@ -16524,12 +16593,17 @@ extension EC2ClientTypes {
                 .t8iMicro,
                 .t8iNano,
                 .t8iSmall,
+                .t9gMedium,
+                .t9gMicro,
+                .t9gNano,
+                .t9gSmall,
                 .trn12xlarge,
                 .trn132xlarge,
                 .trn1n32xlarge,
                 .trn23xlarge,
                 .trn248xlarge,
                 .trn2u48xlarge,
+                .trn348xlarge,
                 .u7i12tb224xlarge,
                 .u7i6tb112xlarge,
                 .u7i8tb112xlarge,
@@ -16622,6 +16696,24 @@ extension EC2ClientTypes {
                 .x8iMetal48xl,
                 .x8iMetal96xl,
                 .x8iXlarge,
+                .x9g12xlarge,
+                .x9g24xlarge,
+                .x9g2xlarge,
+                .x9g48xlarge,
+                .x9g4xlarge,
+                .x9gLarge,
+                .x9gMedium,
+                .x9gMetal48xl,
+                .x9gXlarge,
+                .x9gd12xlarge,
+                .x9gd24xlarge,
+                .x9gd2xlarge,
+                .x9gd48xlarge,
+                .x9gd4xlarge,
+                .x9gdLarge,
+                .x9gdMedium,
+                .x9gdMetal48xl,
+                .x9gdXlarge,
                 .z1d12xlarge,
                 .z1d2xlarge,
                 .z1d3xlarge,
@@ -17053,6 +17145,7 @@ extension EC2ClientTypes {
             case .g748xlarge: return "g7.48xlarge"
             case .g74xlarge: return "g7.4xlarge"
             case .g78xlarge: return "g7.8xlarge"
+            case .g7Metal: return "g7.metal"
             case .g7e12xlarge: return "g7e.12xlarge"
             case .g7e24xlarge: return "g7e.24xlarge"
             case .g7e2xlarge: return "g7e.2xlarge"
@@ -17157,6 +17250,26 @@ extension EC2ClientTypes {
             case .i8geMetal24xl: return "i8ge.metal-24xl"
             case .i8geMetal48xl: return "i8ge.metal-48xl"
             case .i8geXlarge: return "i8ge.xlarge"
+            case .i9g12xlarge: return "i9g.12xlarge"
+            case .i9g16xlarge: return "i9g.16xlarge"
+            case .i9g24xlarge: return "i9g.24xlarge"
+            case .i9g2xlarge: return "i9g.2xlarge"
+            case .i9g48xlarge: return "i9g.48xlarge"
+            case .i9g4xlarge: return "i9g.4xlarge"
+            case .i9g8xlarge: return "i9g.8xlarge"
+            case .i9gLarge: return "i9g.large"
+            case .i9gMetal48xl: return "i9g.metal-48xl"
+            case .i9gXlarge: return "i9g.xlarge"
+            case .i9ge12xlarge: return "i9ge.12xlarge"
+            case .i9ge18xlarge: return "i9ge.18xlarge"
+            case .i9ge24xlarge: return "i9ge.24xlarge"
+            case .i9ge2xlarge: return "i9ge.2xlarge"
+            case .i9ge3xlarge: return "i9ge.3xlarge"
+            case .i9ge48xlarge: return "i9ge.48xlarge"
+            case .i9ge6xlarge: return "i9ge.6xlarge"
+            case .i9geLarge: return "i9ge.large"
+            case .i9geMetal48xl: return "i9ge.metal-48xl"
+            case .i9geXlarge: return "i9ge.xlarge"
             case .im4gn16xlarge: return "im4gn.16xlarge"
             case .im4gn2xlarge: return "im4gn.2xlarge"
             case .im4gn4xlarge: return "im4gn.4xlarge"
@@ -17579,6 +17692,8 @@ extension EC2ClientTypes {
             case .p6B20048xlarge: return "p6-b200.48xlarge"
             case .p6B30048xlarge: return "p6-b300.48xlarge"
             case .p6eGb20036xlarge: return "p6e-gb200.36xlarge"
+            case .p7Rubin48xlarge: return "p7-rubin.48xlarge"
+            case .p7Verarubin88xlarge: return "p7-verarubin.88xlarge"
             case .r32xlarge: return "r3.2xlarge"
             case .r34xlarge: return "r3.4xlarge"
             case .r38xlarge: return "r3.8xlarge"
@@ -17971,12 +18086,17 @@ extension EC2ClientTypes {
             case .t8iMicro: return "t8i.micro"
             case .t8iNano: return "t8i.nano"
             case .t8iSmall: return "t8i.small"
+            case .t9gMedium: return "t9g.medium"
+            case .t9gMicro: return "t9g.micro"
+            case .t9gNano: return "t9g.nano"
+            case .t9gSmall: return "t9g.small"
             case .trn12xlarge: return "trn1.2xlarge"
             case .trn132xlarge: return "trn1.32xlarge"
             case .trn1n32xlarge: return "trn1n.32xlarge"
             case .trn23xlarge: return "trn2.3xlarge"
             case .trn248xlarge: return "trn2.48xlarge"
             case .trn2u48xlarge: return "trn2u.48xlarge"
+            case .trn348xlarge: return "trn3.48xlarge"
             case .u7i12tb224xlarge: return "u7i-12tb.224xlarge"
             case .u7i6tb112xlarge: return "u7i-6tb.112xlarge"
             case .u7i8tb112xlarge: return "u7i-8tb.112xlarge"
@@ -18069,6 +18189,24 @@ extension EC2ClientTypes {
             case .x8iMetal48xl: return "x8i.metal-48xl"
             case .x8iMetal96xl: return "x8i.metal-96xl"
             case .x8iXlarge: return "x8i.xlarge"
+            case .x9g12xlarge: return "x9g.12xlarge"
+            case .x9g24xlarge: return "x9g.24xlarge"
+            case .x9g2xlarge: return "x9g.2xlarge"
+            case .x9g48xlarge: return "x9g.48xlarge"
+            case .x9g4xlarge: return "x9g.4xlarge"
+            case .x9gLarge: return "x9g.large"
+            case .x9gMedium: return "x9g.medium"
+            case .x9gMetal48xl: return "x9g.metal-48xl"
+            case .x9gXlarge: return "x9g.xlarge"
+            case .x9gd12xlarge: return "x9gd.12xlarge"
+            case .x9gd24xlarge: return "x9gd.24xlarge"
+            case .x9gd2xlarge: return "x9gd.2xlarge"
+            case .x9gd48xlarge: return "x9gd.48xlarge"
+            case .x9gd4xlarge: return "x9gd.4xlarge"
+            case .x9gdLarge: return "x9gd.large"
+            case .x9gdMedium: return "x9gd.medium"
+            case .x9gdMetal48xl: return "x9gd.metal-48xl"
+            case .x9gdXlarge: return "x9gd.xlarge"
             case .z1d12xlarge: return "z1d.12xlarge"
             case .z1d2xlarge: return "z1d.2xlarge"
             case .z1d3xlarge: return "z1d.3xlarge"

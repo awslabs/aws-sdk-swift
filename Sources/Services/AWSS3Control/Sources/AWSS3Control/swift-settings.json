@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.s3control#AWSS3ControlServiceV20180820",
+    "modelPath": "codegen/sdk-codegen/aws-models/s3-control.json"
+}

@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.marketplacedeployment#AWSMPDeploymentParametersService",
+    "modelPath": "codegen/sdk-codegen/aws-models/marketplace-deployment.json"
+}

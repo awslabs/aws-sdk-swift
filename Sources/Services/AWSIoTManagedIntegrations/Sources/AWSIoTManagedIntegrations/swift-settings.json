@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.iotmanagedintegrations#IotManagedIntegrations",
+    "modelPath": "codegen/sdk-codegen/aws-models/iot-managed-integrations.json"
+}

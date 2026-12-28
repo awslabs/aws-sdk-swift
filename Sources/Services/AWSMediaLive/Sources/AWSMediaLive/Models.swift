@@ -2101,6 +2101,8 @@ extension MediaLiveClientTypes {
 
     /// Audio Description
     public struct AudioDescription: Swift.Sendable {
+        /// When set to a non-zero value, input audio channel selection and AAC settings will be dynamically updated based on the encoding of 'audio mode' found in ARIB STD B-39 VANC. 0 = disabled, 1 = Track 1, 2 = Track 2, 3 = Forced Stereo.
+        public var aribDynamicAudioTrack: Swift.Int?
         /// Identifies the DASH roles to assign to this audio output. Applies only when the audio output is configured for DVB DASH accessibility signaling.
         public var audioDashRoles: [MediaLiveClientTypes.DashRoleAudio]?
         /// Advanced audio normalization settings.
@@ -2131,6 +2133,7 @@ extension MediaLiveClientTypes {
         public var streamName: Swift.String?
 
         public init(
+            aribDynamicAudioTrack: Swift.Int? = nil,
             audioDashRoles: [MediaLiveClientTypes.DashRoleAudio]? = nil,
             audioNormalizationSettings: MediaLiveClientTypes.AudioNormalizationSettings? = nil,
             audioSelectorName: Swift.String? = nil,
@@ -2145,6 +2148,7 @@ extension MediaLiveClientTypes {
             remixSettings: MediaLiveClientTypes.RemixSettings? = nil,
             streamName: Swift.String? = nil
         ) {
+            self.aribDynamicAudioTrack = aribDynamicAudioTrack
             self.audioDashRoles = audioDashRoles
             self.audioNormalizationSettings = audioNormalizationSettings
             self.audioSelectorName = audioSelectorName

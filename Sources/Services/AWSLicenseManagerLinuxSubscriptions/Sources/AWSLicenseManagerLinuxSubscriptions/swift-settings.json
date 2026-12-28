@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.licensemanagerlinuxsubscriptions#LicenseManagerLinuxSubscriptions",
+    "modelPath": "codegen/sdk-codegen/aws-models/license-manager-linux-subscriptions.json"
+}

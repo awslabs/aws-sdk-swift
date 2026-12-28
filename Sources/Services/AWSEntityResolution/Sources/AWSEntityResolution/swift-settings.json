@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.entityresolution#AWSVeniceService",
+    "modelPath": "codegen/sdk-codegen/aws-models/entityresolution.json"
+}

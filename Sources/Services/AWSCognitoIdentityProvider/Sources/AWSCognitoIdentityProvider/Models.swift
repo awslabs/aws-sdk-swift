@@ -3187,6 +3187,35 @@ public struct AdminRemoveUserFromGroupInput: Swift.Sendable {
     }
 }
 
+extension CognitoIdentityProviderClientTypes {
+
+    public enum AdminResetUserPasswordMessageActionType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case send
+        case suppress
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AdminResetUserPasswordMessageActionType] {
+            return [
+                .send,
+                .suppress
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .send: return "SEND"
+            case .suppress: return "SUPPRESS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
 /// Represents the request to reset a user's password as an administrator.
 public struct AdminResetUserPasswordInput: Swift.Sendable {
     /// A map of custom key-value pairs that you can provide as input for any custom workflows that this action triggers. You create custom workflows by assigning Lambda functions to user pool triggers. When Amazon Cognito invokes any of these functions, it passes a JSON payload, which the function receives as input. This payload contains a clientMetadata attribute that provides the data that you assigned to the ClientMetadata parameter in your request. In your function code, you can process the clientMetadata value to enhance your workflow for your specific needs. To review the Lambda trigger types that Amazon Cognito invokes at runtime with API requests, see [ Connecting API actions to Lambda triggers](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-working-with-lambda-triggers.html#lambda-triggers-by-event) in the Amazon Cognito Developer Guide. When you use the ClientMetadata parameter, note that Amazon Cognito won't do the following:
@@ -3197,6 +3226,8 @@ public struct AdminResetUserPasswordInput: Swift.Sendable {
     ///
     /// * Encrypt the ClientMetadata value. Don't send sensitive information in this parameter.
     public var clientMetadata: [Swift.String: Swift.String]?
+    /// Set to SUPPRESS to suppress sending the password-reset message. Set to SEND, or omit this parameter, to send the user a message with a password-reset code. You can specify only one value.
+    public var messageAction: CognitoIdentityProviderClientTypes.AdminResetUserPasswordMessageActionType?
     /// The ID of the user pool where you want to reset the user's password.
     /// This member is required.
     public var userPoolId: Swift.String?
@@ -3206,10 +3237,12 @@ public struct AdminResetUserPasswordInput: Swift.Sendable {
 
     public init(
         clientMetadata: [Swift.String: Swift.String]? = nil,
+        messageAction: CognitoIdentityProviderClientTypes.AdminResetUserPasswordMessageActionType? = nil,
         userPoolId: Swift.String? = nil,
         username: Swift.String? = nil
     ) {
         self.clientMetadata = clientMetadata
+        self.messageAction = messageAction
         self.userPoolId = userPoolId
         self.username = username
     }
@@ -4187,6 +4220,71 @@ public struct ConcurrentModificationException: ClientRuntime.ModeledError, AWSCl
     }
 }
 
+public struct AssociateManagedLoginBrandingInput: Swift.Sendable {
+    /// The ID of the app client that you want to display the requested branding style. Must be an app client in the requested user pool.
+    /// This member is required.
+    public var clientId: Swift.String?
+    /// The ID of the branding style that you want the app client to display.
+    /// This member is required.
+    public var managedLoginBrandingId: Swift.String?
+    /// The ID of the user pool that contains the branding style and the app client.
+    /// This member is required.
+    public var userPoolId: Swift.String?
+
+    public init(
+        clientId: Swift.String? = nil,
+        managedLoginBrandingId: Swift.String? = nil,
+        userPoolId: Swift.String? = nil
+    ) {
+        self.clientId = clientId
+        self.managedLoginBrandingId = managedLoginBrandingId
+        self.userPoolId = userPoolId
+    }
+}
+
+extension CognitoIdentityProviderClientTypes {
+
+    /// The assignment between a managed login branding style and a user pool app client. The app client displays the style that it's assigned.
+    public struct ManagedLoginBrandingAssociationType: Swift.Sendable {
+        /// The ID of the app client that displays the branding style.
+        /// This member is required.
+        public var clientId: Swift.String?
+        /// The date and time when the app client was assigned the branding style. When you move an app client from one style to another, this is the date and time of the move. Amazon Cognito returns this timestamp in UNIX epoch time format. Your SDK might render the output in a human-readable format like ISO 8601.
+        /// This member is required.
+        public var creationDate: Foundation.Date?
+        /// The ID of the branding style that the app client displays.
+        /// This member is required.
+        public var managedLoginBrandingId: Swift.String?
+        /// The ID of the user pool that contains the branding style and the app client.
+        /// This member is required.
+        public var userPoolId: Swift.String?
+
+        public init(
+            clientId: Swift.String? = nil,
+            creationDate: Foundation.Date? = nil,
+            managedLoginBrandingId: Swift.String? = nil,
+            userPoolId: Swift.String? = nil
+        ) {
+            self.clientId = clientId
+            self.creationDate = creationDate
+            self.managedLoginBrandingId = managedLoginBrandingId
+            self.userPoolId = userPoolId
+        }
+    }
+}
+
+public struct AssociateManagedLoginBrandingOutput: Swift.Sendable {
+    /// The details of the assignment between the branding style and the app client.
+    /// This member is required.
+    public var managedLoginBrandingAssociation: CognitoIdentityProviderClientTypes.ManagedLoginBrandingAssociationType?
+
+    public init(
+        managedLoginBrandingAssociation: CognitoIdentityProviderClientTypes.ManagedLoginBrandingAssociationType? = nil
+    ) {
+        self.managedLoginBrandingAssociation = managedLoginBrandingAssociation
+    }
+}
+
 /// This exception is thrown when WAF doesn't allow your request based on a web ACL that's associated with your user pool.
 public struct ForbiddenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
@@ -4238,6 +4336,71 @@ public struct AssociateSoftwareTokenOutput: Swift.Sendable {
     ) {
         self.secretCode = secretCode
         self.session = session
+    }
+}
+
+public struct AssociateTermsInput: Swift.Sendable {
+    /// The ID of the app client that you want to display the requested terms documents. Must be an app client in the requested user pool.
+    /// This member is required.
+    public var clientId: Swift.String?
+    /// The ID of the terms documents that you want the app client to display.
+    /// This member is required.
+    public var termsId: Swift.String?
+    /// The ID of the user pool that contains the terms documents and the app client.
+    /// This member is required.
+    public var userPoolId: Swift.String?
+
+    public init(
+        clientId: Swift.String? = nil,
+        termsId: Swift.String? = nil,
+        userPoolId: Swift.String? = nil
+    ) {
+        self.clientId = clientId
+        self.termsId = termsId
+        self.userPoolId = userPoolId
+    }
+}
+
+extension CognitoIdentityProviderClientTypes {
+
+    /// The assignment between a set of terms documents and a user pool app client. The sign-up page of managed login for the app client displays links to the documents that it's assigned. For more information, see [Terms documents](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-managed-login.html#managed-login-terms-documents).
+    public struct TermsAssociationType: Swift.Sendable {
+        /// The ID of the app client that displays the terms documents.
+        /// This member is required.
+        public var clientId: Swift.String?
+        /// The date and time when the app client was assigned the terms documents. When you move an app client from one set of terms documents to another with the same TermsName, this is the date and time of the move. Amazon Cognito returns this timestamp in UNIX epoch time format. Your SDK might render the output in a human-readable format like ISO 8601.
+        /// This member is required.
+        public var creationDate: Foundation.Date?
+        /// The ID of the terms documents that the app client displays.
+        /// This member is required.
+        public var termsId: Swift.String?
+        /// The ID of the user pool that contains the terms documents and the app client.
+        /// This member is required.
+        public var userPoolId: Swift.String?
+
+        public init(
+            clientId: Swift.String? = nil,
+            creationDate: Foundation.Date? = nil,
+            termsId: Swift.String? = nil,
+            userPoolId: Swift.String? = nil
+        ) {
+            self.clientId = clientId
+            self.creationDate = creationDate
+            self.termsId = termsId
+            self.userPoolId = userPoolId
+        }
+    }
+}
+
+public struct AssociateTermsOutput: Swift.Sendable {
+    /// The details of the assignment between the terms documents and the app client.
+    /// This member is required.
+    public var termsAssociation: CognitoIdentityProviderClientTypes.TermsAssociationType?
+
+    public init(
+        termsAssociation: CognitoIdentityProviderClientTypes.TermsAssociationType? = nil
+    ) {
+        self.termsAssociation = termsAssociation
     }
 }
 
@@ -4815,7 +4978,7 @@ public struct ConfirmSignUpOutput: Swift.Sendable {
 }
 
 public struct CreateCIMDPolicyInput: Swift.Sendable {
-    /// The length of time, in seconds, that Amazon Cognito caches a client metadata document that it retrieved from a URL that matches the policy. The value must be between 86,400 seconds (one day) and 31,556,952 seconds (one year).
+    /// The length of time, in seconds, that Amazon Cognito caches a client metadata document when the document's Cache-Control header doesn't set a max-age between one day and one year. When the header sets a max-age in that range, Amazon Cognito uses the header value instead. The value must be between 86,400 seconds (one day) and 31,556,952 seconds (one year). If you don't set a value, the default is 86,400 seconds.
     public var cacheDuration: Swift.Int?
     /// The ID of the app client that you want to associate with the CIMD policy.
     /// This member is required.
@@ -4823,7 +4986,7 @@ public struct CreateCIMDPolicyInput: Swift.Sendable {
     /// A friendly name for the CIMD policy.
     /// This member is required.
     public var policyName: Swift.String?
-    /// One to five HTTPS URL patterns. Amazon Cognito accepts a client ID metadata document URL only when it matches one of these patterns. Patterns can contain the * wildcard character.
+    /// One to five HTTPS URL patterns. Amazon Cognito accepts a client ID metadata document URL only when it matches one of these patterns. Each pattern can contain at most one * wildcard, which must replace a whole domain label or path segment. For example, https://*.example.com/client.json or https://client.example.com/cimd/*.
     /// This member is required.
     public var urlPatterns: [Swift.String]?
     /// The ID of the user pool where you want to create the CIMD policy.
@@ -4847,23 +5010,23 @@ public struct CreateCIMDPolicyInput: Swift.Sendable {
 
 extension CognitoIdentityProviderClientTypes {
 
-    /// The configuration of a Client ID Metadata Document (CIMD) policy.
+    /// The configuration of a Client ID Metadata Document (CIMD) policy, including its app client, name, cache duration, and URL patterns.
     public struct CIMDPolicyType: Swift.Sendable {
-        /// The length of time, in seconds, that Amazon Cognito caches a client metadata document that it retrieved from a URL that matches the policy.
+        /// The length of time, in seconds, that Amazon Cognito caches a client metadata document when the document's Cache-Control header doesn't set a max-age between one day and one year. When the header sets a max-age in that range, Amazon Cognito uses the header value instead.
         public var cacheDuration: Swift.Int?
         /// The ID of the CIMD policy.
         /// This member is required.
         public var cimdPolicyId: Swift.String?
         /// The ID of the app client that the CIMD policy is associated with. Amazon Cognito omits this value when the app client no longer exists.
         public var clientId: Swift.String?
-        /// The date and time when the CIMD policy was created.
+        /// The date and time when the item was created. Amazon Cognito returns this timestamp in UNIX epoch time format. Your SDK might render the output in a human-readable format like ISO 8601 or a Java Date object.
         public var creationDate: Foundation.Date?
-        /// The date and time when the CIMD policy was last modified.
+        /// The date and time when the item was modified. Amazon Cognito returns this timestamp in UNIX epoch time format. Your SDK might render the output in a human-readable format like ISO 8601 or a Java Date object.
         public var lastModifiedDate: Foundation.Date?
         /// The friendly name of the CIMD policy.
         /// This member is required.
         public var policyName: Swift.String?
-        /// The HTTPS URL patterns that a client ID metadata document URL must match.
+        /// The HTTPS URL patterns that a client ID metadata document URL must match. Each pattern contains at most one * wildcard.
         public var urlPatterns: [Swift.String]?
         /// The ID of the user pool that contains the CIMD policy.
         /// This member is required.
@@ -5154,9 +5317,10 @@ public struct ManagedLoginBrandingExistsException: ClientRuntime.ModeledError, A
 public struct CreateManagedLoginBrandingInput: Swift.Sendable {
     /// An array of image files that you want to apply to functions like backgrounds, logos, and icons. Each object must also indicate whether it is for dark mode, light mode, or browser-adaptive mode.
     public var assets: [CognitoIdentityProviderClientTypes.AssetType]?
-    /// The app client that you want to create the branding style for. Each style is linked to an app client until you delete it.
-    /// This member is required.
+    /// The app client that you want to display the new branding style. Must be an app client in the requested user pool. When you omit this parameter, Amazon Cognito creates the style without an app client. Assign it to app clients later with .
     public var clientId: Swift.String?
+    /// A friendly name that identifies the new branding style in responses and in the branding editor. When you reuse a style across app clients, a name tells you what the style is for.
+    public var managedLoginBrandingName: Swift.String?
     /// A JSON file, encoded as a Document type, with the the settings that you want to apply to your style. The following components are not currently implemented and reserved for future use:
     ///
     /// * signUp
@@ -5176,12 +5340,14 @@ public struct CreateManagedLoginBrandingInput: Swift.Sendable {
     public init(
         assets: [CognitoIdentityProviderClientTypes.AssetType]? = nil,
         clientId: Swift.String? = nil,
+        managedLoginBrandingName: Swift.String? = nil,
         settings: Smithy.Document? = nil,
         useCognitoProvidedValues: Swift.Bool? = false,
         userPoolId: Swift.String? = nil
     ) {
         self.assets = assets
         self.clientId = clientId
+        self.managedLoginBrandingName = managedLoginBrandingName
         self.settings = settings
         self.useCognitoProvidedValues = useCognitoProvidedValues
         self.userPoolId = userPoolId
@@ -5190,7 +5356,7 @@ public struct CreateManagedLoginBrandingInput: Swift.Sendable {
 
 extension CognitoIdentityProviderClientTypes {
 
-    /// A managed login branding style that's assigned to a user pool app client.
+    /// A managed login branding style in a user pool. You can assign a style to multiple app clients, and a style can have no app clients.
     public struct ManagedLoginBrandingType: Swift.Sendable {
         /// An array of image files that you want to apply to roles like backgrounds, logos, and icons. Each object must also indicate whether it is for dark mode, light mode, or browser-adaptive mode.
         public var assets: [CognitoIdentityProviderClientTypes.AssetType]?
@@ -5200,6 +5366,8 @@ extension CognitoIdentityProviderClientTypes {
         public var lastModifiedDate: Foundation.Date?
         /// The ID of the managed login branding style.
         public var managedLoginBrandingId: Swift.String?
+        /// The friendly name of the branding style. Amazon Cognito returns this name in responses and displays it in the branding editor.
+        public var managedLoginBrandingName: Swift.String?
         /// A JSON file, encoded as a Document type, with the the settings that you want to apply to your style. The following components are not currently implemented and reserved for future use:
         ///
         /// * signUp
@@ -5220,6 +5388,7 @@ extension CognitoIdentityProviderClientTypes {
             creationDate: Foundation.Date? = nil,
             lastModifiedDate: Foundation.Date? = nil,
             managedLoginBrandingId: Swift.String? = nil,
+            managedLoginBrandingName: Swift.String? = nil,
             settings: Smithy.Document? = nil,
             useCognitoProvidedValues: Swift.Bool = false,
             userPoolId: Swift.String? = nil
@@ -5228,6 +5397,7 @@ extension CognitoIdentityProviderClientTypes {
             self.creationDate = creationDate
             self.lastModifiedDate = lastModifiedDate
             self.managedLoginBrandingId = managedLoginBrandingId
+            self.managedLoginBrandingName = managedLoginBrandingName
             self.settings = settings
             self.useCognitoProvidedValues = useCognitoProvidedValues
             self.userPoolId = userPoolId
@@ -5438,8 +5608,7 @@ extension CognitoIdentityProviderClientTypes {
 }
 
 public struct CreateTermsInput: Swift.Sendable {
-    /// The ID of the app client where you want to create terms documents. Must be an app client in the requested user pool.
-    /// This member is required.
+    /// The ID of the app client that you want to display the new terms documents. Must be an app client in the requested user pool. When you omit this parameter, Amazon Cognito creates the terms documents without an app client. Assign them to app clients later with .
     public var clientId: Swift.String?
     /// This parameter is reserved for future use and currently accepts only one value.
     /// This member is required.
@@ -5477,8 +5646,7 @@ extension CognitoIdentityProviderClientTypes {
 
     /// The details of a set of terms documents. For more information, see [Terms documents](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-managed-login.html#managed-login-terms-documents).
     public struct TermsType: Swift.Sendable {
-        /// The ID of the app client that the terms documents are assigned to.
-        /// This member is required.
+        /// The ID of the app client that displays the terms documents. When the terms documents have no app client, Amazon Cognito returns an empty string.
         public var clientId: Swift.String?
         /// The date and time when the item was created. Amazon Cognito returns this timestamp in UNIX epoch time format. Your SDK might render the output in a human-readable format like ISO 8601 or a Java Date object.
         /// This member is required.
@@ -5506,7 +5674,7 @@ extension CognitoIdentityProviderClientTypes {
         public var userPoolId: Swift.String?
 
         public init(
-            clientId: Swift.String? = nil,
+            clientId: Swift.String? = "",
             creationDate: Foundation.Date? = nil,
             enforcement: CognitoIdentityProviderClientTypes.TermsEnforcementType? = nil,
             lastModifiedDate: Foundation.Date? = nil,
@@ -7350,7 +7518,7 @@ public struct CreateUserPoolClientInput: Swift.Sendable {
     /// The ID of the user pool where you want to create an app client.
     /// This member is required.
     public var userPoolId: Swift.String?
-    /// The list of user attributes that you want your app client to have write access to. After your user authenticates in your app, their access token authorizes them to set or modify their own attribute value for any attribute in this list. When you don't specify the WriteAttributes for your app client, your app can write the values of the Standard attributes of your user pool. When your user pool has write access to these default attributes, WriteAttributes doesn't return any information. Amazon Cognito only populates WriteAttributes in the API response if you have specified your own custom set of write attributes. If your app client allows users to sign in through an IdP, this array must include all attributes that you have mapped to IdP attributes. Amazon Cognito updates mapped attributes when users sign in to your application through an IdP. If your app client does not have write access to a mapped attribute, Amazon Cognito throws an error when it tries to update the attribute. For more information, see [Specifying IdP Attribute Mappings for Your user pool](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-specifying-attribute-mapping.html).
+    /// The list of user attributes that you want your app client to have write access to. After your user authenticates in your app, their access token authorizes them to set or modify their own attribute value for any attribute in this list. When you don't specify the WriteAttributes for your app client, your app can write the values of all standard and custom attributes of your user pool. When your user pool has write access to these default attributes, WriteAttributes doesn't return any information. Amazon Cognito only populates WriteAttributes in the API response if you have specified your own custom set of write attributes. User attributes are shared by all app clients in a user pool. A value that a user writes through one app client appears in the tokens that every app client issues for that user. If you use an attribute for authorization decisions, for example as a principal tag in an identity pool, remove that attribute from the WriteAttributes of every app client in your user pool. For more information, see [Using attributes for access control](https://docs.aws.amazon.com/cognito/latest/developerguide/attributes-for-access-control.html). If your app client allows users to sign in through an IdP, this array must include all attributes that you have mapped to IdP attributes. Amazon Cognito updates mapped attributes when users sign in to your application through an IdP. If your app client does not have write access to a mapped attribute, Amazon Cognito throws an error when it tries to update the attribute. For more information, see [Specifying IdP Attribute Mappings for Your user pool](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-specifying-attribute-mapping.html).
     public var writeAttributes: [Swift.String]?
 
     public init(
@@ -7479,7 +7647,16 @@ extension CognitoIdentityProviderClientTypes {
         public var clientId: Swift.String?
         /// The name of the app client.
         public var clientName: Swift.String?
-        /// The app client secret.
+        /// The app client secret. Amazon Cognito returns this value only for the secret that it generated when you created the app client, and only until you delete that secret. Amazon Cognito doesn't return this value in the following cases:
+        ///
+        /// * You provided a custom ClientSecret when you created the app client.
+        ///
+        /// * You deleted the app client's original secret with DeleteUserPoolClientSecret.
+        ///
+        /// * Amazon Cognito manages the app client's secret in Amazon Web Services Secrets Manager. Amazon Cognito returns ClientSecretArn instead.
+        ///
+        ///
+        /// Amazon Cognito never returns a secret that you added with AddUserPoolClientSecret in this field. When an app client has two active secrets, this field contains the original secret.
         public var clientSecret: Swift.String?
         /// The Amazon Resource Name (ARN) of the [Amazon Web Services Secrets Manager](https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html) secret that stores this app client's secret, when Amazon Cognito manages the secret in Secrets Manager. Retrieve the secret from Secrets Manager by this ARN. The SecretString value is a JSON object with userPoolId, userPoolClientId, and clientSecretValue fields. Use clientSecretValue as the app client secret. Amazon Cognito returns this ARN instead of ClientSecret for app clients whose secret it manages in Secrets Manager.
         public var clientSecretArn: Swift.String?
@@ -7543,7 +7720,7 @@ extension CognitoIdentityProviderClientTypes {
         public var tokenValidityUnits: CognitoIdentityProviderClientTypes.TokenValidityUnitsType?
         /// The ID of the user pool associated with the app client.
         public var userPoolId: Swift.String?
-        /// The list of user attributes that you want your app client to have write access to. After your user authenticates in your app, their access token authorizes them to set or modify their own attribute value for any attribute in this list. When you don't specify the WriteAttributes for your app client, your app can write the values of the Standard attributes of your user pool. When your user pool has write access to these default attributes, WriteAttributes doesn't return any information. Amazon Cognito only populates WriteAttributes in the API response if you have specified your own custom set of write attributes. If your app client allows users to sign in through an IdP, this array must include all attributes that you have mapped to IdP attributes. Amazon Cognito updates mapped attributes when users sign in to your application through an IdP. If your app client does not have write access to a mapped attribute, Amazon Cognito throws an error when it tries to update the attribute. For more information, see [Specifying IdP Attribute Mappings for Your user pool](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-specifying-attribute-mapping.html).
+        /// The list of user attributes that you want your app client to have write access to. After your user authenticates in your app, their access token authorizes them to set or modify their own attribute value for any attribute in this list. When you don't specify the WriteAttributes for your app client, your app can write the values of all standard and custom attributes of your user pool. When your user pool has write access to these default attributes, WriteAttributes doesn't return any information. Amazon Cognito only populates WriteAttributes in the API response if you have specified your own custom set of write attributes. User attributes are shared by all app clients in a user pool. A value that a user writes through one app client appears in the tokens that every app client issues for that user. If you use an attribute for authorization decisions, for example as a principal tag in an identity pool, remove that attribute from the WriteAttributes of every app client in your user pool. For more information, see [Using attributes for access control](https://docs.aws.amazon.com/cognito/latest/developerguide/attributes-for-access-control.html). If your app client allows users to sign in through an IdP, this array must include all attributes that you have mapped to IdP attributes. Amazon Cognito updates mapped attributes when users sign in to your application through an IdP. If your app client does not have write access to a mapped attribute, Amazon Cognito throws an error when it tries to update the attribute. For more information, see [Specifying IdP Attribute Mappings for Your user pool](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-specifying-attribute-mapping.html).
         public var writeAttributes: [Swift.String]?
 
         public init(
@@ -8800,6 +8977,60 @@ public struct DescribeUserPoolDomainOutput: Swift.Sendable {
     }
 }
 
+public struct DisassociateManagedLoginBrandingInput: Swift.Sendable {
+    /// The ID of the app client that you want to stop displaying the requested branding style.
+    /// This member is required.
+    public var clientId: Swift.String?
+    /// The ID of the branding style that you want the app client to stop displaying.
+    /// This member is required.
+    public var managedLoginBrandingId: Swift.String?
+    /// The ID of the user pool that contains the branding style and the app client.
+    /// This member is required.
+    public var userPoolId: Swift.String?
+
+    public init(
+        clientId: Swift.String? = nil,
+        managedLoginBrandingId: Swift.String? = nil,
+        userPoolId: Swift.String? = nil
+    ) {
+        self.clientId = clientId
+        self.managedLoginBrandingId = managedLoginBrandingId
+        self.userPoolId = userPoolId
+    }
+}
+
+public struct DisassociateManagedLoginBrandingOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DisassociateTermsInput: Swift.Sendable {
+    /// The ID of the app client that you want to stop displaying the requested terms documents.
+    /// This member is required.
+    public var clientId: Swift.String?
+    /// The ID of the terms documents that you want the app client to stop displaying.
+    /// This member is required.
+    public var termsId: Swift.String?
+    /// The ID of the user pool that contains the terms documents and the app client.
+    /// This member is required.
+    public var userPoolId: Swift.String?
+
+    public init(
+        clientId: Swift.String? = nil,
+        termsId: Swift.String? = nil,
+        userPoolId: Swift.String? = nil
+    ) {
+        self.clientId = clientId
+        self.termsId = termsId
+        self.userPoolId = userPoolId
+    }
+}
+
+public struct DisassociateTermsOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 /// Represents the request to forget the device.
 public struct ForgetDeviceInput: Swift.Sendable {
     /// A valid access token that Amazon Cognito issued to the currently signed-in user. Must include a scope claim for aws.cognito.signin.user.admin.
@@ -9049,7 +9280,7 @@ extension CognitoIdentityProviderClientTypes {
 
 /// Represents the request to exchange a subject token for a new token.
 public struct GetDerivedTokenInput: Swift.Sendable {
-    /// A token that identifies the intermediary service that is exchanging the token on behalf of the user. When you provide an ActorToken, the token that Amazon Cognito issues carries an act claim that identifies the intermediary, so that downstream services can distinguish a user acting directly from an intermediary acting on the user's behalf.
+    /// A token that identifies the intermediary service that is exchanging the token on behalf of the user. When you provide an ActorToken, the token that Amazon Cognito issues carries an act claim that identifies the intermediary, so that downstream services can distinguish a user acting directly from an intermediary acting on the user's behalf. This token is subject to the same user pool restriction as SubjectToken.
     public var actorToken: Swift.String?
     /// The name of the third-party identity provider that issued the ActorToken, if the actor token isn't a Amazon Cognito token.
     public var actorTokenProviderName: Swift.String?
@@ -9081,7 +9312,7 @@ public struct GetDerivedTokenInput: Swift.Sendable {
     public var resources: [Swift.String]?
     /// The scopes that you want the new token to have. Amazon Cognito issues a token with the intersection of these requested scopes, the scopes of your SubjectToken, and the scopes that are allowed for the requesting app client. If you don't specify any scopes, Amazon Cognito issues a token with the same scopes as your SubjectToken.
     public var scopes: [Swift.String]?
-    /// The token that you want to exchange for a new token. This is the credential that represents the identity of the party on behalf of whom the request is being made.
+    /// The token that you want to exchange for a new token. This is the credential that represents the identity of the party on behalf of whom the request is being made. If you use a Amazon Cognito token, use one that belongs to the user pool of the app client that you use to make the request.
     /// This member is required.
     public var subjectToken: Swift.String?
     /// The name of the third-party identity provider that issued the SubjectToken, if the subject token isn't a Amazon Cognito token. Provide this value when your SubjectToken came from a SAML or OIDC provider that you registered with your user pool, so that Amazon Cognito can validate it against that provider's configuration. Omit this parameter for a Amazon Cognito ID or access token.
@@ -9486,7 +9717,7 @@ extension CognitoIdentityProviderClientTypes {
 
     /// The class and attributes that identify a specific limit at the account level.
     public struct LimitDefinitionType: Swift.Sendable {
-        /// The attributes that identify the specific limit. For API rate limits, specify the Category key with a value like UserAuthentication or UserCreation.
+        /// The attributes that identify the specific limit. For API rate limits, specify the Category key with a value like UserAuthentication, UserFederation, or UserCreation.
         /// This member is required.
         public var attributes: [Swift.String: Swift.String]?
         /// The class of the limit. For API rate limits, this is API_CATEGORY.
@@ -10383,16 +10614,16 @@ extension CognitoIdentityProviderClientTypes {
 
     /// A summary of a Client ID Metadata Document (CIMD) policy, returned by .
     public struct CIMDPolicySummaryType: Swift.Sendable {
-        /// The length of time, in seconds, that Amazon Cognito caches a client metadata document that it retrieved from a URL that matches the policy.
+        /// The length of time, in seconds, that Amazon Cognito caches a client metadata document when the document's Cache-Control header doesn't set a max-age between one day and one year. When the header sets a max-age in that range, Amazon Cognito uses the header value instead.
         public var cacheDuration: Swift.Int?
         /// The ID of the CIMD policy.
         /// This member is required.
         public var cimdPolicyId: Swift.String?
         /// The ID of the app client that the CIMD policy is associated with. Amazon Cognito omits this value when the app client no longer exists.
         public var clientId: Swift.String?
-        /// The date and time when the CIMD policy was created.
+        /// The date and time when the item was created. Amazon Cognito returns this timestamp in UNIX epoch time format. Your SDK might render the output in a human-readable format like ISO 8601 or a Java Date object.
         public var creationDate: Foundation.Date?
-        /// The date and time when the CIMD policy was last modified.
+        /// The date and time when the item was modified. Amazon Cognito returns this timestamp in UNIX epoch time format. Your SDK might render the output in a human-readable format like ISO 8601 or a Java Date object.
         public var lastModifiedDate: Foundation.Date?
         /// The friendly name of the CIMD policy.
         /// This member is required.
@@ -10461,9 +10692,9 @@ extension CognitoIdentityProviderClientTypes {
 
     /// A client metadata document URL that Amazon Cognito has received for a Client ID Metadata Document (CIMD) policy, with its cache state.
     public struct ClientMetadataURLType: Swift.Sendable {
-        /// The date and time when Amazon Cognito cached the client metadata document from this URL.
+        /// The date and time when Amazon Cognito cached the client metadata document from this URL. Amazon Cognito returns this timestamp in UNIX epoch time format. Your SDK might render the output in a human-readable format like ISO 8601 or a Java Date object.
         public var cachedDate: Foundation.Date?
-        /// The date and time when the cached client metadata document expires.
+        /// The date and time when the cached client metadata document expires. Amazon Cognito returns this timestamp in UNIX epoch time format. Your SDK might render the output in a human-readable format like ISO 8601 or a Java Date object.
         public var expirationDate: Foundation.Date?
         /// The client metadata document URL.
         /// This member is required.
@@ -10629,6 +10860,118 @@ public struct ListIdentityProvidersOutput: Swift.Sendable {
     ) {
         self.nextToken = nextToken
         self.providers = providers
+    }
+}
+
+public struct ListManagedLoginBrandingAssociationsInput: Swift.Sendable {
+    /// The ID of the branding style whose app clients you want to list.
+    /// This member is required.
+    public var managedLoginBrandingId: Swift.String?
+    /// The maximum number of app clients that you want Amazon Cognito to return in the response. When you don't provide a value, Amazon Cognito returns up to 60 app clients.
+    public var maxResults: Swift.Int?
+    /// This API operation returns a limited number of results. The pagination token is an identifier that you can present in an additional API request with the same parameters. When you include the pagination token, Amazon Cognito returns the next set of items after the current list. Subsequent requests return a new pagination token. By use of this token, you can paginate through the full list of items.
+    public var nextToken: Swift.String?
+    /// The ID of the user pool that contains the branding style.
+    /// This member is required.
+    public var userPoolId: Swift.String?
+
+    public init(
+        managedLoginBrandingId: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        userPoolId: Swift.String? = nil
+    ) {
+        self.managedLoginBrandingId = managedLoginBrandingId
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.userPoolId = userPoolId
+    }
+}
+
+public struct ListManagedLoginBrandingAssociationsOutput: Swift.Sendable {
+    /// The assignments between the requested branding style and the app clients that display it.
+    /// This member is required.
+    public var managedLoginBrandingAssociations: [CognitoIdentityProviderClientTypes.ManagedLoginBrandingAssociationType]?
+    /// The identifier that Amazon Cognito returned with the previous request to this operation. When you include a pagination token in your request, Amazon Cognito returns the next set of items in the list. By use of this token, you can paginate through the full list of items.
+    public var nextToken: Swift.String?
+
+    public init(
+        managedLoginBrandingAssociations: [CognitoIdentityProviderClientTypes.ManagedLoginBrandingAssociationType]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.managedLoginBrandingAssociations = managedLoginBrandingAssociations
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListManagedLoginBrandingsInput: Swift.Sendable {
+    /// The maximum number of branding styles that you want Amazon Cognito to return in the response. When you don't provide a value, Amazon Cognito returns up to 60 branding styles.
+    public var maxResults: Swift.Int?
+    /// This API operation returns a limited number of results. The pagination token is an identifier that you can present in an additional API request with the same parameters. When you include the pagination token, Amazon Cognito returns the next set of items after the current list. Subsequent requests return a new pagination token. By use of this token, you can paginate through the full list of items.
+    public var nextToken: Swift.String?
+    /// The ID of the user pool where you want to list branding styles.
+    /// This member is required.
+    public var userPoolId: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        userPoolId: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.userPoolId = userPoolId
+    }
+}
+
+extension CognitoIdentityProviderClientTypes {
+
+    /// A summary of a managed login branding style. Doesn't include the style's settings and assets.
+    public struct ManagedLoginBrandingsDescriptionType: Swift.Sendable {
+        /// The date and time when the item was created. Amazon Cognito returns this timestamp in UNIX epoch time format. Your SDK might render the output in a human-readable format like ISO 8601 or a Java Date object.
+        public var creationDate: Foundation.Date?
+        /// The date and time when the item was modified. Amazon Cognito returns this timestamp in UNIX epoch time format. Your SDK might render the output in a human-readable format like ISO 8601 or a Java Date object.
+        public var lastModifiedDate: Foundation.Date?
+        /// The ID of the branding style.
+        public var managedLoginBrandingId: Swift.String?
+        /// The friendly name of the branding style.
+        public var managedLoginBrandingName: Swift.String?
+        /// Specifies whether the style applies the default branding style options that are managed by Amazon Cognito.
+        public var useCognitoProvidedValues: Swift.Bool
+        /// The ID of the user pool that contains the branding style.
+        public var userPoolId: Swift.String?
+
+        public init(
+            creationDate: Foundation.Date? = nil,
+            lastModifiedDate: Foundation.Date? = nil,
+            managedLoginBrandingId: Swift.String? = nil,
+            managedLoginBrandingName: Swift.String? = nil,
+            useCognitoProvidedValues: Swift.Bool = false,
+            userPoolId: Swift.String? = nil
+        ) {
+            self.creationDate = creationDate
+            self.lastModifiedDate = lastModifiedDate
+            self.managedLoginBrandingId = managedLoginBrandingId
+            self.managedLoginBrandingName = managedLoginBrandingName
+            self.useCognitoProvidedValues = useCognitoProvidedValues
+            self.userPoolId = userPoolId
+        }
+    }
+}
+
+public struct ListManagedLoginBrandingsOutput: Swift.Sendable {
+    /// A summary of each branding style in the requested user pool. Includes the unique identifier for later changes to a style.
+    /// This member is required.
+    public var managedLoginBrandings: [CognitoIdentityProviderClientTypes.ManagedLoginBrandingsDescriptionType]?
+    /// The identifier that Amazon Cognito returned with the previous request to this operation. When you include a pagination token in your request, Amazon Cognito returns the next set of items in the list. By use of this token, you can paginate through the full list of items.
+    public var nextToken: Swift.String?
+
+    public init(
+        managedLoginBrandings: [CognitoIdentityProviderClientTypes.ManagedLoginBrandingsDescriptionType]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.managedLoginBrandings = managedLoginBrandings
+        self.nextToken = nextToken
     }
 }
 
@@ -10818,6 +11161,47 @@ public struct ListTermsOutput: Swift.Sendable {
     ) {
         self.nextToken = nextToken
         self.terms = terms
+    }
+}
+
+public struct ListTermsAssociationsInput: Swift.Sendable {
+    /// The maximum number of app clients that you want Amazon Cognito to return in the response. When you don't provide a value, Amazon Cognito returns up to 60 app clients.
+    public var maxResults: Swift.Int?
+    /// This API operation returns a limited number of results. The pagination token is an identifier that you can present in an additional API request with the same parameters. When you include the pagination token, Amazon Cognito returns the next set of items after the current list. Subsequent requests return a new pagination token. By use of this token, you can paginate through the full list of items.
+    public var nextToken: Swift.String?
+    /// The ID of the terms documents whose app clients you want to list.
+    /// This member is required.
+    public var termsId: Swift.String?
+    /// The ID of the user pool that contains the terms documents.
+    /// This member is required.
+    public var userPoolId: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        termsId: Swift.String? = nil,
+        userPoolId: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.termsId = termsId
+        self.userPoolId = userPoolId
+    }
+}
+
+public struct ListTermsAssociationsOutput: Swift.Sendable {
+    /// The identifier that Amazon Cognito returned with the previous request to this operation. When you include a pagination token in your request, Amazon Cognito returns the next set of items in the list. By use of this token, you can paginate through the full list of items.
+    public var nextToken: Swift.String?
+    /// The assignments between the requested terms documents and the app clients that display them.
+    /// This member is required.
+    public var termsAssociations: [CognitoIdentityProviderClientTypes.TermsAssociationType]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        termsAssociations: [CognitoIdentityProviderClientTypes.TermsAssociationType]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.termsAssociations = termsAssociations
     }
 }
 
@@ -12184,7 +12568,7 @@ public struct UpdateAuthEventFeedbackOutput: Swift.Sendable {
 }
 
 public struct UpdateCIMDPolicyInput: Swift.Sendable {
-    /// The length of time, in seconds, that Amazon Cognito caches a client metadata document that it retrieved from a URL that matches the policy. The value must be between 86,400 seconds (one day) and 31,556,952 seconds (one year).
+    /// The length of time, in seconds, that Amazon Cognito caches a client metadata document when the document's Cache-Control header doesn't set a max-age between one day and one year. When the header sets a max-age in that range, Amazon Cognito uses the header value instead. The value must be between 86,400 seconds (one day) and 31,556,952 seconds (one year). If you don't set a value, Amazon Cognito keeps the current cache duration.
     public var cacheDuration: Swift.Int?
     /// The ID of the CIMD policy that you want to update.
     /// This member is required.
@@ -12192,9 +12576,9 @@ public struct UpdateCIMDPolicyInput: Swift.Sendable {
     /// The ID of the app client that you want to associate with the CIMD policy.
     /// This member is required.
     public var clientId: Swift.String?
-    /// A friendly name for the CIMD policy.
+    /// A friendly name for the CIMD policy. If you don't set a value, Amazon Cognito keeps the current name.
     public var policyName: Swift.String?
-    /// One to five HTTPS URL patterns. Amazon Cognito accepts a client ID metadata document URL only when it matches one of these patterns. Patterns can contain the * wildcard character.
+    /// One to five HTTPS URL patterns. Amazon Cognito accepts a client ID metadata document URL only when it matches one of these patterns. Each pattern can contain at most one * wildcard, which must replace a whole domain label or path segment. For example, https://*.example.com/client.json or https://client.example.com/cimd/*.
     /// This member is required.
     public var urlPatterns: [Swift.String]?
     /// The ID of the user pool that contains the CIMD policy.
@@ -12283,7 +12667,11 @@ extension CognitoIdentityProviderClientTypes {
 }
 
 public struct UpdateClientMetadataURLStateInput: Swift.Sendable {
-    /// The action to take on the cached client metadata document. REFRESH retrieves the document from the URL again. INVALIDATE removes the cached document.
+    /// The action to take on the cached client metadata document. Valid values are as follows:
+    ///
+    /// * REFRESH: Retrieve the document from the URL again.
+    ///
+    /// * INVALIDATE: Remove the cached document.
     /// This member is required.
     public var action: CognitoIdentityProviderClientTypes.CIMDCacheActionType?
     /// The ID of the CIMD policy that the URL belongs to.
@@ -12432,6 +12820,8 @@ public struct UpdateManagedLoginBrandingInput: Swift.Sendable {
     public var assets: [CognitoIdentityProviderClientTypes.AssetType]?
     /// The ID of the managed login branding style that you want to update.
     public var managedLoginBrandingId: Swift.String?
+    /// The new friendly name that you want to apply to the requested branding style. Amazon Cognito returns this name in responses and displays it in the branding editor.
+    public var managedLoginBrandingName: Swift.String?
     /// A JSON file, encoded as a Document type, with the the settings that you want to apply to your style. The following components are not currently implemented and reserved for future use:
     ///
     /// * signUp
@@ -12450,12 +12840,14 @@ public struct UpdateManagedLoginBrandingInput: Swift.Sendable {
     public init(
         assets: [CognitoIdentityProviderClientTypes.AssetType]? = nil,
         managedLoginBrandingId: Swift.String? = nil,
+        managedLoginBrandingName: Swift.String? = nil,
         settings: Smithy.Document? = nil,
         useCognitoProvidedValues: Swift.Bool? = false,
         userPoolId: Swift.String? = nil
     ) {
         self.assets = assets
         self.managedLoginBrandingId = managedLoginBrandingId
+        self.managedLoginBrandingName = managedLoginBrandingName
         self.settings = settings
         self.useCognitoProvidedValues = useCognitoProvidedValues
         self.userPoolId = userPoolId
@@ -12571,7 +12963,7 @@ public struct UpdateTermsInput: Swift.Sendable {
     /// The ID of the terms document that you want to update.
     /// This member is required.
     public var termsId: Swift.String?
-    /// The new name that you want to apply to the requested terms documents.
+    /// The new name that you want to apply to the requested terms documents. You can't rename terms documents that more than one app client displays.
     public var termsName: Swift.String?
     /// This parameter is reserved for future use and currently accepts only one value.
     public var termsSource: CognitoIdentityProviderClientTypes.TermsSourceType?
@@ -12851,7 +13243,7 @@ public struct UpdateUserPoolClientInput: Swift.Sendable {
     /// The ID of the user pool where you want to update the app client.
     /// This member is required.
     public var userPoolId: Swift.String?
-    /// The list of user attributes that you want your app client to have write access to. After your user authenticates in your app, their access token authorizes them to set or modify their own attribute value for any attribute in this list. When you don't specify the WriteAttributes for your app client, your app can write the values of the Standard attributes of your user pool. When your user pool has write access to these default attributes, WriteAttributes doesn't return any information. Amazon Cognito only populates WriteAttributes in the API response if you have specified your own custom set of write attributes. If your app client allows users to sign in through an IdP, this array must include all attributes that you have mapped to IdP attributes. Amazon Cognito updates mapped attributes when users sign in to your application through an IdP. If your app client does not have write access to a mapped attribute, Amazon Cognito throws an error when it tries to update the attribute. For more information, see [Specifying IdP Attribute Mappings for Your user pool](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-specifying-attribute-mapping.html).
+    /// The list of user attributes that you want your app client to have write access to. After your user authenticates in your app, their access token authorizes them to set or modify their own attribute value for any attribute in this list. When you don't specify the WriteAttributes for your app client, your app can write the values of all standard and custom attributes of your user pool. When your user pool has write access to these default attributes, WriteAttributes doesn't return any information. Amazon Cognito only populates WriteAttributes in the API response if you have specified your own custom set of write attributes. User attributes are shared by all app clients in a user pool. A value that a user writes through one app client appears in the tokens that every app client issues for that user. If you use an attribute for authorization decisions, for example as a principal tag in an identity pool, remove that attribute from the WriteAttributes of every app client in your user pool. For more information, see [Using attributes for access control](https://docs.aws.amazon.com/cognito/latest/developerguide/attributes-for-access-control.html). If your app client allows users to sign in through an IdP, this array must include all attributes that you have mapped to IdP attributes. Amazon Cognito updates mapped attributes when users sign in to your application through an IdP. If your app client does not have write access to a mapped attribute, Amazon Cognito throws an error when it tries to update the attribute. For more information, see [Specifying IdP Attribute Mappings for Your user pool](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-specifying-attribute-mapping.html).
     public var writeAttributes: [Swift.String]?
 
     public init(

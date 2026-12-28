@@ -3808,7 +3808,7 @@ extension LightsailClientTypes {
         public var command: [Swift.String]?
         /// The environment variables of the container.
         public var environment: [Swift.String: Swift.String]?
-        /// The name of the image used for the container. Container images sourced from your Lightsail container service, that are registered and stored on your service, start with a colon (:). For example, if your container service name is container-service-1, the container image label is mystaticsite, and you want to use the third (3) version of the registered container image, then you should specify :container-service-1.mystaticsite.3. To use the latest version of a container image, specify latest instead of a version number (for example, :container-service-1.mystaticsite.latest). Lightsail will automatically use the highest numbered version of the registered container image. Container images sourced from a public registry like Docker Hub don't start with a colon. For example, nginx:latest or nginx.
+        /// The name of the image used for the container. Container images sourced from your Lightsail container service, that are registered and stored on your service, start with a colon (:). For example, if your container service name is container-service-1, the container image label is mystaticsite, and you want to use the third (3) version of the registered container image, then you should specify :container-service-1.mystaticsite.3. To use the latest version of a container image, specify latest instead of a version number (for example, :container-service-1.mystaticsite.latest). Lightsail will automatically use the highest numbered version of the registered container image. Container images sourced from a public registry like Docker Hub don't start with a colon. For example, nginx:latest or nginx. The container image must be built for the linux/amd64 platform, because Amazon Lightsail container services run on the x86_64 architecture. An image built for another platform fails to start, and the deployment fails.
         public var image: Swift.String?
         /// The open firewall ports of the container.
         public var ports: [Swift.String: LightsailClientTypes.ContainerServiceProtocol]?
@@ -7710,6 +7710,8 @@ extension LightsailClientTypes {
         public var fromInstanceArn: Swift.String?
         /// The unique name of the source instance from which the disk (system volume) snapshot was created.
         public var fromInstanceName: Swift.String?
+        /// The full size of the disk snapshot, in bytes. This is the total amount of data stored for the snapshot, including the data that it references from earlier snapshots of the same disk. This is not the incremental size of the snapshot. This is the full snapshot size and represents the size of all the blocks that were written to the source volume at the time the snapshot was created. This value is not returned while the snapshot is being created.
+        public var fullSnapshotSizeInBytes: Swift.Int?
         /// A Boolean value indicating whether the snapshot was created from an automatic snapshot.
         public var isFromAutoSnapshot: Swift.Bool?
         /// The AWS Region and Availability Zone where the disk snapshot was created.
@@ -7736,6 +7738,7 @@ extension LightsailClientTypes {
             fromDiskName: Swift.String? = nil,
             fromInstanceArn: Swift.String? = nil,
             fromInstanceName: Swift.String? = nil,
+            fullSnapshotSizeInBytes: Swift.Int? = nil,
             isFromAutoSnapshot: Swift.Bool? = nil,
             location: LightsailClientTypes.ResourceLocation? = nil,
             name: Swift.String? = nil,
@@ -7752,6 +7755,7 @@ extension LightsailClientTypes {
             self.fromDiskName = fromDiskName
             self.fromInstanceArn = fromInstanceArn
             self.fromInstanceName = fromInstanceName
+            self.fullSnapshotSizeInBytes = fullSnapshotSizeInBytes
             self.isFromAutoSnapshot = isFromAutoSnapshot
             self.location = location
             self.name = name
@@ -10547,6 +10551,8 @@ extension LightsailClientTypes {
         public var fromInstanceArn: Swift.String?
         /// The instance from which the snapshot was created.
         public var fromInstanceName: Swift.String?
+        /// The full size of the instance snapshot, in bytes. This is the sum of the full snapshot sizes of the instance's system disk and any attached disks included in the snapshot. Each full snapshot size includes the data that the snapshot references from earlier snapshots of the same disk. This is not the incremental size of the snapshot. This is the full snapshot size and represents the size of all the blocks that were written to the source volume at the time the snapshot was created. This value is not returned while the snapshot is being created.
+        public var fullSnapshotSizeInBytes: Swift.Int?
         /// A Boolean value indicating whether the snapshot was created from an automatic snapshot.
         public var isFromAutoSnapshot: Swift.Bool?
         /// The region name and Availability Zone where you created the snapshot.
@@ -10574,6 +10580,7 @@ extension LightsailClientTypes {
             fromBundleId: Swift.String? = nil,
             fromInstanceArn: Swift.String? = nil,
             fromInstanceName: Swift.String? = nil,
+            fullSnapshotSizeInBytes: Swift.Int? = nil,
             isFromAutoSnapshot: Swift.Bool? = nil,
             location: LightsailClientTypes.ResourceLocation? = nil,
             name: Swift.String? = nil,
@@ -10591,6 +10598,7 @@ extension LightsailClientTypes {
             self.fromBundleId = fromBundleId
             self.fromInstanceArn = fromInstanceArn
             self.fromInstanceName = fromInstanceName
+            self.fullSnapshotSizeInBytes = fullSnapshotSizeInBytes
             self.isFromAutoSnapshot = isFromAutoSnapshot
             self.location = location
             self.name = name

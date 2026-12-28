@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.gameliftstreams#GameLiftStreams",
+    "modelPath": "codegen/sdk-codegen/aws-models/gameliftstreams.json"
+}

@@ -552,6 +552,64 @@ extension ConnectCampaignsV2ClientTypes {
 
 extension ConnectCampaignsV2ClientTypes {
 
+    /// Default Task Outbound config. At least one of contactFlowId or taskTemplateId must be provided at task creation time; a contact flow is not required when a task template is supplied.
+    public struct TaskOutboundConfig: Swift.Sendable {
+        /// The identifier of the contact flow for the outbound call.
+        public var contactFlowId: Swift.String?
+        /// The identifier of the task template.
+        public var taskTemplateId: Swift.String?
+
+        public init(
+            contactFlowId: Swift.String? = nil,
+            taskTemplateId: Swift.String? = nil
+        ) {
+            self.contactFlowId = contactFlowId
+            self.taskTemplateId = taskTemplateId
+        }
+    }
+}
+
+extension ConnectCampaignsV2ClientTypes {
+
+    /// Task Outbound Mode
+    public enum TaskOutboundMode: Swift.Sendable {
+        /// Agentless config
+        case agentless(ConnectCampaignsV2ClientTypes.AgentlessConfig)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension ConnectCampaignsV2ClientTypes {
+
+    /// Task Channel Subtype config
+    public struct TaskChannelSubtypeConfig: Swift.Sendable {
+        /// Allocates outbound capacity for the specific channel subtype of this campaign between multiple active campaigns
+        public var capacity: Swift.Double?
+        /// The queue for the call. If you specify a queue, the phone displayed for caller ID is the phone number specified in the queue. If you do not specify a queue, the queue defined in the contact flow is used. If you do not specify a queue, you must specify a source phone number.
+        public var connectQueueId: Swift.String?
+        /// Default Task Outbound config. At least one of contactFlowId or taskTemplateId must be provided at task creation time; a contact flow is not required when a task template is supplied.
+        /// This member is required.
+        public var defaultOutboundConfig: ConnectCampaignsV2ClientTypes.TaskOutboundConfig?
+        /// Task Outbound Mode
+        /// This member is required.
+        public var outboundMode: ConnectCampaignsV2ClientTypes.TaskOutboundMode?
+
+        public init(
+            capacity: Swift.Double? = nil,
+            connectQueueId: Swift.String? = nil,
+            defaultOutboundConfig: ConnectCampaignsV2ClientTypes.TaskOutboundConfig? = nil,
+            outboundMode: ConnectCampaignsV2ClientTypes.TaskOutboundMode? = nil
+        ) {
+            self.capacity = capacity
+            self.connectQueueId = connectQueueId
+            self.defaultOutboundConfig = defaultOutboundConfig
+            self.outboundMode = outboundMode
+        }
+    }
+}
+
+extension ConnectCampaignsV2ClientTypes {
+
     /// Answering Machine Detection config
     public struct AnswerMachineDetectionConfig: Swift.Sendable {
         /// Enable or disable await answer machine prompt
@@ -794,6 +852,8 @@ extension ConnectCampaignsV2ClientTypes {
         public var email: ConnectCampaignsV2ClientTypes.EmailChannelSubtypeConfig?
         /// SMS Channel Subtype config
         public var sms: ConnectCampaignsV2ClientTypes.SmsChannelSubtypeConfig?
+        /// Task Channel Subtype config
+        public var task: ConnectCampaignsV2ClientTypes.TaskChannelSubtypeConfig?
         /// Telephony Channel Subtype config
         public var telephony: ConnectCampaignsV2ClientTypes.TelephonyChannelSubtypeConfig?
         /// WhatsApp Channel Subtype config
@@ -802,11 +862,13 @@ extension ConnectCampaignsV2ClientTypes {
         public init(
             email: ConnectCampaignsV2ClientTypes.EmailChannelSubtypeConfig? = nil,
             sms: ConnectCampaignsV2ClientTypes.SmsChannelSubtypeConfig? = nil,
+            task: ConnectCampaignsV2ClientTypes.TaskChannelSubtypeConfig? = nil,
             telephony: ConnectCampaignsV2ClientTypes.TelephonyChannelSubtypeConfig? = nil,
             whatsApp: ConnectCampaignsV2ClientTypes.WhatsAppChannelSubtypeConfig? = nil
         ) {
             self.email = email
             self.sms = sms
+            self.task = task
             self.telephony = telephony
             self.whatsApp = whatsApp
         }
@@ -2447,6 +2509,7 @@ extension ConnectCampaignsV2ClientTypes {
         case campaignEmail
         case campaignOrchestration
         case campaignSms
+        case campaignTask
         case campaignTelephony
         case campaignWebNotification
         case campaignWhatsApp
@@ -2457,6 +2520,7 @@ extension ConnectCampaignsV2ClientTypes {
                 .campaignEmail,
                 .campaignOrchestration,
                 .campaignSms,
+                .campaignTask,
                 .campaignTelephony,
                 .campaignWebNotification,
                 .campaignWhatsApp
@@ -2473,6 +2537,7 @@ extension ConnectCampaignsV2ClientTypes {
             case .campaignEmail: return "Campaign-Email"
             case .campaignOrchestration: return "Campaign-Orchestration"
             case .campaignSms: return "Campaign-SMS"
+            case .campaignTask: return "Campaign-Task"
             case .campaignTelephony: return "Campaign-Telephony"
             case .campaignWebNotification: return "Campaign-WebNotification"
             case .campaignWhatsApp: return "Campaign-WhatsApp"
@@ -2766,6 +2831,66 @@ extension ConnectCampaignsV2ClientTypes {
 
 extension ConnectCampaignsV2ClientTypes {
 
+    /// Reference type
+    public enum ReferenceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case date
+        case email
+        case number
+        case string
+        case url
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ReferenceType] {
+            return [
+                .date,
+                .email,
+                .number,
+                .string,
+                .url
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .date: return "DATE"
+            case .email: return "EMAIL"
+            case .number: return "NUMBER"
+            case .string: return "STRING"
+            case .url: return "URL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ConnectCampaignsV2ClientTypes {
+
+    /// A reference attached to a task
+    public struct TaskReference: Swift.Sendable {
+        /// Reference type
+        /// This member is required.
+        public var type: ConnectCampaignsV2ClientTypes.ReferenceType?
+        /// Reference value
+        /// This member is required.
+        public var value: Swift.String?
+
+        public init(
+            type: ConnectCampaignsV2ClientTypes.ReferenceType? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.type = type
+            self.value = value
+        }
+    }
+}
+
+extension ConnectCampaignsV2ClientTypes {
+
     /// Parameters for the Telephony Channel Subtype
     public struct TelephonyChannelSubtypeParameters: Swift.Sendable {
         /// Answering Machine Detection config
@@ -2823,66 +2948,6 @@ extension ConnectCampaignsV2ClientTypes {
             self.templateArn = templateArn
             self.templateParameters = templateParameters
         }
-    }
-}
-
-extension ConnectCampaignsV2ClientTypes {
-
-    /// ChannelSubtypeParameters for an outbound request
-    public enum ChannelSubtypeParameters: Swift.Sendable {
-        /// Parameters for the Telephony Channel Subtype
-        case telephony(ConnectCampaignsV2ClientTypes.TelephonyChannelSubtypeParameters)
-        /// Parameters for the SMS Channel Subtype
-        case sms(ConnectCampaignsV2ClientTypes.SmsChannelSubtypeParameters)
-        /// Parameters for the Email Channel Subtype
-        case email(ConnectCampaignsV2ClientTypes.EmailChannelSubtypeParameters)
-        /// Parameters for the WhatsApp Channel Subtype
-        case whatsapp(ConnectCampaignsV2ClientTypes.WhatsAppChannelSubtypeParameters)
-        case sdkUnknown(Swift.String)
-    }
-}
-
-extension ConnectCampaignsV2ClientTypes {
-
-    /// An outbound request for a campaign.
-    public struct OutboundRequest: Swift.Sendable {
-        /// ChannelSubtypeParameters for an outbound request
-        /// This member is required.
-        public var channelSubtypeParameters: ConnectCampaignsV2ClientTypes.ChannelSubtypeParameters?
-        /// Client provided parameter used for idempotency. Its value must be unique for each request.
-        /// This member is required.
-        public var clientToken: Swift.String?
-        /// Timestamp with no UTC offset or timezone
-        /// This member is required.
-        public var expirationTime: Foundation.Date?
-
-        public init(
-            channelSubtypeParameters: ConnectCampaignsV2ClientTypes.ChannelSubtypeParameters? = nil,
-            clientToken: Swift.String? = nil,
-            expirationTime: Foundation.Date? = nil
-        ) {
-            self.channelSubtypeParameters = channelSubtypeParameters
-            self.clientToken = clientToken
-            self.expirationTime = expirationTime
-        }
-    }
-}
-
-/// The request for PutOutboundRequestBatch API.
-public struct PutOutboundRequestBatchInput: Swift.Sendable {
-    /// Identifier representing a Campaign
-    /// This member is required.
-    public var id: Swift.String?
-    /// A list of outbound requests.
-    /// This member is required.
-    public var outboundRequests: [ConnectCampaignsV2ClientTypes.OutboundRequest]?
-
-    public init(
-        id: Swift.String? = nil,
-        outboundRequests: [ConnectCampaignsV2ClientTypes.OutboundRequest]? = nil
-    ) {
-        self.id = id
-        self.outboundRequests = outboundRequests
     }
 }
 
@@ -3432,6 +3497,147 @@ public struct UpdateCampaignSourceInput: Swift.Sendable {
     ) {
         self.id = id
         self.source = source
+    }
+}
+
+extension ConnectCampaignsV2ClientTypes {
+
+    /// A segment attribute value. valueMap enables nested values such as ContactExpiry.ExpiryDuration.
+    public struct SegmentAttributeValue: Swift.Sendable {
+        /// An integer value, e.g. ContactExpiry.ExpiryDuration in minutes.
+        public var valueInteger: Swift.Int?
+        /// A nested map of segment attribute values.
+        public var valueMap: [Swift.String: ConnectCampaignsV2ClientTypes.SegmentAttributeValue]?
+        /// A string value.
+        public var valueString: Swift.String?
+
+        public init(
+            valueInteger: Swift.Int? = nil,
+            valueMap: [Swift.String: ConnectCampaignsV2ClientTypes.SegmentAttributeValue]? = nil,
+            valueString: Swift.String? = nil
+        ) {
+            self.valueInteger = valueInteger
+            self.valueMap = valueMap
+            self.valueString = valueString
+        }
+    }
+}
+
+extension ConnectCampaignsV2ClientTypes {
+
+    /// Parameters for the Task Channel Subtype
+    public struct TaskChannelSubtypeParameters: Swift.Sendable {
+        /// A custom key-value pair using an attribute map. The attributes are standard Amazon Connect attributes, and can be accessed in contact flows just like any other contact attributes.
+        public var attributes: [Swift.String: Swift.String]?
+        /// The identifier of the contact flow for the outbound call.
+        public var contactFlowId: Swift.String?
+        /// The identifier of a Connect contact. Matches Connect's ContactId, which is a string with no UUID pattern enforced.
+        public var previousContactId: Swift.String?
+        /// The identifier of the quick connect used to initiate the task. Mutually exclusive with contactFlowId/taskTemplateId.
+        public var quickConnectId: Swift.String?
+        /// References attached to the task, shown in agent CCP.
+        public var references: [Swift.String: ConnectCampaignsV2ClientTypes.TaskReference]?
+        /// The identifier of a Connect contact. Matches Connect's ContactId, which is a string with no UUID pattern enforced.
+        public var relatedContactId: Swift.String?
+        /// Timestamp with no UTC offset or timezone
+        public var scheduledTime: Foundation.Date?
+        /// System-defined segment attributes passed through to StartTaskContact, e.g. connect:ContactExpiry.
+        public var segmentAttributes: [Swift.String: ConnectCampaignsV2ClientTypes.SegmentAttributeValue]?
+        /// The description of the task shown to the agent in CCP.
+        public var taskDescription: Swift.String?
+        /// The name of the task shown to the agent in CCP.
+        /// This member is required.
+        public var taskName: Swift.String?
+        /// The identifier of the task template.
+        public var taskTemplateId: Swift.String?
+
+        public init(
+            attributes: [Swift.String: Swift.String]? = nil,
+            contactFlowId: Swift.String? = nil,
+            previousContactId: Swift.String? = nil,
+            quickConnectId: Swift.String? = nil,
+            references: [Swift.String: ConnectCampaignsV2ClientTypes.TaskReference]? = nil,
+            relatedContactId: Swift.String? = nil,
+            scheduledTime: Foundation.Date? = nil,
+            segmentAttributes: [Swift.String: ConnectCampaignsV2ClientTypes.SegmentAttributeValue]? = nil,
+            taskDescription: Swift.String? = nil,
+            taskName: Swift.String? = nil,
+            taskTemplateId: Swift.String? = nil
+        ) {
+            self.attributes = attributes
+            self.contactFlowId = contactFlowId
+            self.previousContactId = previousContactId
+            self.quickConnectId = quickConnectId
+            self.references = references
+            self.relatedContactId = relatedContactId
+            self.scheduledTime = scheduledTime
+            self.segmentAttributes = segmentAttributes
+            self.taskDescription = taskDescription
+            self.taskName = taskName
+            self.taskTemplateId = taskTemplateId
+        }
+    }
+}
+
+extension ConnectCampaignsV2ClientTypes {
+
+    /// ChannelSubtypeParameters for an outbound request
+    public indirect enum ChannelSubtypeParameters: Swift.Sendable {
+        /// Parameters for the Telephony Channel Subtype
+        case telephony(ConnectCampaignsV2ClientTypes.TelephonyChannelSubtypeParameters)
+        /// Parameters for the SMS Channel Subtype
+        case sms(ConnectCampaignsV2ClientTypes.SmsChannelSubtypeParameters)
+        /// Parameters for the Email Channel Subtype
+        case email(ConnectCampaignsV2ClientTypes.EmailChannelSubtypeParameters)
+        /// Parameters for the WhatsApp Channel Subtype
+        case whatsapp(ConnectCampaignsV2ClientTypes.WhatsAppChannelSubtypeParameters)
+        /// Parameters for the Task Channel Subtype
+        case task(ConnectCampaignsV2ClientTypes.TaskChannelSubtypeParameters)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension ConnectCampaignsV2ClientTypes {
+
+    /// An outbound request for a campaign.
+    public struct OutboundRequest: Swift.Sendable {
+        /// ChannelSubtypeParameters for an outbound request
+        /// This member is required.
+        public var channelSubtypeParameters: ConnectCampaignsV2ClientTypes.ChannelSubtypeParameters?
+        /// Client provided parameter used for idempotency. Its value must be unique for each request.
+        /// This member is required.
+        public var clientToken: Swift.String?
+        /// Timestamp with no UTC offset or timezone
+        /// This member is required.
+        public var expirationTime: Foundation.Date?
+
+        public init(
+            channelSubtypeParameters: ConnectCampaignsV2ClientTypes.ChannelSubtypeParameters? = nil,
+            clientToken: Swift.String? = nil,
+            expirationTime: Foundation.Date? = nil
+        ) {
+            self.channelSubtypeParameters = channelSubtypeParameters
+            self.clientToken = clientToken
+            self.expirationTime = expirationTime
+        }
+    }
+}
+
+/// The request for PutOutboundRequestBatch API.
+public struct PutOutboundRequestBatchInput: Swift.Sendable {
+    /// Identifier representing a Campaign
+    /// This member is required.
+    public var id: Swift.String?
+    /// A list of outbound requests.
+    /// This member is required.
+    public var outboundRequests: [ConnectCampaignsV2ClientTypes.OutboundRequest]?
+
+    public init(
+        id: Swift.String? = nil,
+        outboundRequests: [ConnectCampaignsV2ClientTypes.OutboundRequest]? = nil
+    ) {
+        self.id = id
+        self.outboundRequests = outboundRequests
     }
 }
 

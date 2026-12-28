@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.macie2#Macie2",
+    "modelPath": "codegen/sdk-codegen/aws-models/macie2.json"
+}

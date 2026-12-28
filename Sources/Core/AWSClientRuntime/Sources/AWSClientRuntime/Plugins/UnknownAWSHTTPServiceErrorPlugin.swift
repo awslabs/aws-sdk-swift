@@ -35,7 +35,7 @@ private struct ErrorInterceptorProvider: InterceptorProvider {
     }
 }
 
-private struct ErrorInterceptor<
+struct ErrorInterceptor<
     InputType, OutputType, RequestType: RequestMessage, ResponseType: ResponseMessage
 >: Interceptor {
 
@@ -52,7 +52,9 @@ private struct ErrorInterceptor<
             let awsUnknownError = UnknownAWSHTTPServiceError(
                 httpResponse: smithyUnknownError.httpResponse,
                 message: smithyUnknownError.message,
-                requestID: smithyUnknownError.httpResponse.requestID,
+                // The client protocol sets the request ID from the response body or headers, as the protocol
+                // specifies.  If it is nil, the UnknownAWSHTTPServiceError reads it from the response headers.
+                requestID: smithyUnknownError.requestID,
                 requestID2: smithyUnknownError.httpResponse.requestID2,
                 typeName: smithyUnknownError.typeName
             )
