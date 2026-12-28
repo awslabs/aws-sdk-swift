@@ -1,4 +1,0 @@
-{
-    "service": "com.amazonaws.s3#AmazonS3",
-    "modelPath": "codegen/sdk-codegen/aws-models/s3.json"
-}
