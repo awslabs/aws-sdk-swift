@@ -38,7 +38,6 @@ extension Target.Dependency {
     static var SmithyIdentity: Self { .product(name: "SmithyIdentity", package: "smithy-swift") }
     static var SmithyIdentityAPI: Self { .product(name: "SmithyIdentityAPI", package: "smithy-swift") }
     static var SmithyJSON: Self { .product(name: "SmithyJSON", package: "smithy-swift") }
-    static var SmithyReadWrite: Self { .product(name: "SmithyReadWrite", package: "smithy-swift") }
     static var SmithyRetries: Self { .product(name: "SmithyRetries", package: "smithy-swift") }
     static var SmithyRetriesAPI: Self { .product(name: "SmithyRetriesAPI", package: "smithy-swift") }
     static var SmithyStreams: Self { .product(name: "SmithyStreams", package: "smithy-swift") }
@@ -150,6 +149,7 @@ private var runtimeTargets: [Target] {
                 .SmithyRetriesAPI,
                 .SmithyRetries,
                 .SmithyTimestamps,
+                .SmithyXML,
                 .AWSSDKCommon,
                 .AWSSDKHTTPAuth,
                 .AWSSDKChecksums,

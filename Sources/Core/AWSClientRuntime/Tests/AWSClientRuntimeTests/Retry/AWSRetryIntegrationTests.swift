@@ -8,7 +8,6 @@
 import Smithy
 import SmithyHTTPAPI
 import SmithyHTTPAuthAPI
-import SmithyReadWrite
 import SmithyXML
 import XCTest
 import SmithyRetriesAPI
