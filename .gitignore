@@ -29,6 +29,7 @@ Package.resolved
 build/
 codegen/protocol-test-codegen-local/smithy-build.json
 codegen/protocol-test-codegen/smithy-build.json
+codegen/presign-test-codegen/smithy-build.json
 SmokeTests/
 
 # SCP custom-model fixture (consumed by SCP build_model, not a real AWS service)
