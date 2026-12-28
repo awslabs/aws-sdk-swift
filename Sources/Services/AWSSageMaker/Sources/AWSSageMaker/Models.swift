@@ -2622,6 +2622,10 @@ extension SageMakerClientTypes {
         case mlT2Large
         case mlT2Medium
         case mlT2Xlarge
+        case mlT32xlarge
+        case mlT3Large
+        case mlT3Medium
+        case mlT3Xlarge
         case mlTrn1n32xlarge
         case mlTrn12xlarge
         case mlTrn132xlarge
@@ -2903,6 +2907,10 @@ extension SageMakerClientTypes {
                 .mlT2Large,
                 .mlT2Medium,
                 .mlT2Xlarge,
+                .mlT32xlarge,
+                .mlT3Large,
+                .mlT3Medium,
+                .mlT3Xlarge,
                 .mlTrn1n32xlarge,
                 .mlTrn12xlarge,
                 .mlTrn132xlarge,
@@ -3190,6 +3198,10 @@ extension SageMakerClientTypes {
             case .mlT2Large: return "ml.t2.large"
             case .mlT2Medium: return "ml.t2.medium"
             case .mlT2Xlarge: return "ml.t2.xlarge"
+            case .mlT32xlarge: return "ml.t3.2xlarge"
+            case .mlT3Large: return "ml.t3.large"
+            case .mlT3Medium: return "ml.t3.medium"
+            case .mlT3Xlarge: return "ml.t3.xlarge"
             case .mlTrn1n32xlarge: return "ml.trn1n.32xlarge"
             case .mlTrn12xlarge: return "ml.trn1.2xlarge"
             case .mlTrn132xlarge: return "ml.trn1.32xlarge"
