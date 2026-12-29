@@ -581,6 +581,8 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 
 [AWSKinesisVideoWebRTCStorage](/sdk-for-swift/latest/api/awskinesisvideowebrtcstorage/documentation/awskinesisvideowebrtcstorage)
 
+[AWSKiroAdmin](/sdk-for-swift/latest/api/awskiroadmin/documentation/awskiroadmin)
+
 [AWSLakeFormation](/sdk-for-swift/latest/api/awslakeformation/documentation/awslakeformation)
 
 [AWSLambda](/sdk-for-swift/latest/api/awslambda/documentation/awslambda)

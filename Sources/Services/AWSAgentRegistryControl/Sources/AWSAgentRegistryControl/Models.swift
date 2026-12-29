@@ -2415,7 +2415,7 @@ extension AgentRegistryControlClientTypes {
 public struct CreateRegistryRecordInput: Swift.Sendable {
     /// The skill package to store with the record, for a record of type SKILL with an agentSkillsDefinition descriptor. The registry validates the package after the operation returns and sets skillMd.data from the package's SKILL.md. A request that uploads a package can't also set a skill source or send new skillMd.data.
     public var artifact: AgentRegistryControlClientTypes.RegistryRecordArtifactUpload?
-    /// Client token for idempotency
+    /// A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. The Amazon Web Services SDKs and the Amazon Web Services CLI generate one for you. If you call the API directly, you must provide one. If you retry a request with the same client token and the same parameters, the service returns the original record instead of creating a new one.
     public var clientToken: Swift.String?
     /// The custom metadata for the record. Values are strings or JSON booleans.
     public var customMetadata: Smithy.Document?
@@ -4481,7 +4481,7 @@ public struct CreateRegistryInput: Swift.Sendable {
     public var approvalConfiguration: AgentRegistryControlClientTypes.ApprovalConfiguration?
     /// The optional auto-detection configuration for the registry. When provided, the registry is automatically populated with resources discovered according to the configuration. Omit this field for registries whose records are managed exclusively through the Agent Registry Control API.
     public var autoDetectionConfiguration: AgentRegistryControlClientTypes.AutoDetectionConfiguration?
-    /// A unique, case-sensitive identifier to ensure that the operation completes no more than one time. If this token matches a previous request, the service ignores the request, but does not return an error.
+    /// A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. The Amazon Web Services SDKs and the Amazon Web Services CLI generate one for you. If you call the API directly, you must provide one. If you retry a request with the same client token and the same parameters, the service returns the original registry instead of creating a new one.
     public var clientToken: Swift.String?
     /// The optional custom metadata schema configuration for the registry. When provided, registry records can carry structured metadata validated against this schema.
     public var customMetadataSchemaConfiguration: AgentRegistryControlClientTypes.CustomMetadataSchemaConfiguration?

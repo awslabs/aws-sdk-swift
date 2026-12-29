@@ -8247,7 +8247,7 @@ extension MediaConvertClientTypes {
         public var filterEnable: MediaConvertClientTypes.InputFilterEnable?
         /// Specify the strength of the input filter. To apply an automatic amount of filtering based the compression artifacts measured in your input: We recommend that you leave Filter strength blank and set Filter enable to Auto. To manually apply filtering: Enter a value from 1 to 5, where 1 is the least amount of filtering and 5 is the most. The value that you enter applies to the strength of the Deblock or Denoise filters, or to the strength of the Advanced input filter.
         public var filterStrength: Swift.Int?
-        /// Enable the image inserter feature to include a graphic overlay on your video. Enable or disable this feature for each input individually. This setting is disabled by default.
+        /// Enable the image inserter feature to include a graphic overlay on your video. Enable or disable this feature for each input individually. This setting is disabled by default. When your input has an odd-numbered width or height and 4:2:0 chroma subsampling, an overlay that extends past a picture edge can leave a line of incorrect color along that edge in your output. To avoid this, keep the overlay fully inside the picture, or use an output overlay instead.
         public var imageInserter: MediaConvertClientTypes.ImageInserter?
         /// Contains sets of start and end times that together specify a portion of the input to be used in the outputs. If you provide only a start time, the clip will be the entire input from that point to the end. If you provide only an end time, it will be the entire input up to that point. When you specify more than one input clip, the transcoding service creates the job outputs by stringing the clips together in the order you specify them.
         public var inputClippings: [MediaConvertClientTypes.InputClipping]?
@@ -8370,7 +8370,7 @@ extension MediaConvertClientTypes {
         public var filterEnable: MediaConvertClientTypes.InputFilterEnable?
         /// Specify the strength of the input filter. To apply an automatic amount of filtering based the compression artifacts measured in your input: We recommend that you leave Filter strength blank and set Filter enable to Auto. To manually apply filtering: Enter a value from 1 to 5, where 1 is the least amount of filtering and 5 is the most. The value that you enter applies to the strength of the Deblock or Denoise filters, or to the strength of the Advanced input filter.
         public var filterStrength: Swift.Int?
-        /// Enable the image inserter feature to include a graphic overlay on your video. Enable or disable this feature for each input individually. This setting is disabled by default.
+        /// Enable the image inserter feature to include a graphic overlay on your video. Enable or disable this feature for each input individually. This setting is disabled by default. When your input has an odd-numbered width or height and 4:2:0 chroma subsampling, an overlay that extends past a picture edge can leave a line of incorrect color along that edge in your output. To avoid this, keep the overlay fully inside the picture, or use an output overlay instead.
         public var imageInserter: MediaConvertClientTypes.ImageInserter?
         /// Contains sets of start and end times that together specify a portion of the input to be used in the outputs. If you provide only a start time, the clip will be the entire input from that point to the end. If you provide only an end time, it will be the entire input up to that point. When you specify more than one input clip, the transcoding service creates the job outputs by stringing the clips together in the order you specify them.
         public var inputClippings: [MediaConvertClientTypes.InputClipping]?
@@ -9059,6 +9059,10 @@ extension MediaConvertClientTypes {
 
     /// Overlay motion graphics on top of your video. The motion graphics that you specify here appear on all outputs in all output groups. For more information, see https://docs.aws.amazon.com/mediaconvert/latest/ug/motion-graphic-overlay.html.
     public struct MotionImageInserter: Swift.Sendable {
+        /// Optional. Specify how long, in milliseconds, the motion overlay remains on your video, starting from the Start time. If you don't specify a Start time, the duration starts at the first frame of your video and continues across your inputs. MediaConvert rounds the duration to the nearest frame of your video, with a minimum of one frame. When you specify a Start time, Duration must be less than 24 hours, and if the overlay continues past midnight, your input timecode must reach the Start time before midnight. You can specify Duration or End time, but not both.
+        public var duration: Swift.Int?
+        /// Optional. Specify when the motion overlay ends. Use timecode format (HH:MM:SS:FF or HH:MM:SS;FF), on the same timeline as Start time. The overlay appears on frames before the end time and doesn't appear on the frame at the end time. If you specify a Start time, the end time must be later than the Start time on the same day; to continue past midnight, use Duration instead. You can specify End time or Duration, but not both. When you specify neither, the overlay continues until the end of your video, or until the end of the motion graphic when Playback is set to Once. As with Start time, when your job has multiple inputs, End time applies to the timecode of each input.
+        public var endTime: Swift.String?
         /// If your motion graphic asset is a .mov file, keep this setting unspecified. If your motion graphic asset is a series of .png files, specify the frame rate of the overlay in frames per second, as a fraction. For example, specify 24 fps as 24/1. Make sure that the number of images in your series matches the frame rate and your intended overlay duration. For example, if you want a 30-second overlay at 30 fps, you should have 900 .png images. This overlay frame rate doesn't need to match the frame rate of the underlying video.
         public var framerate: MediaConvertClientTypes.MotionImageInsertionFramerate?
         /// Specify the .mov file or series of .png files that you want to overlay on your video. For .png files, provide the file name of the first file in the series. Make sure that the names of the .png files end with sequential numbers that specify the order that they are played in. For example, overlay_000.png, overlay_001.png, overlay_002.png, and so on. The sequence must start at zero, and each image file name must have the same number of digits. Pad your initial file names with enough zeros to complete the sequence. For example, if the first image is overlay_0.png, there can be only 10 images in the sequence, with the last image being overlay_9.png. But if the first image is overlay_00.png, there can be 100 images in the sequence.
@@ -9073,6 +9077,8 @@ extension MediaConvertClientTypes {
         public var startTime: Swift.String?
 
         public init(
+            duration: Swift.Int? = nil,
+            endTime: Swift.String? = nil,
             framerate: MediaConvertClientTypes.MotionImageInsertionFramerate? = nil,
             input: Swift.String? = nil,
             insertionMode: MediaConvertClientTypes.MotionImageInsertionMode? = nil,
@@ -9080,6 +9086,8 @@ extension MediaConvertClientTypes {
             playback: MediaConvertClientTypes.MotionImagePlayback? = nil,
             startTime: Swift.String? = nil
         ) {
+            self.duration = duration
+            self.endTime = endTime
             self.framerate = framerate
             self.input = input
             self.insertionMode = insertionMode
@@ -9204,7 +9212,7 @@ extension MediaConvertClientTypes {
 
 extension MediaConvertClientTypes {
 
-    /// Ignore these settings unless you are using Nielsen non-linear watermarking. Specify the values that MediaConvert uses to generate and place Nielsen watermarks in your output audio. In addition to specifying these values, you also need to set up your cloud TIC server. These settings apply to every output in your job. The MediaConvert implementation is currently with the following Nielsen versions: Nielsen Watermark SDK Version 6.0.13 Nielsen NLM Watermark Engine Version 1.3.3 Nielsen Watermark Authenticator [SID_TIC] Version [7.0.0]
+    /// Ignore these settings unless you are using Nielsen non-linear watermarking. Specify the values that MediaConvert uses to generate and place Nielsen watermarks in your output audio. In addition to specifying these values, you also need to set up your cloud TIC server. These settings apply to every output in your job. The MediaConvert implementation is currently with the following Nielsen versions: Nielsen Watermark SDK Version 6.2.8 Nielsen NLM Watermark Engine Version 1.3.3 Nielsen requires SID/TIC Server Version 7.0.19 for this SDK version. Update your SID/TIC server to 7.0.19 before you submit a job that uses Nielsen non-linear watermarking.
     public struct NielsenNonLinearWatermarkSettings: Swift.Sendable {
         /// Choose the type of Nielsen watermarks that you want in your outputs. When you choose NAES 2 and NW, you must provide a value for the setting SID. When you choose CBET, you must provide a value for the setting CSID. When you choose NAES 2, NW, and CBET, you must provide values for both of these settings.
         public var activeWatermarkProcess: MediaConvertClientTypes.NielsenActiveWatermarkProcessType?
@@ -9894,6 +9902,39 @@ extension MediaConvertClientTypes {
 
 extension MediaConvertClientTypes {
 
+    /// Specify what MediaConvert does when your input ends partway through a segment, so that the final segment of each output in this output group would be shorter than the others. To write the final segment even when it is shorter: Keep the default value, Disabled. To make every segment the same length: Choose Black. MediaConvert completes the final segment of each output in this output group with black video, so every segment has the full segment length and your outputs can be longer than your input by up to one segment length. To also complete the audio with silence, set Audio duration to Match video duration for your audio outputs. Captions end where your input ends. If your input is shorter than one segment, MediaConvert writes one full segment. When your input ends exactly at the end of a segment, MediaConvert doesn't add a segment. To make every segment the same length with a still picture: Choose Last frame. MediaConvert completes the final segment of each output in this output group by repeating the last picture of your input, so every segment has the full segment length and your outputs can be longer than your input by up to one segment length. To also complete the audio with silence, set Audio duration to Match video duration for your audio outputs. Captions end where your input ends. If your input is shorter than one segment, MediaConvert writes one full segment. When your input ends exactly at the end of a segment, MediaConvert doesn't add a segment. Black and Last frame have the following requirements: - Segment length control: Choose Exact. - Segment control: Choose Segmented files. - Minimum final segment length: Leave blank. - Segment length: MediaConvert rounds your segment length up to a whole number of fragments. - Video outputs: Include at least one video output. Use AVC (H.264) or HEVC (H.265) for every video output. Video passthrough and Dolby Vision aren't supported. - GOP structure: For every video output, set GOP mode control to Specified frames or Specified seconds, and choose a GOP size that divides evenly into your fragment length. Set Closed GOP cadence to 1. Set Scene change detection to Disabled. - Frame rates: Choose output frame rates that give the same segment duration, such as 30 and 15, or 25 and 50. 29.97 and 59.94 give the same segment duration only when your fragment length is 16 seconds or less. - Captions: Sidecar caption outputs aren't supported. Embedded and burn-in captions are supported. - Several inputs: MediaConvert completes the final segment after the last input ends. Your inputs play as they do without Final segment fill. - Output groups: You can choose a different value for Final segment fill in each output group of your job. Output groups that keep the default value, Disabled, are not changed. - Accelerated transcoding isn't supported. Automated ABR isn't supported.
+    public enum CmafFinalSegmentFill: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case black
+        case disabled
+        case lastFrame
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CmafFinalSegmentFill] {
+            return [
+                .black,
+                .disabled,
+                .lastFrame
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .black: return "BLACK"
+            case .disabled: return "DISABLED"
+            case .lastFrame: return "LAST_FRAME"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MediaConvertClientTypes {
+
     /// Specify whether MediaConvert generates images for trick play. Keep the default value, None, to not generate any images. Choose Thumbnail to generate tiled thumbnails. Choose Thumbnail and full frame to generate tiled thumbnails and full-resolution images of single frames. Choose Advanced to customize thumbnail and tile settings for a single trick play variant. Choose Variants to specify multiple trick play variants, each with its own thumbnail and tile settings. When you enable Write HLS manifest, MediaConvert creates a child manifest for each set of images that you generate and adds corresponding entries to the parent manifest. When you enable Write DASH manifest, MediaConvert adds an entry in the .mpd manifest for each set of images that you generate. A common application for these images is Roku trick mode. The thumbnails and full-frame images that MediaConvert creates with this feature are compatible with this Roku specification: https://developer.roku.com/docs/developer-program/media-playback/trick-mode/hls-and-dash.md
     public enum CmafImageBasedTrickPlay: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case advanced
@@ -10383,6 +10424,8 @@ extension MediaConvertClientTypes {
         public var destinationSettings: MediaConvertClientTypes.DestinationSettings?
         /// DRM settings.
         public var encryption: MediaConvertClientTypes.CmafEncryptionSettings?
+        /// Specify what MediaConvert does when your input ends partway through a segment, so that the final segment of each output in this output group would be shorter than the others. To write the final segment even when it is shorter: Keep the default value, Disabled. To make every segment the same length: Choose Black. MediaConvert completes the final segment of each output in this output group with black video, so every segment has the full segment length and your outputs can be longer than your input by up to one segment length. To also complete the audio with silence, set Audio duration to Match video duration for your audio outputs. Captions end where your input ends. If your input is shorter than one segment, MediaConvert writes one full segment. When your input ends exactly at the end of a segment, MediaConvert doesn't add a segment. To make every segment the same length with a still picture: Choose Last frame. MediaConvert completes the final segment of each output in this output group by repeating the last picture of your input, so every segment has the full segment length and your outputs can be longer than your input by up to one segment length. To also complete the audio with silence, set Audio duration to Match video duration for your audio outputs. Captions end where your input ends. If your input is shorter than one segment, MediaConvert writes one full segment. When your input ends exactly at the end of a segment, MediaConvert doesn't add a segment. Black and Last frame have the following requirements: - Segment length control: Choose Exact. - Segment control: Choose Segmented files. - Minimum final segment length: Leave blank. - Segment length: MediaConvert rounds your segment length up to a whole number of fragments. - Video outputs: Include at least one video output. Use AVC (H.264) or HEVC (H.265) for every video output. Video passthrough and Dolby Vision aren't supported. - GOP structure: For every video output, set GOP mode control to Specified frames or Specified seconds, and choose a GOP size that divides evenly into your fragment length. Set Closed GOP cadence to 1. Set Scene change detection to Disabled. - Frame rates: Choose output frame rates that give the same segment duration, such as 30 and 15, or 25 and 50. 29.97 and 59.94 give the same segment duration only when your fragment length is 16 seconds or less. - Captions: Sidecar caption outputs aren't supported. Embedded and burn-in captions are supported. - Several inputs: MediaConvert completes the final segment after the last input ends. Your inputs play as they do without Final segment fill. - Output groups: You can choose a different value for Final segment fill in each output group of your job. Output groups that keep the default value, Disabled, are not changed. - Accelerated transcoding isn't supported. Automated ABR isn't supported.
+        public var finalSegmentFill: MediaConvertClientTypes.CmafFinalSegmentFill?
         /// Specify the length, in whole seconds, of the mp4 fragments. When you don't specify a value, MediaConvert defaults to 2. Related setting: Use Fragment length control to specify whether the encoder enforces this value strictly.
         public var fragmentLength: Swift.Int?
         /// Specify whether MediaConvert generates images for trick play. Keep the default value, None, to not generate any images. Choose Thumbnail to generate tiled thumbnails. Choose Thumbnail and full frame to generate tiled thumbnails and full-resolution images of single frames. Choose Advanced to customize thumbnail and tile settings for a single trick play variant. Choose Variants to specify multiple trick play variants, each with its own thumbnail and tile settings. When you enable Write HLS manifest, MediaConvert creates a child manifest for each set of images that you generate and adds corresponding entries to the parent manifest. When you enable Write DASH manifest, MediaConvert adds an entry in the .mpd manifest for each set of images that you generate. A common application for these images is Roku trick mode. The thumbnails and full-frame images that MediaConvert creates with this feature are compatible with this Roku specification: https://developer.roku.com/docs/developer-program/media-playback/trick-mode/hls-and-dash.md
@@ -10435,6 +10478,7 @@ extension MediaConvertClientTypes {
             destination: Swift.String? = nil,
             destinationSettings: MediaConvertClientTypes.DestinationSettings? = nil,
             encryption: MediaConvertClientTypes.CmafEncryptionSettings? = nil,
+            finalSegmentFill: MediaConvertClientTypes.CmafFinalSegmentFill? = nil,
             fragmentLength: Swift.Int? = nil,
             imageBasedTrickPlay: MediaConvertClientTypes.CmafImageBasedTrickPlay? = nil,
             imageBasedTrickPlaySettings: MediaConvertClientTypes.CmafImageBasedTrickPlaySettings? = nil,
@@ -10466,6 +10510,7 @@ extension MediaConvertClientTypes {
             self.destination = destination
             self.destinationSettings = destinationSettings
             self.encryption = encryption
+            self.finalSegmentFill = finalSegmentFill
             self.fragmentLength = fragmentLength
             self.imageBasedTrickPlay = imageBasedTrickPlay
             self.imageBasedTrickPlaySettings = imageBasedTrickPlaySettings
@@ -10599,6 +10644,39 @@ extension MediaConvertClientTypes {
         ) {
             self.playbackDeviceCompatibility = playbackDeviceCompatibility
             self.spekeKeyProvider = spekeKeyProvider
+        }
+    }
+}
+
+extension MediaConvertClientTypes {
+
+    /// Specify what MediaConvert does when your input ends partway through a segment, so that the final segment of each output in this output group would be shorter than the others. To write the final segment even when it is shorter: Keep the default value, Disabled. To make every segment the same length: Choose Black. MediaConvert completes the final segment of each output in this output group with black video, so every segment has the full segment length and your outputs can be longer than your input by up to one segment length. To also complete the audio with silence, set Audio duration to Match video duration for your audio outputs. Captions end where your input ends. If your input is shorter than one segment, MediaConvert writes one full segment. When your input ends exactly at the end of a segment, MediaConvert doesn't add a segment. To make every segment the same length with a still picture: Choose Last frame. MediaConvert completes the final segment of each output in this output group by repeating the last picture of your input, so every segment has the full segment length and your outputs can be longer than your input by up to one segment length. To also complete the audio with silence, set Audio duration to Match video duration for your audio outputs. Captions end where your input ends. If your input is shorter than one segment, MediaConvert writes one full segment. When your input ends exactly at the end of a segment, MediaConvert doesn't add a segment. Black and Last frame have the following requirements: - Segment length control: Choose Exact. - Segment control: Choose Segmented files. - Minimum final segment length: Leave blank. - Segment length: MediaConvert rounds your segment length up to a whole number of fragments. - Video outputs: Include at least one video output. Use AVC (H.264) or HEVC (H.265) for every video output. Video passthrough and Dolby Vision aren't supported. - GOP structure: For every video output, set GOP mode control to Specified frames or Specified seconds, and choose a GOP size that divides evenly into your fragment length. Set Closed GOP cadence to 1. Set Scene change detection to Disabled. - Frame rates: Choose output frame rates that give the same segment duration, such as 30 and 15, or 25 and 50. 29.97 and 59.94 give the same segment duration only when your fragment length is 16 seconds or less. - Captions: Sidecar caption outputs aren't supported. Embedded and burn-in captions are supported. - Several inputs: MediaConvert completes the final segment after the last input ends. Your inputs play as they do without Final segment fill. - Output groups: You can choose a different value for Final segment fill in each output group of your job. Output groups that keep the default value, Disabled, are not changed. - Accelerated transcoding isn't supported. Automated ABR isn't supported.
+    public enum DashIsoFinalSegmentFill: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case black
+        case disabled
+        case lastFrame
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DashIsoFinalSegmentFill] {
+            return [
+                .black,
+                .disabled,
+                .lastFrame
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .black: return "BLACK"
+            case .disabled: return "DISABLED"
+            case .lastFrame: return "LAST_FRAME"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
@@ -10942,6 +11020,8 @@ extension MediaConvertClientTypes {
         public var destinationSettings: MediaConvertClientTypes.DestinationSettings?
         /// DRM settings.
         public var encryption: MediaConvertClientTypes.DashIsoEncryptionSettings?
+        /// Specify what MediaConvert does when your input ends partway through a segment, so that the final segment of each output in this output group would be shorter than the others. To write the final segment even when it is shorter: Keep the default value, Disabled. To make every segment the same length: Choose Black. MediaConvert completes the final segment of each output in this output group with black video, so every segment has the full segment length and your outputs can be longer than your input by up to one segment length. To also complete the audio with silence, set Audio duration to Match video duration for your audio outputs. Captions end where your input ends. If your input is shorter than one segment, MediaConvert writes one full segment. When your input ends exactly at the end of a segment, MediaConvert doesn't add a segment. To make every segment the same length with a still picture: Choose Last frame. MediaConvert completes the final segment of each output in this output group by repeating the last picture of your input, so every segment has the full segment length and your outputs can be longer than your input by up to one segment length. To also complete the audio with silence, set Audio duration to Match video duration for your audio outputs. Captions end where your input ends. If your input is shorter than one segment, MediaConvert writes one full segment. When your input ends exactly at the end of a segment, MediaConvert doesn't add a segment. Black and Last frame have the following requirements: - Segment length control: Choose Exact. - Segment control: Choose Segmented files. - Minimum final segment length: Leave blank. - Segment length: MediaConvert rounds your segment length up to a whole number of fragments. - Video outputs: Include at least one video output. Use AVC (H.264) or HEVC (H.265) for every video output. Video passthrough and Dolby Vision aren't supported. - GOP structure: For every video output, set GOP mode control to Specified frames or Specified seconds, and choose a GOP size that divides evenly into your fragment length. Set Closed GOP cadence to 1. Set Scene change detection to Disabled. - Frame rates: Choose output frame rates that give the same segment duration, such as 30 and 15, or 25 and 50. 29.97 and 59.94 give the same segment duration only when your fragment length is 16 seconds or less. - Captions: Sidecar caption outputs aren't supported. Embedded and burn-in captions are supported. - Several inputs: MediaConvert completes the final segment after the last input ends. Your inputs play as they do without Final segment fill. - Output groups: You can choose a different value for Final segment fill in each output group of your job. Output groups that keep the default value, Disabled, are not changed. - Accelerated transcoding isn't supported. Automated ABR isn't supported.
+        public var finalSegmentFill: MediaConvertClientTypes.DashIsoFinalSegmentFill?
         /// Length of fragments to generate (in seconds). Fragment length must be compatible with GOP size and Framerate. Note that fragments will end on the next keyframe after this number of seconds, so actual fragment length may be longer. When Emit Single File is checked, the fragmentation is internal to a single output file and it does not cause the creation of many output files as in other output types.
         public var fragmentLength: Swift.Int?
         /// Supports HbbTV specification as indicated
@@ -10983,6 +11063,7 @@ extension MediaConvertClientTypes {
             destination: Swift.String? = nil,
             destinationSettings: MediaConvertClientTypes.DestinationSettings? = nil,
             encryption: MediaConvertClientTypes.DashIsoEncryptionSettings? = nil,
+            finalSegmentFill: MediaConvertClientTypes.DashIsoFinalSegmentFill? = nil,
             fragmentLength: Swift.Int? = nil,
             hbbtvCompliance: MediaConvertClientTypes.DashIsoHbbtvCompliance? = nil,
             imageBasedTrickPlay: MediaConvertClientTypes.DashIsoImageBasedTrickPlay? = nil,
@@ -11008,6 +11089,7 @@ extension MediaConvertClientTypes {
             self.destination = destination
             self.destinationSettings = destinationSettings
             self.encryption = encryption
+            self.finalSegmentFill = finalSegmentFill
             self.fragmentLength = fragmentLength
             self.hbbtvCompliance = hbbtvCompliance
             self.imageBasedTrickPlay = imageBasedTrickPlay
@@ -11384,6 +11466,39 @@ extension MediaConvertClientTypes {
             self.spekeKeyProvider = spekeKeyProvider
             self.staticKeyProvider = staticKeyProvider
             self.type = type
+        }
+    }
+}
+
+extension MediaConvertClientTypes {
+
+    /// Specify what MediaConvert does when your input ends partway through a segment, so that the final segment of each output in this output group would be shorter than the others. To write the final segment even when it is shorter: Keep the default value, Disabled. To make every segment the same length: Choose Black. MediaConvert completes the final segment of each output in this output group with black video, so every segment has the full segment length and your outputs can be longer than your input by up to one segment length. To also complete the audio with silence, set Audio duration to Match video duration for your audio outputs. Captions end where your input ends. If your input is shorter than one segment, MediaConvert writes one full segment. When your input ends exactly at the end of a segment, MediaConvert doesn't add a segment. To make every segment the same length with a still picture: Choose Last frame. MediaConvert completes the final segment of each output in this output group by repeating the last picture of your input, so every segment has the full segment length and your outputs can be longer than your input by up to one segment length. To also complete the audio with silence, set Audio duration to Match video duration for your audio outputs. Captions end where your input ends. If your input is shorter than one segment, MediaConvert writes one full segment. When your input ends exactly at the end of a segment, MediaConvert doesn't add a segment. Black and Last frame have the following requirements: - Segment length control: Choose Exact. - Segment control: Keep the default value, Segmented files. - Minimum final segment length: Leave blank. - Video outputs: Include at least one video output. Use AVC (H.264) or HEVC (H.265) for every video output. Video passthrough and Dolby Vision aren't supported. - GOP structure: For every video output, set GOP mode control to Specified frames or Specified seconds, and choose a GOP size that divides evenly into your segment length. Set Closed GOP cadence to 1. Set Scene change detection to Disabled. - Frame rates: Choose output frame rates that give the same segment duration, such as 30 and 15, or 25 and 50. 29.97 and 59.94 give the same segment duration only when your segment length is 16 seconds or less. - Captions: Sidecar caption outputs aren't supported. Embedded and burn-in captions are supported. - Several inputs: MediaConvert completes the final segment after the last input ends. Your inputs play as they do without Final segment fill. - Output groups: You can choose a different value for Final segment fill in each output group of your job. Output groups that keep the default value, Disabled, are not changed. - Accelerated transcoding isn't supported. Automated ABR isn't supported.
+    public enum HlsFinalSegmentFill: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case black
+        case disabled
+        case lastFrame
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [HlsFinalSegmentFill] {
+            return [
+                .black,
+                .disabled,
+                .lastFrame
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .black: return "BLACK"
+            case .disabled: return "DISABLED"
+            case .lastFrame: return "LAST_FRAME"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
@@ -11798,6 +11913,8 @@ extension MediaConvertClientTypes {
         public var directoryStructure: MediaConvertClientTypes.HlsDirectoryStructure?
         /// DRM settings.
         public var encryption: MediaConvertClientTypes.HlsEncryptionSettings?
+        /// Specify what MediaConvert does when your input ends partway through a segment, so that the final segment of each output in this output group would be shorter than the others. To write the final segment even when it is shorter: Keep the default value, Disabled. To make every segment the same length: Choose Black. MediaConvert completes the final segment of each output in this output group with black video, so every segment has the full segment length and your outputs can be longer than your input by up to one segment length. To also complete the audio with silence, set Audio duration to Match video duration for your audio outputs. Captions end where your input ends. If your input is shorter than one segment, MediaConvert writes one full segment. When your input ends exactly at the end of a segment, MediaConvert doesn't add a segment. To make every segment the same length with a still picture: Choose Last frame. MediaConvert completes the final segment of each output in this output group by repeating the last picture of your input, so every segment has the full segment length and your outputs can be longer than your input by up to one segment length. To also complete the audio with silence, set Audio duration to Match video duration for your audio outputs. Captions end where your input ends. If your input is shorter than one segment, MediaConvert writes one full segment. When your input ends exactly at the end of a segment, MediaConvert doesn't add a segment. Black and Last frame have the following requirements: - Segment length control: Choose Exact. - Segment control: Keep the default value, Segmented files. - Minimum final segment length: Leave blank. - Video outputs: Include at least one video output. Use AVC (H.264) or HEVC (H.265) for every video output. Video passthrough and Dolby Vision aren't supported. - GOP structure: For every video output, set GOP mode control to Specified frames or Specified seconds, and choose a GOP size that divides evenly into your segment length. Set Closed GOP cadence to 1. Set Scene change detection to Disabled. - Frame rates: Choose output frame rates that give the same segment duration, such as 30 and 15, or 25 and 50. 29.97 and 59.94 give the same segment duration only when your segment length is 16 seconds or less. - Captions: Sidecar caption outputs aren't supported. Embedded and burn-in captions are supported. - Several inputs: MediaConvert completes the final segment after the last input ends. Your inputs play as they do without Final segment fill. - Output groups: You can choose a different value for Final segment fill in each output group of your job. Output groups that keep the default value, Disabled, are not changed. - Accelerated transcoding isn't supported. Automated ABR isn't supported.
+        public var finalSegmentFill: MediaConvertClientTypes.HlsFinalSegmentFill?
         /// Specify whether MediaConvert generates images for trick play. Keep the default value, None, to not generate any images. Choose Thumbnail to generate tiled thumbnails. Choose Thumbnail and full frame to generate tiled thumbnails and full-resolution images of single frames. Choose Advanced to customize thumbnail and tile settings for a single trick play variant. Choose Variants to specify multiple trick play variants, each with its own thumbnail and tile settings. MediaConvert creates a child manifest for each set of images that you generate and adds corresponding entries to the parent manifest. A common application for these images is Roku trick mode. The thumbnails and full-frame images that MediaConvert creates with this feature are compatible with this Roku specification: https://developer.roku.com/docs/developer-program/media-playback/trick-mode/hls-and-dash.md
         public var imageBasedTrickPlay: MediaConvertClientTypes.HlsImageBasedTrickPlay?
         /// Tile and thumbnail settings applicable when imageBasedTrickPlay is ADVANCED
@@ -11853,6 +11970,7 @@ extension MediaConvertClientTypes {
             destinationSettings: MediaConvertClientTypes.DestinationSettings? = nil,
             directoryStructure: MediaConvertClientTypes.HlsDirectoryStructure? = nil,
             encryption: MediaConvertClientTypes.HlsEncryptionSettings? = nil,
+            finalSegmentFill: MediaConvertClientTypes.HlsFinalSegmentFill? = nil,
             imageBasedTrickPlay: MediaConvertClientTypes.HlsImageBasedTrickPlay? = nil,
             imageBasedTrickPlaySettings: MediaConvertClientTypes.HlsImageBasedTrickPlaySettings? = nil,
             imageBasedTrickPlayVariants: [MediaConvertClientTypes.HlsImageBasedTrickPlayVariant]? = nil,
@@ -11887,6 +12005,7 @@ extension MediaConvertClientTypes {
             self.destinationSettings = destinationSettings
             self.directoryStructure = directoryStructure
             self.encryption = encryption
+            self.finalSegmentFill = finalSegmentFill
             self.imageBasedTrickPlay = imageBasedTrickPlay
             self.imageBasedTrickPlaySettings = imageBasedTrickPlaySettings
             self.imageBasedTrickPlayVariants = imageBasedTrickPlayVariants
@@ -14548,8 +14667,51 @@ extension MediaConvertClientTypes {
 
 extension MediaConvertClientTypes {
 
+    /// Specify the AMWA AS-10 shim (constraint set) for this output. HIGH_HD_2014 is the only supported shim.
+    public enum MxfAs10ShimName: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case highHd2014
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [MxfAs10ShimName] {
+            return [
+                .highHd2014
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .highHd2014: return "HIGH_HD_2014"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MediaConvertClientTypes {
+
+    /// Specify the AMWA AS-10 profile settings for MXF outputs when you set your MXF profile to AS-10.
+    public struct MxfAs10ProfileSettings: Swift.Sendable {
+        /// Specify the AMWA AS-10 shim (constraint set) for this output. HIGH_HD_2014 is the only supported shim.
+        public var shimName: MediaConvertClientTypes.MxfAs10ShimName?
+
+        public init(
+            shimName: MediaConvertClientTypes.MxfAs10ShimName? = nil
+        ) {
+            self.shimName = shimName
+        }
+    }
+}
+
+extension MediaConvertClientTypes {
+
     /// Specify the MXF profile, also called shim, for this output. To automatically select a profile according to your output video codec and resolution, leave blank. For a list of codecs supported with each MXF profile, see https://docs.aws.amazon.com/mediaconvert/latest/ug/codecs-supported-with-each-mxf-profile.html. For more information about the automatic selection behavior, see https://docs.aws.amazon.com/mediaconvert/latest/ug/default-automatic-selection-of-mxf-profiles.html.
     public enum MxfProfile: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case as10
         case d10
         case op1a
         case xavc
@@ -14559,6 +14721,7 @@ extension MediaConvertClientTypes {
 
         public static var allCases: [MxfProfile] {
             return [
+                .as10,
                 .d10,
                 .op1a,
                 .xavc,
@@ -14574,6 +14737,7 @@ extension MediaConvertClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .as10: return "AS10"
             case .d10: return "D_10"
             case .op1a: return "OP1A"
             case .xavc: return "XAVC"
@@ -14670,6 +14834,8 @@ extension MediaConvertClientTypes {
     public struct MxfSettings: Swift.Sendable {
         /// Optional. When you have AFD signaling set up in your output video stream, use this setting to choose whether to also include it in the MXF wrapper. Choose Don't copy to exclude AFD signaling from the MXF wrapper. Choose Copy from video stream to copy the AFD values from the video stream for this output to the MXF wrapper. Regardless of which option you choose, the AFD values remain in the video stream. Related settings: To set up your output to include or exclude AFD values, see AfdSignaling, under VideoDescription. On the console, find AFD signaling under the output's video encoding settings.
         public var afdSignaling: MediaConvertClientTypes.MxfAfdSignaling?
+        /// Specify the AMWA AS-10 profile settings for MXF outputs when you set your MXF profile to AS-10.
+        public var as10ProfileSettings: MediaConvertClientTypes.MxfAs10ProfileSettings?
         /// Specify the MXF profile, also called shim, for this output. To automatically select a profile according to your output video codec and resolution, leave blank. For a list of codecs supported with each MXF profile, see https://docs.aws.amazon.com/mediaconvert/latest/ug/codecs-supported-with-each-mxf-profile.html. For more information about the automatic selection behavior, see https://docs.aws.amazon.com/mediaconvert/latest/ug/default-automatic-selection-of-mxf-profiles.html.
         public var profile: MediaConvertClientTypes.MxfProfile?
         /// Choose the audio frame wrapping mode for PCM tracks in MXF outputs. AUTO (default): Uses codec-appropriate defaults - BWF for H.264/AVC, AES3 for MPEG2/XDCAM. AES3: Use AES3 frame wrapping with SMPTE-compliant descriptors. This setting only takes effect when the MXF profile is OP1a.
@@ -14679,11 +14845,13 @@ extension MediaConvertClientTypes {
 
         public init(
             afdSignaling: MediaConvertClientTypes.MxfAfdSignaling? = nil,
+            as10ProfileSettings: MediaConvertClientTypes.MxfAs10ProfileSettings? = nil,
             profile: MediaConvertClientTypes.MxfProfile? = nil,
             uncompressedAudioWrapping: MediaConvertClientTypes.MxfUncompressedAudioWrapping? = nil,
             xavcProfileSettings: MediaConvertClientTypes.MxfXavcProfileSettings? = nil
         ) {
             self.afdSignaling = afdSignaling
+            self.as10ProfileSettings = as10ProfileSettings
             self.profile = profile
             self.uncompressedAudioWrapping = uncompressedAudioWrapping
             self.xavcProfileSettings = xavcProfileSettings
@@ -21776,7 +21944,7 @@ extension MediaConvertClientTypes {
 
 extension MediaConvertClientTypes {
 
-    /// Choose Enabled to encode this video output for Dynamic Multiview. With no regions, the whole frame is one view in the presentation. With regions, only those rectangles can be replaced. Keep the default value, Disabled, to leave Dynamic Multiview off; regions must then be empty. Dynamic Multiview outputs must be progressive and use a Dynamic sub-GOP of Static. MediaConvert also overrides some encoder settings on these outputs: Explicit weighted prediction for H.264, and Tree block size and MV temporal predictor for H.265.
+    /// Choose Enabled to encode this video output for Dynamic Multiview. With no regions, the whole frame is one view in the presentation. With regions, only those rectangles can be replaced. Keep the default value, Disabled, to leave Dynamic Multiview off; regions must then be empty and Border width blank. Dynamic Multiview outputs must be progressive and use a Dynamic sub-GOP of Static. MediaConvert also overrides some encoder settings on these outputs: Explicit weighted prediction for H.264, and Tree block size and MV temporal predictor for H.265.
     public enum DynamicMultiviewSettingsEnabled: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case disabled
         case enabled
@@ -21808,15 +21976,19 @@ extension MediaConvertClientTypes {
 
     /// Dynamic Multiview settings. Encodes this video output so that a downstream packager can combine it with other outputs in a Dynamic Multiview presentation, or replace parts of it. Available for H.264 and H.265 outputs. Enabling Dynamic Multiview reduces compression efficiency.
     public struct DynamicMultiviewSettings: Swift.Sendable {
-        /// Choose Enabled to encode this video output for Dynamic Multiview. With no regions, the whole frame is one view in the presentation. With regions, only those rectangles can be replaced. Keep the default value, Disabled, to leave Dynamic Multiview off; regions must then be empty. Dynamic Multiview outputs must be progressive and use a Dynamic sub-GOP of Static. MediaConvert also overrides some encoder settings on these outputs: Explicit weighted prediction for H.264, and Tree block size and MV temporal predictor for H.265.
+        /// Width, in pixels, of the black border on this Dynamic Multiview output. Applies only when Enabled is ENABLED. Specify an even number from 0 to 100, or 0 for no border. Without regions, the border is drawn inside the edges of the picture. Use 0 for an output that will be shown inside another output, such as an ad in a squeeze-back box. With regions, on H.264 only, the border is a black band drawn just outside each region, on the region edges that are not at the edge of the picture; the regions and the rest of the picture keep their size. Use it on a full-frame ad, such as an L-band, that a downstream packager places around a program, to carry the outer half of the program's border, and set it per output to the border width of the program rendition of the same size. If you leave this blank, H.264 outputs without regions get an automatic border and other outputs get no border. Setting Border width or Position overrides the automatic border. You can't use a Border width other than 0 with Position, or with regions on an H.265 output. Outputs with Scaling behavior set to SMART_CROP ignore Border width and Position. On an H.264 output without regions, Border width 0 requires Entropy encoding set to CABAC, a Profile other than Baseline, and Softness set to 0.
+        public var borderWidth: Swift.Int?
+        /// Choose Enabled to encode this video output for Dynamic Multiview. With no regions, the whole frame is one view in the presentation. With regions, only those rectangles can be replaced. Keep the default value, Disabled, to leave Dynamic Multiview off; regions must then be empty and Border width blank. Dynamic Multiview outputs must be progressive and use a Dynamic sub-GOP of Static. MediaConvert also overrides some encoder settings on these outputs: Explicit weighted prediction for H.264, and Tree block size and MV temporal predictor for H.265.
         public var enabled: MediaConvertClientTypes.DynamicMultiviewSettingsEnabled?
-        /// Optional rectangles that a downstream packager can replace with other content, such as an ad. MediaConvert fills each region with black and encodes it independently of the rest of the frame. Leave empty to use the whole frame as one view. H.264 outputs support up to 8 regions; H.265 outputs support 1.
+        /// Optional rectangles that a downstream packager can replace with other content, such as an ad. MediaConvert fills each region with black and encodes it independently of the rest of the frame. Leave empty to use the whole frame as one view. An H.264 output can have up to 8 regions. An H.265 output can have only 1 region. Each region must lie inside the picture and must not cover all of it. Set x, y, width and height to multiples of 16 for H.264, or 32 for H.265. With regions, the output resolution doesn't need to be a multiple of 16 or 32. For H.265, the region must be at least 256 pixels wide and 64 pixels tall. On each side, it must either touch the edge of the picture or leave at least 256 pixels to the left or right edge and 64 pixels to the top or bottom edge. On H.264, a Border width draws a black band that wide just outside each region, on the region edges that are not at the edge of the picture.
         public var regions: [MediaConvertClientTypes.Rectangle]?
 
         public init(
+            borderWidth: Swift.Int? = nil,
             enabled: MediaConvertClientTypes.DynamicMultiviewSettingsEnabled? = nil,
             regions: [MediaConvertClientTypes.Rectangle]? = nil
         ) {
+            self.borderWidth = borderWidth
             self.enabled = enabled
             self.regions = regions
         }
@@ -23199,7 +23371,7 @@ extension MediaConvertClientTypes {
         public var motionImageInserters: [MediaConvertClientTypes.MotionImageInserter]?
         /// Settings for your Nielsen configuration. If you don't do Nielsen measurement and analytics, ignore these settings. When you enable Nielsen configuration, MediaConvert enables PCM to ID3 tagging for all outputs in the job.
         public var nielsenConfiguration: MediaConvertClientTypes.NielsenConfiguration?
-        /// Ignore these settings unless you are using Nielsen non-linear watermarking. Specify the values that MediaConvert uses to generate and place Nielsen watermarks in your output audio. In addition to specifying these values, you also need to set up your cloud TIC server. These settings apply to every output in your job. The MediaConvert implementation is currently with the following Nielsen versions: Nielsen Watermark SDK Version 6.0.13 Nielsen NLM Watermark Engine Version 1.3.3 Nielsen Watermark Authenticator [SID_TIC] Version [7.0.0]
+        /// Ignore these settings unless you are using Nielsen non-linear watermarking. Specify the values that MediaConvert uses to generate and place Nielsen watermarks in your output audio. In addition to specifying these values, you also need to set up your cloud TIC server. These settings apply to every output in your job. The MediaConvert implementation is currently with the following Nielsen versions: Nielsen Watermark SDK Version 6.2.8 Nielsen NLM Watermark Engine Version 1.3.3 Nielsen requires SID/TIC Server Version 7.0.19 for this SDK version. Update your SID/TIC server to 7.0.19 before you submit a job that uses Nielsen non-linear watermarking.
         public var nielsenNonLinearWatermark: MediaConvertClientTypes.NielsenNonLinearWatermarkSettings?
         /// Contains one group of settings for each set of outputs that share a common package type. All unpackaged files (MPEG-4, MPEG-2 TS, Quicktime, MXF, and no container) are grouped in a single output group as well. Required in is a group of settings that apply to the whole group. This required object depends on the value you set for Type. Type, settings object pairs are as follows. * FILE_GROUP_SETTINGS, FileGroupSettings * HLS_GROUP_SETTINGS, HlsGroupSettings * DASH_ISO_GROUP_SETTINGS, DashIsoGroupSettings * MS_SMOOTH_GROUP_SETTINGS, MsSmoothGroupSettings * CMAF_GROUP_SETTINGS, CmafGroupSettings
         public var outputGroups: [MediaConvertClientTypes.OutputGroup]?
@@ -23715,7 +23887,7 @@ extension MediaConvertClientTypes {
         public var motionImageInserters: [MediaConvertClientTypes.MotionImageInserter]?
         /// Settings for your Nielsen configuration. If you don't do Nielsen measurement and analytics, ignore these settings. When you enable Nielsen configuration, MediaConvert enables PCM to ID3 tagging for all outputs in the job.
         public var nielsenConfiguration: MediaConvertClientTypes.NielsenConfiguration?
-        /// Ignore these settings unless you are using Nielsen non-linear watermarking. Specify the values that MediaConvert uses to generate and place Nielsen watermarks in your output audio. In addition to specifying these values, you also need to set up your cloud TIC server. These settings apply to every output in your job. The MediaConvert implementation is currently with the following Nielsen versions: Nielsen Watermark SDK Version 6.0.13 Nielsen NLM Watermark Engine Version 1.3.3 Nielsen Watermark Authenticator [SID_TIC] Version [7.0.0]
+        /// Ignore these settings unless you are using Nielsen non-linear watermarking. Specify the values that MediaConvert uses to generate and place Nielsen watermarks in your output audio. In addition to specifying these values, you also need to set up your cloud TIC server. These settings apply to every output in your job. The MediaConvert implementation is currently with the following Nielsen versions: Nielsen Watermark SDK Version 6.2.8 Nielsen NLM Watermark Engine Version 1.3.3 Nielsen requires SID/TIC Server Version 7.0.19 for this SDK version. Update your SID/TIC server to 7.0.19 before you submit a job that uses Nielsen non-linear watermarking.
         public var nielsenNonLinearWatermark: MediaConvertClientTypes.NielsenNonLinearWatermarkSettings?
         /// Contains one group of settings for each set of outputs that share a common package type. All unpackaged files (MPEG-4, MPEG-2 TS, Quicktime, MXF, and no container) are grouped in a single output group as well. Required in is a group of settings that apply to the whole group. This required object depends on the value you set for Type. Type, settings object pairs are as follows. * FILE_GROUP_SETTINGS, FileGroupSettings * HLS_GROUP_SETTINGS, HlsGroupSettings * DASH_ISO_GROUP_SETTINGS, DashIsoGroupSettings * MS_SMOOTH_GROUP_SETTINGS, MsSmoothGroupSettings * CMAF_GROUP_SETTINGS, CmafGroupSettings
         public var outputGroups: [MediaConvertClientTypes.OutputGroup]?
