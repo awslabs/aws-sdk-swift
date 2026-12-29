@@ -125,6 +125,22 @@ final class PresignTests: XCTestCase {
         }
     }
 
+    // Without them, the URL would be for `PutObject`, which would overwrite the object.
+    func test_s3_uploadPart_throwsWhenUploadIDAndPartNumberAreMissing() async throws {
+        let legacy = try await s3Legacy()
+        let schema = try await s3Schema()
+
+        let legacyURL = try? await legacy.presignedURLForUploadPart(
+            input: .init(bucket: "amzn-s3-demo-bucket", key: "big.bin"), expiration: expiration
+        )
+        let schemaURL = try? await schema.presignedURLForUploadPart(
+            input: .init(bucket: "amzn-s3-demo-bucket", key: "big.bin"), expiration: expiration
+        )
+
+        XCTAssertNil(legacyURL)
+        XCTAssertNil(schemaURL)
+    }
+
     func test_s3_uploadPart() async throws {
         let body = Data("part data".utf8)
         let legacyInput = PresignS3.UploadPartInput(
