@@ -102,6 +102,10 @@ jobs:
         run: |
           cd aws-sdk-swift
           ./scripts/ci_steps/prepare_protocol_and_unit_tests.sh
+      - name: Start Logging Resource Usage
+        run: |
+          nohup ./aws-sdk-swift/scripts/ci_steps/log_resource_usage.sh \
+            > "$RUNNER_TEMP/resource_usage.log" 2>&1 &
       - name: Build and Run Unit Tests
         run: |
           cd aws-sdk-swift
@@ -121,6 +125,9 @@ jobs:
             test 2>&1 \
             | xcbeautify
           cd ..
+      - name: Show Resource Usage
+        if: ${{ always() }}
+        run: cat "$RUNNER_TEMP/resource_usage.log" || true
 
   apple-ci-complete:
     needs: apple-ci
