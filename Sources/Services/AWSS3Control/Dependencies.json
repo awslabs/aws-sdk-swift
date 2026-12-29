@@ -12,6 +12,7 @@
     "SmithyIdentity",
     "SmithyRestXML",
     "SmithyRetries",
-    "SmithyRetriesAPI"
+    "SmithyRetriesAPI",
+    "SmithySerialization"
   ]
 }

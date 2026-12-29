@@ -823,6 +823,7 @@ extension NeptuneGraphClientTypes {
 
 public struct CreateGraphInput: Swift.Sendable {
     /// The compute configuration for the new graph. Specify provisionedGraph to create a provisioned graph with dedicated, always-available compute, or graphSession to create a graph session that uses ephemeral compute bootstrapped on demand when a query is sent, and is subject to cold start latency.
+    /// This member is required.
     public var computeConfiguration: NeptuneGraphClientTypes.ComputeConfiguration?
     /// Indicates whether or not to enable deletion protection on the graph. The graph can’t be deleted when deletion protection is enabled. (true or false).
     public var deletionProtection: Swift.Bool?
@@ -929,6 +930,7 @@ public struct CreateGraphOutput: Swift.Sendable {
     /// The build number of the graph software.
     public var buildNumber: Swift.String?
     /// The compute configuration of the graph: either a provisioned graph or a graph session.
+    /// This member is required.
     public var computeConfiguration: NeptuneGraphClientTypes.ComputeConfiguration?
     /// The time when the graph was created.
     public var createTime: Foundation.Date?
@@ -1021,6 +1023,7 @@ public struct DeleteGraphOutput: Swift.Sendable {
     /// The build number associated with the graph.
     public var buildNumber: Swift.String?
     /// The compute configuration of the graph: either a provisioned graph or a graph session.
+    /// This member is required.
     public var computeConfiguration: NeptuneGraphClientTypes.ComputeConfiguration?
     /// The time at which the graph was created.
     public var createTime: Foundation.Date?
@@ -1108,6 +1111,7 @@ public struct GetGraphOutput: Swift.Sendable {
     /// The build number of the graph.
     public var buildNumber: Swift.String?
     /// The compute configuration of the graph: either a provisioned graph or a graph session.
+    /// This member is required.
     public var computeConfiguration: NeptuneGraphClientTypes.ComputeConfiguration?
     /// The time at which the graph was created.
     public var createTime: Foundation.Date?
@@ -1199,6 +1203,7 @@ extension NeptuneGraphClientTypes {
         /// This member is required.
         public var arn: Swift.String?
         /// The compute configuration of the graph: either a provisioned graph or a graph session.
+        /// This member is required.
         public var computeConfiguration: NeptuneGraphClientTypes.ComputeConfiguration?
         /// If true, deletion protection is enabled for the graph.
         public var deletionProtection: Swift.Bool?
@@ -1290,6 +1295,7 @@ public struct ResetGraphOutput: Swift.Sendable {
     /// The build number of the graph.
     public var buildNumber: Swift.String?
     /// The compute configuration of the graph: either a provisioned graph or a graph session.
+    /// This member is required.
     public var computeConfiguration: NeptuneGraphClientTypes.ComputeConfiguration?
     /// The time at which the graph was created.
     public var createTime: Foundation.Date?
@@ -1360,6 +1366,7 @@ public struct ResetGraphOutput: Swift.Sendable {
 
 public struct RestoreGraphFromSnapshotInput: Swift.Sendable {
     /// The compute configuration for the restored graph. A snapshot can be restored into either a provisioned graph or a graph session, regardless of the compute type of the source graph. A snapshot taken from a provisioned graph can be restored into a graph session as long as the data in the snapshot fits within the graph session.
+    /// This member is required.
     public var computeConfiguration: NeptuneGraphClientTypes.ComputeConfiguration?
     /// A value that indicates whether the graph has deletion protection enabled. The graph can't be deleted when deletion protection is enabled.
     public var deletionProtection: Swift.Bool?
@@ -1407,6 +1414,7 @@ public struct RestoreGraphFromSnapshotOutput: Swift.Sendable {
     /// The build number of the graph.
     public var buildNumber: Swift.String?
     /// The compute configuration of the graph: either a provisioned graph or a graph session.
+    /// This member is required.
     public var computeConfiguration: NeptuneGraphClientTypes.ComputeConfiguration?
     /// The time at which the graph was created.
     public var createTime: Foundation.Date?
@@ -1494,6 +1502,7 @@ public struct StartGraphOutput: Swift.Sendable {
     /// The build number of the graph.
     public var buildNumber: Swift.String?
     /// The compute configuration of the graph: either a provisioned graph or a graph session.
+    /// This member is required.
     public var computeConfiguration: NeptuneGraphClientTypes.ComputeConfiguration?
     /// The time at which the graph was created.
     public var createTime: Foundation.Date?
@@ -1581,6 +1590,7 @@ public struct StopGraphOutput: Swift.Sendable {
     /// The build number of the graph.
     public var buildNumber: Swift.String?
     /// The compute configuration of the graph: either a provisioned graph or a graph session.
+    /// This member is required.
     public var computeConfiguration: NeptuneGraphClientTypes.ComputeConfiguration?
     /// The time at which the graph was created.
     public var createTime: Foundation.Date?
@@ -1662,19 +1672,23 @@ public struct UpdateGraphInput: Swift.Sendable {
     public var provisionedMemory: Swift.Int?
     /// Specifies whether or not the graph can be reachable over the internet. All access to graphs is IAM authenticated. (true to enable, or false to disable.
     public var publicConnectivity: Swift.Bool?
+    /// The number of replicas to run for the graph in other Availability Zones. For example, set this to 2 to run two replicas alongside the primary. Additional charges equivalent to the m-NCUs selected for the graph apply for each replica.
+    public var replicaCount: Swift.Int?
 
     public init(
         computeConfiguration: NeptuneGraphClientTypes.ComputeConfiguration? = nil,
         deletionProtection: Swift.Bool? = nil,
         graphIdentifier: Swift.String? = nil,
         provisionedMemory: Swift.Int? = nil,
-        publicConnectivity: Swift.Bool? = nil
+        publicConnectivity: Swift.Bool? = nil,
+        replicaCount: Swift.Int? = nil
     ) {
         self.computeConfiguration = computeConfiguration
         self.deletionProtection = deletionProtection
         self.graphIdentifier = graphIdentifier
         self.provisionedMemory = provisionedMemory
         self.publicConnectivity = publicConnectivity
+        self.replicaCount = replicaCount
     }
 }
 
@@ -1685,6 +1699,7 @@ public struct UpdateGraphOutput: Swift.Sendable {
     /// The build number of the graph.
     public var buildNumber: Swift.String?
     /// The compute configuration of the graph: either a provisioned graph or a graph session.
+    /// This member is required.
     public var computeConfiguration: NeptuneGraphClientTypes.ComputeConfiguration?
     /// The time at which the graph was created.
     public var createTime: Foundation.Date?

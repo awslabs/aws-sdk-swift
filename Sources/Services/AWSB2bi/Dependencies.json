@@ -13,6 +13,7 @@
     "SmithyIdentity",
     "SmithyRetries",
     "SmithyRetriesAPI",
+    "SmithySerialization",
     "SmithyWaitersAPI"
   ]
 }

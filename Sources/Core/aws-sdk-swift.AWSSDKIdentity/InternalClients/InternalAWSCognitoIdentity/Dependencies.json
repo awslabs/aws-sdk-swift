@@ -11,6 +11,7 @@
     "SmithyHTTPAuthAPI",
     "SmithyIdentity",
     "SmithyRetries",
-    "SmithyRetriesAPI"
+    "SmithyRetriesAPI",
+    "SmithySerialization"
   ]
 }
