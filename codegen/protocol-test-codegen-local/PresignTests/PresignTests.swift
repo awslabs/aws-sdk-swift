@@ -104,6 +104,27 @@ final class PresignTests: XCTestCase {
         )
     }
 
+    func test_s3_getObject_pathStyle() async throws {
+        let legacy = PresignS3.S3Client(config: try await PresignS3.S3Client.S3ClientConfig(
+            awsCredentialIdentityResolver: resolver, region: region, forcePathStyle: true
+        ))
+        let schema = PresignS3SchemaBased.S3Client(config: try await PresignS3SchemaBased.S3Client.S3ClientConfig(
+            awsCredentialIdentityResolver: resolver, region: region, forcePathStyle: true
+        ))
+
+        for bucket in ["amzn-s3-demo-bucket", "amzn.s3.demo.bucket"] {
+            let legacyURL = try await legacy.presignedURLForGetObject(
+                input: .init(bucket: bucket, key: "folder/file.txt"), expiration: expiration
+            )
+            let schemaURL = try await schema.presignedURLForGetObject(
+                input: .init(bucket: bucket, key: "folder/file.txt"), expiration: expiration
+            )
+
+            XCTAssertEqual(schemaURL.path, "/\(bucket)/folder/file.txt")
+            XCTAssertEqual(normalize(url: schemaURL), normalize(url: legacyURL))
+        }
+    }
+
     func test_s3_uploadPart() async throws {
         let body = Data("part data".utf8)
         let legacyInput = PresignS3.UploadPartInput(
