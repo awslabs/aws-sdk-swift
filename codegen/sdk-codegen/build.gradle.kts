@@ -541,7 +541,9 @@ fun discoverServices(): List<AwsService> {
             val packageName = "AWS${serviceApi.sdkId.filterNot { it.isWhitespace() }.replaceFirstChar { it.titlecase() }}"
 
             logger.info("discovered service: ${serviceApi.sdkId}")
-            val forceSchemaBased = useForceSchemaBased(service)
+            // Every service uses schema-based serde.  The rollout waves above are kept for now, but no longer
+            // determine which services use it.
+            val forceSchemaBased = true
 
             val publicService = AwsService(
                 name = service.id.toString(),
