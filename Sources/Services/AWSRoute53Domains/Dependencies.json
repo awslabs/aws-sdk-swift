@@ -12,6 +12,7 @@
     "SmithyIdentity",
     "SmithyRPCv2CBOR",
     "SmithyRetries",
-    "SmithyRetriesAPI"
+    "SmithyRetriesAPI",
+    "SmithySerialization"
   ]
 }

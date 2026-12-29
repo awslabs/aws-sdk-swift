@@ -12166,6 +12166,38 @@ extension BedrockAgentCoreControlClientTypes {
 
 extension BedrockAgentCoreControlClientTypes {
 
+    /// Specifies how the gateway encodes propagated headers and query parameters in the Lambda context object.
+    public enum PropagatedHeadersEncoding: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The gateway adds each propagated header and query parameter field to the context object as a nested JSON object. This is the default. Dynamically typed runtimes, such as Python, can use this value or JSON_STRING.
+        case jsonNested
+        /// The gateway adds each propagated header and query parameter field to the context object as a string that contains the serialized JSON object, so the gateway sends every value in the context object as a string. Use this value with strongly typed runtimes, such as the Java managed runtime.
+        case jsonString
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PropagatedHeadersEncoding] {
+            return [
+                .jsonNested,
+                .jsonString
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .jsonNested: return "JSON_NESTED"
+            case .jsonString: return "JSON_STRING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
     public enum SchemaType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case array
         case boolean
@@ -25065,15 +25097,19 @@ extension BedrockAgentCoreControlClientTypes {
         /// The Amazon Resource Name (ARN) of the Lambda function. This function is invoked by the gateway to communicate with the target.
         /// This member is required.
         public var lambdaArn: Swift.String?
+        /// Specifies how the gateway encodes propagated headers and query parameters in the Lambda context object. The gateway adds propagated headers and query parameters to the context object as the bedrockAgentCorePropagatedHeaders and bedrockAgentCorePropagatedQueryParameters fields. If you don't specify a value, the gateway uses JSON_NESTED. If your Lambda function uses a strongly typed runtime, such as the Java managed runtime, you must set this value to JSON_STRING so that your function can parse each propagated field into a typed object. If you use JSON_NESTED with a strongly typed runtime, the function fails before your handler runs. To resolve the failure, update the target and set this value to JSON_STRING. When you update the target and include the Lambda configuration, omitting this field resets the encoding to JSON_NESTED. For more information about propagated headers and query parameters encoding, see [Propagated headers and query parameters encoding](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-add-target-lambda.html#gateway-lambda-propagated-headers-encoding).
+        public var propagatedHeadersEncoding: BedrockAgentCoreControlClientTypes.PropagatedHeadersEncoding?
         /// The tool schema for the Lambda function. This schema defines the structure of the tools that the Lambda function provides.
         /// This member is required.
         public var toolSchema: BedrockAgentCoreControlClientTypes.ToolSchema?
 
         public init(
             lambdaArn: Swift.String? = nil,
+            propagatedHeadersEncoding: BedrockAgentCoreControlClientTypes.PropagatedHeadersEncoding? = nil,
             toolSchema: BedrockAgentCoreControlClientTypes.ToolSchema? = nil
         ) {
             self.lambdaArn = lambdaArn
+            self.propagatedHeadersEncoding = propagatedHeadersEncoding
             self.toolSchema = toolSchema
         }
     }

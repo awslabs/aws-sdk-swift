@@ -4444,6 +4444,36 @@ extension MgnClientTypes {
 
 extension MgnClientTypes {
 
+    /// Details of a subnet construct.
+    public struct SubnetConfiguration: Swift.Sendable {
+        /// The ID of the subnet's Availability Zone.
+        public var availabilityZoneID: Swift.String?
+
+        public init(
+            availabilityZoneID: Swift.String? = nil
+        ) {
+            self.availabilityZoneID = availabilityZoneID
+        }
+    }
+}
+
+extension MgnClientTypes {
+
+    /// Details of the AWS resource that a mapper segment construct represents.
+    public struct ResourceConfiguration: Swift.Sendable {
+        /// Details of the subnet, if the construct is a subnet.
+        public var subnet: MgnClientTypes.SubnetConfiguration?
+
+        public init(
+            subnet: MgnClientTypes.SubnetConfiguration? = nil
+        ) {
+            self.subnet = subnet
+        }
+    }
+}
+
+extension MgnClientTypes {
+
     /// Represents a construct within a mapper segment. A construct is an individual infrastructure component such as a VPC, subnet, security group, route table, or other network resource that is part of the network migration.
     public struct NetworkMigrationMapperSegmentConstruct: Swift.Sendable {
         /// The construct-type-specific behavioral configuration. Returned by Get, and by List when includeConfiguration is true.
@@ -4466,6 +4496,8 @@ extension MgnClientTypes {
         public var name: Swift.String?
         /// The properties and configuration of the construct.
         public var properties: [Swift.String: Swift.String]?
+        /// Details of the AWS resource that the construct represents.
+        public var resourceConfiguration: MgnClientTypes.ResourceConfiguration?
         /// The timestamp when the construct was last updated.
         public var updatedAt: Foundation.Date?
 
@@ -4480,6 +4512,7 @@ extension MgnClientTypes {
             logicalID: Swift.String? = nil,
             name: Swift.String? = nil,
             properties: [Swift.String: Swift.String]? = nil,
+            resourceConfiguration: MgnClientTypes.ResourceConfiguration? = nil,
             updatedAt: Foundation.Date? = nil
         ) {
             self.configuration = configuration
@@ -4492,6 +4525,7 @@ extension MgnClientTypes {
             self.logicalID = logicalID
             self.name = name
             self.properties = properties
+            self.resourceConfiguration = resourceConfiguration
             self.updatedAt = updatedAt
         }
     }

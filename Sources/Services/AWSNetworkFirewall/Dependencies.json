@@ -13,6 +13,7 @@
     "SmithyRPCv2CBOR",
     "SmithyRetries",
     "SmithyRetriesAPI",
+    "SmithySerialization",
     "SmithyWaitersAPI"
   ]
 }

@@ -13,6 +13,7 @@
     "SmithyRestXML",
     "SmithyRetries",
     "SmithyRetriesAPI",
+    "SmithySerialization",
     "SmithyWaitersAPI"
   ]
 }

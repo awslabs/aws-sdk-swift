@@ -476,14 +476,14 @@ public struct CreateClusterInput: Swift.Sendable {
     public var clientToken: Swift.String?
     /// If enabled, you can't delete your cluster. You must first disable this property before you can delete your cluster.
     public var deletionProtectionEnabled: Swift.Bool?
-    /// The early-access features to enable for the cluster. Each feature can appear only once. For example: version-upgrades Makes the cluster eligible for a major version upgrade. To upgrade the cluster, use the Aurora DSQL console. preview-versions You can create the cluster on a preview major version. You must specify the preview version in versions. Both version-upgrades and preview-versions require an ephemeral cluster, so you must also specify ephemeral:
+    /// The early-access features to enable for the cluster. Each feature can appear only once. For example: version-upgrades Makes the cluster eligible for a major version upgrade. To upgrade the cluster, specify versions in UpdateCluster or use the Aurora DSQL console. For more information, see [Upgrading cluster versions in Aurora DSQL](https://docs.aws.amazon.com/aurora-dsql/latest/userguide/version-upgrade.html) in the Aurora DSQL User Guide. preview-versions You can create the cluster on a preview major version. You must specify the preview version in versions. Both version-upgrades and preview-versions require an ephemeral cluster, so you must also specify ephemeral:
     ///
     /// * To create an ephemeral cluster on a preview version, specify ephemeral, preview-versions in earlyAccess, and one preview version in versions.
     ///
     /// * To create an ephemeral cluster from a source, specify ephemeral and version-upgrades in earlyAccess, and omit versions. You can't specify preview-versions together with source.
     ///
     ///
-    /// You can't add or remove early-access features after you create the cluster.
+    /// You can't add or remove early-access features after you create the cluster. For more information, see [Early-access features and ephemeral clusters in Aurora DSQL](https://docs.aws.amazon.com/aurora-dsql/latest/userguide/ephemeral-clusters.html) in the Aurora DSQL User Guide.
     public var earlyAccess: [Swift.String]?
     /// The amount of time that the cluster exists before Aurora DSQL deletes it automatically, as an ISO 8601 duration such as PT12H or P3D. The maximum is 7 days (P7D). If you omit this parameter, the cluster isn't ephemeral. If you specify ephemeral, you must also specify at least one feature in earlyAccess. You can't create an ephemeral multi-Region cluster, and you can't change how long an ephemeral cluster exists after you create it. You can't recover an ephemeral cluster to an earlier point in time. Its recovery period is 0, even if you create it from a source cluster that has a recovery period. If you specify ephemeral and a recoveryPeriodInDays greater than 0, the request fails.
     public var ephemeral: Swift.String?
@@ -708,11 +708,11 @@ extension DSQLClientTypes {
 
 extension DSQLClientTypes {
 
-    /// The action for a major version of a cluster. The following actions are available: DEFAULT The version accepts connections and is the default for new connections. ALLOW The version accepts connections that request it, but isn't the default. DRAIN The version stops accepting new connections and ends existing connections. CANCEL Aurora DSQL removes the version because the upgrade to it was canceled. DECOMMISSION Aurora DSQL retires the version permanently.
+    /// The action for a major version of a cluster. CANCEL appears only in responses. You can't specify it in an UpdateCluster request. To cancel an upgrade, omit the new version from versions.
     public enum VersionAction: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         /// The version accepts connections that request it, but isn't the default.
         case allow
-        /// Aurora DSQL removes the version because the upgrade to it was canceled.
+        /// Aurora DSQL removes the version because the upgrade to it was canceled. This action appears only in responses. You can't specify it in an UpdateCluster request.
         case cancel
         /// Aurora DSQL retires the version permanently.
         case decommission
@@ -752,7 +752,7 @@ extension DSQLClientTypes {
 
 extension DSQLClientTypes {
 
-    /// The status of the most recent action for a major version of a cluster. The following statuses are available: IN_PROGRESS The action is in progress. PENDING_MULTI_REGION_SYNC In a multi-Region cluster, the action is waiting for the peer clusters. COMPLETE The action is complete. FAILED The action failed.
+    /// The status of the most recent action for a major version of a cluster.
     public enum VersionStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         /// The action is complete.
         case complete
@@ -1365,6 +1365,27 @@ public struct PutClusterPolicyOutput: Swift.Sendable {
     }
 }
 
+extension DSQLClientTypes {
+
+    /// A major version of a cluster and the action for that version, in an UpdateCluster request.
+    public struct VersionEntryRequest: Swift.Sendable {
+        /// The action for the version. You can specify the following actions: DEFAULT The version accepts connections and is the default for new connections. Exactly one version in the list must have this action. ALLOW The version accepts connections that request it, but isn't the default. DRAIN The version stops accepting new connections and ends existing connections. DECOMMISSION Aurora DSQL retires the version permanently. You can't undo this action. You can't specify CANCEL, which appears only in responses. To cancel an upgrade, omit the new version from the list.
+        /// This member is required.
+        public var action: DSQLClientTypes.VersionAction?
+        /// The major version, such as MVR.2026.1.
+        /// This member is required.
+        public var version: Swift.String?
+
+        public init(
+            action: DSQLClientTypes.VersionAction? = nil,
+            version: Swift.String? = nil
+        ) {
+            self.action = action
+            self.version = version
+        }
+    }
+}
+
 public struct UpdateClusterInput: Swift.Sendable {
     /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. Idempotency ensures that an API request completes only once. With an idempotent request, if the original request completes successfully. The subsequent retries with the same client token return the result from the original successful request and they have no additional effect. If you don't specify a client token, the Amazon Web Services SDK automatically generates one.
     public var clientToken: Swift.String?
@@ -1381,6 +1402,19 @@ public struct UpdateClusterInput: Swift.Sendable {
     public var multiRegionProperties: DSQLClientTypes.MultiRegionProperties?
     /// The number of days that you can recover the cluster to an earlier point in time. To opt the cluster out of point-in-time recovery, specify 0. If you omit this parameter, the recovery period doesn't change. You can't specify a value greater than 0 for an ephemeral cluster.
     public var recoveryPeriodInDays: Swift.Int?
+    /// The complete list of major versions for the cluster, with the action for each version. This list replaces the current list. If you omit this parameter, the versions don't change. You can specify versions only for a cluster that has the version-upgrades early-access feature. To enable this feature, specify it in earlyAccess when you create the cluster with CreateCluster. You can't add it later. For more information, see [Early-access features and ephemeral clusters in Aurora DSQL](https://docs.aws.amazon.com/aurora-dsql/latest/userguide/ephemeral-clusters.html) in the Aurora DSQL User Guide. The list can contain at most two versions. Each version can appear only once, and exactly one version must have the DEFAULT action. Use this parameter to do the following:
+    ///
+    /// * To start an upgrade, keep the current version as DEFAULT and add the new version with the ALLOW action. You can't add a new version as DEFAULT.
+    ///
+    /// * To make the new version the default for new connections, specify DEFAULT for the new version and ALLOW for the previous version.
+    ///
+    /// * To retire the previous version, specify DRAIN for it. After the drain is complete, specify DECOMMISSION. You can't undo DECOMMISSION. After the decommission is complete, GetCluster continues to return the most recently decommissioned version, with the DECOMMISSION action and the COMPLETE status.
+    ///
+    /// * To cancel an upgrade, omit the new version from the list. You can't specify CANCEL.
+    ///
+    ///
+    /// UpdateCluster returns before the change is complete. To view the action and status of each version, use GetCluster. For more information, see [Upgrading cluster versions in Aurora DSQL](https://docs.aws.amazon.com/aurora-dsql/latest/userguide/version-upgrade.html) in the Aurora DSQL User Guide.
+    public var versions: [DSQLClientTypes.VersionEntryRequest]?
 
     public init(
         clientToken: Swift.String? = nil,
@@ -1389,7 +1423,8 @@ public struct UpdateClusterInput: Swift.Sendable {
         kmsEncryptionKey: Swift.String? = nil,
         metricGroups: [DSQLClientTypes.MetricGroupRequest]? = nil,
         multiRegionProperties: DSQLClientTypes.MultiRegionProperties? = nil,
-        recoveryPeriodInDays: Swift.Int? = nil
+        recoveryPeriodInDays: Swift.Int? = nil,
+        versions: [DSQLClientTypes.VersionEntryRequest]? = nil
     ) {
         self.clientToken = clientToken
         self.deletionProtectionEnabled = deletionProtectionEnabled
@@ -1398,6 +1433,7 @@ public struct UpdateClusterInput: Swift.Sendable {
         self.metricGroups = metricGroups
         self.multiRegionProperties = multiRegionProperties
         self.recoveryPeriodInDays = recoveryPeriodInDays
+        self.versions = versions
     }
 }
 

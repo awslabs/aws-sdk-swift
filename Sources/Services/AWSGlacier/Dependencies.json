@@ -13,6 +13,7 @@
     "SmithyRestJSON1",
     "SmithyRetries",
     "SmithyRetriesAPI",
+    "SmithySerialization",
     "SmithyWaitersAPI"
   ]
 }
