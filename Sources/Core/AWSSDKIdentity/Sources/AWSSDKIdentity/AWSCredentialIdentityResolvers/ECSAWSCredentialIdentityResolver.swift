@@ -256,7 +256,8 @@ extension ECSAWSCredentialIdentityResolver {
     private static func getaddrinfoAddresses(_ host: String) throws -> [String] {
         var hints = addrinfo()
         hints.ai_family = AF_UNSPEC
-        #if canImport(Glibc) || canImport(Musl)
+        // `SOCK_STREAM` is an enum in glibc, and a plain integer in musl (Static Linux SDK) and on Apple platforms.
+        #if os(Linux) && canImport(Glibc)
         hints.ai_socktype = Int32(SOCK_STREAM.rawValue)
         #else
         hints.ai_socktype = SOCK_STREAM
