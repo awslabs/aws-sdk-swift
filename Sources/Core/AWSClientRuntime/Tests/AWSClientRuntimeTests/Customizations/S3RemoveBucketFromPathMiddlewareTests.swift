@@ -5,7 +5,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 
-@testable import AWSClientRuntime
+@_spi(S3RemoveBucketFromPathMiddleware) @testable import AWSClientRuntime
 import Smithy
 import SmithyHTTPAPI
 import XCTest

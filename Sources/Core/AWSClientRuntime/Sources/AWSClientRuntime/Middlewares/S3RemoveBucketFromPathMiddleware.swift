@@ -19,6 +19,7 @@ import class SmithyHTTPAPI.HTTPRequestBuilder
 /// here instead.
 ///
 /// Only use this on operations whose URI pattern starts with `/{Bucket}`.
+@_spi(S3RemoveBucketFromPathMiddleware)
 public struct S3RemoveBucketFromPathMiddleware<InputType> {
     public let id: Swift.String = "S3RemoveBucketFromPathMiddleware"
 

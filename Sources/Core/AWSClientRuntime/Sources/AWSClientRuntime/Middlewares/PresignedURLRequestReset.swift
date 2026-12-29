@@ -17,6 +17,7 @@ import class SmithyHTTPAPI.HTTPRequestBuilder
 /// Schema-based serde writes every HTTP binding at once, while a presigned URL can only carry
 /// what is in the URL.  This keeps schema-based presigned URLs the same as the ones legacy serde produces,
 /// which never serialized headers or a body for presigned URLs.
+@_spi(PresignedURLRequestReset)
 public struct PresignedURLRequestReset<InputType> {
     public let id: Swift.String = "PresignedURLRequestReset"
 
