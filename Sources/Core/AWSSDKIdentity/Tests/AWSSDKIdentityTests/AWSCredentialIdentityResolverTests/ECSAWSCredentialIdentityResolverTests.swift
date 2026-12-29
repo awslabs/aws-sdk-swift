@@ -219,6 +219,30 @@ class ECSAWSCredentialIdentityResolverTests: XCTestCase {
         try await assertFullURIRejected("http://[::ffff:127.000.000.001]/creds")
     }
 
+    func testFullURIRejectsPercentEncodedHosts() async throws {
+        // Validates with the default resolver, because `getaddrinfo` is what stops reading the host at a NUL.
+        let hosts = [
+            "localhost%00.example.com", "127.0.0.1%00.example.com", "[::1%2500.example.com]", "[::1%25lo0]",
+            "local%68ost", "localhost%2eexample.com",
+        ]
+        for host in hosts {
+            let fullURI = "http://\(host)/creds"
+            MockURLProtocol.expectedURL = try XCTUnwrap(URL(string: fullURI))
+            setenv("AWS_CONTAINER_CREDENTIALS_FULL_URI", fullURI, 1)
+            do {
+                _ = try await ECSAWSCredentialIdentityResolver(urlSession: session, maxRetries: 0)
+                    .getIdentity(identityProperties: nil)
+                XCTFail("Expected \(fullURI) to be rejected")
+            } catch {
+                XCTAssertTrue("\(error)".contains("It must not be percent-encoded"), "\(fullURI): \(error)")
+            }
+        }
+    }
+
+    func testFullURIAllowsPercentEncodingOutsideHost() async throws {
+        try await assertFullURIAllowed("http://127.0.0.1/creds%20path?x=%00")
+    }
+
     func testFullURIAllowsHostNamesWithNumericOrHexLabels() async throws {
         let dns = [
             "deadbeef": ["127.0.0.1"],

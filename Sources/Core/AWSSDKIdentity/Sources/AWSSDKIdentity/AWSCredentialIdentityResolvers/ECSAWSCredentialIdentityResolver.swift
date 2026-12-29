@@ -139,6 +139,17 @@ public struct ECSAWSCredentialIdentityResolver: AWSCredentialIdentityResolver {
             )
         }
 
+        // Reject percent-encoded hosts. `URL.host` is decoded, but an HTTP proxy is sent the encoded host, so the two
+        // can name different hosts: `localhost%00.example.com` decodes to a string with an embedded NUL, which
+        // `getaddrinfo` reads as `localhost`. This also rejects IPv6 zone IDs, which no allowed address needs.
+        let encodedHost = URLComponents(url: resolvedURL, resolvingAgainstBaseURL: true)?.percentEncodedHost
+        guard let encodedHost, !encodedHost.contains("%") else {
+            throw AWSCredentialIdentityResolverError.failedToResolveAWSCredentials(
+                "ECSAWSCredentialIdentityResolver: "
+                + "The host in resolved URL is invalid. It must not be percent-encoded."
+            )
+        }
+
         // If host is an IP address, it must be one of the allowed IP addresses.
         if let ipAddress = Self.ipAddressBytes(host) {
             guard isAllowedIPAddress(ipAddress) else {
