@@ -407,6 +407,8 @@ extension MediaPackageV2ClientTypes {
         case tooManySecrets
         case tsContainerTypeWithDashManifest
         case tsContainerTypeWithMssManifest
+        case tsId3ConfigurationIncompatibleContainerType
+        case tsId3ConfigurationIncompatibleInputType
         case updatePeriodSmallerThanSegmentDuration
         case urlInvalid
         case urlLinkLocalAddress
@@ -549,6 +551,8 @@ extension MediaPackageV2ClientTypes {
                 .tooManySecrets,
                 .tsContainerTypeWithDashManifest,
                 .tsContainerTypeWithMssManifest,
+                .tsId3ConfigurationIncompatibleContainerType,
+                .tsId3ConfigurationIncompatibleInputType,
                 .updatePeriodSmallerThanSegmentDuration,
                 .urlInvalid,
                 .urlLinkLocalAddress,
@@ -697,6 +701,8 @@ extension MediaPackageV2ClientTypes {
             case .tooManySecrets: return "TOO_MANY_SECRETS"
             case .tsContainerTypeWithDashManifest: return "TS_CONTAINER_TYPE_WITH_DASH_MANIFEST"
             case .tsContainerTypeWithMssManifest: return "TS_CONTAINER_TYPE_WITH_MSS_MANIFEST"
+            case .tsId3ConfigurationIncompatibleContainerType: return "TS_ID3_CONFIGURATION_INCOMPATIBLE_CONTAINER_TYPE"
+            case .tsId3ConfigurationIncompatibleInputType: return "TS_ID3_CONFIGURATION_INCOMPATIBLE_INPUT_TYPE"
             case .updatePeriodSmallerThanSegmentDuration: return "UPDATE_PERIOD_SMALLER_THAN_SEGMENT_DURATION"
             case .urlInvalid: return "URL_INVALID"
             case .urlLinkLocalAddress: return "URL_LINK_LOCAL_ADDRESS"
@@ -2778,38 +2784,38 @@ extension MediaPackageV2ClientTypes {
     public struct EncryptionContractConfiguration: Swift.Sendable {
         /// A collection of audio encryption presets. Value description:
         ///
-        /// * PRESET-AUDIO-1 - Use one content key to encrypt all of the audio tracks in your stream.
+        /// * PRESET_AUDIO_1 – Use one content key to encrypt all of the audio tracks in your stream.
         ///
-        /// * PRESET-AUDIO-2 - Use one content key to encrypt all of the stereo audio tracks and one content key to encrypt all of the multichannel audio tracks.
+        /// * PRESET_AUDIO_2 – Use one content key to encrypt all of the stereo audio tracks and one content key to encrypt all of the multichannel audio tracks.
         ///
-        /// * PRESET-AUDIO-3 - Use one content key to encrypt all of the stereo audio tracks, one content key to encrypt all of the multichannel audio tracks with 3 to 6 channels, and one content key to encrypt all of the multichannel audio tracks with more than 6 channels.
+        /// * PRESET_AUDIO_3 – Use one content key to encrypt all of the stereo audio tracks, one content key to encrypt all of the multichannel audio tracks with 3 to 6 channels, and one content key to encrypt all of the multichannel audio tracks with more than 6 channels.
         ///
-        /// * SHARED - Use the same content key for all of the audio and video tracks in your stream.
+        /// * SHARED – Use the same content key for all of the audio and video tracks in your stream.
         ///
-        /// * UNENCRYPTED - Don't encrypt any of the audio tracks in your stream.
+        /// * UNENCRYPTED – Don't encrypt any of the audio tracks in your stream.
         /// This member is required.
         public var presetSpeke20Audio: MediaPackageV2ClientTypes.PresetSpeke20Audio?
         /// A collection of video encryption presets. Value description:
         ///
-        /// * PRESET-VIDEO-1 - Use one content key to encrypt all of the video tracks in your stream.
+        /// * PRESET_VIDEO_1 – Use one content key to encrypt all of the video tracks in your stream.
         ///
-        /// * PRESET-VIDEO-2 - Use one content key to encrypt all of the SD video tracks and one content key for all HD and higher resolutions video tracks.
+        /// * PRESET_VIDEO_2 – Use one content key to encrypt all of the SD video tracks and one content key for all HD and higher resolutions video tracks.
         ///
-        /// * PRESET-VIDEO-3 - Use one content key to encrypt all of the SD video tracks, one content key for HD video tracks and one content key for all UHD video tracks.
+        /// * PRESET_VIDEO_3 – Use one content key to encrypt all of the SD video tracks, one content key for HD video tracks and one content key for all UHD video tracks.
         ///
-        /// * PRESET-VIDEO-4 - Use one content key to encrypt all of the SD video tracks, one content key for HD video tracks, one content key for all UHD1 video tracks and one content key for all UHD2 video tracks.
+        /// * PRESET_VIDEO_4 – Use one content key to encrypt all of the SD video tracks, one content key for HD video tracks, one content key for all UHD1 video tracks and one content key for all UHD2 video tracks.
         ///
-        /// * PRESET-VIDEO-5 - Use one content key to encrypt all of the SD video tracks, one content key for HD1 video tracks, one content key for HD2 video tracks, one content key for all UHD1 video tracks and one content key for all UHD2 video tracks.
+        /// * PRESET_VIDEO_5 – Use one content key to encrypt all of the SD video tracks, one content key for HD1 video tracks, one content key for HD2 video tracks, one content key for all UHD1 video tracks and one content key for all UHD2 video tracks.
         ///
-        /// * PRESET-VIDEO-6 - Use one content key to encrypt all of the SD video tracks, one content key for HD1 video tracks, one content key for HD2 video tracks and one content key for all UHD video tracks.
+        /// * PRESET_VIDEO_6 – Use one content key to encrypt all of the SD video tracks, one content key for HD1 video tracks, one content key for HD2 video tracks and one content key for all UHD video tracks.
         ///
-        /// * PRESET-VIDEO-7 - Use one content key to encrypt all of the SD+HD1 video tracks, one content key for HD2 video tracks and one content key for all UHD video tracks.
+        /// * PRESET_VIDEO_7 – Use one content key to encrypt all of the SD+HD1 video tracks, one content key for HD2 video tracks and one content key for all UHD video tracks.
         ///
-        /// * PRESET-VIDEO-8 - Use one content key to encrypt all of the SD+HD1 video tracks, one content key for HD2 video tracks, one content key for all UHD1 video tracks and one content key for all UHD2 video tracks.
+        /// * PRESET_VIDEO_8 – Use one content key to encrypt all of the SD+HD1 video tracks, one content key for HD2 video tracks, one content key for all UHD1 video tracks and one content key for all UHD2 video tracks.
         ///
-        /// * SHARED - Use the same content key for all of the video and audio tracks in your stream.
+        /// * SHARED – Use the same content key for all of the video and audio tracks in your stream.
         ///
-        /// * UNENCRYPTED - Don't encrypt any of the video tracks in your stream.
+        /// * UNENCRYPTED – Don't encrypt any of the video tracks in your stream.
         /// This member is required.
         public var presetSpeke20Video: MediaPackageV2ClientTypes.PresetSpeke20Video?
 
@@ -3164,6 +3170,57 @@ extension MediaPackageV2ClientTypes {
 
 extension MediaPackageV2ClientTypes {
 
+    public enum SampleAesAudioSetupInformationTag: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case combinedWithTimestamp
+        case separate
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SampleAesAudioSetupInformationTag] {
+            return [
+                .combinedWithTimestamp,
+                .separate
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .combinedWithTimestamp: return "COMBINED_WITH_TIMESTAMP"
+            case .separate: return "SEPARATE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MediaPackageV2ClientTypes {
+
+    /// These settings control the ID3 header of packed-audio segments, which contain only audio in transport stream (TS) format. They affect only packed-audio segments that MediaPackage encrypts with SAMPLE-AES. They have no effect on unencrypted or AES-128 output, or on audio that is muxed into TS segments with video.
+    public struct TsId3Configuration: Swift.Sendable {
+        /// Specifies which ID3 tag at the start of each SAMPLE-AES packed-audio segment carries the SAMPLE-AES audio setup information (the com.apple.streaming.audioDescription PRIV frame). The first ID3 tag always carries the transport stream timestamp (the com.apple.streaming.transportStreamTimestamp PRIV frame). MediaPackage doesn't change input ID3 tags that it passes through, or merge them into this tag. The allowed values are:
+        ///
+        /// * SEPARATE – MediaPackage writes the audio setup information in its own ID3 tag, after the tag that holds the transport stream timestamp. This is the default.
+        ///
+        /// * COMBINED_WITH_TIMESTAMP – MediaPackage writes the audio setup information in the same ID3 tag as the transport stream timestamp, after it. Use this value for players that read only the first ID3 tag of a segment.
+        ///
+        ///
+        /// You can set COMBINED_WITH_TIMESTAMP only on origin endpoints with a ContainerType of TS on channels with an InputType of HLS. Otherwise, the request fails with a validation error. SEPARATE is accepted on any origin endpoint. When you update this setting, segments that MediaPackage creates after the update takes effect use the new layout. For more information, see [Segment settings](https://docs.aws.amazon.com/mediapackage/latest/userguide/endpoints-create.html#endpoints-segment) in the Elemental MediaPackage v2 User Guide.
+        public var sampleAesAudioSetupInformationTag: MediaPackageV2ClientTypes.SampleAesAudioSetupInformationTag?
+
+        public init(
+            sampleAesAudioSetupInformationTag: MediaPackageV2ClientTypes.SampleAesAudioSetupInformationTag? = nil
+        ) {
+            self.sampleAesAudioSetupInformationTag = sampleAesAudioSetupInformationTag
+        }
+    }
+}
+
+extension MediaPackageV2ClientTypes {
+
     /// The segment configuration, including the segment name, duration, and other configuration values.
     public struct Segment: Swift.Sendable {
         /// The parameters for encrypting content.
@@ -3182,6 +3239,8 @@ extension MediaPackageV2ClientTypes {
         public var segmentDurationSeconds: Swift.Int?
         /// The name that describes the segment. The name is the base name of the segment used in all content manifests inside of the endpoint. You can't use spaces in the name.
         public var segmentName: Swift.String?
+        /// This setting controls the ID3 header of packed-audio segments. It applies only to origin endpoints with a ContainerType of TS on channels with an InputType of HLS.
+        public var tsId3Configuration: MediaPackageV2ClientTypes.TsId3Configuration?
         /// By default, MediaPackage excludes all digital video broadcasting (DVB) subtitles from the output. When selected, MediaPackage passes through DVB subtitles into the output.
         public var tsIncludeDvbSubtitles: Swift.Bool?
         /// When selected, MediaPackage bundles all audio tracks in a rendition group. All other tracks in the stream can be used with any audio rendition from the group.
@@ -3194,6 +3253,7 @@ extension MediaPackageV2ClientTypes {
             scte: MediaPackageV2ClientTypes.Scte? = nil,
             segmentDurationSeconds: Swift.Int? = nil,
             segmentName: Swift.String? = nil,
+            tsId3Configuration: MediaPackageV2ClientTypes.TsId3Configuration? = nil,
             tsIncludeDvbSubtitles: Swift.Bool? = nil,
             tsUseAudioRenditionGroup: Swift.Bool? = nil
         ) {
@@ -3203,6 +3263,7 @@ extension MediaPackageV2ClientTypes {
             self.scte = scte
             self.segmentDurationSeconds = segmentDurationSeconds
             self.segmentName = segmentName
+            self.tsId3Configuration = tsId3Configuration
             self.tsIncludeDvbSubtitles = tsIncludeDvbSubtitles
             self.tsUseAudioRenditionGroup = tsUseAudioRenditionGroup
         }

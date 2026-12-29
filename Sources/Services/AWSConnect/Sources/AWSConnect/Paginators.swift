@@ -137,6 +137,7 @@ extension GetMetricDataV2Input: ClientRuntime.PaginateToken {
             metrics: self.metrics,
             nextToken: token,
             resourceArn: self.resourceArn,
+            snapshotTimes: self.snapshotTimes,
             startTime: self.startTime
         )}
 }

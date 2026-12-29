@@ -15,6 +15,7 @@
     "SmithyReadWrite",
     "SmithyRestJSON1",
     "SmithyRetries",
-    "SmithyRetriesAPI"
+    "SmithyRetriesAPI",
+    "SmithySerialization"
   ]
 }

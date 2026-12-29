@@ -13,6 +13,7 @@
     "SmithyIdentity",
     "SmithyReadWrite",
     "SmithyRetries",
-    "SmithyRetriesAPI"
+    "SmithyRetriesAPI",
+    "SmithySerialization"
   ]
 }

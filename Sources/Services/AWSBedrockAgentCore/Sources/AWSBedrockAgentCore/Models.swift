@@ -3610,6 +3610,8 @@ extension BedrockAgentCoreClientTypes {
 }
 
 public struct CompleteResourceTokenAuthInput: Swift.Sendable {
+    /// The single-use code issued for this authorization session. AgentCore Identity appends this code to the authorization redirect as the completion_code query parameter. Read the value from the redirect that your application endpoint received, and pass that value through unchanged. Treat the completion code as a secret for your session, because any system that has the code can complete that session. Don't write the code to logs, metrics, or error messages. Don't store the code. Don't reuse a code for another session.
+    public var completionCode: Swift.String?
     /// Unique identifier for the user's authentication session for retrieving OAuth2 tokens. This ID tracks the authorization flow state across multiple requests and responses during the OAuth2 authentication process.
     /// This member is required.
     public var sessionUri: Swift.String?
@@ -3618,9 +3620,11 @@ public struct CompleteResourceTokenAuthInput: Swift.Sendable {
     public var userIdentifier: BedrockAgentCoreClientTypes.UserIdentifier?
 
     public init(
+        completionCode: Swift.String? = nil,
         sessionUri: Swift.String? = nil,
         userIdentifier: BedrockAgentCoreClientTypes.UserIdentifier? = nil
     ) {
+        self.completionCode = completionCode
         self.sessionUri = sessionUri
         self.userIdentifier = userIdentifier
     }
