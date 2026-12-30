@@ -31,6 +31,7 @@ import protocol ClientRuntime.Plugin
 import protocol Smithy.RequestMessageSerializer
 @_spi(AWSEndpointResolverMiddleware) import struct AWSClientRuntime.AWSEndpointResolverMiddleware
 import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
+@_spi(PresignedURLRequestReset) import struct AWSClientRuntime.PresignedURLRequestReset
 import struct AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKIdentity.CredentialInvalidationInterceptor
@@ -2811,6 +2812,7 @@ extension SynthesizeSpeechInput {
         builder.interceptors.add(AWSSDKIdentity.CredentialInvalidationInterceptor<SynthesizeSpeechInput, SynthesizeSpeechOutput>(resolver: config.awsCredentialIdentityResolver))
         builder.clientSkew(clientSkew)
         builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.serialize(AWSClientRuntime.PresignedURLRequestReset<SynthesizeSpeechInput>(retainQueryItems: false))
         builder.serialize(SynthesizeSpeechInputGETQueryItemMiddleware())
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "Polly")

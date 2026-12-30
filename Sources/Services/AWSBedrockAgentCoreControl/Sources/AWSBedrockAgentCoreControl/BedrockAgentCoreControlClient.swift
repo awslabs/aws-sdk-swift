@@ -5508,7 +5508,7 @@ extension BedrockAgentCoreControlClient {
 
     /// Performs the `GetAgentInsightStore` operation on the `BedrockAgentCoreControl` service.
     ///
-    /// Returns the account's service-defined default Agent Insight Store. The logical default exists for every enrolled account; its backing state may be initialized on first access.
+    /// Gets the default Agent Insight Store for your account. AgentCore provides one Agent Insight Store for each account, so you don't create it yourself.
     ///
     /// - Parameter input: [no documentation found] (Type: `GetAgentInsightStoreInput`)
     ///
@@ -8299,7 +8299,7 @@ extension BedrockAgentCoreControlClient {
 
     /// Performs the `ListAgentInsightStores` operation on the `BedrockAgentCoreControl` service.
     ///
-    /// Lists the account's service-defined default Agent Insight Store. The singleton backing state may be initialized on first access.
+    /// Lists the Agent Insight Stores in your account. Each account has one default Agent Insight Store, so the response contains at most one store.
     ///
     /// - Parameter input: [no documentation found] (Type: `ListAgentInsightStoresInput`)
     ///

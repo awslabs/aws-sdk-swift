@@ -2898,6 +2898,39 @@ extension PaginatorSequence where OperationStackInput == SearchSecurityProfilesI
     }
 }
 extension ConnectClient {
+    /// Paginate over `[SearchTaskTemplatesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[SearchTaskTemplatesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `SearchTaskTemplatesOutput`
+    public func searchTaskTemplatesPaginated(input: SearchTaskTemplatesInput) -> ClientRuntime.PaginatorSequence<SearchTaskTemplatesInput, SearchTaskTemplatesOutput> {
+        return ClientRuntime.PaginatorSequence<SearchTaskTemplatesInput, SearchTaskTemplatesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.searchTaskTemplates(input:))
+    }
+}
+
+extension SearchTaskTemplatesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> SearchTaskTemplatesInput {
+        return SearchTaskTemplatesInput(
+            instanceId: self.instanceId,
+            maxResults: self.maxResults,
+            nextToken: token,
+            searchCriteria: self.searchCriteria,
+            searchFilter: self.searchFilter
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == SearchTaskTemplatesInput, OperationStackOutput == SearchTaskTemplatesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `searchTaskTemplatesPaginated`
+    /// to access the nested member `[ConnectClientTypes.TaskTemplateSearchSummary]`
+    /// - Returns: `[ConnectClientTypes.TaskTemplateSearchSummary]`
+    public func taskTemplates() async throws -> [ConnectClientTypes.TaskTemplateSearchSummary] {
+        return try await self.asyncCompactMap { item in item.taskTemplates }
+    }
+}
+extension ConnectClient {
     /// Paginate over `[SearchTestCasesOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
