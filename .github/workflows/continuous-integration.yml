@@ -27,7 +27,11 @@ env:
 jobs:
   apple-ci:
     if: github.repository == 'awslabs/aws-sdk-swift' || github.event_name == 'pull_request'
-    runs-on: ${{ matrix.runner }}
+    # The iOS & visionOS 27 simulators need more CPU than the standard runner has
+    runs-on: >-
+      ${{ matrix.runner == 'xcode-27'
+      && (contains(matrix.destination, 'platform=iOS') || contains(matrix.destination, 'platform=visionOS'))
+      && 'xcode-27-xlarge' || matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
