@@ -55,6 +55,8 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 
 [SmithyRPCv2CBOR](/sdk-for-swift/latest/api/smithyrpcv2cbor/documentation/smithyrpcv2cbor)
 
+[SmithyRPCv2JSON](/sdk-for-swift/latest/api/smithyrpcv2json/documentation/smithyrpcv2json)
+
 [SmithyReadWrite](/sdk-for-swift/latest/api/smithyreadwrite/documentation/smithyreadwrite)
 
 [SmithyRestJSON1](/sdk-for-swift/latest/api/smithyrestjson1/documentation/smithyrestjson1)
