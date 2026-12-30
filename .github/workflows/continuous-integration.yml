@@ -106,25 +106,49 @@ jobs:
         run: |
           nohup ./aws-sdk-swift/scripts/ci_steps/log_resource_usage.sh \
             > "$RUNNER_TEMP/resource_usage.log" 2>&1 &
-      - name: Build and Run Unit Tests
+      - name: Build Unit Tests
         run: |
           cd aws-sdk-swift
           set -o pipefail && \
           NSUnbufferedIO=YES xcodebuild \
             -scheme aws-sdk-swift-Package \
             -destination '${{ matrix.destination }}' \
-            test 2>&1 \
+            -derivedDataPath "$RUNNER_TEMP/unit-tests" \
+            build-for-testing 2>&1 \
             | xcbeautify
-      - name: Build and Run Protocol Tests
+      - name: Build Protocol Tests
         run: |
-          cd aws-sdk-swift/codegen/
+          cd aws-sdk-swift/codegen
           set -o pipefail && \
           NSUnbufferedIO=YES xcodebuild \
             -scheme aws-sdk-swift-protocol-tests-Package \
             -destination '${{ matrix.destination }}' \
-            test 2>&1 \
+            -derivedDataPath "$RUNNER_TEMP/protocol-tests" \
+            build-for-testing 2>&1 \
             | xcbeautify
-          cd ..
+      # Booted once here, after the builds, so that the tests below share it
+      # and it doesn't compete with the builds for CPU.
+      - name: Boot Simulator
+        if: ${{ matrix.destination != 'platform=macOS' }}
+        run: ./aws-sdk-swift/scripts/ci_steps/boot_simulator.sh "$MATRIX_DESTINATION"
+        env:
+          MATRIX_DESTINATION: ${{ matrix.destination }}
+      - name: Run Unit Tests
+        run: |
+          set -o pipefail && \
+          NSUnbufferedIO=YES xcodebuild \
+            -xctestrun "$RUNNER_TEMP"/unit-tests/Build/Products/*.xctestrun \
+            -destination '${{ matrix.destination }}' \
+            test-without-building 2>&1 \
+            | xcbeautify
+      - name: Run Protocol Tests
+        run: |
+          set -o pipefail && \
+          NSUnbufferedIO=YES xcodebuild \
+            -xctestrun "$RUNNER_TEMP"/protocol-tests/Build/Products/*.xctestrun \
+            -destination '${{ matrix.destination }}' \
+            test-without-building 2>&1 \
+            | xcbeautify
       - name: Show Resource Usage
         if: ${{ always() }}
         run: cat "$RUNNER_TEMP/resource_usage.log" || true
