@@ -9,7 +9,7 @@ import protocol ClientRuntime.ClientConfiguration
 import protocol ClientRuntime.DefaultClientConfiguration
 import protocol ClientRuntime.Interceptor
 import protocol ClientRuntime.InterceptorProvider
-import protocol ClientRuntime.MutableOutputFinalization
+import protocol ClientRuntime.MutableOutputAfterAttempt
 import protocol ClientRuntime.Plugin
 import struct ClientRuntime.UnknownHTTPServiceError
 import protocol Smithy.RequestMessage
@@ -39,17 +39,20 @@ struct ErrorInterceptor<
     InputType, OutputType, RequestType: RequestMessage, ResponseType: ResponseMessage
 >: Interceptor {
 
-    func modifyBeforeCompletion(
-        context: some MutableOutputFinalization<InputType, OutputType, RequestType, ResponseType>
+    // This is the first hook to run after an error is deserialized, so the hooks after it, i.e. `readAfterAttempt`
+    // & `modifyBeforeCompletion`, and the retry strategy get the AWS error.
+    func modifyBeforeAttemptCompletion(
+        context: some MutableOutputAfterAttempt<InputType, OutputType, RequestType, ResponseType>
     ) async throws {
 
         // If the response is an error AND the error type is UnknownHTTPServiceError,
-        // then create an UnknownAWSHTTPServiceError and replace the error with that
+        // then replace it with an AWS unknown error, or the AWS error type for its error code.
         // If the response is success or is any other type of error, leave it unmodified.
         do {
             _ = try context.getOutput()
         } catch let smithyUnknownError as UnknownHTTPServiceError {
-            let awsUnknownError = UnknownAWSHTTPServiceError(
+            // An error code with a candidate type, i.e. `InvalidAccessKeyId`, is replaced with that type.
+            let awsUnknownError = UnknownAWSHTTPServiceError.makeError(
                 httpResponse: smithyUnknownError.httpResponse,
                 message: smithyUnknownError.message,
                 // The client protocol sets the request ID from the response body or headers, as the protocol
@@ -59,6 +62,9 @@ struct ErrorInterceptor<
                 typeName: smithyUnknownError.typeName
             )
             context.updateError(updated: awsUnknownError)
+        } catch {
+            // Rethrowing the error would replace the result set by any interceptor that runs after this one.
+            return
         }
     }
 }

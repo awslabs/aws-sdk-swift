@@ -38,6 +38,10 @@ object AWSClientRuntimeTypes {
         val AWSClientConfigDefaultsProvider = runtimeSymbol("AWSClientConfigDefaultsProvider", SwiftDeclaration.CLASS)
         val DefaultAWSClientPlugin = runtimeSymbol("DefaultAWSClientPlugin", SwiftDeclaration.CLASS)
         val Route53TrimHostedZoneMiddleware = runtimeSymbol("Route53TrimHostedZoneMiddleware", SwiftDeclaration.STRUCT)
+        val PresignedURLRequestReset =
+            runtimeSymbol("PresignedURLRequestReset", SwiftDeclaration.STRUCT, listOf("PresignedURLRequestReset"))
+        val S3RemoveBucketFromPathMiddleware =
+            runtimeSymbol("S3RemoveBucketFromPathMiddleware", SwiftDeclaration.STRUCT, listOf("S3RemoveBucketFromPathMiddleware"))
         val FlexibleChecksumsRequestMiddleware =
             runtimeSymbol("FlexibleChecksumsRequestMiddleware", SwiftDeclaration.STRUCT)
         val FlexibleChecksumsResponseMiddleware =
