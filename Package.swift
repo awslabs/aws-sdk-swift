@@ -15,7 +15,7 @@ import PackageDescription
 
 // MARK: - Dynamic Content
 
-let clientRuntimeVersion: Version = "0.282.0"
+let clientRuntimeVersion: Version = "0.283.0"
 let crtVersion: Version = "0.64.3"
 
 let excludeRuntimeUnitTests = false
@@ -2548,6 +2548,7 @@ private var runtimeTargets: [Target] {
         .target(
             name: "AWSSDKIdentity",
             dependencies: [
+                .CRT,
                 .AWSSDKIdentityAPI,
                 .Smithy,
                 .ClientRuntime,

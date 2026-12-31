@@ -26206,6 +26206,21 @@ extension SageMakerClientTypes {
     }
 }
 
+extension SageMakerClientTypes {
+
+    /// The security settings for a hub, such as the customer managed key that encrypts hub content.
+    public struct HubSecurityConfig: Swift.Sendable {
+        /// The Key Management Service (KMS) customer managed key that encrypts hub content. The key must be an enabled, symmetric encryption, customer managed key in the same Amazon Web Services Region as the hub. In a CreateHub request, you can specify a key ID, key ARN, alias name, or alias ARN. For a key in another account, specify a key ARN or an alias ARN. DescribeHub returns the key ARN. For more information about key identifiers, see [Key identifiers (KeyId)](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#key-id).
+        public var kmsKeyId: Swift.String?
+
+        public init(
+            kmsKeyId: Swift.String? = nil
+        ) {
+            self.kmsKeyId = kmsKeyId
+        }
+    }
+}
+
 public struct CreateHubInput: Swift.Sendable {
     /// A description of the hub.
     /// This member is required.
@@ -26219,6 +26234,8 @@ public struct CreateHubInput: Swift.Sendable {
     public var hubSearchKeywords: [Swift.String]?
     /// The Amazon S3 storage configuration for the hub.
     public var s3StorageConfig: SageMakerClientTypes.HubS3StorageConfig?
+    /// The security configuration for the hub, including the customer managed key that encrypts hub content. If you don't specify a customer managed key, an Amazon Web Services owned key encrypts hub content. You can't add, change, or remove the key after you create the hub.
+    public var securityConfig: SageMakerClientTypes.HubSecurityConfig?
     /// Any tags to associate with the hub.
     public var tags: [SageMakerClientTypes.Tag]?
 
@@ -26228,6 +26245,7 @@ public struct CreateHubInput: Swift.Sendable {
         hubName: Swift.String? = nil,
         hubSearchKeywords: [Swift.String]? = nil,
         s3StorageConfig: SageMakerClientTypes.HubS3StorageConfig? = nil,
+        securityConfig: SageMakerClientTypes.HubSecurityConfig? = nil,
         tags: [SageMakerClientTypes.Tag]? = nil
     ) {
         self.hubDescription = hubDescription
@@ -26235,6 +26253,7 @@ public struct CreateHubInput: Swift.Sendable {
         self.hubName = hubName
         self.hubSearchKeywords = hubSearchKeywords
         self.s3StorageConfig = s3StorageConfig
+        self.securityConfig = securityConfig
         self.tags = tags
     }
 }
@@ -42027,6 +42046,8 @@ public struct DescribeHubOutput: Swift.Sendable {
     public var lastModifiedTime: Foundation.Date?
     /// The Amazon S3 storage configuration for the hub.
     public var s3StorageConfig: SageMakerClientTypes.HubS3StorageConfig?
+    /// The security configuration used to protect hub content, including the customer managed key that encrypts it. If the hub uses an Amazon Web Services owned key, the response doesn't include SecurityConfig.
+    public var securityConfig: SageMakerClientTypes.HubSecurityConfig?
 
     public init(
         createdBy: SageMakerClientTypes.UserContext? = nil,
@@ -42040,7 +42061,8 @@ public struct DescribeHubOutput: Swift.Sendable {
         hubStatus: SageMakerClientTypes.HubStatus? = nil,
         lastModifiedBy: SageMakerClientTypes.UserContext? = nil,
         lastModifiedTime: Foundation.Date? = nil,
-        s3StorageConfig: SageMakerClientTypes.HubS3StorageConfig? = nil
+        s3StorageConfig: SageMakerClientTypes.HubS3StorageConfig? = nil,
+        securityConfig: SageMakerClientTypes.HubSecurityConfig? = nil
     ) {
         self.createdBy = createdBy
         self.creationTime = creationTime
@@ -42054,6 +42076,36 @@ public struct DescribeHubOutput: Swift.Sendable {
         self.lastModifiedBy = lastModifiedBy
         self.lastModifiedTime = lastModifiedTime
         self.s3StorageConfig = s3StorageConfig
+        self.securityConfig = securityConfig
+    }
+}
+
+extension SageMakerClientTypes {
+
+    public enum IncludedData: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case allData
+        case metadataOnly
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [IncludedData] {
+            return [
+                .allData,
+                .metadataOnly
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .allData: return "AllData"
+            case .metadataOnly: return "MetadataOnly"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
@@ -42069,17 +42121,28 @@ public struct DescribeHubContentInput: Swift.Sendable {
     /// The name of the hub that contains the content to describe.
     /// This member is required.
     public var hubName: Swift.String?
+    /// The hub content data to include in the response. Use this parameter to call DescribeHubContent without kms:Decrypt permission on the hub's customer managed key in KMS.
+    ///
+    /// * AllData: Returns the full hub content, including the full HubContentDocument and HubContentMarkdown. If the hub uses a customer managed key, you need kms:Decrypt permission on the key. This is the default.
+    ///
+    /// * MetadataOnly: Returns a HubContentDocument that holds only the document fields that a customer managed key doesn't protect, and no HubContentMarkdown. For hub content encrypted with a customer managed key, it also returns no HubContentDependencies. The response includes every other member that AllData returns. This option makes no call to the key, so you don't need any KMS permission. For the document fields that it returns, see HubContentDocument.
+    ///
+    ///
+    /// If you don't specify a value, SageMaker returns AllData. If a hub that another account shares with you uses a customer managed key, SageMaker doesn't support MetadataOnly for DataSet content in that hub and returns a ValidationException. To read that content, set IncludedData to AllData. For that read, you need kms:Decrypt permission on the hub's customer managed key.
+    public var includedData: SageMakerClientTypes.IncludedData?
 
     public init(
         hubContentName: Swift.String? = nil,
         hubContentType: SageMakerClientTypes.HubContentType? = nil,
         hubContentVersion: Swift.String? = nil,
-        hubName: Swift.String? = nil
+        hubName: Swift.String? = nil,
+        includedData: SageMakerClientTypes.IncludedData? = nil
     ) {
         self.hubContentName = hubContentName
         self.hubContentType = hubContentType
         self.hubContentVersion = hubContentVersion
         self.hubName = hubName
+        self.includedData = includedData
     }
 }
 
@@ -42201,7 +42264,7 @@ public struct DescribeHubContentOutput: Swift.Sendable {
     public var hubContentDescription: Swift.String?
     /// The display name of the hub content.
     public var hubContentDisplayName: Swift.String?
-    /// The hub content document that describes information about the hub content such as type, associated containers, scripts, and more.
+    /// The hub content document that describes information about the hub content such as type, associated containers, scripts, and more. When you set IncludedData to MetadataOnly in the request, HubContentDocument holds only the document fields that a customer managed key doesn't protect, and can be an empty JSON object ({}). For JsonDoc content, SageMaker returns SubType, ArtifactType, and Metadata, and doesn't return JsonContent. For other content types, SageMaker returns at most the top-level Metadata object. To retrieve the complete document, set IncludedData to AllData or omit the parameter.
     /// This member is required.
     public var hubContentDocument: Swift.String?
     /// A string that provides a description of the hub content. This string can include links, tables, and standard markdown formating.
@@ -45139,35 +45202,6 @@ public struct DescribeModelBiasJobDefinitionOutput: Swift.Sendable {
         self.networkConfig = networkConfig
         self.roleArn = roleArn
         self.stoppingCondition = stoppingCondition
-    }
-}
-
-extension SageMakerClientTypes {
-
-    public enum IncludedData: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case allData
-        case metadataOnly
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [IncludedData] {
-            return [
-                .allData,
-                .metadataOnly
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .allData: return "AllData"
-            case .metadataOnly: return "MetadataOnly"
-            case let .sdkUnknown(s): return s
-            }
-        }
     }
 }
 

@@ -1758,6 +1758,7 @@ extension ConnectClientTypes {
     public enum StringComparisonType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case contains
         case exact
+        case relevance
         case startsWith
         case sdkUnknown(Swift.String)
 
@@ -1765,6 +1766,7 @@ extension ConnectClientTypes {
             return [
                 .contains,
                 .exact,
+                .relevance,
                 .startsWith
             ]
         }
@@ -1778,6 +1780,7 @@ extension ConnectClientTypes {
             switch self {
             case .contains: return "CONTAINS"
             case .exact: return "EXACT"
+            case .relevance: return "RELEVANCE"
             case .startsWith: return "STARTS_WITH"
             case let .sdkUnknown(s): return s
             }
@@ -3557,7 +3560,11 @@ extension ConnectClientTypes {
         /// The value of user's proficiency. You must use value of predefined attribute present in the Connect Customer instance.
         /// This member is required.
         public var attributeValue: Swift.String?
-        /// The level of the proficiency. The valid values are 1, 2, 3, 4 and 5.
+        /// The level of the proficiency. Valid values are whole numbers from 0 to 10:
+        ///
+        /// * 0 - The lowest proficiency level.
+        ///
+        /// * 10 - The highest proficiency level.
         /// This member is required.
         public var level: Swift.Float?
 
@@ -12984,6 +12991,8 @@ public struct CreateTaskTemplateInput: Swift.Sendable {
     public var selfAssignFlowId: Swift.String?
     /// Marks a template as ACTIVE or INACTIVE for a task to refer to it. Tasks can only be created from ACTIVE templates. If a template is marked as INACTIVE, then a task that refers to this template cannot be created.
     public var status: ConnectClientTypes.TaskTemplateStatus?
+    /// The tags used to organize, track, or control access for this resource. For example, { "Tags": {"key1":"value1", "key2":"value2"} }.
+    public var tags: [Swift.String: Swift.String]?
 
     public init(
         clientToken: Swift.String? = nil,
@@ -12996,7 +13005,8 @@ public struct CreateTaskTemplateInput: Swift.Sendable {
         instanceId: Swift.String? = nil,
         name: Swift.String? = nil,
         selfAssignFlowId: Swift.String? = nil,
-        status: ConnectClientTypes.TaskTemplateStatus? = nil
+        status: ConnectClientTypes.TaskTemplateStatus? = nil,
+        tags: [Swift.String: Swift.String]? = nil
     ) {
         self.clientToken = clientToken
         self.constraints = constraints
@@ -13009,6 +13019,7 @@ public struct CreateTaskTemplateInput: Swift.Sendable {
         self.name = name
         self.selfAssignFlowId = selfAssignFlowId
         self.status = status
+        self.tags = tags
     }
 }
 
@@ -35008,6 +35019,160 @@ public struct SearchSecurityProfilesOutput: Swift.Sendable {
 
 extension ConnectClientTypes {
 
+    /// A list of conditions which would be applied together with an AND condition.
+    public struct TaskTemplateAttributeAndCondition: Swift.Sendable {
+        /// A leaf node condition which can be used to specify a tag condition.
+        public var tagConditions: [ConnectClientTypes.TagCondition]?
+
+        public init(
+            tagConditions: [ConnectClientTypes.TagCondition]? = nil
+        ) {
+            self.tagConditions = tagConditions
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// An object that can be used to specify Tag conditions inside the SearchFilter. This accepts an OR of AND input, expressed as a list of lists, where:
+    ///
+    /// * The top level list specifies conditions that need to be applied with OR operator.
+    ///
+    /// * The inner list specifies conditions that need to be applied with AND operator.
+    public struct TaskTemplateAttributeFilter: Swift.Sendable {
+        /// A list of conditions which would be applied together with an AND condition.
+        public var andCondition: ConnectClientTypes.TaskTemplateAttributeAndCondition?
+        /// A list of conditions which would be applied together with an OR condition.
+        public var orConditions: [ConnectClientTypes.TaskTemplateAttributeAndCondition]?
+        /// A leaf node condition which can be used to specify a tag condition, for example, HAVE BPO = 123.
+        public var tagCondition: ConnectClientTypes.TagCondition?
+
+        public init(
+            andCondition: ConnectClientTypes.TaskTemplateAttributeAndCondition? = nil,
+            orConditions: [ConnectClientTypes.TaskTemplateAttributeAndCondition]? = nil,
+            tagCondition: ConnectClientTypes.TagCondition? = nil
+        ) {
+            self.andCondition = andCondition
+            self.orConditions = orConditions
+            self.tagCondition = tagCondition
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// Filters to be applied to search results.
+    public struct TaskTemplateSearchFilter: Swift.Sendable {
+        /// An object that can be used to specify Tag conditions inside the SearchFilter. This accepts an OR or AND (List of List) input where:
+        ///
+        /// * The top level list specifies conditions that need to be applied with OR operator.
+        ///
+        /// * The inner list specifies conditions that need to be applied with AND operator.
+        public var attributeFilter: ConnectClientTypes.ControlPlaneAttributeFilter?
+        /// An object that can be used to specify Tag conditions inside the SearchFilter. This accepts an OR of AND input, expressed as a list of lists, where:
+        ///
+        /// * The top level list specifies conditions that need to be applied with OR operator.
+        ///
+        /// * The inner list specifies conditions that need to be applied with AND operator.
+        ///
+        ///
+        /// Only one of AttributeFilter or TaskTemplateAttributeFilter can be specified in the SearchFilter. A combination of both is not supported.
+        public var taskTemplateAttributeFilter: ConnectClientTypes.TaskTemplateAttributeFilter?
+
+        public init(
+            attributeFilter: ConnectClientTypes.ControlPlaneAttributeFilter? = nil,
+            taskTemplateAttributeFilter: ConnectClientTypes.TaskTemplateAttributeFilter? = nil
+        ) {
+            self.attributeFilter = attributeFilter
+            self.taskTemplateAttributeFilter = taskTemplateAttributeFilter
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// Contains summary information about the task template.
+    public struct TaskTemplateSearchSummary: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the task template.
+        /// This member is required.
+        public var arn: Swift.String?
+        /// The identifier of the flow that runs by default when a task is created by referencing this template.
+        public var contactFlowId: Swift.String?
+        /// The timestamp when the task template was created.
+        public var createdTime: Foundation.Date?
+        /// The description of the task template.
+        public var description: Swift.String?
+        /// Fields that are part of the template.
+        public var fields: [ConnectClientTypes.TaskTemplateField]?
+        /// A unique identifier for the task template.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The identifier of the Connect Customer instance.
+        public var instanceId: Swift.String?
+        /// The timestamp when the task template was last modified.
+        public var lastModifiedTime: Foundation.Date?
+        /// The name of the task template.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The ContactFlowId for the flow that will be run if this template is used to create a self-assigned task.
+        public var selfAssignFlowId: Swift.String?
+        /// Marks a template as ACTIVE or INACTIVE for a task to refer to it. Tasks can only be created from ACTIVE templates. If a template is marked as INACTIVE, then a task that refers to this template cannot be created.
+        public var status: ConnectClientTypes.TaskTemplateStatus?
+        /// The tags used to organize, track, or control access for this resource.
+        public var tags: [Swift.String: Swift.String]?
+
+        public init(
+            arn: Swift.String? = nil,
+            contactFlowId: Swift.String? = nil,
+            createdTime: Foundation.Date? = nil,
+            description: Swift.String? = nil,
+            fields: [ConnectClientTypes.TaskTemplateField]? = nil,
+            id: Swift.String? = nil,
+            instanceId: Swift.String? = nil,
+            lastModifiedTime: Foundation.Date? = nil,
+            name: Swift.String? = nil,
+            selfAssignFlowId: Swift.String? = nil,
+            status: ConnectClientTypes.TaskTemplateStatus? = nil,
+            tags: [Swift.String: Swift.String]? = nil
+        ) {
+            self.arn = arn
+            self.contactFlowId = contactFlowId
+            self.createdTime = createdTime
+            self.description = description
+            self.fields = fields
+            self.id = id
+            self.instanceId = instanceId
+            self.lastModifiedTime = lastModifiedTime
+            self.name = name
+            self.selfAssignFlowId = selfAssignFlowId
+            self.status = status
+            self.tags = tags
+        }
+    }
+}
+
+public struct SearchTaskTemplatesOutput: Swift.Sendable {
+    /// The total number of task templates which matched your search query.
+    public var approximateTotalCount: Swift.Int?
+    /// If there are additional results, this is the token for the next set of results.
+    public var nextToken: Swift.String?
+    /// Information about the task templates.
+    /// This member is required.
+    public var taskTemplates: [ConnectClientTypes.TaskTemplateSearchSummary]?
+
+    public init(
+        approximateTotalCount: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        taskTemplates: [ConnectClientTypes.TaskTemplateSearchSummary]? = nil
+    ) {
+        self.approximateTotalCount = approximateTotalCount
+        self.nextToken = nextToken
+        self.taskTemplates = taskTemplates
+    }
+}
+
+extension ConnectClientTypes {
+
     /// Filters to be applied to search results.
     public struct TestCaseSearchFilter: Swift.Sendable {
         /// An object that can be used to specify Tag conditions inside the SearchFilter. This accepts an OR of AND (List of List) input where: Top level list specifies conditions that need to be applied with OR operator. Inner list specifies conditions that need to be applied with AND operator.
@@ -41759,6 +41924,29 @@ extension ConnectClientTypes {
 
 extension ConnectClientTypes {
 
+    /// The search criteria to be used to return task templates.
+    public struct TaskTemplateSearchCriteria: Swift.Sendable {
+        /// A list of conditions which would be applied together with an AND condition.
+        public var andConditions: [ConnectClientTypes.TaskTemplateSearchCriteria]?
+        /// A list of conditions which would be applied together with an OR condition.
+        public var orConditions: [ConnectClientTypes.TaskTemplateSearchCriteria]?
+        /// A leaf node condition which can be used to specify a string condition.
+        public var stringCondition: ConnectClientTypes.StringCondition?
+
+        public init(
+            andConditions: [ConnectClientTypes.TaskTemplateSearchCriteria]? = nil,
+            orConditions: [ConnectClientTypes.TaskTemplateSearchCriteria]? = nil,
+            stringCondition: ConnectClientTypes.StringCondition? = nil
+        ) {
+            self.andConditions = andConditions
+            self.orConditions = orConditions
+            self.stringCondition = stringCondition
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
     /// The search criteria to be used to return test cases.
     public struct TestCaseSearchCriteria: Swift.Sendable {
         /// A list of conditions which would be applied together with an AND condition.
@@ -42558,6 +42746,34 @@ public struct SearchSecurityProfilesInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         searchCriteria: ConnectClientTypes.SecurityProfileSearchCriteria? = nil,
         searchFilter: ConnectClientTypes.SecurityProfilesSearchFilter? = nil
+    ) {
+        self.instanceId = instanceId
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.searchCriteria = searchCriteria
+        self.searchFilter = searchFilter
+    }
+}
+
+public struct SearchTaskTemplatesInput: Swift.Sendable {
+    /// The identifier of the Connect Customer instance. You can [find the instance ID](https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html) in the Amazon Resource Name (ARN) of the instance.
+    /// This member is required.
+    public var instanceId: Swift.String?
+    /// The maximum number of results to return per page.
+    public var maxResults: Swift.Int?
+    /// The token for the next set of results. Use the value returned in the previous response in the next request to retrieve the next set of results.
+    public var nextToken: Swift.String?
+    /// The search criteria to be used to return task templates. Supports STARTS_WITH, CONTAINS, EXACT, and RELEVANCE comparison types. The name and description fields support "contains" queries with a minimum of 2 characters and a maximum of 25 characters. Any queries with character lengths outside of this range will throw invalid results. The RELEVANCE comparison type cannot find words that are not separated by a supported delimiter. Supported delimiters include space, tab, newline, hyphen, forward slash, and backslash. They also include pipe, parentheses, brackets, and curly braces. Other supported delimiters are <, >, ", !, ?, #, @, &, *, +, =, %, ^, ~, comma, and semicolon.
+    public var searchCriteria: ConnectClientTypes.TaskTemplateSearchCriteria?
+    /// Filters to be applied to search results.
+    public var searchFilter: ConnectClientTypes.TaskTemplateSearchFilter?
+
+    public init(
+        instanceId: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        searchCriteria: ConnectClientTypes.TaskTemplateSearchCriteria? = nil,
+        searchFilter: ConnectClientTypes.TaskTemplateSearchFilter? = nil
     ) {
         self.instanceId = instanceId
         self.maxResults = maxResults

@@ -366,14 +366,37 @@ extension EMRcontainersClientTypes {
 
 extension EMRcontainersClientTypes {
 
+    /// The entity that provides configuration control over managed logs.
+    public struct ManagedLogs: Swift.Sendable {
+        /// Determines whether Amazon Web Services can retain logs.
+        public var allowAWSToRetainLogs: EMRcontainersClientTypes.AllowAWSToRetainLogs?
+        /// The Amazon resource name (ARN) of the encryption key for logs.
+        public var encryptionKeyArn: Swift.String?
+
+        public init(
+            allowAWSToRetainLogs: EMRcontainersClientTypes.AllowAWSToRetainLogs? = nil,
+            encryptionKeyArn: Swift.String? = nil
+        ) {
+            self.allowAWSToRetainLogs = allowAWSToRetainLogs
+            self.encryptionKeyArn = encryptionKeyArn
+        }
+    }
+}
+
+extension EMRcontainersClientTypes {
+
     /// Amazon S3 configuration for monitoring log publishing. You can configure your jobs to send log information to Amazon S3. This data type allows job template parameters to be specified within.
     public struct ParametricS3MonitoringConfiguration: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the encryption key used to encrypt the logs stored in Amazon S3, specified using job template parameters.
+        public var encryptionKeyArn: Swift.String?
         /// Amazon S3 destination URI for log publishing.
         public var logUri: Swift.String?
 
         public init(
+            encryptionKeyArn: Swift.String? = nil,
             logUri: Swift.String? = nil
         ) {
+            self.encryptionKeyArn = encryptionKeyArn
             self.logUri = logUri
         }
     }
@@ -385,6 +408,8 @@ extension EMRcontainersClientTypes {
     public struct ParametricMonitoringConfiguration: Swift.Sendable {
         /// Monitoring configurations for CloudWatch.
         public var cloudWatchMonitoringConfiguration: EMRcontainersClientTypes.ParametricCloudWatchMonitoringConfiguration?
+        /// The managed logs configuration for the job run. Use this parameter to configure managed logs settings, such as whether logs can be retained by Amazon Web Services and the encryption key to use, through job template parameters.
+        public var managedLogs: EMRcontainersClientTypes.ManagedLogs?
         /// Monitoring configurations for the persistent application UI.
         public var persistentAppUI: Swift.String?
         /// Amazon S3 configuration for monitoring log publishing.
@@ -392,10 +417,12 @@ extension EMRcontainersClientTypes {
 
         public init(
             cloudWatchMonitoringConfiguration: EMRcontainersClientTypes.ParametricCloudWatchMonitoringConfiguration? = nil,
+            managedLogs: EMRcontainersClientTypes.ManagedLogs? = nil,
             persistentAppUI: Swift.String? = nil,
             s3MonitoringConfiguration: EMRcontainersClientTypes.ParametricS3MonitoringConfiguration? = nil
         ) {
             self.cloudWatchMonitoringConfiguration = cloudWatchMonitoringConfiguration
+            self.managedLogs = managedLogs
             self.persistentAppUI = persistentAppUI
             self.s3MonitoringConfiguration = s3MonitoringConfiguration
         }
@@ -572,25 +599,6 @@ extension EMRcontainersClientTypes {
         ) {
             self.maxFilesToKeep = maxFilesToKeep
             self.rotationSize = rotationSize
-        }
-    }
-}
-
-extension EMRcontainersClientTypes {
-
-    /// The entity that provides configuration control over managed logs.
-    public struct ManagedLogs: Swift.Sendable {
-        /// Determines whether Amazon Web Services can retain logs.
-        public var allowAWSToRetainLogs: EMRcontainersClientTypes.AllowAWSToRetainLogs?
-        /// The Amazon resource name (ARN) of the encryption key for logs.
-        public var encryptionKeyArn: Swift.String?
-
-        public init(
-            allowAWSToRetainLogs: EMRcontainersClientTypes.AllowAWSToRetainLogs? = nil,
-            encryptionKeyArn: Swift.String? = nil
-        ) {
-            self.allowAWSToRetainLogs = allowAWSToRetainLogs
-            self.encryptionKeyArn = encryptionKeyArn
         }
     }
 }

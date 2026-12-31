@@ -9,6 +9,7 @@
 import ClientRuntime
 import Smithy
 import SmithyHTTPAPI
+import SmithyTestUtil
 import XCTest
 
 final class UnknownAWSHTTPServiceErrorPluginTests: XCTestCase {
@@ -51,24 +52,66 @@ final class UnknownAWSHTTPServiceErrorPluginTests: XCTestCase {
         XCTAssertNotNil(error as? UnrelatedError)
     }
 
+    // MARK: - Order among other interceptors
+
+    func test_unknownError_itIsConvertedBeforeTheHooksThatReadIt() async throws {
+        let builder = builder(throwing: UnknownHTTPServiceError(httpResponse: response([:]), typeName: "SlowDown"))
+        let errors = Errors()
+        // These are added before the plugin's interceptor, as a customer's interceptors are.
+        builder.interceptors.addReadAfterAttempt { context in
+            errors.add("readAfterAttempt", Result { try context.getOutput() })
+        }
+        builder.interceptors.addModifyBeforeCompletion { context in
+            errors.add("modifyBeforeCompletion", Result { try context.getOutput() })
+        }
+        builder.interceptors.add(ErrorInterceptor<String, String, HTTPRequest, HTTPResponse>())
+
+        do {
+            _ = try await builder.build().execute(input: "")
+            XCTFail("Expected an error")
+        } catch {
+            XCTAssertEqual((error as? AWSServiceError)?.typeName, "SlowDown")
+        }
+
+        XCTAssertEqual(errors.hooks, ["readAfterAttempt", "modifyBeforeCompletion"])
+        for error in errors.errors {
+            XCTAssertEqual((error as? AWSServiceError)?.typeName, "SlowDown", "\(String(describing: error))")
+        }
+    }
+
+    func test_otherErrors_itKeepsTheOutputSetByALaterInterceptor() async throws {
+        let builder = builder(throwing: UnrelatedError())
+        builder.interceptors.add(ErrorInterceptor<String, String, HTTPRequest, HTTPResponse>())
+        builder.interceptors.addModifyBeforeAttemptCompletion { context in
+            context.updateOutput(updated: "recovered")
+        }
+
+        let output = try await builder.build().execute(input: "")
+
+        XCTAssertEqual(output, "recovered")
+    }
+
     // MARK: - Private methods
 
+    private func builder(
+        throwing error: any Error
+    ) -> OrchestratorBuilder<String, String, HTTPRequest, HTTPResponse> {
+        let response = response([:])
+        return TestOrchestrator.httpBuilder()
+            .attributes(ContextBuilder().build())
+            .deserialize({ _, _ in throw error })
+            .executeRequest({ _, _ in response })
+    }
+
     /// Runs the plugin's interceptor on a context holding the passed error, and returns the resulting error.
-    ///
-    /// The interceptor replaces an `UnknownHTTPServiceError` in the context, and rethrows any other error, so the
-    /// resulting error is the one thrown by the interceptor if it throws, else the one in the context.
     private func intercept(_ error: any Error) async throws -> (any Error)? {
         let context = DefaultInterceptorContext<String, String, HTTPRequest, HTTPResponse>(
             input: "", attributes: ContextBuilder().build()
         )
         context.updateError(updated: error)
 
-        do {
-            try await ErrorInterceptor<String, String, HTTPRequest, HTTPResponse>()
-                .modifyBeforeCompletion(context: context)
-        } catch {
-            return error
-        }
+        try await ErrorInterceptor<String, String, HTTPRequest, HTTPResponse>()
+            .modifyBeforeAttemptCompletion(context: context)
 
         do {
             _ = try context.getOutput()
@@ -84,3 +127,14 @@ final class UnknownAWSHTTPServiceErrorPluginTests: XCTestCase {
 }
 
 private struct UnrelatedError: Error {}
+
+/// Collects the errors seen by interceptor hooks.
+private final class Errors: @unchecked Sendable {
+    private(set) var hooks = [String]()
+    private(set) var errors = [(any Error)?]()
+
+    func add(_ hook: String, _ result: Result<String, any Error>) {
+        hooks.append(hook)
+        if case .failure(let error) = result { errors.append(error) } else { errors.append(nil) }
+    }
+}
