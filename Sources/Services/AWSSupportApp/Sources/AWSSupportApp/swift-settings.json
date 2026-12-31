@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.supportapp#SupportApp",
+    "modelPath": "codegen/sdk-codegen/aws-models/support-app.json"
+}

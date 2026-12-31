@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.sagemakerruntimehttp2#AmazonSageMakerRuntimeHttp2",
+    "modelPath": "codegen/sdk-codegen/aws-models/sagemaker-runtime-http2.json"
+}

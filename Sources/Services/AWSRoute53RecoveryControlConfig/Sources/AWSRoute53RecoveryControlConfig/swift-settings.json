@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.route53recoverycontrolconfig#Route53RecoveryControlConfig",
+    "modelPath": "codegen/sdk-codegen/aws-models/route53-recovery-control-config.json"
+}

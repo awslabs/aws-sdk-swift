@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.lambdaweb#LambdaWeb",
+    "modelPath": "codegen/sdk-codegen/aws-models/lambda-web.json"
+}

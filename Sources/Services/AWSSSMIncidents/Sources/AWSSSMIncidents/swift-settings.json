@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.ssmincidents#SSMIncidents",
+    "modelPath": "codegen/sdk-codegen/aws-models/ssm-incidents.json"
+}

@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.socialmessaging#SocialMessaging",
+    "modelPath": "codegen/sdk-codegen/aws-models/socialmessaging.json"
+}

@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.credentialbrokercontrol#AWSTesseraControlPlane",
+    "modelPath": "codegen/sdk-codegen/aws-models/credentialbroker-control.json"
+}

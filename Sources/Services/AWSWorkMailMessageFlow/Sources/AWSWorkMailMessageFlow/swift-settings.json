@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.workmailmessageflow#GiraffeMessageInTransitService",
+    "modelPath": "codegen/sdk-codegen/aws-models/workmailmessageflow.json"
+}
