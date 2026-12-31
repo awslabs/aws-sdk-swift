@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.iamtoolbox#AuthRequestService",
+    "modelPath": "codegen/sdk-codegen/aws-models/iam-toolbox.json"
+}

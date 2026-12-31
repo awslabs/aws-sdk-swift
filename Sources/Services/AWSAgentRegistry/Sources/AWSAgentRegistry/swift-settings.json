@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.agentregistry#AgentRegistry",
+    "modelPath": "codegen/sdk-codegen/aws-models/agent-registry.json"
+}

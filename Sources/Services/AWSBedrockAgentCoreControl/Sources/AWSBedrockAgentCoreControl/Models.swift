@@ -8083,6 +8083,60 @@ extension BedrockAgentCoreControlClientTypes {
 
 extension BedrockAgentCoreControlClientTypes {
 
+    public enum PromptCachingMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case modelDefault
+        case serviceManaged
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PromptCachingMode] {
+            return [
+                .disabled,
+                .modelDefault,
+                .serviceManaged
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .modelDefault: return "MODEL_DEFAULT"
+            case .serviceManaged: return "SERVICE_MANAGED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// This configuration controls how prompt caching applies to an evaluator's model calls.
+    public struct PromptCachingConfiguration: Swift.Sendable {
+        /// The prompt caching mode for the evaluator's model calls. Valid values are:
+        ///
+        /// * MODEL_DEFAULT – The service doesn't add cache points, and the model's own caching behavior applies.
+        ///
+        /// * SERVICE_MANAGED – The service manages prompt caching for the evaluator's model calls.
+        ///
+        /// * DISABLED – The service turns off prompt caching for models that support it.
+        /// This member is required.
+        public var mode: BedrockAgentCoreControlClientTypes.PromptCachingMode?
+
+        public init(
+            mode: BedrockAgentCoreControlClientTypes.PromptCachingMode? = nil
+        ) {
+            self.mode = mode
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
     /// The configuration for using Amazon Bedrock models in evaluator assessments, including model selection and inference parameters.
     public struct BedrockEvaluatorModelConfig: Swift.Sendable {
         /// Additional model-specific request fields to customize model behavior beyond the standard inference configuration.
@@ -8092,15 +8146,19 @@ extension BedrockAgentCoreControlClientTypes {
         /// The identifier of the Amazon Bedrock model to use for evaluation. Must be a supported foundation model available in your region.
         /// This member is required.
         public var modelId: Swift.String?
+        /// The prompt caching configuration for the evaluator's model calls. If you don't specify this configuration, the default mode is MODEL_DEFAULT.
+        public var promptCachingConfig: BedrockAgentCoreControlClientTypes.PromptCachingConfiguration?
 
         public init(
             additionalModelRequestFields: Smithy.Document? = nil,
             inferenceConfig: BedrockAgentCoreControlClientTypes.InferenceConfiguration? = nil,
-            modelId: Swift.String? = nil
+            modelId: Swift.String? = nil,
+            promptCachingConfig: BedrockAgentCoreControlClientTypes.PromptCachingConfiguration? = nil
         ) {
             self.additionalModelRequestFields = additionalModelRequestFields
             self.inferenceConfig = inferenceConfig
             self.modelId = modelId
+            self.promptCachingConfig = promptCachingConfig
         }
     }
 }
@@ -8129,6 +8187,8 @@ extension BedrockAgentCoreControlClientTypes {
         /// The identifier of the model to use for evaluation.
         /// This member is required.
         public var modelId: Swift.String?
+        /// The prompt caching configuration for the evaluator's model calls. If you don't specify this configuration, the default mode is MODEL_DEFAULT.
+        public var promptCachingConfig: BedrockAgentCoreControlClientTypes.PromptCachingConfiguration?
         /// The reasoning configuration for reasoning models. Non-reasoning models ignore this configuration.
         public var reasoning: BedrockAgentCoreControlClientTypes.ReasoningConfiguration?
         /// The temperature value that controls randomness in the model's responses. Lower values produce more deterministic outputs.
@@ -8139,12 +8199,14 @@ extension BedrockAgentCoreControlClientTypes {
         public init(
             maxOutputTokens: Swift.Int? = nil,
             modelId: Swift.String? = nil,
+            promptCachingConfig: BedrockAgentCoreControlClientTypes.PromptCachingConfiguration? = nil,
             reasoning: BedrockAgentCoreControlClientTypes.ReasoningConfiguration? = nil,
             temperature: Swift.Float? = nil,
             topp: Swift.Float? = nil
         ) {
             self.maxOutputTokens = maxOutputTokens
             self.modelId = modelId
+            self.promptCachingConfig = promptCachingConfig
             self.reasoning = reasoning
             self.temperature = temperature
             self.topp = topp
@@ -9805,7 +9867,7 @@ extension BedrockAgentCoreControlClientTypes {
 
     /// The configuration for a Model Context Protocol (MCP) gateway. This structure defines how the gateway implements the MCP protocol.
     public struct MCPGatewayConfiguration: Swift.Sendable {
-        /// Specifies whether the gateway disables pagination for the Model Context Protocol (MCP) tools/list operation. When set to true, the gateway returns the complete list of tools in a single response without a pagination cursor. When set to false or omitted, the gateway returns tools in paginated responses. For information about changing this value on an existing gateway, see [UpdateGateway](https://docs.aws.amazon.com/bedrock-agentcore-control/latest/APIReference/API_UpdateGateway.html).
+        /// Specifies whether the gateway disables pagination for the Model Context Protocol (MCP) tools/list operation. When set to true, the gateway returns the complete list of tools (up to 200) in a single response without a pagination cursor. When set to false or omitted, the gateway returns tools in paginated responses. To set this value to true, the account must be allowlisted. The tools/list request with pagination disabled fails if the gateway has more than 200 tools. For information about changing this value on an existing gateway, see [UpdateGateway](https://docs.aws.amazon.com/bedrock-agentcore-control/latest/APIReference/API_UpdateGateway.html).
         public var disableMcpListToolsPagination: Swift.Bool?
         /// The instructions for using the Model Context Protocol gateway. These instructions provide guidance on how to interact with the gateway.
         public var instructions: Swift.String?
@@ -17503,7 +17565,7 @@ extension BedrockAgentCoreControlClientTypes {
 
     /// Configuration for access token refresh.
     public struct TokenRefreshConfigType: Swift.Sendable {
-        /// The number of seconds before the access token expires at which AgentCore Identity attempts to obtain a new access token. When the remaining lifetime of a stored access token is at or below this value, AgentCore Identity no longer returns the stored access token from the token vault. Instead, AgentCore Identity attempts to obtain a new access token. Valid values are 0 to 3600.
+        /// The number of seconds before the access token expires at which AgentCore Identity attempts to obtain a new access token. When the remaining lifetime of a stored access token is at or below this value, AgentCore Identity no longer returns the stored access token from the token vault. Instead, AgentCore Identity attempts to obtain a new access token.
         /// This member is required.
         public var refreshBeforeExpirySeconds: Swift.Int?
 

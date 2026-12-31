@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.qbusiness#ExpertQ",
+    "modelPath": "codegen/sdk-codegen/aws-models/qbusiness.json"
+}

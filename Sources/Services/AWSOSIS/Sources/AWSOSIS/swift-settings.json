@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.osis#AmazonOpenSearchIngestionService",
+    "modelPath": "codegen/sdk-codegen/aws-models/osis.json"
+}

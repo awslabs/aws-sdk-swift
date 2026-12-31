@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.uxc#AWSAccountUXSetting",
+    "modelPath": "codegen/sdk-codegen/aws-models/uxc.json"
+}

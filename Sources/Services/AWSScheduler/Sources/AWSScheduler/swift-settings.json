@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.scheduler#AWSChronosService",
+    "modelPath": "codegen/sdk-codegen/aws-models/scheduler.json"
+}

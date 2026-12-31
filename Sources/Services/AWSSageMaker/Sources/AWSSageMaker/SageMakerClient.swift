@@ -15705,7 +15705,7 @@ extension SageMakerClient {
 
     /// Performs the `DescribeHubContent` operation on the `SageMaker` service.
     ///
-    /// Describe the content of a hub.
+    /// Describe the content of a hub. To read hub content metadata without kms:Decrypt permission on the hub's customer managed key in KMS, set IncludedData to MetadataOnly. The default is AllData, which returns the full hub content. If the hub uses a customer managed key, you need kms:Decrypt permission on the key for AllData.
     ///
     /// - Parameter input: [no documentation found] (Type: `DescribeHubContentInput`)
     ///

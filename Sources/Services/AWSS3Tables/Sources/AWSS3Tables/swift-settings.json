@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.s3tables#S3TableBuckets",
+    "modelPath": "codegen/sdk-codegen/aws-models/s3tables.json"
+}

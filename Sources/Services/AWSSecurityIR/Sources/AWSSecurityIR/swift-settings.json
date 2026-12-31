@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.securityir#SecurityIncidentResponse",
+    "modelPath": "codegen/sdk-codegen/aws-models/security-ir.json"
+}

@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.rtbfabric#RTBFabric",
+    "modelPath": "codegen/sdk-codegen/aws-models/rtbfabric.json"
+}

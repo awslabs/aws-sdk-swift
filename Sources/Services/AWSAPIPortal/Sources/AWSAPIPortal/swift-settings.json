@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.apiportal#APIPortalControlService",
+    "modelPath": "codegen/sdk-codegen/aws-models/apiportal.json"
+}

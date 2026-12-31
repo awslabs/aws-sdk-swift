@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.rbin#AmazonRecycleBin",
+    "modelPath": "codegen/sdk-codegen/aws-models/rbin.json"
+}
