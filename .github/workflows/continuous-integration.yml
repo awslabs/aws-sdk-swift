@@ -27,15 +27,23 @@ env:
 jobs:
   apple-ci:
     if: github.repository == 'awslabs/aws-sdk-swift' || github.event_name == 'pull_request'
-    # The iOS & visionOS 27 simulators need more CPU than the standard runner has
+    # The iOS 27 simulator needs more CPU than the standard runner has
     runs-on: >-
-      ${{ matrix.runner == 'xcode-27'
-      && (contains(matrix.destination, 'platform=iOS') || contains(matrix.destination, 'platform=visionOS'))
+      ${{ matrix.runner == 'xcode-27' && contains(matrix.destination, 'platform=iOS')
       && 'xcode-27-xlarge' || matrix.runner }}
+    env:
+      # On pull requests, tests are built but not run for tvOS & visionOS: little of the SDK
+      # is specific to them, and their simulators are slow.  Their tests run on main.
+      # watchOS is always built only, for devices, which includes the 32-bit architecture.
+      XCODE_ACTION: >-
+        ${{ contains(matrix.destination, 'platform=watchOS') && 'build'
+        || github.event_name == 'pull_request'
+        && (contains(matrix.destination, 'platform=tvOS') || contains(matrix.destination, 'platform=visionOS'))
+        && 'build-for-testing' || 'test' }}
     strategy:
       fail-fast: false
       matrix:
-        # This matrix runs tests on iOS sim & Mac, on oldest & newest supported Xcodes
+        # This matrix covers every Apple platform, on oldest & newest supported Xcodes
         runner:
           - macos-15
           - xcode-27
@@ -50,6 +58,7 @@ jobs:
           - 'platform=visionOS Simulator,OS=2.4,name=Apple Vision Pro'
           - 'platform=visionOS Simulator,OS=27.2,name=Apple Vision Pro'
           - 'platform=macOS'
+          - 'generic/platform=watchOS'
         exclude:
           # Don't run old macOS with new Xcode
           - runner: macos-15
@@ -110,23 +119,24 @@ jobs:
         run: |
           nohup ./aws-sdk-swift/scripts/ci_steps/log_resource_usage.sh \
             > "$RUNNER_TEMP/resource_usage.log" 2>&1 &
-      - name: Build and Run Unit Tests
+      - name: Unit Tests (${{ env.XCODE_ACTION }})
         run: |
           cd aws-sdk-swift
           set -o pipefail && \
           NSUnbufferedIO=YES xcodebuild \
             -scheme aws-sdk-swift-Package \
             -destination '${{ matrix.destination }}' \
-            test 2>&1 \
+            "$XCODE_ACTION" 2>&1 \
             | xcbeautify
-      - name: Build and Run Protocol Tests
+      - name: Protocol Tests (${{ env.XCODE_ACTION }})
+        if: ${{ !contains(matrix.destination, 'platform=watchOS') }}
         run: |
           cd aws-sdk-swift/codegen/
           set -o pipefail && \
           NSUnbufferedIO=YES xcodebuild \
             -scheme aws-sdk-swift-protocol-tests-Package \
             -destination '${{ matrix.destination }}' \
-            test 2>&1 \
+            "$XCODE_ACTION" 2>&1 \
             | xcbeautify
           cd ..
       - name: Show Resource Usage
