@@ -2548,6 +2548,7 @@ private var runtimeTargets: [Target] {
         .target(
             name: "AWSSDKIdentity",
             dependencies: [
+                .CRT,
                 .AWSSDKIdentityAPI,
                 .Smithy,
                 .ClientRuntime,
