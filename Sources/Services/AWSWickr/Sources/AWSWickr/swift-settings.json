@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.wickr#WickrAdminApi",
+    "modelPath": "codegen/sdk-codegen/aws-models/wickr.json"
+}

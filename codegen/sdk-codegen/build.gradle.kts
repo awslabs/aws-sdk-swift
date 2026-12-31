@@ -473,9 +473,9 @@ val schemaBasedRestJson1Services: List<String> = buildList {
     addAll(w06_restJson1)
     addAll(w07_restJson1)
     addAll(w08_restJson1)
-    // addAll(w09_restJson1)
-    // addAll(w10_restJson1)
-    // addAll(w11_restJson1)
+    addAll(w09_restJson1)
+    addAll(w10_restJson1)
+    addAll(w11_restJson1)
 
     // Opted in ahead of its wave (w09) so that presigned URLs for restJson1 services
     // only need to be supported with schema-based serde.
@@ -493,7 +493,7 @@ val schemaBasedAWSQueryServices: List<String> = buildList {
 // Uncomment a wave to roll it out.
 val schemaBasedRestXMLServices: List<String> = buildList {
     addAll(w01_restXml)
-    // addAll(w02_restXml)
+    addAll(w02_restXml)
 }
 
 // Returns true if the service should be code-generated with schema-based serde.
@@ -541,7 +541,9 @@ fun discoverServices(): List<AwsService> {
             val packageName = "AWS${serviceApi.sdkId.filterNot { it.isWhitespace() }.replaceFirstChar { it.titlecase() }}"
 
             logger.info("discovered service: ${serviceApi.sdkId}")
-            val forceSchemaBased = useForceSchemaBased(service)
+            // Every service uses schema-based serde.  The rollout waves above are kept for now, but no longer
+            // determine which services use it.
+            val forceSchemaBased = true
 
             val publicService = AwsService(
                 name = service.id.toString(),

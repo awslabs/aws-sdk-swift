@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.snowdevicemanagement#SnowDeviceManagement",
+    "modelPath": "codegen/sdk-codegen/aws-models/snow-device-management.json"
+}

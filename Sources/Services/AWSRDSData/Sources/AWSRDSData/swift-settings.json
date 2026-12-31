@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.rdsdata#RdsDataService",
+    "modelPath": "codegen/sdk-codegen/aws-models/rds-data.json"
+}

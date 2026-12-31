@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.pcaconnectorscep#PcaConnectorScep",
+    "modelPath": "codegen/sdk-codegen/aws-models/pca-connector-scep.json"
+}

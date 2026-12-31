@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.partnercentralanalytics#PartnerCentralAnalytics",
+    "modelPath": "codegen/sdk-codegen/aws-models/partnercentral-analytics.json"
+}

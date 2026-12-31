@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.trustedadvisor#TrustedAdvisor",
+    "modelPath": "codegen/sdk-codegen/aws-models/trustedadvisor.json"
+}

@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.appmonetization#AWSMonetizationAIFrontEnd",
+    "modelPath": "codegen/sdk-codegen/aws-models/appmonetization.json"
+}

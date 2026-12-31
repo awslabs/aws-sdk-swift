@@ -10,10 +10,9 @@
     "SmithyHTTPAuth",
     "SmithyHTTPAuthAPI",
     "SmithyIdentity",
-    "SmithyJSON",
-    "SmithyReadWrite",
+    "SmithyRestJSON1",
     "SmithyRetries",
     "SmithyRetriesAPI",
-    "SmithyTimestamps"
+    "SmithySerialization"
   ]
 }
